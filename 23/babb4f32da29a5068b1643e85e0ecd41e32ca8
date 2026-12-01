@@ -1,0 +1,1 @@
+PASS (independent review): libs/LibKa0s + tests/_kit byte-identical to archive v1.124.0 (d77d4858) bar declared icon prune + sounds; provenance v1.124.0, icons line intact; test_toc_paths wired; blocker fixes minimal; retail 687/0/1skip, forever 687/0/1skip, luacheck 0/0 in 94 files; eol CRLF per .gitattributes.

@@ -1,0 +1,1 @@
+SD124-PFE pass: docs-only (DEPENDENCIES.md, docs/testing.md, docs/smoke-tests.md); nine kit suites match tests/run.lua, kit rev 68 = Kit.VERSION, CLAUDE.md v1.124.0, badge 687/687 matches fresh run; no code/payload/version/frozen edits; CRLF as declared; gate re-run: retail 687 passed 0 failed 1 skipped, forever 687/0/1, luacheck 0/0 in 94 files

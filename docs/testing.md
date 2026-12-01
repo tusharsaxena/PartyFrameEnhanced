@@ -55,14 +55,20 @@ is typed outside `tests/` (`tests/test_sample_names.lua`, FB2-PFE-01, LibKa0s#10
 `tests/skin_facts.lua`. The library's own
 internals are tested in the LibKa0s repo and not again here (testing-§8).
 
-Four suites arrive with the vendored kit and are wired by the pair form testing-§9 prescribes,
-`{ name = "<suite>", dir = "tests/_kit/" }`: `test_prose` (below), `test_eol` (every tracked file
+Nine suites arrive with the vendored kit (revision 68 at LibKa0s v1.124.0) and are wired by the pair
+form testing-§9 prescribes, `{ name = "<suite>", dir = "tests/_kit/" }`: `test_prose` (below),
+`test_skin_values` and `test_skin_switch` (the two skin gates, whose facts are `tests/skin_facts.lua`),
+`test_client_globals` (no call of a global function a client lacks, checked against both clients' API
+sets), `test_diagnostics_contract` (debug-logging-§14's report), which runs against this addon's own
+dispatcher through the `Kit.diagnostics` facts `tests/run.lua` sets, `test_eol` (every tracked file
 carries the terminator `.gitattributes` declares, and `.gitattributes` itself is line-endings-§5's
-canonical body), `test_layout_cap`, which holds the `### Files over the 1500-line cap` census in
-[ARCHITECTURE.md](./ARCHITECTURE.md) against every authored `.lua` file the repo tracks (layout-§1),
-and `test_diagnostics_contract` (debug-logging-§14's report), which runs against this addon's own
-dispatcher through the `Kit.diagnostics` facts `tests/run.lua` sets.
-A kit suite left undeclared, or shadowed by a bare entry, reddens the kit's suite inventory.
+canonical body), `test_toc_paths` (kit revision 68, LibKa0s#112: every `core\`, `modules\` or
+`settings\` path a comment line of `PartyFrameEnhanced.toc` names resolves to a tracked file or the
+folder one sits in, so a stale TOC comment fails), `test_layout_cap`, which holds the
+`### Files over the 1500-line cap` census in [ARCHITECTURE.md](./ARCHITECTURE.md) against every
+authored `.lua` file the repo tracks (layout-§1), and `test_lizard_sighted` (the complexity suite's
+sanitizer and parity check). A kit suite left undeclared, or shadowed by a bare entry, reddens the
+kit's suite inventory.
 
 `tests/test_disabled.lua` is the stand-down conformance suite slash-commands-§7 requires, and it is
 written the way that section insists on: every negative assertion reads the **registration set** out

@@ -1,0 +1,1 @@
+RV124-PFE pass: docs-only decision record matches owner ruling (dropRecord declined, draghandle-place n/a, declined.tsv agrees); no code change; payload equals v1.124.0 tag minus declared-icon prune; citations verified; CRLF ok; gate retail 687/0/1, forever 687/0/1, luacheck 0/0 in 94 files, max 909 lines

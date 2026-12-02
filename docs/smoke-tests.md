@@ -1199,3 +1199,8 @@ revision 68) adopts nothing: the owner declined `W.DropRecord` and the DragHandl
 addon's hand-built unlock ([revendor/2026-12-01-v1.124.0/](revendor/2026-12-01-v1.124.0/03_DECISIONS.md)). The moved
 library files add members this addon does not call (the icon chooser, `Core.PixelSize`, a fourth banner act), so it
 adds and amends no check, and the run's collection smoke list owes this addon none.
+
+The LibKa0s v1.124.1 hotfix re-vendor (RV1241-PFE of Ka0sAddonsCommonTasks `docs/2026-12-02-LIBKA0S_V1_124_1_HOTFIX/`,
+kit revision 68) moves only the private number readers of WidgetsDragPlace, the six Feed files and Callout, so a secret
+number no longer raises when it is compared. This addon looks up none of those modules and adopts nothing
+([revendor/2026-12-02-v1.124.1/](revendor/2026-12-02-v1.124.1/05_SUMMARY.md)), so it adds and amends no check.

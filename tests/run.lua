@@ -144,6 +144,8 @@ Kit.run{
     { name = "test_diagnostics_contract", dir = "tests/_kit/" },
     "test_vendor_sync",
     { name = "test_eol", dir = "tests/_kit/" },
+    -- Kit revision 68: every TOC comment path resolves (LibKa0s#112).
+    { name = "test_toc_paths", dir = "tests/_kit/" },
     { name = "test_layout_cap", dir = "tests/_kit/" },
     { name = "test_lizard_sighted", dir = "tests/_kit/" },
   },

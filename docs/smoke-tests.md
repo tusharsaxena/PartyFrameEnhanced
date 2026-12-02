@@ -1193,3 +1193,9 @@ It adds no check: this addon runs no sim, so no step panel opens from it; its dr
 AceGUI pullouts and the launcher's client menu, both outside skinning-§4's *A selected entry reads apart*; and it
 draws no sample person (the preview's labels and the stand-in's own name are unchanged), so nothing a player sees moves. The library's re-cut of v1.113.0 (FB2-PFE-02: a selected row is Ka0s Default's gold in every skin)
 moves only WidgetsDropdown, whose menus this addon does not draw, so it adds and amends no check either.
+
+The LibKa0s v1.124.0 re-vendor (RV124-PFE of Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, kit
+revision 68) adopts nothing: the owner declined `W.DropRecord` and the DragHandle place spec does not apply to this
+addon's hand-built unlock ([revendor/2026-12-01-v1.124.0/](revendor/2026-12-01-v1.124.0/03_DECISIONS.md)). The moved
+library files add members this addon does not call (the icon chooser, `Core.PixelSize`, a fourth banner act), so it
+adds and amends no check, and the run's collection smoke list owes this addon none.

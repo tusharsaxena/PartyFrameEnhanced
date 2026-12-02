@@ -829,6 +829,11 @@ Total.
 - eol: every tracked file carries the terminator .gitattributes declares for it
 - eol: .gitattributes is line-endings-§5's canonical body for this repo kind
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ### test_layout_cap.lua (13)
 
 - layoutcap: every authored file over the 1500-line cap is named in the census
@@ -912,7 +917,8 @@ Total.
 | test_diagnostics_contract.lua | 8 |
 | test_vendor_sync.lua | 3 |
 | test_eol.lua | 2 |
+| test_toc_paths.lua | 2 |
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **685** |
+| **Total** | **687** |

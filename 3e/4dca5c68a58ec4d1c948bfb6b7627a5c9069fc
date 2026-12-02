@@ -1,0 +1,1 @@
+RV1241-PFE pass: libs/LibKa0s + tests/_kit match LibKa0s v1.124.1 archive (diff -r --strip-trailing-cr clean apart from declared icon prune, 12 icons byte-identical, and sound prune with no sounds line); provenance v1.124.1, icons line intact; no test edits; eol w/crlf; gate retail 687/0/1, forever 687/0/1, luacheck 0/0 in 94 files

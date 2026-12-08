@@ -44,6 +44,13 @@ handler of the messages already reads it. After the messages, the picker shows a
 profile has not closed it: a new or reset profile starts unseen (ruling O3), a copy carries the
 source's flag, and the addon must be standing up.
 
+The skin step and the enable latch run **before** PROFILE is published, and AceDB has already stripped
+the outgoing profile of every value equal to its default, in place. So the cast bars, the target frames
+and the pet frames never trust the section they bound at OnEnable: each re-binds it to the live profile
+at every bulk entry (`rebind()` in `refreshAll`, `reskinAll`, `syncEvents` and the `OnLooksChanged`
+receiver), so the skin step's repaint already reads the new profile (R6-PF1 for the cast bars, PFE-4
+for the target and pet frames; `tests/test_profile_switch.lua`).
+
 The lock state comes with the profile, with one exception: a profile stored unlocked and adopted in
 combat (a `/pfe profile copy`, which has no combat check of its own, or another addon's
 `SetProfile`) is relocked and stored locked, and prints *Locked — combat started*, so preview never

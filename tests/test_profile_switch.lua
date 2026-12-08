@@ -298,3 +298,58 @@ test("profile switch: leaving preview for a profile on another skin repaints the
     T.assertEqual(errorsSince(before), "", "the skin step's repaint raised nothing")
   end)
 end)
+
+-- ── target and pet frames read the NEW profile from the skin step on (PFE-4) ──────────────────
+-- adoptProfile's skin step fires OnLooksChanged, and the enable latch runs, before any PROFILE
+-- receiver re-binds. TargetFrames' and PetFrames' reskinAll then read the stripped OUTGOING profile,
+-- the class CastBars' rebind() closed (R6-PF1).
+
+local CLICKS = "PFE-Clicks"
+
+test("profile switch: the skin step's reskin applies the NEW profile's click-to-target, never the old one's", function()
+  -- red under: TargetFrames' or PetFrames' reskinAll reading the `cfg` upvalue as it stands. The
+  -- profile left behind keeps its non-default `clickToTarget = false`, so a stale reskin queues
+  -- ApplyClicks(false) before the PROFILE receiver puts the new profile's true back.
+  local start = NS.db:GetCurrentProfile()
+  local seen = NS.GetSetting("skin.pickerSeen")
+  local UB = NS.UnitButtons
+  local realApply = UB.ApplyClicks
+  local calls = {}
+  local ok, err = pcall(function()
+    NS.db:SetProfile(CLICKS)
+    settle()
+    NS.HideSkinPicker()
+    NS.SetByPath("skin.pickerSeen", true)
+    NS.WriteSkinChoice("ka0s", "glass")
+    settle()
+    NS.db:SetProfile(start)
+    settle()
+    NS.HideSkinPicker()
+    NS.SetByPath("skin.pickerSeen", true)
+    NS.SetByPath("target.clickToTarget", false)
+    NS.SetByPath("pet.clickToTarget", false)
+    settle()
+    UB.ApplyClicks = function(btn, on)
+      calls[#calls + 1] = tostring(btn.__key) .. "=" .. tostring(on)
+      return realApply(btn, on)
+    end
+    NS.db:SetProfile(CLICKS)
+    settle()
+    UB.ApplyClicks = realApply
+  end)
+  UB.ApplyClicks = realApply
+  if NS.db:GetCurrentProfile() ~= start then NS.db:SetProfile(start) end
+  settle()
+  NS.HideSkinPicker()
+  NS.SetByPath("target.clickToTarget", true)
+  NS.SetByPath("pet.clickToTarget", true)
+  NS.SetByPath("skin.pickerSeen", seen)
+  settle()
+  if hasProfile(CLICKS) then NS.db:DeleteProfile(CLICKS, true) end
+  settle()
+  if not ok then error(err, 0) end
+  assertTrue(#calls > 0, "precondition: the switch applied clicks")
+  for _, c in ipairs(calls) do
+    assertTrue(c:find("=true", 1, true) ~= nil, "a stale click write after the switch: " .. c)
+  end
+end)

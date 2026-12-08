@@ -175,7 +175,7 @@ Total.
 - anchor: a holder opts out of the client's layout cache; the addon owns its position
 - anchor: a holder still builds on a client without SetDontSavePosition
 
-### test_profile_switch.lua (8)
+### test_profile_switch.lua (9)
 
 - profile switch: Anchor places by the NEW profile even when it hears PROFILE first
 - profile switch: a real SetProfile each way follows the profile
@@ -185,6 +185,7 @@ Total.
 - profile switch: copying a locked profile in combat changes nothing and says nothing
 - profile switch: VISIBILITY heard before CastBars' PROFILE paints the preview cast from the new profile
 - profile switch: leaving preview for a profile on another skin repaints the cast bars without an error
+- profile switch: the skin step's reskin applies the NEW profile's click-to-target, never the old one's
 
 ### test_castbars.lua (14)
 
@@ -883,7 +884,7 @@ Total.
 | test_compat.lua | 15 |
 | test_providers.lua | 16 |
 | test_anchor.lua | 11 |
-| test_profile_switch.lua | 8 |
+| test_profile_switch.lua | 9 |
 | test_castbars.lua | 14 |
 | test_targetframes.lua | 28 |
 | test_petframes.lua | 11 |
@@ -926,4 +927,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **692** |
+| **Total** | **693** |

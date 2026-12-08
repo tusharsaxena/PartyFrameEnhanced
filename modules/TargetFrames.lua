@@ -40,8 +40,18 @@ NS.TargetFrames = TargetFrames
 
 local buttons = {}
 TargetFrames.__buttons = buttons
-local cfg, gen        -- the target section, and the general one (shared health updates)
+local cfg, gen        -- the target section, and the general one; re-bound by rebind() (below)
 local suspended = false
+
+-- The two sections the upvalues hold, re-bound to the LIVE profile at every bulk entry (refreshAll,
+-- reskinAll, syncEvents, the OnLooksChanged receiver), as CastBars' rebind() does (R6-PF1). AceDB's
+-- SetProfile strips the OUTGOING profile of every value equal to its default, in place, and
+-- adoptProfile's skin step (OnLooksChanged) and enable latch run before PROFILE is published, so a
+-- reskin there read the profile left behind (PFE-4). Nil until OnEnable, which every guard relies on.
+local function rebind()
+    if cfg then cfg, gen = NS.db.profile.target, NS.db.profile.general end
+    return cfg
+end
 local ticker, tickerInterval
 
 local PREVIEW_MARKER = 8   -- skull
@@ -215,6 +225,7 @@ local function refresh(btn)
 end
 
 local function refreshAll()
+    rebind()
     for _, unit in ipairs(Units.LIST) do refresh(buttons[unit]) end
     TargetFrames.UpdateTicker()
 end
@@ -266,6 +277,7 @@ local function syncModuleEvents(on)
 end
 
 local function syncEvents()
+    rebind()
     local on = featureOn() and Units.InParty()
     syncModuleEvents(on)
     for _, unit in ipairs(Units.LIST) do
@@ -289,6 +301,7 @@ local function recolor(btn)
 end
 
 local function reskinAll()
+    rebind()
     -- Size and anchors on a secure button are protected: the whole restyle is one secure write.
     NS.RunSecure("target:reskin", function()
         local t0 = Perf.on and debugprofilestop()
@@ -381,7 +394,7 @@ ev:RegisterMessage(NS.MSG.LAYOUT, whenReady(refreshAll))
 -- element restyled here is drawn right when it comes back. The colors are no secure write and move
 -- at once, whether or not a media key did.
 NS.Skin.OnLooksChanged(function()
-    if not cfg then return end
+    if not rebind() then return end
     reskinAll()
     for _, unit in ipairs(Units.LIST) do recolor(buttons[unit]) end
 end)

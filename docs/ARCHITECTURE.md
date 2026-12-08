@@ -293,15 +293,19 @@ mid-capture and silently ruin the run. There is no `:StandUp()` member to call.
 `NS.StandDown` (`core/PartyFrameEnhanced.lua`), in this order, and the order is load-bearing:
 
 1. the lifecycle events come off the addon object, and the first-run skin picker comes down
-   (`NS.HideSkinPicker`: a shown picker closed without marking it seen, a held start and a lit login
-   fuse dropped), so it comes back on the next login the addon stands up for;
+   (`NS.HideSkinPicker`: a shown picker closed without marking it seen, a held start, a lit login
+   fuse and the one-time skin notice's combat retry dropped), so it comes back on the next login the
+   addon stands up for;
 2. every module's `Suspend` runs — every `RegisterUnitEvent` on every element frame actually
    **unregistered**, every timer and `OnUpdate` canceled, and the ten target and pet buttons' secure
    visibility state drivers **unregistered** (`UnitButtons.Release`), not replaced with `"hide"`:
    at once out of combat, deferred to `PLAYER_REGEN_ENABLED` in combat. A feature that is merely
    switched off keeps its `"hide"` driver; only the stand-down releases it. Providers also
-   unregisters its `EditMode.Exit` EventRegistry callback, and its resolve burst arms nothing while
-   suspended. SecureFollow gates every in-combat follow off (`<f>-live` false, `pfe-provider`
+   unregisters its `EditMode.Exit` EventRegistry callback, cancels its queued next-frame resolve and
+   the burst's 0.1 s and 0.5 s follow-ups, and its resolve burst arms nothing while suspended. Every
+   one-shot the addon arms is a cancelable handle (`C_Timer.NewTimer` or AceTimer), never a
+   `C_Timer.After`, which returns none and would fire on a stood-down addon (PFE-1).
+   SecureFollow gates every in-combat follow off (`<f>-live` false, `pfe-provider`
    `"none"`) and unwraps each member frame where its wrap is the outermost; where another addon
    wrapped the same script after it, that wrap is restored and ours stays attached, gated off (the
    `slash-commands-§7` row under Documented deviations). That restoring re-wrap runs through

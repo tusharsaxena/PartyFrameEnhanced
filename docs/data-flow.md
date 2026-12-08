@@ -17,6 +17,7 @@ GROUP_ROSTER_UPDATE / PLAYER_ENTERING_WORLD / EDIT_MODE_* / ADDON_LOADED(Ellesme
         │  (each only sets a flag and schedules)
         ▼
 Providers: one coalesced resolve on the next frame, follow-ups at 0.1 s and 0.5 s
+        │  (C_Timer.NewTimer handles: the stand-down's Providers:Suspend cancels all three)
         │  pick the provider (Automatic: EllesmereUI if shown, else Blizzard raid-style/classic)
         │  read each visible member frame's unit (displayedUnit → unit → GetAttribute("unit")),
         │  reject secrets; only player/party1–4 map (a raidN token maps to nothing)

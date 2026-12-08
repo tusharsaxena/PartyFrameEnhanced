@@ -244,6 +244,9 @@ local quietClose = false -- true while NS.HideSkinPicker takes the picker down
 local owedProfile        -- the profile table this showing's own enter unlocked, while it is up
 local eyeMoved = false   -- the eye has moved the lock since the restore it would owe
 local restoreParked = false -- this close's restore unlock was refused, so the library parked it
+local noticeTimer        -- the skin notice's combat retry handle, while it waits (below)
+local noticeTimerAce = false -- noticeTimer is an AceTimer handle (else a C_Timer.NewTimer one)
+local noticeWaiting = false  -- a retry is armed; a second ask in combat arms no second one
 
 --- The lock through the write seam, then the panel redrawn, as runLock does.
 local function setLocked(v)
@@ -327,6 +330,20 @@ local function dropPickerTimer()
     pickerTimer = nil
 end
 
+--- Cancel the skin notice's combat retry (slash-commands-§7: a stand-down leaves nothing armed). A
+--- C_Timer.After could not be canceled, and its re-entry on the stood-down branch wrote
+--- db.global.skinNotice (PFE-1).
+local function dropNoticeTimer()
+    if noticeTimer then
+        if noticeTimerAce then
+            if NS.addon and NS.addon.CancelTimer then NS.addon:CancelTimer(noticeTimer) end
+        elseif type(noticeTimer.Cancel) == "function" then
+            noticeTimer:Cancel()
+        end
+    end
+    noticeTimer, noticeTimerAce, noticeWaiting = nil, false, false
+end
+
 --- True while this profile has not closed the picker and the addon stands up.
 local function pickerDue()
     if not (NS.db and NS.GetSetting) then return false end
@@ -339,6 +356,7 @@ end
 function NS.HideSkinPicker()
     dropPickerDeferral()
     dropPickerTimer()
+    dropNoticeTimer()
     local O = NS.Helpers
     if not (O and type(O.HideSkinPicker) == "function") then return end
     local owed = owedProfile
@@ -377,9 +395,26 @@ end
 -- A release that wants every account to learn skins exist raises lib.SKIN_NOTICE_VERSION. The first
 -- addon to ask in a session claims the notice and shows the picker; every other addon records the
 -- version and stays quiet. The record is `db.global.skinNotice`, a number: account-wide, so a profile
--- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends.
+-- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends,
+-- on a cancelable handle that NS.HideSkinPicker (the stand-down's entry) drops.
 local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
-local noticeWaiting = false
+
+local function noticeRetry()
+    noticeTimer, noticeTimerAce, noticeWaiting = nil, false, false
+    NS.MaybeShowSkinNotice()
+end
+
+--- Arm the retry: AceTimer when the addon embeds it, else C_Timer.NewTimer. Both answer a handle.
+local function armNoticeRetry()
+    if NS.addon and NS.addon.ScheduleTimer then
+        noticeTimer, noticeTimerAce = NS.addon:ScheduleTimer(noticeRetry, NOTICE_RETRY), true
+    elseif type(_G.C_Timer) == "table" and _G.C_Timer.NewTimer then
+        noticeTimer, noticeTimerAce = _G.C_Timer.NewTimer(NOTICE_RETRY, noticeRetry), false
+    else
+        return
+    end
+    noticeWaiting = true
+end
 
 local function noticeGlobal()
     local d = NS.db or (NS.addon and NS.addon.db)
@@ -401,13 +436,7 @@ function NS.MaybeShowSkinNotice()
     end
     local spec = NS.SkinPickerSpec()
     local frame, why = O.SkinNotice(spec, noticeStore)
-    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.After then
-        noticeWaiting = true
-        _G.C_Timer.After(NOTICE_RETRY, function()
-            noticeWaiting = false
-            NS.MaybeShowSkinNotice()
-        end)
-    end
+    if why == "combat" and not noticeWaiting then armNoticeRetry() end
     return frame, why
 end
 

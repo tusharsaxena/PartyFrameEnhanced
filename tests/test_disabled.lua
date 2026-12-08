@@ -585,6 +585,60 @@ test("disabled: unlocking through the seam prints only the collection line and w
   assertEqual(NS.db.profile.locked, true, "the stored lock did not move")
 end)
 
+-- ── one-shots armed BEFORE the disable (PFE-1, PFE-2) ─────────────────────────────────────────
+-- Step 4 above runs after enable(false), whose settle() drains every pending one-shot, so it reads
+-- an already-empty queue. These cases arm the one-shots, disable through the seam WITHOUT settling,
+-- and read the live set first: a C_Timer.After cannot be canceled, so it shows up here.
+
+local Options = mocks.LibStub("LibKa0s-Options-1.0")
+
+--- `fn()` with a resolve, a burst's two follow-ups and the combat skin-notice retry armed, the
+--- notice record and the library's claim cleared first and put back after, whatever `fn` raised.
+local function withArmedOneShots(fn)
+  enable(true)
+  local g = NS.db.global
+  local savedNotice, savedClaim = g.skinNotice, Options.__noticeClaimed
+  local savedLockdown = mocks.InCombatLockdown
+  local ok, err = pcall(function()
+    g.skinNotice, Options.__noticeClaimed = nil, nil
+    -- Leaving Edit Mode is a burst: a next-frame resolve plus the 0.1 s and 0.5 s follow-ups.
+    mocks.EventRegistry:TriggerEvent("EditMode.Exit")
+    mocks.InCombatLockdown = function() return true end
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat", "precondition: the notice waits out combat")
+    mocks.InCombatLockdown = savedLockdown
+    assertTrue(#mocks.__timers() >= 4, "precondition: the resolve, both follow-ups and the retry are armed, saw "
+      .. #mocks.__timers())
+    fn()
+  end)
+  mocks.InCombatLockdown = savedLockdown
+  settle()
+  g.skinNotice, Options.__noticeClaimed = savedNotice, savedClaim
+  enable(true)
+  if not ok then error(err, 0) end
+end
+
+test("disabled: one-shots armed before the disable are canceled by it, not drained", function()
+  -- red under: a C_Timer.After armed before the disable — the skin notice's combat retry
+  -- (core/SkinSetup.lua) or any of Providers' resolve and burst follow-ups (modules/Providers.lua).
+  -- None returns a handle, so the stand-down cannot cancel it and it fires on a stood-down addon.
+  withArmedOneShots(function()
+    NS.SetByPath("enabled", false)
+    assertEqual(#mocks.__timers(), 0, "nothing armed survives the stand-down")
+  end)
+end)
+
+test("disabled: the notice retry never writes the account record on a stood-down addon", function()
+  -- red under: an uncancelable retry. Another addon claims the notice while this one waits out
+  -- combat; the retry then re-enters on the stood-down branch and records db.global.skinNotice.
+  withArmedOneShots(function()
+    Options.__noticeClaimed = Options.SKIN_NOTICE_VERSION
+    NS.SetByPath("enabled", false)
+    settle()
+    assertEqual(NS.db.global.skinNotice, nil, "the stood-down addon wrote nothing")
+  end)
+end)
+
 test("disabled: the suite leaves the world enabled for the suites after it", function()
   enable(true)
   NS.SetByPath("locked", true)

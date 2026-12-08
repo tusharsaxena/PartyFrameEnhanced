@@ -364,7 +364,9 @@ function NS.HideSkinPicker()
     local ok, err = pcall(O.HideSkinPicker)
     quietClose = false
     owedProfile = nil
-    -- THE PREVIEW's profile-event case: the profile left behind gets its stored lock back.
+    -- THE PREVIEW's profile-event case: the profile left behind gets its stored lock back. A raw store,
+    -- not the write seam, which addresses only the active profile: docs/ARCHITECTURE.md, Documented
+    -- deviations, architecture-§5 (PFE-6).
     if owed and NS.db and owed ~= NS.db.profile and owed.locked == false then owed.locked = nil end
     if not ok then error(err, 0) end
 end

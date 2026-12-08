@@ -364,7 +364,7 @@ test("Skin picker: a profile switch under the picker's unlock leaves the profile
     back = locked()
   end)
   if NS.db.DeleteProfile then pcall(NS.db.DeleteProfile, NS.db, "PickerProbe3", true) end
-  assertTrue(stored ~= false, "the profile left behind is stored locked again")
+  assertEqual(stored, nil, "the profile left behind is back on its stored default, which reads locked")
   assertTrue(back, "and comes back locked")
 end))
 
@@ -444,7 +444,7 @@ test("Skin picker: a close in combat that owes nothing leaves the next showing's
   NS.db:SetProfile("Default")
   settle()
   if NS.db.DeleteProfile then pcall(NS.db.DeleteProfile, NS.db, "PickerProbe6", true) end
-  assertTrue(stored ~= false, "the profile left behind is stored locked again")
+  assertEqual(stored, nil, "the profile left behind is back on its stored default, which reads locked")
 end))
 
 test("Skin picker: the preview's unlock in combat is the unlock's own refusal", clean(function()

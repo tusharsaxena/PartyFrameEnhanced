@@ -209,7 +209,7 @@ Total.
 - castbars: preview draws each cast state on its own unit
 - castbars: suspended, every bar unregisters and hides; resumed, they come back
 
-### test_targetframes.lua (29)
+### test_targetframes.lua (30)
 
 - targetframes: every button is a secure unit button acting on its owner's target
 - targetframes: the state driver folds General visibility in, and hides what is not allowed
@@ -231,6 +231,7 @@ Total.
 - targetframes: a new Health refresh pace restarts a running ticker at it
 - targetframes: the marker sits on its configured point of the bar, nudged by its offsets
 - targetframes: preview shows every allowed button with placeholder content
+- targetframes: preview draws hostile, neutral, friendly and a player's class with reaction on
 - preview: the target placeholders carry the skull, and none with Show raid marker off
 - targetframes: PLAYER_TARGET_CHANGED is registered ONCE, on the module, not per button
 - targetframes: PLAYER_TARGET_CHANGED repaints the player's target button
@@ -903,7 +904,7 @@ Total.
 | test_anchor.lua | 11 |
 | test_profile_switch.lua | 9 |
 | test_castbars.lua | 15 |
-| test_targetframes.lua | 29 |
+| test_targetframes.lua | 30 |
 | test_petframes.lua | 14 |
 | test_securefollow.lua | 23 |
 | test_rangefade.lua | 17 |
@@ -944,4 +945,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **710** |
+| **Total** | **711** |

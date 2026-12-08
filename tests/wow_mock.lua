@@ -8,8 +8,10 @@ return function()
   local M = base()
 
   -- The class-color table LibKa0s-Core-1.0's resolver reads, with enough classes to tell "the
-  -- tracked unit's class" from "the player's" (MAGE is the base's capture-context class).
+  -- tracked unit's class" from "the player's" (MAGE is the base's capture-context class). HUNTER is the
+  -- class of the library's first sample protagonist, the target preview's player target (TS-2).
   M.RAID_CLASS_COLORS = {
+    HUNTER  = { r = 0.67, g = 0.83, b = 0.45 },
     MAGE    = { r = 0.25, g = 0.78, b = 0.92 },
     PRIEST  = { r = 1.00, g = 1.00, b = 1.00 },
     WARRIOR = { r = 0.78, g = 0.61, b = 0.43 },

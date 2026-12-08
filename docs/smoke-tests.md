@@ -17,7 +17,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | PANEL-1 – 12 | Settings panel | the landing page, the General tabs, the Defaults button, Size and position, every page after the descriptor names the addon, the 2026-10-24 layout of the Cast Bars, Target Frames and Pet Frames pages, the 2026-12-09 settings-rework words |
 | PROFILE-1 – 10 | Profiles | the Profiles page, the `profile` verb and its sub-verbs, Reset all settings |
 | STATE-1 – 9 | Enable, disable and stand-down | the live surface, refusals, the total stand-down |
-| PREV-1 – 10 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states in the preview |
+| PREV-1 – 11 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states and the target reactions in the preview |
 | CAST-1 – 10 | Cast bars | placement per member, channels, interrupts, the frame-system switch, settings, a profile switch from preview, the preview's class color, a roster change repainting the text |
 | UNIT-1 – 11 | Target and pet frames | placement, health, colors, raid markers, health updates, click to target |
 | FADE-1 – 4 | Out-of-range fade | EllesmereUI, Blizzard raid-style and classic, the switch and preview |
@@ -338,6 +338,14 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   its own bar at once; untick *Show shield* → party3's shield goes. `/pfe lock` → every bar goes. Zero Lua
   errors. *Failure:* every bar the same plain cast, a color change that waits for a live cast, or a held
   bar that fades away while unlocked. Result:
+- **PREV-11. The target reactions in the preview (TS-2, docs/test-sim/2026-12-09/).** Retail. As PREV-10
+  (a party of five, or solo in free placement), with Target Frames → *Color NPCs by reaction* on and *Use
+  class color* on, `/pfe unlock` → the target placeholders read hostile red (party1 and your own), neutral
+  yellow (party2), friendly green (party3), and party4 in the Hunter's class green. Change *Hostile
+  color*, *Neutral color* and *Friendly color* in turn → each repaints its own placeholders at once. Untick
+  *Color NPCs by reaction* → every placeholder takes the bar fill in your class color, and party4 stays
+  Hunter green. *Failure:* every placeholder red with reaction on, or a swatch that changes nothing while
+  unlocked. Result:
 
 ## Cast bars
 

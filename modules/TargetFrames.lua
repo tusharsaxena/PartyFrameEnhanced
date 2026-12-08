@@ -102,15 +102,32 @@ local function paintAll(btn)
     if cfg.showMarker then Compat.RaidMarker(btn.marker, token) else btn.marker:Hide() end
 end
 
---- The preview's colors. Its stand-in is hostile, so a reaction color still comes first; with
---- reaction off, "Use class color" shows the player's class, the preview's stand-in (options-ui-§17,
---- FB-PFE-01). The player's own class is never secret.
-local function previewColors(btn)
-    local _, playerClass = UnitClass("player")
-    local resolve = Element.ClassResolver(type(playerClass) == "string" and playerClass or nil)
+-- The preview's targets, one per unit, so every reaction swatch shows while unlocked (TS-2 of
+-- docs/test-sim/2026-12-09/): an NPC at UnitReaction's scale (2 hostile, 4 neutral, 5 friendly), and on
+-- party4 a player target. party1 stays hostile: it is the target the stand-in shows solo.
+local PREVIEW_REACTION = { party1 = 2, party2 = 4, party3 = 5, player = 2 }
+
+--- party4's player target: the library's first sample protagonist, the hunter (preview-mode, *Sample
+--- characters*), or nil without LibKa0s-Sim-1.0. Sample() asks the client itself.
+local function previewPlayerTarget()
+    local Sim = LibStub and LibStub("LibKa0s-Sim-1.0", true)
+    if not (Sim and Sim.Sample) then return nil end
+    return Sim.Sample()[1]
+end
+
+--- The preview's colors, through the live ladder: a reaction color first for an NPC placeholder; a
+--- player target, or any placeholder with reaction off, takes the fill with "Use class color" showing
+--- the class of the stand-in it describes (options-ui-§17, FB-PFE-01): the player's own for an NPC
+--- placeholder, party4's player target its own. The player's own class is never secret.
+local function previewColors(btn, reaction, classToken)
+    if classToken == nil then
+        local _, playerClass = UnitClass("player")
+        classToken = type(playerClass) == "string" and playerClass or nil
+    end
+    local resolve = Element.ClassResolver(classToken)
     local r, g, b, a
-    if cfg.colorReaction then
-        r, g, b, a = Element.Stored(cfg.hostileColor)
+    if reaction ~= nil and cfg.colorReaction then
+        r, g, b, a = Element.Stored(reactionColor(reaction))
     else
         r, g, b, a = Element.FillColor(cfg, resolve, FILL_TOKEN)
     end
@@ -120,9 +137,12 @@ end
 
 local function paintPreview(btn)
     local health = gen.updateHealth
+    local reaction = PREVIEW_REACTION[btn.unit]
+    local person = reaction == nil and previewPlayerTarget() or nil
     UnitButtons.RenderPreview(btn, L["Preview target"], health and 65 or 100, cfg.showName,
         health and cfg.showPercent)
-    previewColors(btn)
+    -- Without the library party4 has no person, and draws an NPC placeholder in the hostile color.
+    previewColors(btn, person == nil and (reaction or 2) or nil, person and person.classFile)
     if cfg.showMarker and SetRaidTargetIconTexture then
         SetRaidTargetIconTexture(btn.marker, PREVIEW_MARKER)
         btn.marker:Show()

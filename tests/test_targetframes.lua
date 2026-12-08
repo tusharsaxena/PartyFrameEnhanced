@@ -362,6 +362,47 @@ test("targetframes: preview shows every allowed button with placeholder content"
   assertEqual(buttons.party1.__drivers.visibility, "[@party1target,exists] show; hide")
 end)
 
+-- The unlock preview draws one reaction per unit (TS-2 of docs/test-sim/2026-12-09/), so Neutral color,
+-- Friendly color and a player target's class color show while unlocked. party1 stays hostile (the
+-- stand-in's target, unchanged), and party4 is a player target: the library's sample hunter.
+local function previewFill(unit)
+  local c = buttons[unit].bar.__color
+  return ("%s,%s,%s"):format(c[1], c[2], c[3])
+end
+local function rgbOf(c) return ("%s,%s,%s"):format(c.r, c.g, c.b) end
+
+test("targetframes: preview draws hostile, neutral, friendly and a player's class with reaction on", function()
+  -- red under: previewColors returning hostileColor for every unit.
+  prep()
+  local cfg = NS.db.profile.target
+  NS.SetByPath("target.colorReaction", true)
+  NS.SetByPath("target.useClassColorBar", true)
+  NS.State.preview = true
+  NS.PublishVisibility()
+  local ok, err = pcall(function()
+    assertEqual(previewFill("party1"), rgbOf(cfg.hostileColor), "party1: hostile")
+    assertEqual(previewFill("party2"), rgbOf(cfg.neutralColor), "party2: neutral")
+    assertEqual(previewFill("party3"), rgbOf(cfg.friendlyColor), "party3: friendly")
+    assertEqual(previewFill("party4"), rgbOf(mocks.RAID_CLASS_COLORS[HUNTER.classFile]),
+      "party4: a player target in its class color")
+    assertEqual(previewFill("player"), rgbOf(cfg.hostileColor), "player: hostile")
+    -- Each swatch repaints its bar live.
+    NS.SetByPath("target.neutralColor", { r = 0.1, g = 0.2, b = 0.3, a = 1 })
+    assertEqual(previewFill("party2"), "0.1,0.2,0.3", "the new neutral color, live")
+    -- Reaction off: every NPC placeholder takes the fill with the player's class, and party4 its own.
+    NS.SetByPath("target.colorReaction", false)
+    local _, playerClass = mocks.UnitClass("player")
+    assertEqual(previewFill("party2"), rgbOf(mocks.RAID_CLASS_COLORS[playerClass]), "party2, reaction off")
+    assertEqual(previewFill("party4"), rgbOf(mocks.RAID_CLASS_COLORS[HUNTER.classFile]), "party4, reaction off")
+  end)
+  for _, key in ipairs({ "colorReaction", "useClassColorBar", "neutralColor" }) do
+    NS.SetByPath("target." .. key, NS.defaults.profile.target[key])
+  end
+  NS.State.preview = false
+  NS.PublishVisibility()
+  if not ok then error(err, 0) end
+end)
+
 test("preview: the target placeholders carry the skull, and none with Show raid marker off", function()
   -- red under: dropping SetRaidTargetIconTexture from the target's paintPreview
   -- (TS-5 of docs/test-sim/2026-12-09/)

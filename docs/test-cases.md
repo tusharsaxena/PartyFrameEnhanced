@@ -746,7 +746,7 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
-### test_skin_picker.lua (26)
+### test_skin_picker.lua (28)
 
 - Skin picker: the spec names this owner, its seams, the Skin tab and the eye
 - Skin picker: an unseen profile shows it; a seen one does not
@@ -772,6 +772,8 @@ Total.
 - Skin picker: the preview's enter and exit write the lock through the seam and redraw the panel
 - Skin picker: Apply with no pick saves nothing and marks the picker seen
 - Skin picker: the write seam a saved pick reaches stores both halves
+- Skin notice: in combat it arms one retry, and the retry claims the notice once combat ends
+- Skin notice: the stand-down puts out an armed retry
 - Profiles page: the tree AceConfigDialog drew is painted for this owner, after the Open
 - Profiles page: the seam binds the owner and degrades to nothing painted
 
@@ -921,7 +923,7 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 43 |
 | test_client_globals.lua | 3 |
-| test_skin_picker.lua | 26 |
+| test_skin_picker.lua | 28 |
 | test_skin_outline.lua | 8 |
 | test_skin_verb.lua | 6 |
 | test_surface_parity.lua | 19 |
@@ -932,4 +934,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **698** |
+| **Total** | **700** |

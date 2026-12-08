@@ -128,7 +128,8 @@ now the `locked` row's validate.
   skin notice twice; no row declares it and no reset touches it. Owner: `core/SkinSetup.lua`. Writer:
   its `noticeStore.set`, called by `O.SkinNotice` (LibKa0s OptionsSkinPicker) when this addon claims
   the notice or records a version another addon showed. Reader: `noticeStore.get`, the same call's
-  seen check, from `NS.MaybeShowSkinNotice`.
+  seen check, from `NS.MaybeShowSkinNotice` through the library's armed ask (`O.SkinNoticeArm`,
+  LibKa0s v1.129.0), whose combat retry fires stood down without writing.
 
 ## Global
 

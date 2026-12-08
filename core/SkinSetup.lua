@@ -504,6 +504,14 @@ if not Skin then
         return c
     end
     S.Color = color
+    -- LibKa0s v1.129.0 (Skin minor 19): the token's inline escape, read from the host copy the way
+    -- Color reads it; tostring(text) alone for a token the copy does not carry.
+    S.Escape = function(token, text)
+        local r, g, b = color(token)
+        if type(r) ~= "number" then return tostring(text) end
+        local function ch(x) return math.floor(math.max(0, math.min(1, x)) * 255 + 0.5) end
+        return ("|cff%02x%02x%02x%s|r"):format(ch(r), ch(g), ch(b), tostring(text))
+    end
     -- A HUD style value that follows the skin has no skin to follow without the library: the
     -- player's stored pick stands, and a caller's own fallback covers the sentinel.
     -- No skin to win: the player's stored three stand (Skin doc, What a consumer owes).

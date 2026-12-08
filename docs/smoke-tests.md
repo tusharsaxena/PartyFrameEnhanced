@@ -60,7 +60,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   did not load; it draws nothing and raises nothing, so nothing else will tell you (anti-pattern #82).
   Result: pass (owner-marked 2026-10-10)
 - **INSTALL-4. A clean load on the vendored LibKa0s.** With `libs/LibKa0s` at the tag `CLAUDE.md`'s provenance
-  line names (v1.124.1 today; the per-file LibStub minors are that tag's, recorded in its
+  line names (v1.129.0 today; the per-file LibStub minors are that tag's, recorded in its
   [revendor/](revendor/) bundle, so this check does not restate them), log in, then `/reload` twice → no
   Lua error, and no chat line from LibKa0s about a missing or older module. `/pfe config` → every page
   draws as it did. `/pfe status` writes its report to the debug console, and `/pfe unlock` unlocks the
@@ -83,7 +83,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 
   *Failure:* a blank square is a name missing from the declaration: the prune removed its art, the path
   still resolves, and no headless gate sees it. Result: pending (restated for all twelve declared icons
-  and the v1.124.1 tag, 2026-12-08, PFE-10; last passed 2026-11-24 against five icons)
+  and the v1.124.1 tag, 2026-12-08, PFE-10; reopened by the v1.129.0 re-vendor, RV-PartyFrameEnhanced; last passed 2026-11-24 against five icons)
 
 ## Slash commands
 
@@ -1230,3 +1230,9 @@ CAST-5 and UNIT-2 are owed again, in a dungeon on Retail 12.1.5 with zero Lua er
 The sweep's PFE-10 restates INSTALL-4 against the provenance line (the tag alone, no per-file minor list) and
 against all twelve icons the `LibKa0s icons:` line declares, each with where it draws (it named five before,
 issue #17). That reopens INSTALL-4: its `Result:` is pending until the owner runs it.
+
+The LibKa0s v1.129.0 re-vendor (RV-PartyFrameEnhanced of the same sweep, kit revision 72, settling PFE-15) moves ten of
+the thirteen majors this addon looks up (all but Compat, Env and Media), with no member, signature or floor change under any of them, and adds six files this addon
+does not load a surface from (Recipes, Export, the icon browser's lease). It keeps INSTALL-4 open against the new tag.
+The library-absent Skin facade gains `Escape`, which nothing in this addon draws with, so no check moves for it
+([revendor/2026-12-08-v1.129.0/](revendor/2026-12-08-v1.129.0/01_DELTA.md)).

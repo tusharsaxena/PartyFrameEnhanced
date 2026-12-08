@@ -111,6 +111,8 @@ test("parity: the Options stub carries every helper the degraded build can reach
     -- Options 39 (LibKa0s v1.123.0): the icon chooser row and its lease. PFE has no icon setting.
     "IconChooser", "IconChooserLease", "IconChooserStandDown", "IconChooserStandUp",
     "IconChooserIsStoodDown",
+    -- Options 40 (LibKa0s v1.129.0): the skin notice's armed combat retry. No caller here yet.
+    "SkinNoticeArm",
     -- Constants the composers stamp onto their rows; nothing here reads the tables themselves.
     "CLASS_COLOR_NOTE", "FONT_FLAGS", "FONT_FLAGS_SORT", "VISIBILITY_SORT", "VISIBILITY_VALUES",
   })
@@ -124,6 +126,9 @@ test("parity: the Slash stub carries every dispatcher member the addon calls", f
     -- library's row formatter, header or list builder (LibKa0s docs/api/Slash/version-17-docs.md,
     -- "The degradation stub"): a degraded help index is allowed to look degraded.
     "HelpHeader", "HelpRows", "BuildListLines", "CliVersion", "Text",
+    -- Slash 24 (LibKa0s v1.129.0): the perf-hold refusal line. The descriptor passes no isPerfHeld,
+    -- so nothing here reads it.
+    "PerfHeldLine",
   })
 end)
 
@@ -327,6 +332,33 @@ test("parity: each host-copy skin token is the live library's Ka0s Default value
     same(name .. " (degraded Token)", S2.Token(name), def.default)
   end
   assertTrue(n > 0, "the host copy is empty, so this case asserts nothing")
+end)
+
+test("parity: the degraded Skin facade's Escape writes the library's bytes for each host-copy token", function()
+  -- Skin minor 19 (LibKa0s v1.129.0) put Escape on the facade. The stub's copy is held to the
+  -- library's lib.Escape at Ka0s Default, and a token the copy does not carry answers the text alone.
+  -- red under: a stub Escape that keeps the alpha, truncates instead of rounding, or returns nil.
+  -- lib.Escape formats what lib:Color answers; Color is pinned to Ka0s Default for the call, since
+  -- the client profile's default skin need not be Ka0s (Forever's is not).
+  local lib = T.mocks.LibStub("LibKa0s-Skin-1.0")
+  local ka0s = lib:ResolveSkin("ka0s")
+  local S2 = skinNS().Skin
+  local n = 0
+  local savedColor = lib.Color
+  lib.Color = function(_, _, name)
+    local c = ka0s[name]
+    if type(c) == "table" then return c[1], c[2], c[3], c[4] or 1 end
+  end
+  local ok, err = pcall(function()
+    for name in pairs(skinNS().SKIN_FALLBACK) do
+      n = n + 1
+      T.assertEqual(S2.Escape(name, "Ab 1"), lib.Escape(name, "Ab 1"), name)
+    end
+  end)
+  lib.Color = savedColor
+  assertTrue(ok, tostring(err))
+  assertTrue(n > 0, "the host copy is empty, so this case asserts nothing")
+  T.assertEqual(S2.Escape("no.such.token", 42), "42")
 end)
 
 test("parity: the degraded Skin facade's FontFlags and HudFontSize never answer nil", function()

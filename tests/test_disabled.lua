@@ -590,12 +590,27 @@ test("disabled: under the perf hold alone a feature verb prints the perf line an
   -- addon down, `/pfe enable` would be false advice, so a feature verb answers the collection's
   -- `Not available during a performance capture.` (LibKa0s-Slash-1.0 minor 24, `isPerfHeld`), and
   -- the disabled line still wins when both holds are taken.
-  -- red under: no isPerfHeld in settings/Slash.lua's descriptor (the verb runs on a stood-down addon
-  -- and writes `locked`).
+  -- red under: no isPerfHeld in settings/Slash.lua's descriptor. `unlock` alone cannot show that,
+  -- because NS.AcceptLock refuses an unlock under the perf hold on the same line, so the seam's
+  -- answer and the dispatcher's look alike. `resetposition` and `skin` have no seam: without the
+  -- descriptor they reach their handlers, clear every stored position and ask for the skin picker
+  -- on a stood-down addon.
   enable(true)
   NS.SetByPath("locked", true)
   settle()
   local lc = NS.lifecycle
+  local O = NS.Helpers
+  local savedReset, savedSkinVerb = NS.Anchor.ResetPositions, O.SkinVerb
+  local resets, pickers = 0, 0
+  NS.Anchor.ResetPositions = function(...) resets = resets + 1; return savedReset(...) end
+  O.SkinVerb = function(...) pickers = pickers + 1; return savedSkinVerb(...) end
+  local pinned, savedPositions = {}, {}
+  for key, spec in pairs(NS.Anchor.__features) do
+    local cfg = spec.config()
+    savedPositions[key] = cfg.position
+    pinned[key] = { point = "TOPLEFT", x = 11, y = -22 }
+    cfg.position = pinned[key]
+  end
   local function dispatch(msg)
     local before = #mocks.__chat
     NS.Slash:OnSlash(msg)
@@ -614,6 +629,17 @@ test("disabled: under the perf hold alone a feature verb prints the perf line an
     assertTrue(out[1]:find(NS.Slash.__cli:DisabledLine(), 1, true) == nil, "not the disabled line")
     assertEqual(#mocks.__svWrites(), 0, "zero SavedVariables writes")
     assertEqual(NS.db.profile.locked, true, "the stored lock did not move")
+    for _, verb in ipairs({ "resetposition", "skin" }) do
+      out = dispatch(verb)
+      assertEqual(#out, 1, verb .. ": exactly one chat line")
+      assertTrue(out[1]:find(line, 1, true) ~= nil, verb .. ": the collection's perf line, saw " .. tostring(out[1]))
+      assertEqual(#mocks.__svWrites(), 0, verb .. ": zero SavedVariables writes")
+    end
+    assertEqual(resets, 0, "resetposition never reached Anchor.ResetPositions")
+    assertEqual(pickers, 0, "skin never asked for the picker")
+    for key, spec in pairs(NS.Anchor.__features) do
+      assertTrue(spec.config().position == pinned[key], key .. ": the stored position did not move")
+    end
     assertEqual(#dispatch("version"), 1, "a live verb still answers")
     enable(false)
     out = dispatch("unlock")
@@ -621,6 +647,8 @@ test("disabled: under the perf hold alone a feature verb prints the perf line an
     assertTrue(out[1]:find(NS.Slash.__cli:DisabledLine(), 1, true) ~= nil, "both holds: the disabled line wins")
   end)
   lc:Release("perf")
+  NS.Anchor.ResetPositions, O.SkinVerb = savedReset, savedSkinVerb
+  for key, spec in pairs(NS.Anchor.__features) do spec.config().position = savedPositions[key] end
   enable(true)
   if not ok then error(err, 0) end
 end)

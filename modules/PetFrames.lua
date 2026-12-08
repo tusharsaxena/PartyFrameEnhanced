@@ -96,10 +96,12 @@ end
 -- The owner's pet, CHANGE-GATED per button (debug-logging-§9, quiet steady state): the client can send
 -- UNIT_PET with the same pet still behind the token, and an ungated line repeats with it.
 -- Stringified FIRST, so a secret name is compared as <secret> and never raw. The console's gate holds
--- the repeat, per button.
+-- the repeat, per button. The name is compared with nil, never truth-tested: it may be secret
+-- (docs/midnight-quirks.md §2), and an `x or "none"` would truth-test it.
 local function logPet(btn)
     if not NS.State.debug then return end
-    local label = NS.SafeToString(Compat.UnitCharacterName(btn.token) or "none")
+    local name = Compat.UnitCharacterName(btn.token)
+    local label = name ~= nil and NS.SafeToString(name) or "none"
     NS.DebugChanged("Pet:" .. btn.unit, "Pet", "%s pet: %s", btn.unit, label)
 end
 

@@ -219,18 +219,24 @@ end)
 
 test("targetframes: a secret class and a secret reaction never reach a table lookup", function()
   -- red under: RAID_CLASS_COLORS[secret] or reactionColor(secret) — the client raises on both.
+  -- On the kit's simulator (TS-7): indexing, calling, arithmetic, concatenation and a comparison
+  -- with another secret all raise, where the old local sentinel trapped indexing alone.
   prep()
-  local SECRET = setmetatable({}, { __index = function() error("a secret was indexed") end })
-  mocks.issecretvalue = function(v) return v == SECRET end
+  local Kit = T.Kit
+  local SECRET = Kit.secret("party2's target")
+  local savedMock = mocks.issecretvalue
+  mocks.issecretvalue = nil   -- the loader's environment reaches the global only through a nil mock
+  local restore = Kit.installSecretValue()
   mocks.UnitIsPlayer = function() return SECRET end
   NS.SetByPath("target.useClassColorBar", true)
   target("party2", { name = SECRET, class = SECRET, reaction = SECRET, health = SECRET, healthMax = SECRET })
   local cfg = NS.db.profile.target
   assertEqual(buttons.party2.bar.__color[1], cfg.hostileColor.r, "unknown reaction reads as hostile")
-  assertTrue(buttons.party2.text.__text == SECRET, "a secret name goes to SetText untouched")
-  assertTrue(buttons.party2.bar.__value == SECRET, "a secret health goes to SetValue untouched")
+  assertTrue(rawequal(buttons.party2.text.__text, SECRET), "a secret name goes to SetText untouched")
+  assertTrue(rawequal(buttons.party2.bar.__value, SECRET), "a secret health goes to SetValue untouched")
   NS.SetByPath("target.useClassColorBar", false)
-  mocks.issecretvalue = nil
+  restore()
+  mocks.issecretvalue = savedMock
   mocks.UnitIsPlayer = function(u) local d = mocks.__units[u]; return d and d.isPlayer or false end
   mocks.__units.party2target = nil
   drain()

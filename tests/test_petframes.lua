@@ -227,3 +227,39 @@ test("preview: the pet placeholders carry the skull, and none with Show raid mar
   NS.SetByPath("pet.showMarker", true)
   previewOn(false)
 end)
+
+-- ── the combat path on the kit's secret simulator (TS-7 of docs/test-sim/2026-12-09/) ────────
+
+test("petframes: a secret pet name and health go to the widgets untouched", function()
+  -- red under: a truth test or a concatenation of the pet name in paintAll or logPet. The
+  -- simulator raises on concatenation, indexing, calling, arithmetic and a secret-to-secret
+  -- comparison; a truth test it cannot trap, so the console line is asserted to carry the
+  -- stringified form, which only NS.SafeToString produces.
+  prep()
+  local Kit = T.Kit
+  local name, health, healthMax = Kit.secret("Wolf"), Kit.secret(40), Kit.secret(80)
+  local savedMock = mocks.issecretvalue
+  mocks.issecretvalue = nil   -- the loader's environment reaches the global only through a nil mock
+  local restore = Kit.installSecretValue()
+  local wasDebug = NS.State.debug
+  NS.State.debug = true
+  NS.DebugForget("Pet:party1")
+  mocks.__units.partypet1 = { name = name, health = health, healthMax = healthMax }
+  local btn = buttons.party1
+  local ok, err = pcall(function()
+    local lines = T.console(function() btn:__fire("OnEvent", "UNIT_PET", "party1") end)
+    assertTrue(rawequal(btn.text.__text, name), "the secret name goes to SetText untouched")
+    assertTrue(rawequal(btn.bar.__value, health), "the secret health goes to SetValue untouched")
+    assertTrue(rawequal(btn.bar.__max, healthMax), "and the secret maximum to SetMinMaxValues")
+    local found = false
+    for _, line in ipairs(lines) do
+      if tostring(line):find("party1 pet: <secret>", 1, true) then found = true end
+    end
+    assertTrue(found, "logPet writes the stringified form, never the name")
+  end)
+  NS.State.debug = wasDebug
+  restore()
+  mocks.issecretvalue = savedMock
+  mocks.__units.partypet1 = nil
+  if not ok then error(err, 0) end
+end)

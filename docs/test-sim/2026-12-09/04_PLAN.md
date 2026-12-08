@@ -55,8 +55,8 @@ The six open decisions of 03_FIX_LIST.md, answered:
 
 | ID | Fix | Status | Commit |
 |---|---|---|---|
-| TS-5 | Pet placeholder and skull asserts | done: three cases, each verified red by its mutation (65 for the pet, no `SetRaidTargetIconTexture` in either `paintPreview`) | this commit |
-| TS-7 | Combat paths on the kit's secret simulator, plus a pet secret case | pending | |
+| TS-5 | Pet placeholder and skull asserts | done: three cases, each verified red by its mutation (65 for the pet, no `SetRaidTargetIconTexture` in either `paintPreview`) | d1c3b5c |
+| TS-7 | Combat paths on the kit's secret simulator, plus a pet secret case | done: `T.Kit` exposed by the runner; the castbars and targetframes secret cases moved to `Kit.secret` (setup and `rawequal` only, assertions kept); the new pet case drives `paintAll` and `logPet`, verified red by a concatenation in `logPet`. Writing it found `logPet` truth-testing the possibly secret pet name (`UnitCharacterName(btn.token) or "none"`), the shape the 2026-12-08 sweep's PFE-3 removed elsewhere. It now compares with nil, and `test_compat`'s banned-shape gate lists it (seen red first) | this commit |
 | TS-1 | Cast states per unit in the preview | pending | |
 | TS-2 | Reaction and player-class colors per unit in the target preview | pending | |
 | TS-3 | The sample hunter on party4's target placeholder, in the client's name shape | pending | |

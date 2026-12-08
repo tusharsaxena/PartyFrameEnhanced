@@ -244,6 +244,8 @@ test("compat: no truth test on a possibly secret cast, name, health or marker va
     ["modules/CastBars.lua"] = { "showName and name or", "texture or FALLBACK_ICON",
       "not UnitCastingInfo(", "not UnitChannelInfo(" },
     ["modules/UnitButtons.lua"] = { "if pct then", "SetText(name or" },
+    -- The pet's debug label (TS-7 of docs/test-sim/2026-12-09/, found writing the pet's secret case).
+    ["modules/PetFrames.lua"] = { "UnitCharacterName(btn.token) or" },
   }
   for path, shapes in pairs(banned) do
     local src = code(path)

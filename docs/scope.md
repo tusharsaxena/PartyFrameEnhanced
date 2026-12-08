@@ -10,6 +10,13 @@ EllesmereUI's show:
   reaction color, raid marker; click to target it;
 - a **pet frame** per party member — name, health, raid marker; click to target the pet.
 
+**Unlocked** (`/pfe unlock`), every element shows made-up content through its live paint, one state per
+unit so each color setting shows: the cast bars a plain cast (party1), a channel (party2), a cast that
+cannot be interrupted (party3), a held interrupt (party4) and, on Retail, an empowered cast (your own);
+the target frames a hostile, neutral and friendly NPC and, on party4, a player target, the collection's
+sample hunter (`LibKa0s-Sim-1.0`) in its class color; the pet frames one placeholder each. Solo in
+attached mode only party1's set shows, on the stand-in party frame; free placement shows all five.
+
 Each feature either **attaches** its elements to the party frame currently showing each unit
 (Blizzard classic, Blizzard raid-style, or EllesmereUI — detected automatically, overridable) or
 stacks them in one movable **free-placement** group. Every element fades with its party member's

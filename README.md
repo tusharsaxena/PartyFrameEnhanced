@@ -39,8 +39,11 @@ of the three can live in its own movable stack instead.
 Install it and join a party. Each member gets a cast bar across the top of their frame, a target
 frame just to the right, and their pet's frame below that. Everything starts locked. Type
 `/pfe unlock`, or untick **Lock frame** on the **General** page, and every bar and frame fills with
-made-up data so you can see what you're arranging. Solo, you get a stand-in party frame to hang them
-on. `/pfe lock` brings the real data back. It won't unlock in combat, and a pull locks it for you.
+made-up data so you can see what you're arranging. Each member's bars show a different state (a cast,
+a channel, one you can't interrupt, an interrupt, and on Retail an empowered cast on your own), and the
+target frames show a hostile, a neutral and a friendly target plus a player, so every color you pick
+shows up right away. Solo, you get a stand-in party frame to hang party1's set on; switch an element
+to free placement to see all five. `/pfe lock` brings the real data back. It won't unlock in combat, and a pull locks it for you.
 
 Setting it up the way you like takes three steps. The **Cast Bars**, **Target Frames** and
 **Pet Frames** pages are laid out the same way, so you do each step once per feature.

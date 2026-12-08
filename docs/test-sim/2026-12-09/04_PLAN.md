@@ -59,6 +59,38 @@ The six open decisions of 03_FIX_LIST.md, answered:
 | TS-7 | Combat paths on the kit's secret simulator, plus a pet secret case | done: `T.Kit` exposed by the runner; the castbars and targetframes secret cases moved to `Kit.secret` (setup and `rawequal` only, assertions kept); the new pet case drives `paintAll` and `logPet`, verified red by a concatenation in `logPet`. Writing it found `logPet` truth-testing the possibly secret pet name (`UnitCharacterName(btn.token) or "none"`), the shape the 2026-12-08 sweep's PFE-3 removed elsewhere. It now compares with nil, and `test_compat`'s banned-shape gate lists it (seen red first) | 6057b1f |
 | TS-1 | Cast states per unit in the preview | done: `castbars: preview draws each cast state on its own unit` written first and seen red under both profiles; the per-unit table and `paintHeld` (shared with `stop()`) landed; `NS.Compat.ClientKey` wired with a nil stub and its own case; two locale keys; PREV-10 added, Result blank | daf3e7c |
 | TS-2 | Reaction and player-class colors per unit in the target preview | done: the case written first and seen red (party2 drew hostile); `PREVIEW_REACTION` per unit and party4 a player target in the sample hunter's class through the live ladder; `tests/wow_mock.lua` gains `RAID_CLASS_COLORS.HUNTER`; PREV-11 added, Result blank | f76cdc5 |
-| TS-3 | The sample hunter on party4's target placeholder, in the client's name shape | done: the case written first and seen red under both profiles; `previewName` draws the name alone on Retail and the first name and surname on Forever, and *Preview target* without LibKa0s-Sim-1.0 (driven by hiding the library from `LibStub`); `test_sample_names`' header now says the addon draws one sample person; PREV-11 extended, Result blank | this commit |
-| TS-6 | FOREVER-17 smoke row | pending | |
-| TS-8 | Docs: store registration, scope, README, testing | pending | |
+| TS-3 | The sample hunter on party4's target placeholder, in the client's name shape | done: the case written first and seen red under both profiles; `previewName` draws the name alone on Retail and the first name and surname on Forever, and *Preview target* without LibKa0s-Sim-1.0 (driven by hiding the library from `LibStub`); `test_sample_names`' header now says the addon draws one sample person; PREV-11 extended, Result blank | 4d13449 |
+| TS-6 | FOREVER-17 smoke row | done: FOREVER-17 (Result blank), the FOREVER index range, and *Before you start* naming the one per-client difference (preview data, not a feature) | this commit |
+| TS-8 | Docs: store registration, scope, README, testing | done: `test-sim/<date>/` named once in the Documentation map's frozen-directories line (with `settings-rework/<date>/`, which this branch's settings rework had left unnamed); what the preview draws per unit in `docs/scope.md` and the README's unlock paragraph; `T.Kit` in `docs/testing.md`; the compat-layer row names the three routed members; CAST-9's expectation amended (its Result was already owed); the *Pending sign-off* paragraph. `docs/test-cases.md` and the badge were regenerated in each commit that moved the count | this commit |
+
+## Result
+
+Matrix totals per client (`02_COVERAGE.md`'s 58 rows), before and after this plan:
+
+| | Retail before | Retail after | Forever before | Forever after |
+|---|---|---|---|---|
+| Covered by `U` or `P` (the player can see it before meeting it) | 34 | 42 | 34 | 42 |
+| `K` or `M` only | 15 | 8 | 14 | 7 |
+| `—` (nothing) | 2 | 1 | 2 | 1 |
+| `n/a` | 7 | 7 | 8 | 8 |
+
+Rows moved to `P` (the unlock preview draws them, beside their `K`/`M`): C3, C4 (Retail only), C5, C6, T2,
+T3, T4 and T9 on both clients, and T8 on Forever only, where the sample hunter's first name and surname is
+long enough to reach the cut; on Retail the name alone is one 12-letter word and may not, so T8 stays `K`
+there. P6 moved from `—` to `K` (TS-7). P1, P2 and the preview halves of T10 and P4 gained `K` beside their
+`U` (TS-5). C19 stays `—` (TS-4, Deferred). C9 (a long spell name) stays `M`: no placeholder label is long.
+C2, C7, P5, T13 and G5 remain `K`/`M` only: a transition or combat, which a static preview cannot draw.
+
+Smoke rows owed: PREV-10, PREV-11, FOREVER-17 (new), CAST-9 (amended; already owed).
+
+Owed by the owner (no GitHub writes in this run): an issue for TS-4, *Solo attached preview shows party1
+only: stand-ins for party2 to party4 and the player per frame system*, with this bundle as its evidence.
+
+Gap filed with this run (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/plan-data/gaps/PartyFrameEnhanced.md`,
+library): `Kit.expose` does not carry the secret simulator, and `Kit.installSecretValue` writes a global that
+the loader's environment shadows with `mocks.issecretvalue`. Worked around in `tests/run.lua` and the cases,
+never in `tests/_kit/`.
+
+Side findings left alone, as 03_FIX_LIST.md recorded them: the empowered-cast events registered on Forever
+(a probe and a `Compat.ForClient` decision, owed elsewhere), and `modules/StandIn.lua`'s header naming a
+"test mode" that no longer exists (comment-only).

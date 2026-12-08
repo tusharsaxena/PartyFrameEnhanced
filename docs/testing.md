@@ -34,6 +34,10 @@ The harness is the vendored LibKa0s testkit under `tests/_kit/` (never edited he
 holds only this addon's load list — the library half derived from `libs/LibKa0s/LibKa0s.xml`, the
 addon half from `PartyFrameEnhanced.toc` — the lifecycle kick (`NS:InitDB()`, then
 `NS.addon:OnEnable()`, which enables every module and registers the settings panel) and the suite list.
+It also hands the kit table to the suites as `T.Kit`, for the members `Kit.expose` does not copy: the
+secret-value simulator (`Kit.secret`, `Kit.reveal`, `Kit.installSecretValue`), which the cast, target
+and pet combat-path cases run on. `installSecretValue` sets the global, which the loader's environment
+reaches only while `mocks.issecretvalue` is nil, so those cases clear the mock first and restore both.
 `tests/wow_mock.lua` is a thin extender over the kit's base mock. `tests/launcher_env.lua` loads the
 whole tree a second time against fake LibDataBroker-1.1 / LibDBIcon-1.0 majors, because the main
 world is deliberately the broker-less one, and installs `tests/mock_menu.lua` (the library's own

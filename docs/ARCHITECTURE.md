@@ -357,7 +357,7 @@ by the vendored Ace3 (CheckBox v27); smoke check FOREVER-4 is the client's word 
 | `profiles.md` | Present | A profile control ships (`settings/Profiles.lua`) |
 | `midnight-quirks.md` | Present | Clients `Retail · Forever` includes Retail (client-quirks-§1): the vendored client-quirks catalog (client-quirks-§1), plus the cast bars' and providers' secret-value workarounds |
 | `forever-quirks.md` | Present | The addon ships on WoW Forever (Clients `Retail · Forever`): the vendored Forever quirks catalog (forever-quirks-§1); its own section holds none yet |
-| `compat-layer.md` | Present | `core/Compat.lua` publishes 14 shims (the standard's grep over `core/Compat.lua`, `grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.' core/Compat.lua`), plus `IsSecret` routed from `LibKa0s-Compat-1.0`, which is the library's and is not counted (trigger: three or more) |
+| `compat-layer.md` | Present | `core/Compat.lua` publishes 14 shims (the standard's grep over `core/Compat.lua`, `grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.' core/Compat.lua`), plus `IsSecret`, `UnitCharacterName` and `ClientKey` routed from `LibKa0s-Compat-1.0`, which are the library's and are not counted (trigger: three or more) |
 | `message-bus.md` | Not applicable | 4 messages (trigger: more than ten) |
 | `debug.md` | Present | The diagnostics report is a debug surface (`/pfe diagnostics`, `modules/Diagnostics.lua`) |
 | `known-limitations.md` | Not applicable | `## Known Limitations` here is 38 lines (trigger: roughly 60) |
@@ -382,8 +382,9 @@ by the vendored Ace3 (CheckBox v27); smoke check FOREVER-4 is the client's word 
 | `skins.md` | How the addon wears `LibKa0s-Skin-1.0`: the seam, the per-profile choice, the repaint flow, the HUD's skin companions, the schema steps onto the skin, the first-run picker, what stays unskinned, the kit's two skin gates |
 
 Frozen material named once as directories, never row by row: `automated-tests/<run>/`,
-`perf-analysis/<run>/`, `revendor/<date>/`, `audits/`, `reviews/` and `superpowers/` (the v0.1.0
-design spec and its checkpointed build plan).
+`perf-analysis/<run>/`, `revendor/<date>/`, `settings-rework/<date>/`, `test-sim/<date>/` (the test and
+sim mode re-looks: the preview's inventory, coverage matrix, fix list and execution plan), `audits/`,
+`reviews/` and `superpowers/` (the v0.1.0 design spec and its checkpointed build plan).
 
 ## Documented deviations
 

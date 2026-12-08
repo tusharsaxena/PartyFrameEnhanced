@@ -117,8 +117,9 @@ local NOT_WIRED = {
   "CanAccess", "IsSafeKey",
   "GetSpellInfo", "GetSpellName", "GetSpellTexture", "GetSpellCooldown",
   "GetSpecialization", "GetSpecializationInfo",
-  -- LibKa0s v1.92.0 (Compat minor 2) added these four client helpers. No caller here until the Forever port.
-  "IsForever", "IsRetail", "ClientKey", "ForClient",
+  -- LibKa0s v1.92.0 (Compat minor 2) added these four client helpers. ClientKey is wired (the cast
+  -- bars' per-client preview row, TS-1 of docs/test-sim/2026-12-09/); these three have no caller.
+  "IsForever", "IsRetail", "ForClient",
   -- LibKa0s v1.94.0 (Compat minor 4): the character-identity readers. UnitCharacterName is wired (the
   -- name labels); these three have no caller here, because AceDB keys the profiles itself.
   "RegionalNames", "CharacterKey", "RealmKey",
@@ -142,6 +143,15 @@ test("compat: without the library UnitCharacterName answers UnitName's name alon
   assertEqual(got[1], hunter.name)
   assertNil(got[2])
   assertNil((NS2.Compat.UnitCharacterName(nil)))
+end)
+
+test("compat: ClientKey is the library's member on the live load, and nil without the library", function()
+  -- red under: a host copy of the client test, or a library-absent stub that guesses a client
+  -- (clients-§3: the stub answers nil, and every per-client table falls back to its both-clients row).
+  assertTrue(Compat.ClientKey == mocks.LibStub("LibKa0s-Compat-1.0").ClientKey)
+  assertEqual(Compat.ClientKey(), dofile("tests/_kit/mock_client.lua").current())
+  local NS2 = loadDegraded()
+  assertNil(NS2.Compat.ClientKey())
 end)
 
 test("compat: IsSecret is the library's member on the live load", function()

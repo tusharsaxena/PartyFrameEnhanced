@@ -49,9 +49,23 @@ local HOLD_TIME = 0.5    -- an interrupted/failed bar stays up this long
 local FADE_TIME = 0.3
 local FALLBACK_ICON = 136243
 
--- Placeholder content for preview mode (preview-mode): a plain cast, drawn full so the bar's whole
--- size shows (a part-filled one read in game as a bar shorter than its frame).
+-- Placeholder content for preview mode (preview-mode): one cast state per unit, each drawn full so the
+-- bar's whole size shows (a part-filled one read in game as a bar shorter than its frame), so every
+-- state color on the Cast Bars page shows while unlocked (TS-1 of docs/test-sim/2026-12-09/). party1
+-- keeps the plain cast: it is the one bar the stand-in shows solo. party4 is held interrupted, with no
+-- countdown and no fade.
 local PREVIEW_ICON = 135907
+local PREVIEW = {
+    party1 = { kind = "cast",    label = L["Preview cast"] },
+    party2 = { kind = "channel", label = L["Preview channel"] },
+    party3 = { kind = "cast",    label = L["Preview cast"], notInterruptible = true },
+    party4 = { held = "interrupted" },
+    player = { kind = "cast",    label = L["Preview cast"] },
+}
+-- The player's bar per client, keyed by Compat.ClientKey() (clients-§3: a per-client table, not a
+-- branch). The empowered cast exists on Retail only (forever-quirks-§2); Forever, an unknown client
+-- and a load without the library draw PREVIEW.player's plain cast.
+local PREVIEW_PLAYER = { retail = { kind = "empower", label = L["Preview empower"] } }
 
 local bars = {}          -- unit → element
 CastBars.__bars = bars
@@ -188,26 +202,34 @@ local function start(el, hint)
     refreshShown(el)
 end
 
+--- The hold paint of an interrupted or failed cast: frozen full in the failed color, with the client's
+--- own localized word. Shared by stop() and the preview's held placeholder, which counts and logs
+--- nothing (a preview writes nothing, preview-mode).
+local function paintHeld(el, reason)
+    local c = cfg.failedColor
+    el.spark:Hide()
+    el.shield:SetAlpha(0)
+    el.bar:SetMinMaxValues(0, 1)
+    el.bar:SetValue(1)
+    el.bar:SetStatusBarColor(c.r, c.g, c.b, (c.a or 1) * (cfg.barAlpha or 1))
+    el.text:SetText(reason == "failed" and (FAILED or L["Failed"]) or (INTERRUPTED or L["Interrupted"]))
+    el.text2:SetText("")
+end
+
 --- End the current cast: plainly (hide or fade), or as interrupted/failed (hold in the failed
 --- color with the client's own localized word, then fade).
 local function stop(el, reason)
     if el.state ~= "casting" then return end
     el.kind, el.duration, el.notInterruptible = nil, nil, nil
-    el.spark:Hide()
-    el.shield:SetAlpha(0)
     if reason then
         el.state, el.hold = "holding", HOLD_TIME
-        local c = cfg.failedColor
-        el.bar:SetMinMaxValues(0, 1)
-        el.bar:SetValue(1)
-        el.bar:SetStatusBarColor(c.r, c.g, c.b, (c.a or 1) * (cfg.barAlpha or 1))
-        local word = reason == "failed" and (FAILED or L["Failed"]) or (INTERRUPTED or L["Interrupted"])
-        el.text:SetText(word)
-        el.text2:SetText("")
+        paintHeld(el, reason)
         NS.CombatStats.castsInterrupted = (NS.CombatStats.castsInterrupted or 0) + 1
         NS.Debug("Cast", "%s %s", el.unit, reason)
         return
     end
+    el.spark:Hide()
+    el.shield:SetAlpha(0)
     if cfg.fadeOut then
         el.state, el.fade = "fading", FADE_TIME
         return
@@ -296,18 +318,34 @@ end
 
 -- ── preview (preview-mode: placeholder data through the real render path) ────────────────────
 
+local function previewSpec(unit)
+    if unit == "player" then
+        local key = Compat.ClientKey()
+        return key ~= nil and PREVIEW_PLAYER[key] or PREVIEW.player
+    end
+    return PREVIEW[unit]
+end
+
+-- The unit's placeholder through the live paint: applyFill for a cast, a channel or an empower (the
+-- uninterruptible flag picking its color and shield exactly as live), paintHeld for the interrupt.
 local function renderPreview(el)
+    local spec = previewSpec(el.unit)
     el.__previewing = true
-    el.kind, el.state, el.notInterruptible = "cast", "casting", false
     el.duration = nil
     setTicking(el, false)
-    el.bar:SetMinMaxValues(0, 1)
-    el.bar:SetValue(1)
-    el.text:SetText(cfg.showName and L["Preview cast"] or "")
-    el.text2:SetText(cfg.showTime and "1.2" or "")
     if el.icon then el.icon:SetTexture(PREVIEW_ICON) end
-    if cfg.showSpark then el.spark:Show() else el.spark:Hide() end
-    applyFill(el)
+    if spec.held then
+        el.kind, el.state, el.notInterruptible = nil, "holding", nil
+        paintHeld(el, spec.held)
+    else
+        el.kind, el.state, el.notInterruptible = spec.kind, "casting", spec.notInterruptible == true
+        el.bar:SetMinMaxValues(0, 1)
+        el.bar:SetValue(1)
+        el.text:SetText(cfg.showName and spec.label or "")
+        el.text2:SetText(cfg.showTime and "1.2" or "")
+        if cfg.showSpark then el.spark:Show() else el.spark:Hide() end
+        applyFill(el)
+    end
     el:SetAlpha(el.__alpha or 1)
 end
 

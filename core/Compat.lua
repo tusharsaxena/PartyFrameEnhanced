@@ -2,17 +2,24 @@ local _, NS = ...
 
 -- core/Compat.lua — every version-variant or optional client API this addon calls (compat), and the
 -- secret-value guards around them (design spec §7). Retail and WoW Forever from one codebase: these shim
--- cross-patch differences and probe for features, and never ask which client they are on (clients-§3).
+-- cross-patch differences and probe for features; the one client question is ClientKey (below), read
+-- only to pick a row of a per-client table (clients-§3).
 -- Feature modules call NS.Compat.X and never the raw API, so a patch that renames or removes one is a
 -- one-file fix. Every global is read at CALL time: 12.0 and 12.1 differ in which
 -- members exist, and a headless run has none of them.
 NS.Compat = NS.Compat or {}
 local Compat = NS.Compat
 
--- LibKa0s-Compat-1.0 carries the collection's shared secret seam. Two members are wired from it, IsSecret
--- and UnitCharacterName (minor 4); every other member here is this addon's own (the library's other
--- readers have no caller in this tree).
+-- LibKa0s-Compat-1.0 carries the collection's shared secret seam. Three members are wired from it,
+-- IsSecret, UnitCharacterName (minor 4) and ClientKey (minor 2); every other member here is this addon's
+-- own (the library's other readers have no caller in this tree).
 local CompatLib = LibStub and LibStub("LibKa0s-Compat-1.0", true)
+
+--- The client's key, "retail" or "forever", or nil (an unknown client) (clients-§3). Read only to pick
+--- a row of a per-client table: the cast bars' preview draws the empowered cast on Retail alone
+--- (modules/CastBars.lua). Without the library it answers nil, clients-§3's library-absent stub, and
+--- every per-client table falls back to its both-clients row.
+Compat.ClientKey = CompatLib and CompatLib.ClientKey or function() return nil end
 
 --- True only for a value the client marks secret. `issecretvalue` is a 12.0 global; an older build
 --- or a headless run lacks it and answers false. The library's member, or (library absent) the

@@ -113,7 +113,7 @@ for _, key in ipairs({
     "Restore every Cast Bars setting on this profile to its addon default.",
     -- Fallbacks for the client's own localized INTERRUPTED / FAILED globals.
     "Interrupted", "Failed",
-    "Preview cast",
+    "Preview cast", "Preview channel", "Preview empower",
 }) do L[key] = key end
 
 -- Target and pet frames (settings/TargetFrames.lua, settings/PetFrames.lua, the modules)

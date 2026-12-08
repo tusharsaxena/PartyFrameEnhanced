@@ -226,6 +226,65 @@ test("castbars: preview shows every included bar with placeholder content, and c
   assertFalse(bars.party3:IsShown(), "back to live data: nothing is casting")
 end)
 
+-- The unlock preview draws one cast state per unit (TS-1 of docs/test-sim/2026-12-09/), so every state
+-- color on the Cast Bars page shows while unlocked. party1 keeps the plain cast the stand-in shows solo
+-- (tests/test_preview_standin.lua). The player's empowered cast is Retail's alone: the Forever profile
+-- draws a plain cast there.
+local CLIENT = dofile("tests/_kit/mock_client.lua").current()
+
+local function fillIs(unit, c, label)
+  local got = bars[unit].bar.__color
+  assertEqual(("%s,%s,%s"):format(got[1], got[2], got[3]), ("%s,%s,%s"):format(c.r, c.g, c.b), label)
+end
+
+test("castbars: preview draws each cast state on its own unit", function()
+  -- red under: renderPreview painting the plain cast on every unit.
+  prep()
+  local cfg = NS.db.profile.castbar
+  NS.State.preview = true
+  NS.PublishVisibility()
+  local ok, err = pcall(function()
+    assertEqual(bars.party1.kind, "cast", "party1: the plain cast")
+    assertEqual(bars.party1.text.__text, "Preview cast")
+    assertEqual(bars.party1.text2.__text, "1.2")
+    assertEqual(bars.party1.shield.__alpha, 0, "party1 can be interrupted")
+    fillIs("party2", cfg.channelColor, "party2: the channel color")
+    assertEqual(bars.party2.text.__text, "Preview channel")
+    fillIs("party3", cfg.uninterruptibleColor, "party3: the can't-be-interrupted color")
+    assertEqual(bars.party3.text.__text, "Preview cast")
+    assertEqual(bars.party3.shield.__alpha, 1, "party3: the shield, with Show shield on")
+    fillIs("party4", cfg.failedColor, "party4: the interrupted color")
+    assertEqual(bars.party4.text.__text, "Interrupted", "party4: the client's interrupted word")
+    assertEqual(bars.party4.text2.__text, "", "a held bar shows no time")
+    assertEqual(bars.party4.state, "holding")
+    assertTrue(bars.party4:GetScript("OnUpdate") == nil, "held: no countdown, no fade")
+    if CLIENT == "forever" then
+      assertEqual(bars.player.kind, "cast", "player on Forever: a plain cast, no empower")
+      assertEqual(bars.player.text.__text, "Preview cast")
+    else
+      fillIs("player", cfg.empowerColor, "player on Retail: the empowered color")
+      assertEqual(bars.player.text.__text, "Preview empower")
+    end
+    NS.SetByPath("castbar.showShield", false)
+    assertEqual(bars.party3.shield.__alpha, 0, "Show shield off hides party3's shield")
+    NS.SetByPath("castbar.showShield", true)
+    -- A changed swatch repaints its bar live.
+    NS.SetByPath("castbar.channelColor", { r = 0.1, g = 0.2, b = 0.3, a = 1 })
+    fillIs("party2", { r = 0.1, g = 0.2, b = 0.3 }, "the new channel color, live")
+    NS.SetByPath("castbar.failedColor", { r = 0.4, g = 0.5, b = 0.6, a = 1 })
+    fillIs("party4", { r = 0.4, g = 0.5, b = 0.6 }, "the new interrupted color, live")
+  end)
+  for _, key in ipairs({ "showShield", "channelColor", "failedColor" }) do
+    NS.SetByPath("castbar." .. key, NS.defaults.profile.castbar[key])
+  end
+  NS.State.preview = false
+  NS.PublishVisibility()
+  if not ok then error(err, 0) end
+  for _, unit in ipairs(NS.Units.LIST) do
+    assertFalse(bars[unit]:IsShown(), unit .. ": back to live data, nothing is casting")
+  end
+end)
+
 test("castbars: suspended, every bar unregisters and hides; resumed, they come back", function()
   cast("party1", { kind = "cast", name = "Heal" })
   fire("party1", "UNIT_SPELLCAST_START")

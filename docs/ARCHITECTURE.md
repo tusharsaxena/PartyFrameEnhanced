@@ -58,8 +58,10 @@ whose order is the settings sidebar's; the TOC comments each one and
 
 The addon serves Retail and WoW Forever (clients-§1; the roster's Clients value is `Retail · Forever`).
 **All features serve both clients.** No module, settings page or tab, slash verb, launcher entry, key
-binding or event registration carries a `clients` declaration, and the addon never asks which client it
-is on. It ships no seed list (clients-§5). The headless suite runs under both kit profiles (clients-§6),
+binding or event registration carries a `clients` declaration. The one client question is
+`NS.Compat.ClientKey()`, read only to pick the player's row of the cast bars' preview data (the empowered
+cast placeholder is Retail's; a per-client table, not a feature, TS-1 of
+[test-sim/2026-12-09/](test-sim/2026-12-09/04_PLAN.md)). It ships no seed list (clients-§5). The headless suite runs under both kit profiles (clients-§6),
 and the kit's missing-globals suite checks the tracked source against both clients' API sets.
 
 What the WoW Forever port checked and changed is in

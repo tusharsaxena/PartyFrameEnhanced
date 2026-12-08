@@ -124,7 +124,7 @@ Total.
 - bus: without the library nothing is recorded, so a stand-down leaves the receivers live (a stated limitation)
 - bus: without the library NS.MSG declares the same four names
 
-### test_compat.lua (15)
+### test_compat.lua (16)
 
 - compat: IsSecret answers false without the client's issecretvalue
 - compat: FrameUnit prefers displayedUnit, then unit, then unitToken, then the attribute
@@ -135,6 +135,7 @@ Total.
 - compat: IsSecret answers exactly one boolean, true only for what the client marks secret
 - compat: UnitCharacterName is the library's member on the live load
 - compat: without the library UnitCharacterName answers UnitName's name alone and joins nothing
+- compat: ClientKey is the library's member on the live load, and nil without the library
 - compat: IsSecret is the library's member on the live load
 - compat: without the library the guard stub answers what the library answers, fixture for fixture
 - compat: NS.Compat carries every LibKa0s-Compat-1.0 member it wires
@@ -190,7 +191,7 @@ Total.
 - profile switch: leaving preview for a profile on another skin repaints the cast bars without an error
 - profile switch: the skin step's reskin applies the NEW profile's click-to-target, never the old one's
 
-### test_castbars.lua (14)
+### test_castbars.lua (15)
 
 - castbars: each included unit's bar registers exactly the cast events, for its own unit
 - castbars: nothing in the addon registers a UNIT_SPELLCAST event globally
@@ -205,6 +206,7 @@ Total.
 - castbars: a secret notInterruptible picks the fill and the shield on the C side
 - castbars: the show decision hides a casting bar for master off, Never, and a missing frame
 - castbars: preview shows every included bar with placeholder content, and clears on exit
+- castbars: preview draws each cast state on its own unit
 - castbars: suspended, every bar unregisters and hides; resumed, they come back
 
 ### test_targetframes.lua (29)
@@ -896,11 +898,11 @@ Total.
 | test_perfsetup.lua | 5 |
 | test_lifecycle.lua | 7 |
 | test_bus.lua | 13 |
-| test_compat.lua | 15 |
+| test_compat.lua | 16 |
 | test_providers.lua | 19 |
 | test_anchor.lua | 11 |
 | test_profile_switch.lua | 9 |
-| test_castbars.lua | 14 |
+| test_castbars.lua | 15 |
 | test_targetframes.lua | 29 |
 | test_petframes.lua | 14 |
 | test_securefollow.lua | 23 |
@@ -942,4 +944,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **708** |
+| **Total** | **710** |

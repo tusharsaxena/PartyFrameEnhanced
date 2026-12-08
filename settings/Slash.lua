@@ -253,19 +253,12 @@ function runPerf(rest)
     for _, line in ipairs(NS.Perf.OnCommand(rest or "")) do print(line) end
 end
 
--- `/pfe debug` toggles the WINDOW; `on`/`off` go through the one SetEnabled seam (debug-logging-§5).
--- `diagnostics` is tested FIRST, in any case, and runs the report (debug-logging-§14); every other
--- word, `diag` included, is an ordinary unknown word and toggles the window.
+-- `/pfe debug` toggles the WINDOW. The library's DebugVerb answers the words first, in any case:
+-- `diagnostics` runs the report (debug-logging-§14) and `on`/`off` go through the one SetEnabled seam
+-- (debug-logging-§5). Every other word, `diag` included, is declined and toggles the window. The
+-- library-absent stub (core/DebugLogSetup.lua) carries the same DebugVerb.
 function runDebug(rest)
-    local sub = ((rest or ""):match("^%s*(%S*)") or ""):lower()
-    if sub == "diagnostics" then
-        NS.DebugLog:RunDiagnostics()
-        return
-    end
-    if sub == "on" or sub == "off" then
-        NS.DebugLog:SetEnabled(sub == "on")
-        return
-    end
+    if NS.DebugLog:DebugVerb(rest) then return end
     NS.DebugLog:Toggle()
 end
 

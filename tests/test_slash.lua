@@ -670,3 +670,33 @@ test("slash: `status` still reports an unlock whose preview was refused", functi
   assertEqual(n, 1, "one unlocked flag: " .. note)
   assertEqual(bare, 1, "and it is the bare one: " .. note)
 end)
+
+test("slash: `/pfe debug` hands its word to DebugLog:DebugVerb and toggles the window only on a decline", function()
+  -- PFE-18 (audit PFE-31): runDebug re-implemented the library's DebugVerb word test by hand. The
+  -- verb now asks DebugVerb first (diagnostics, on, off) and toggles the window only when it declines.
+  local DL = NS.DebugLog
+  local origVerb, origToggle, origRun, origSet = DL.DebugVerb, DL.Toggle, DL.RunDiagnostics, DL.SetEnabled
+  local words, toggles, runs, sets = {}, 0, 0, {}
+  DL.DebugVerb = function(self, rest)
+    words[#words + 1] = rest
+    return origVerb(self, rest)
+  end
+  DL.Toggle = function() toggles = toggles + 1 end
+  DL.RunDiagnostics = function() runs = runs + 1 end
+  DL.SetEnabled = function(_, on) sets[#sets + 1] = on end
+  local ok, err = pcall(function()
+    slash("debug diagnostics")
+    slash("debug ON")
+    slash("debug off")
+    slash("debug")
+    slash("debug diag")
+  end)
+  DL.DebugVerb, DL.Toggle, DL.RunDiagnostics, DL.SetEnabled = origVerb, origToggle, origRun, origSet
+  assertTrue(ok, tostring(err))
+  assertEqual(#words, 5, "every `/pfe debug` form asked DebugVerb first")
+  assertEqual(runs, 1, "`diagnostics` ran the report once")
+  assertEqual(#sets, 2, "`on` and `off` went through SetEnabled")
+  assertEqual(sets[1], true)
+  assertEqual(sets[2], false)
+  assertEqual(toggles, 2, "a bare `debug` and the unknown `diag` toggled the window")
+end)

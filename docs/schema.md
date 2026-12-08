@@ -123,12 +123,19 @@ now the `locked` row's validate.
   `{ point, x, y }`. Written only by a drag; no control sets it and no schema row addresses it. Owner:
   `modules/Anchor.lua`. Writers: its drag-stop handler and `Anchor.ResetPositions` (the *Reset
   position* button and `/pfe resetposition`).
+- `global.skinNotice` — the `lib.SKIN_NOTICE_VERSION` this account has seen, a number, absent until
+  the first notice is claimed or recorded. Account-wide, so a profile switch never shows the one-time
+  skin notice twice; no row declares it and no reset touches it. Owner: `core/SkinSetup.lua`. Writer:
+  its `noticeStore.set`, called by `O.SkinNotice` (LibKa0s OptionsSkinPicker) when this addon claims
+  the notice or records a version another addon showed. Reader: `noticeStore.get`, the same call's
+  seen check, from `NS.MaybeShowSkinNotice`.
 
 ## Global
 
 ```text
 global.schemaVersion = 0                       -- default; the runner stamps NS.SCHEMA_VERSION (6)
 global.minimap       = { hide = false }        -- LibDBIcon's own table
+global.skinNotice    = nil                     -- number: the LibKa0s skin-notice version seen (account-wide)
 ```
 
 `global.minimap` is **LibDBIcon-1.0's own table**, handed straight to its `:Register` and written by

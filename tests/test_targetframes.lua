@@ -356,6 +356,25 @@ test("targetframes: preview shows every allowed button with placeholder content"
   assertEqual(buttons.party1.__drivers.visibility, "[@party1target,exists] show; hide")
 end)
 
+test("preview: the target placeholders carry the skull, and none with Show raid marker off", function()
+  -- red under: dropping SetRaidTargetIconTexture from the target's paintPreview
+  -- (TS-5 of docs/test-sim/2026-12-09/)
+  prep()
+  NS.State.preview = true
+  NS.PublishVisibility()
+  for _, unit in ipairs(NS.Units.LIST) do
+    assertEqual(buttons[unit].marker.__marker, 8, unit .. ": the skull")
+    assertTrue(buttons[unit].marker:IsShown(), unit .. ": shown")
+  end
+  NS.SetByPath("target.showMarker", false)
+  for _, unit in ipairs(NS.Units.LIST) do
+    assertFalse(buttons[unit].marker:IsShown(), unit .. ": hidden with Show raid marker off")
+  end
+  NS.SetByPath("target.showMarker", true)
+  NS.State.preview = false
+  NS.PublishVisibility()
+end)
+
 -- ── the player's own target (UNIT_TARGET does not fire for it) ────────────────────
 --
 -- THE BUG THESE PIN. `UNIT_TARGET` fires when a PARTY member's target changes; it does not fire

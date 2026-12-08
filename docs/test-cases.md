@@ -207,7 +207,7 @@ Total.
 - castbars: preview shows every included bar with placeholder content, and clears on exit
 - castbars: suspended, every bar unregisters and hides; resumed, they come back
 
-### test_targetframes.lua (28)
+### test_targetframes.lua (29)
 
 - targetframes: every button is a secure unit button acting on its owner's target
 - targetframes: the state driver folds General visibility in, and hides what is not allowed
@@ -229,6 +229,7 @@ Total.
 - targetframes: a new Health refresh pace restarts a running ticker at it
 - targetframes: the marker sits on its configured point of the bar, nudged by its offsets
 - targetframes: preview shows every allowed button with placeholder content
+- preview: the target placeholders carry the skull, and none with Show raid marker off
 - targetframes: PLAYER_TARGET_CHANGED is registered ONCE, on the module, not per button
 - targetframes: PLAYER_TARGET_CHANGED repaints the player's target button
 - targetframes: suspended, no events, no ticker, every driver unregistered
@@ -238,7 +239,7 @@ Total.
 - targetframes: the module's own events are held only while the feature is on and in a party
 - targetframes: the debug line's UnitName is not evaluated with debug off
 
-### test_petframes.lua (11)
+### test_petframes.lua (13)
 
 - petframes: each button acts on its owner's pet token
 - petframes: click to target unticked and re-ticked in combat stays on after combat
@@ -251,6 +252,8 @@ Total.
 - petframes: the marker sits on its configured point of the bar, nudged by its offsets
 - petframes: the marker draws above the border
 - petframes: RAID_TARGET_UPDATE is held only while the feature is on and in a party
+- petframes: preview shows every allowed button with placeholder content
+- preview: the pet placeholders carry the skull, and none with Show raid marker off
 
 ### test_securefollow.lua (23)
 
@@ -897,8 +900,8 @@ Total.
 | test_anchor.lua | 11 |
 | test_profile_switch.lua | 9 |
 | test_castbars.lua | 14 |
-| test_targetframes.lua | 28 |
-| test_petframes.lua | 11 |
+| test_targetframes.lua | 29 |
+| test_petframes.lua | 13 |
 | test_securefollow.lua | 23 |
 | test_rangefade.lua | 17 |
 | test_layers.lua | 5 |
@@ -938,4 +941,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **704** |
+| **Total** | **707** |

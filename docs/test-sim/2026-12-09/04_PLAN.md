@@ -55,7 +55,7 @@ The six open decisions of 03_FIX_LIST.md, answered:
 
 | ID | Fix | Status | Commit |
 |---|---|---|---|
-| TS-5 | Pet placeholder and skull asserts | pending | |
+| TS-5 | Pet placeholder and skull asserts | done: three cases, each verified red by its mutation (65 for the pet, no `SetRaidTargetIconTexture` in either `paintPreview`) | this commit |
 | TS-7 | Combat paths on the kit's secret simulator, plus a pet secret case | pending | |
 | TS-1 | Cast states per unit in the preview | pending | |
 | TS-2 | Reaction and player-class colors per unit in the target preview | pending | |

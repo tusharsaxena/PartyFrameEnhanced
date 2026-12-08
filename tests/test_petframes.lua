@@ -178,3 +178,52 @@ test("petframes: RAID_TARGET_UPDATE is held only while the feature is on and in 
   party(true)
   assertTrue(moduleHolds("RAID_TARGET_UPDATE"), "back in a party")
 end)
+
+-- ── the unlock preview's placeholder (TS-5 of docs/test-sim/2026-12-09/) ─────────────────────
+
+local function previewOn(on)
+  NS.State.preview = on
+  NS.PublishVisibility()
+end
+
+test("petframes: preview shows every allowed button with placeholder content", function()
+  -- red under: paintPreview passing 65 for the pet, or a label other than "Preview pet"
+  prep()
+  previewOn(true)
+  local btn = buttons.party1
+  assertEqual(btn.__drivers.visibility, "show")
+  assertEqual(btn.text.__text, "Preview pet")
+  assertEqual(btn.bar.__value, 80, "the pet placeholder sits at 80%")
+  assertEqual(btn.text2.__text, "", "Show health percent is off by default")
+  NS.SetByPath("pet.showPercent", true)
+  assertEqual(btn.text2.__text, "80%")
+  NS.SetByPath("pet.showPercent", NS.defaults.profile.pet.showPercent)
+  assertEqual(btn.text2.__text, "", "off again, the percent clears")
+  NS.SetByPath("pet.showPercent", true)
+  NS.SetByPath("general.updateHealth", false)
+  assertEqual(btn.bar.__value, 100, "Update health off draws the placeholder full")
+  assertEqual(btn.text2.__text, "", "and with no percent")
+  NS.SetByPath("general.updateHealth", true)
+  NS.SetByPath("pet.showPercent", NS.defaults.profile.pet.showPercent)
+  previewOn(false)
+  assertEqual(btn.__drivers.visibility, "[@partypet1,exists] show; hide")
+end)
+
+test("preview: the pet placeholders carry the skull, and none with Show raid marker off", function()
+  -- red under: dropping SetRaidTargetIconTexture from the pet's paintPreview
+  prep()
+  previewOn(true)
+  assertTrue(buttons.party1.__allowed, "party1 previews")
+  for _, unit in ipairs(NS.Units.LIST) do
+    if buttons[unit].__allowed then
+      assertEqual(buttons[unit].marker.__marker, 8, unit .. ": the skull")
+      assertTrue(buttons[unit].marker:IsShown(), unit .. ": shown")
+    end
+  end
+  NS.SetByPath("pet.showMarker", false)
+  for _, unit in ipairs(NS.Units.LIST) do
+    assertFalse(buttons[unit].marker:IsShown(), unit .. ": hidden with Show raid marker off")
+  end
+  NS.SetByPath("pet.showMarker", true)
+  previewOn(false)
+end)

@@ -92,6 +92,98 @@ visibility vs. the combat flag → unit
 included and exists → attached: a frame for the unit → the feature's own condition (casting / has a
 target / has a pet). The secure target and pet frames express the later rungs as a state driver.
 
+## The disabled state is total
+
+Moved here from the hub ([ARCHITECTURE.md](ARCHITECTURE.md#the-disabled-state-is-total) keeps the summary).
+
+**Disabled means the addon is not running.** Not hidden, not quiet, not skipping a repaint — not
+running (slash-commands-§7, anti-pattern #85). A player who unticks *Enable Party Frame Enhanced*
+has asked for the same outcome they would get by unticking the addon in Blizzard's own AddOns list,
+minus the `/reload`.
+
+### One latch, two named holds
+
+`core/LifecycleSetup.lua` builds one `LibKa0s-Lifecycle-1.0` instance. The addon is stood down
+whenever **at least one** hold is taken and stands up only when the **last** one is released.
+
+| Hold | Taken by | Lifetime |
+|---|---|---|
+| `disabled` | the stored `enabled` path — the Master-controls checkbox, `/pfe enable`, `/pfe disable`, `/pfe set enabled`, and an AceDB profile switch, all through `NS.ApplyEnabled` | **persisted**; surviving a `/reload` is the whole point of the setting |
+| `perf` | `LibKa0s-Perf-1.0` itself, for the capture's suspended arm. The host never writes it | **session-only**, never persisted |
+
+Releasing one hold **never** stands up an addon the other is still holding down, and that is the one
+sentence the latch exists for: `/pfe disable` and `/pfe enable` are both live, so a player can use
+either *during* a suspended perf arm. A resume that called a bare stand-up would bring the addon back
+mid-capture and silently ruin the run. There is no `:StandUp()` member to call.
+
+`NS.Perf.suspended` is a **view** of the latch, not a second copy; the library refuses a write to it.
+`NS.IsStoodDown()` is the one question every show ladder asks.
+
+### What stands down
+
+`NS.StandDown` (`core/PartyFrameEnhanced.lua`), in this order, and the order is load-bearing:
+
+1. the lifecycle events come off the addon object, and the first-run skin picker comes down
+   (`NS.HideSkinPicker`: a shown picker closed without marking it seen, a held start, a lit login
+   fuse and the one-time skin notice's combat retry dropped), so it comes back on the next login the
+   addon stands up for;
+2. every module's `Suspend` runs — every `RegisterUnitEvent` on every element frame actually
+   **unregistered**, every timer and `OnUpdate` canceled, and the ten target and pet buttons' secure
+   visibility state drivers **unregistered** (`UnitButtons.Release`), not replaced with `"hide"`:
+   at once out of combat, deferred to `PLAYER_REGEN_ENABLED` in combat. A feature that is merely
+   switched off keeps its `"hide"` driver; only the stand-down releases it. Providers also
+   unregisters its `EditMode.Exit` EventRegistry callback, cancels its queued next-frame resolve and
+   the burst's 0.1 s and 0.5 s follow-ups, and its resolve burst arms nothing while suspended. Every
+   one-shot the addon arms is a cancelable handle (`C_Timer.NewTimer` or AceTimer), never a
+   `C_Timer.After`, which returns none and would fire on a stood-down addon (PFE-1).
+   SecureFollow gates every in-combat follow off (`<f>-live` false, `pfe-provider`
+   `"none"`) and unwraps each member frame where its wrap is the outermost; where another addon
+   wrapped the same script after it, that wrap is restored and ours stays attached, gated off (the
+   `slash-commands-§7` row under [Documented deviations](ARCHITECTURE.md#documented-deviations)). That restoring re-wrap runs through
+   `xpcall` with `geterrorhandler()`, as the wrap itself is guarded: a refusal is reported, never
+   discarded, and the unwrap pass goes on to the next frame;
+3. `VISIBILITY` is published, so every element's show ladder re-decides and answers no **at the
+   source** — a hidden frame comes back on a combat transition or a settings change, so hiding
+   imperatively is not enough;
+4. every bus receiver is unregistered, events and messages both (`NS.BusStandDown`, `core/Bus.lua`).
+
+A handler that merely early-returns does **not** satisfy any of this. An early return means the addon
+did not stop watching, it stopped reacting, and it still pays the dispatch the player switched it off
+to stop paying.
+
+Secure work — a state driver, `SetAttribute`, a `SetPoint` on a secure button — is refused under
+combat lockdown, so a stand-down that lands in combat holds the write pending and finishes it on
+`PLAYER_REGEN_ENABLED`. That listener lives on its own AceEvent target (not the addon object, whose
+`PLAYER_REGEN_ENABLED` is `OnLeaveCombat`, and not a bus target, which the stand-down releases), is
+armed only while something is queued, and unregisters itself the moment it fires.
+
+### What survives, because it is setup
+
+The chat command registration, the dispatcher and the `COMMANDS` table; the settings-category
+registration and the panel body; the AceDB handle, the single write seam and AceDB's
+`OnProfileChanged` / `OnProfileCopied` / `OnProfileReset` callbacks (a profile switch can flip
+`enabled` with nothing else touched, so `adoptProfile` re-evaluates the latch before it publishes
+anything); the launcher's registration; and the skin owner's registration with `LibKa0s-Skin-1.0`
+(its recorded frames and `OnLooksChanged` listeners, so a skin picked while the addon is off is worn
+when it stands up). None of these is a feature, and keeping them live costs
+nothing the stand-down was trying to reclaim.
+
+### Standing back up
+
+`NS.StandUp` replays the bus registrations, re-registers the lifecycle events, re-reads the combat
+state, flushes any deferred secure write and runs every module's `Resume` — rebuilding from the
+settings **as they are now**, never from a snapshot taken on the way down (performance-§6). A setting
+changed while the addon was off comes back correctly.
+
+### The evidence
+
+`tests/test_disabled.lua` is the conformance suite slash-commands-§7 requires, and every negative
+assertion in it reads the **registration set** out of the kit's recording mock rather than a
+handler's return value — a suite written against an early return cannot tell a draw gate from a
+stand-down. It carries the falsification comments on the three negative steps, and all three were
+proven red by mutation: dropping the teardown from `NS.StandDown`, a raw frame that writes and prints
+on entering combat while disabled, and replacing the latch with a boolean.
+
 ## Where each stage lives
 
 Stage 1 is `modules/Providers.lua`, stage 2 `modules/Anchor.lua`, stage 3 `modules/CastBars.lua`,

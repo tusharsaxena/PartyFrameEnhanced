@@ -6,9 +6,11 @@
 -- everyone else from the seeded crowd `Sim.SampleCrowd`. No addon keeps a name list of its own, and a
 -- suite SHOULD assert that no `Sample...`/`Mock...` person literal lives outside `tests/`.
 --
--- WHY IT IS SHORT HERE. Party Frame Enhanced draws no sample person. It has no sim (secure unit
--- frames cannot show made-up units, LibKa0s#54), and its preview labels its placeholders "Preview
--- target", "Preview pet" and "Preview cast"; the stand-in party frame shows the player's own name.
+-- WHY IT IS SHORT HERE. Party Frame Enhanced draws one sample person: the unlock preview's player
+-- target on party4 is the library's first protagonist, read through `Sim.Sample()` at paint time
+-- (modules/TargetFrames.lua, TS-3 of docs/test-sim/2026-12-09/). It has no sim (secure unit frames
+-- cannot show made-up units, LibKa0s#54), every other placeholder is labeled ("Preview target",
+-- "Preview pet", "Preview cast"), and the stand-in party frame shows the player's own name.
 -- The one literal the audit found outside the suite was a comment in core/Compat.lua quoting the
 -- sample hunter's name, reworded with this gate. The suites read their people from `Sim.Sample`
 -- rows, never a copied name, so this gate is what keeps the tree that way.

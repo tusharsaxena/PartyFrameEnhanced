@@ -338,14 +338,16 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   its own bar at once; untick *Show shield* → party3's shield goes. `/pfe lock` → every bar goes. Zero Lua
   errors. *Failure:* every bar the same plain cast, a color change that waits for a live cast, or a held
   bar that fades away while unlocked. Result:
-- **PREV-11. The target reactions in the preview (TS-2, docs/test-sim/2026-12-09/).** Retail. As PREV-10
-  (a party of five, or solo in free placement), with Target Frames → *Color NPCs by reaction* on and *Use
-  class color* on, `/pfe unlock` → the target placeholders read hostile red (party1 and your own), neutral
-  yellow (party2), friendly green (party3), and party4 in the Hunter's class green. Change *Hostile
+- **PREV-11. The target reactions and the sample name in the preview (TS-2 and TS-3,
+  docs/test-sim/2026-12-09/).** Retail. As PREV-10 (a party of five, or solo in free placement), with
+  Target Frames → *Color NPCs by reaction* on and *Use class color* on, `/pfe unlock` → the target
+  placeholders read hostile red (party1 and your own), neutral yellow (party2), friendly green (party3),
+  and party4 in the Hunter's pale class green, labeled with the collection's sample hunter's name alone
+  (one word, no realm) where the others read *Preview target*. Change *Hostile
   color*, *Neutral color* and *Friendly color* in turn → each repaints its own placeholders at once. Untick
   *Color NPCs by reaction* → every placeholder takes the bar fill in your class color, and party4 stays
-  Hunter green. *Failure:* every placeholder red with reaction on, or a swatch that changes nothing while
-  unlocked. Result:
+  Hunter green. *Failure:* every placeholder red with reaction on, a swatch that changes nothing while
+  unlocked, or a realm after party4's name. Result:
 
 ## Cast bars
 

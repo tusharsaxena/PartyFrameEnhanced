@@ -115,6 +115,13 @@ local function previewPlayerTarget()
     return Sim.Sample()[1]
 end
 
+--- A sample person's label in the shape a live player target draws (UnitButtons.RenderName): the
+--- name alone on Retail, no realm; the first name and surname where names carry one (WoW Forever,
+--- forever-quirks-§4). The label is cut with an ellipsis inside the bar, as a live name is (TS-3).
+local function previewName(person)
+    return person.surname ~= nil and person.fullName or person.name
+end
+
 --- The preview's colors, through the live ladder: a reaction color first for an NPC placeholder; a
 --- player target, or any placeholder with reaction off, takes the fill with "Use class color" showing
 --- the class of the stand-in it describes (options-ui-§17, FB-PFE-01): the player's own for an NPC
@@ -139,8 +146,8 @@ local function paintPreview(btn)
     local health = gen.updateHealth
     local reaction = PREVIEW_REACTION[btn.unit]
     local person = reaction == nil and previewPlayerTarget() or nil
-    UnitButtons.RenderPreview(btn, L["Preview target"], health and 65 or 100, cfg.showName,
-        health and cfg.showPercent)
+    UnitButtons.RenderPreview(btn, person and previewName(person) or L["Preview target"],
+        health and 65 or 100, cfg.showName, health and cfg.showPercent)
     -- Without the library party4 has no person, and draws an NPC placeholder in the hostile color.
     previewColors(btn, person == nil and (reaction or 2) or nil, person and person.classFile)
     if cfg.showMarker and SetRaidTargetIconTexture then

@@ -403,6 +403,36 @@ test("targetframes: preview draws hostile, neutral, friendly and a player's clas
   if not ok then error(err, 0) end
 end)
 
+test("targetframes: party4's placeholder is the library's sample hunter in the client's name shape", function()
+  -- red under: a literal label, or the realm left on (TS-3 of docs/test-sim/2026-12-09/). Retail
+  -- draws the name alone, as a live player target does; WoW Forever the first name and surname
+  -- (forever-quirks-§4). Without LibKa0s-Sim-1.0 the label falls back to "Preview target".
+  prep()
+  local client = dofile("tests/_kit/mock_client.lua").current()
+  local hunter = Sample(client)[1]
+  NS.State.preview = true
+  NS.PublishVisibility()
+  local realLibStub = mocks.LibStub
+  local ok, err = pcall(function()
+    local want = client == "forever" and (hunter.name .. " " .. hunter.surname) or hunter.name
+    assertEqual(buttons.party4.text.__text, want, "the sample hunter, " .. client .. "'s shape")
+    assertEqual(buttons.party1.text.__text, "Preview target", "the NPC placeholders keep their label")
+    mocks.LibStub = setmetatable({}, {
+      __index = realLibStub,
+      __call = function(_, name, silent)
+        if name == "LibKa0s-Sim-1.0" then return nil end
+        return realLibStub(name, silent)
+      end,
+    })
+    NS.PublishVisibility()
+    assertEqual(buttons.party4.text.__text, "Preview target", "no library: the unnamed placeholder")
+  end)
+  mocks.LibStub = realLibStub
+  NS.State.preview = false
+  NS.PublishVisibility()
+  if not ok then error(err, 0) end
+end)
+
 test("preview: the target placeholders carry the skull, and none with Show raid marker off", function()
   -- red under: dropping SetRaidTargetIconTexture from the target's paintPreview
   -- (TS-5 of docs/test-sim/2026-12-09/)

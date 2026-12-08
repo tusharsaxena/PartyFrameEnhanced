@@ -142,7 +142,7 @@ Total.
 - compat: RaidMarker shows a sentinel index and hides on nil
 - compat: no truth test on a possibly secret cast, name, health or marker value
 
-### test_providers.lua (16)
+### test_providers.lua (19)
 
 - providers: Blizzard classic maps party1..4 by unitToken and never the player
 - providers: Blizzard raid-style maps the player too, and follows a re-sort
@@ -160,6 +160,9 @@ Total.
 - providers: suspended, requests do nothing and events come off
 - providers: a refused event name costs only itself, and is recorded once across a disable/enable
 - providers: /pfe status names the events the client refused
+- providers: in a raid, a roster change arms no resolve and recolors no cast bar
+- providers: the roster change that turns a party into a raid still empties the map
+- providers: in a party, a roster change still bursts
 
 ### test_anchor.lua (11)
 
@@ -882,7 +885,7 @@ Total.
 | test_lifecycle.lua | 7 |
 | test_bus.lua | 13 |
 | test_compat.lua | 15 |
-| test_providers.lua | 16 |
+| test_providers.lua | 19 |
 | test_anchor.lua | 11 |
 | test_profile_switch.lua | 9 |
 | test_castbars.lua | 14 |
@@ -927,4 +930,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **693** |
+| **Total** | **696** |

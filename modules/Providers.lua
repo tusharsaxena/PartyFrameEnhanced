@@ -365,7 +365,15 @@ local ELLESMERE_ADDONS = { EllesmereUI = true, EllesmereUIRaidFrames = true }
 
 -- Each one refused costs only itself (events-frames-taint-§1): a bare block of RegisterEvent lines
 -- loses every line after the one that raised.
-local BURST_EVENTS = { "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "EDIT_MODE_LAYOUTS_UPDATED" }
+local BURST_EVENTS = { "PLAYER_ENTERING_WORLD", "EDIT_MODE_LAYOUTS_UPDATED" }
+
+-- A roster change bursts only in a party, or while the map still holds a frame: the flip out of a
+-- party, whose resolve empties it (or test mode's stand-in, which a resolve keeps). Solo or in a
+-- steady raid the map is empty and a resolve would only find itself asleep, so a raid's stream of
+-- roster updates arms nothing (PFE-11).
+local function onRoster()
+    if Units.InParty() or next(map) ~= nil then burst() end
+end
 
 -- A dependency that loads AFTER this addon (debug-logging-§8, Diagnosis): the one line says the
 -- resolve is re-run for it. ADDON_LOADED fires once per addon, so this is once per session.
@@ -378,6 +386,7 @@ end
 local function registerEvents()
     local rejected = NS.RejectedEvents
     NS.SafeRegisterEvents(ev, BURST_EVENTS, burst, rejected)
+    NS.SafeRegisterEvent(ev, "GROUP_ROSTER_UPDATE", onRoster, rejected)
     NS.SafeRegisterEvent(ev, "PLAYER_REGEN_ENABLED", Providers.Request, rejected)
     NS.SafeRegisterEvent(ev, "ADDON_LOADED", onAddonLoaded, rejected)
 end

@@ -17,7 +17,8 @@ when that member is out of range (`modules/RangeFade.lua`). What it deliberately
 It runs on Retail Midnight and WoW Forever from one codebase (Interface 120105, 16001); see
 [Per-client features](#per-client-features).
 
-It is **party-only**: solo or in a raid it shows nothing and registers nothing. `/pfe unlock` previews
+It is **party-only**: solo or in a raid it shows nothing and registers no unit event; only the wiring
+that notices a party forming stays, and its roster handlers return early there. `/pfe unlock` previews
 it anyway, on the real party frames in a party and on a stand-in party frame out of one
 ([the design](superpowers/specs/2026-09-15-test-mode-design.md)).
 
@@ -240,10 +241,10 @@ library's, the same on every addon (launcher-§2), rather than a preference.
 | `PLAYER_REGEN_DISABLED` / `_ENABLED` | `core/PartyFrameEnhanced.lua` | the combat flag; ENABLED flushes the secure-write queue |
 | `ADDON_ACTION_BLOCKED` / `_FORBIDDEN` | `core/PartyFrameEnhanced.lua` | log a blocked action blamed on this addon, ungated |
 | `GROUP_ROSTER_UPDATE` | `core/PartyFrameEnhanced.lua` | the party-only flip (`NS.Units.InParty`): republish VISIBILITY |
-| `GROUP_ROSTER_UPDATE`, `PLAYER_ENTERING_WORLD`, `EDIT_MODE_LAYOUTS_UPDATED`, `PLAYER_REGEN_ENABLED`, `ADDON_LOADED` (EllesmereUI) | `modules/Providers.lua` (AceEvent, own target) | re-resolve the unit → frame map |
+| `GROUP_ROSTER_UPDATE`, `PLAYER_ENTERING_WORLD`, `EDIT_MODE_LAYOUTS_UPDATED`, `PLAYER_REGEN_ENABLED`, `ADDON_LOADED` (EllesmereUI) | `modules/Providers.lua` (AceEvent, own target) | re-resolve the unit → frame map; a roster change only in a party or while the map still holds a frame (the flip out of one), so a steady raid arms nothing (PFE-11) |
 | `EditMode.Exit` (EventRegistry callback) | `modules/Providers.lua` | re-resolve after Edit Mode closes |
 | `UNIT_SPELLCAST_*` ×13 (per unit, `RegisterUnitEvent`) | `modules/CastBars.lua` | cast bars |
-| `GROUP_ROSTER_UPDATE` (AceEvent, the module's own target) | `modules/CastBars.lua` | repaint the class-following colors (`recolorAll`): a member joining, leaving or swapping slots publishes no VISIBILITY (FB-PFE-01) |
+| `GROUP_ROSTER_UPDATE` (AceEvent, the module's own target) | `modules/CastBars.lua` | repaint the class-following colors (`recolorAll`): a member joining, leaving or swapping slots publishes no VISIBILITY (FB-PFE-01); in a party only (PFE-11) |
 | `UNIT_TARGET` (per owner, `RegisterUnitEvent`); `PLAYER_TARGET_CHANGED` and `RAID_TARGET_UPDATE` (AceEvent, the module's own target) -- all held only while the feature is on and in a party (`syncEvents`) | `modules/TargetFrames.lua` | target frames. `UNIT_TARGET` never fires for the player's own target, hence `PLAYER_TARGET_CHANGED`; the client does not dispatch unit events (such as `UNIT_NAME_UPDATE`) for compound tokens, so the repeating timer also repaints whole any shown button whose unit was unresolved (nil name) when it was painted -- e.g. a new member's target. Health comes from the same gated repeating timer |
 | `UNIT_PET` (owner), `UNIT_HEALTH` / `UNIT_MAXHEALTH` / `UNIT_NAME_UPDATE` (pet token), all `RegisterUnitEvent`; `RAID_TARGET_UPDATE` (AceEvent, the module's own target) -- all held only while the feature is on and in a party (`syncEvents`) | `modules/PetFrames.lua` | pet frames |
 | `UNIT_IN_RANGE_UPDATE` (AceEvent, the module's own target; registered only while the fade is on, in a party, on Blizzard's classic frames) | `modules/RangeFade.lua` | the classic frames' own range check: `PartyMemberFrame` never fades for range, so there is nothing to copy. On EllesmereUI and raid-style frames the fade comes from post-hooks on each member frame's `SetAlpha` / `SetAlphaFromBoolean` instead, and no event is registered |

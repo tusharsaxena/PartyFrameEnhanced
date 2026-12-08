@@ -7,7 +7,9 @@ the two must not contradict each other.
 
 `NS.Units.InParty()`: `IsInGroup() and not IsInRaid()`. Out of a party the provider map is empty, no
 unit event is registered, and every element is hidden unless preview is on. `GROUP_ROSTER_UPDATE`
-republishes VISIBILITY when the answer flips, and each feature re-syncs its events from it.
+republishes VISIBILITY when the answer flips, and each feature re-syncs its events from it. Out of a
+party the roster handlers that stay registered return early: Providers bursts only while its map still
+holds a frame (the flip out of a party empties it), and the cast bars recolor only in a party (PFE-11).
 
 ## 1. Where the frames are
 

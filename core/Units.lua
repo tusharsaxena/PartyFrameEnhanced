@@ -43,7 +43,10 @@ function U.IsIncluded(unit)
 end
 
 --- The party-only rule (docs/superpowers/specs/2026-09-15-test-mode-design.md §1): active only in a
---- party of 2–5. Solo or in a raid of any size the addon shows nothing and registers nothing. Read live
+--- party of 2–5. Solo or in a raid of any size the addon shows nothing and registers no unit event;
+--- what stays registered is the roster, world and config wiring that notices a party forming (core's
+--- GROUP_ROSTER_UPDATE flip test, Providers' and the cast bars' roster handlers, which return early
+--- out of a party), plus the launcher and the settings panel. Read live
 --- — two C calls, no allocation — so no caller sees a stale answer. The one place the rule is written.
 function U.InParty()
     return (IsInGroup() and not IsInRaid()) and true or false

@@ -453,9 +453,11 @@ ev:RegisterMessage(NS.MSG.VISIBILITY, function()
     refreshAll()
 end)
 -- A member joining, leaving or swapping slots inside a party publishes no VISIBILITY (only the party
--- flip does), and the new occupant's class is what the text colors follow.
-NS.SafeRegisterEvent(ev, "GROUP_ROSTER_UPDATE", function() if cfg then recolorAll() end end,
-    NS.RejectedEvents)
+-- flip does), and the new occupant's class is what the text colors follow. Out of a party the bars
+-- are hidden and the flip's VISIBILITY already recolored them, so a raid's roster changes skip it.
+NS.SafeRegisterEvent(ev, "GROUP_ROSTER_UPDATE", function()
+    if cfg and Units.InParty() then recolorAll() end
+end, NS.RejectedEvents)
 ev:RegisterMessage(NS.MSG.LAYOUT, function() if cfg then refreshAll() end end)
 
 -- A skin switch, a font or texture override, or EllesmereUI's looks moving restyles every cast bar

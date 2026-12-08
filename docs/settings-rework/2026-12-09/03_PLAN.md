@@ -59,12 +59,12 @@ No tab, page or row moves, and no schema path, `order`, `shownWhen` or `disabled
 
 | Step | What | Status | Commit |
 |---|---|---|---|
-| 1 | Plan (this file) | done | Phase 2b commit |
-| 2 | Rows: P1 subgroup rename in `settings/ElementRows.lua` | done | Phase 2b commit |
+| 1 | Plan (this file) | done | 79b3625 |
+| 2 | Rows: P1 subgroup rename in `settings/ElementRows.lua` | done | 79b3625 |
 | 3 | Hooks | n/a (no hook moves) | |
 | 4 | Duplicates | n/a (none) | |
-| 5 | Words: G1, S1, S2, S3; old keys dropped; leftover grep clean | done | Phase 2b commit |
-| 6 | Tests: `test_optionssetup.lua` updated; three new layout cases plus Needs tails; inventory and badge 704 | done | Phase 2b commit |
-| 7 | Docs: settings-panel, data-flow, smoke-tests, settings-file comments | done | Phase 2b commit |
-| 8 | Gate: luacheck 0/0; Retail 704 passed, 0 failed, 1 skipped; Forever the same | done | Phase 2b commit |
+| 5 | Words: G1, S1, S2, S3; old keys dropped; leftover grep clean | done | 79b3625 |
+| 6 | Tests: `test_optionssetup.lua` updated; three new layout cases plus Needs tails; inventory and badge 704 | done | 79b3625 |
+| 7 | Docs: settings-panel, data-flow, smoke-tests, settings-file comments | done | 79b3625 |
+| 8 | Gate: luacheck 0/0; Retail 704 passed, 0 failed, 1 skipped; Forever the same | done | 79b3625 |
 | 9 | Finish: report | done | |

@@ -289,7 +289,8 @@ assert_(probeOff.apiPerIter == probeOn.apiPerIter, "the probe changed how many A
 -- the first-cast warm-up above, one-time table growth on each bar, spread over 1000 iterations;
 -- whether a new key crossed a power-of-two boundary in a hash part depended on how many keys the
 -- element and the mock already held, which is why it moved at commits that touched no cast path.
--- With the untimed warm-up cycle it reads 0, and its ceiling is 0 + 24 like every other hot
+-- With the untimed warm-up cycle it read 0 (0.6 on 2026-12-08: a fixed ~600 bytes per run that falls
+-- as 1/N, not a per-cycle cost; docs/performance.md), and its ceiling is 0 + 24 like every other hot
 -- path's. Each ceiling is its figure plus 24: SMALLER than the cheapest regression
 -- it exists to catch — one extra table per iteration costs 64 bytes under this interpreter — so the
 -- smallest allocation anyone can add to one of these paths trips it. Raise one only by re-measuring

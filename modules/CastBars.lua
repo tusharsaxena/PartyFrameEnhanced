@@ -176,9 +176,11 @@ local function start(el, hint)
             el.bar:SetValue(0)
         end
     end
-    el.text:SetText(cfg.showName and name or "")
+    -- Compared with nil, never truth-tested: the name may be secret (docs/midnight-quirks.md §2).
+    -- An `x and name or ""` would truth-test it in the `or`.
+    if cfg.showName and name ~= nil then el.text:SetText(name) else el.text:SetText("") end
     el.text2:SetText("")
-    if el.icon then el.icon:SetTexture(texture or FALLBACK_ICON) end
+    if el.icon then el.icon:SetTexture(texture == nil and FALLBACK_ICON or texture) end
     if cfg.showSpark then el.spark:Show() else el.spark:Hide() end
     applyFill(el)
     el:SetAlpha(el.__alpha or 1)
@@ -226,7 +228,7 @@ local function tickCasting(el, elapsed)
     if el.tick < TICK then return end
     el.tick = 0
     -- A stop the client never sent (CC, a zone change): nil-ness is never secret.
-    if not UnitCastingInfo(el.unit) and not UnitChannelInfo(el.unit) then
+    if UnitCastingInfo(el.unit) == nil and UnitChannelInfo(el.unit) == nil then
         stop(el, nil)
     elseif cfg.showTime and d then
         el.text2:SetFormattedText("%.1f", d:GetRemainingDuration())

@@ -109,8 +109,10 @@ function UnitButtons.RenderHealth(btn, token, showPercent)
         btn.__h, btn.__hm = nil, nil
     end
     btn.__pctShown = showPercent
-    local pct = showPercent and Compat.HealthPercent(token)
-    if pct then
+    -- Compared with nil, never truth-tested: the percent may be secret (docs/midnight-quirks.md §2).
+    local pct
+    if showPercent then pct = Compat.HealthPercent(token) end
+    if pct ~= nil then
         btn.text2:SetFormattedText("%d%%", pct)
     else
         btn.text2:SetText("")
@@ -134,7 +136,7 @@ end
 function UnitButtons.RenderName(btn, token, showName)
     if showName then
         local name = Compat.UnitCharacterName(token)
-        btn.text:SetText(name or "")
+        btn.text:SetText(name == nil and "" or name)
     else
         btn.text:SetText("")
     end

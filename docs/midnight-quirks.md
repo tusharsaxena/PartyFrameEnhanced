@@ -347,7 +347,12 @@ What this addon meets, and on which units:
 | a SecureGroupHeader child's `unit` attribute, `IsVisible` on other addons' frames | can be | `Compat.FrameUnit` rejects a secret; `Compat.FrameVisible` fails open |
 
 Only `castBarID` and `delayTimeMs` in the cast returns are never secret. Nil-ness of a return is never
-secret either, which is what makes `if name then` and the stale-bar check safe.
+secret either, so comparing one with nil (`name ~= nil`, and the stale-bar check's
+`UnitCastingInfo(unit) == nil`) is safe. A truth test on a possibly secret return (an `if` on the bare
+value, `name or ""`, `cond and name or ""`) is not: the vendored §2 above calls it contested, and its probe is
+still open (*A truth test on a non-boolean secret*, under the catalog's open probes). Every such site in
+`core/Compat.lua`, `modules/CastBars.lua` and `modules/UnitButtons.lua` compares with nil (PFE-3), and
+`tests/test_compat.lua` scans those three files for the old shapes.
 
 ### The rules the code follows
 

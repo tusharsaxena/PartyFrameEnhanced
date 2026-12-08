@@ -87,7 +87,8 @@ end
 --
 -- A party member's cast info is secret whenever the client restricts it: the name, the texture,
 -- `notInterruptible` and every time. Nothing below compares, formats or does arithmetic on any of
--- them. A truthiness test on the name is the one thing that is safe, and it is all a kind needs.
+-- them. Nil-ness is never secret, so a comparison of the name with nil is safe, and it is all a kind
+-- needs; a truth test on it (`if name then`) is not, until probed (docs/midnight-quirks.md §2).
 
 --- What `unit` is casting now: kind ("cast" | "channel" | "empower"), name, texture and
 --- notInterruptible (all three possibly secret), or nil when it is casting nothing. `hint` is the
@@ -95,9 +96,9 @@ end
 --- isEmpowered flag comes back secret.
 function Compat.CastInfo(unit, hint)
     local name, _, texture, _, _, _, _, notInterruptible = UnitCastingInfo(unit)
-    if name then return "cast", name, texture, notInterruptible end
+    if name ~= nil then return "cast", name, texture, notInterruptible end
     local cname, _, ctexture, _, _, _, cnotInterruptible, _, isEmpowered = UnitChannelInfo(unit)
-    if not cname then return nil end
+    if cname == nil then return nil end
     local kind = "channel"
     if hint == "empower" then
         kind = "empower"
@@ -204,10 +205,10 @@ function Compat.Reaction(token)
 end
 
 --- Show the unit's raid marker on `texture`, or hide it. The index may be secret; it is handed to
---- the client's own setter untouched, and only its presence is tested.
+--- the client's own setter untouched, and only its presence is tested, against nil.
 function Compat.RaidMarker(texture, token)
     local ok, index = pcall(GetRaidTargetIndex, token)
-    if ok and index and SetRaidTargetIconTexture then
+    if ok and index ~= nil and SetRaidTargetIconTexture then
         SetRaidTargetIconTexture(texture, index)
         texture:Show()
         return true

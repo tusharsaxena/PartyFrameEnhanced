@@ -124,7 +124,7 @@ Total.
 - bus: without the library nothing is recorded, so a stand-down leaves the receivers live (a stated limitation)
 - bus: without the library NS.MSG declares the same four names
 
-### test_compat.lua (12)
+### test_compat.lua (15)
 
 - compat: IsSecret answers false without the client's issecretvalue
 - compat: FrameUnit prefers displayedUnit, then unit, then unitToken, then the attribute
@@ -138,6 +138,9 @@ Total.
 - compat: IsSecret is the library's member on the live load
 - compat: without the library the guard stub answers what the library answers, fixture for fixture
 - compat: NS.Compat carries every LibKa0s-Compat-1.0 member it wires
+- compat: CastInfo takes a sentinel cast name as a cast and a sentinel channel name as a channel
+- compat: RaidMarker shows a sentinel index and hides on nil
+- compat: no truth test on a possibly secret cast, name, health or marker value
 
 ### test_providers.lua (16)
 
@@ -877,7 +880,7 @@ Total.
 | test_perfsetup.lua | 5 |
 | test_lifecycle.lua | 7 |
 | test_bus.lua | 13 |
-| test_compat.lua | 12 |
+| test_compat.lua | 15 |
 | test_providers.lua | 16 |
 | test_anchor.lua | 11 |
 | test_profile_switch.lua | 8 |
@@ -923,4 +926,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **689** |
+| **Total** | **692** |

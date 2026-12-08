@@ -172,3 +172,83 @@ test("compat: NS.Compat carries every LibKa0s-Compat-1.0 member it wires", funct
   T.assertSurfaceParity(Compat, "LibKa0s-Compat-1.0", NOT_WIRED)
   T.assertSurfaceParity(loadDegraded().Compat, "LibKa0s-Compat-1.0", NOT_WIRED)
 end)
+
+-- ── possibly secret returns are compared with nil, never truth-tested (PFE-3) ────────────────
+-- The vendored catalog (docs/midnight-quirks.md §2) calls a truth test on a non-boolean secret
+-- contested and says to compare with nil until it is probed. A mock cannot trap a truth test (a
+-- sentinel table is truthy either way), so the sentinel cases pin the branches and the source scan
+-- pins the shape. The closing proof is the owner's in-dungeon pass of CAST-5 and UNIT-2.
+
+--- `fn()` with the named globals replaced, put back whatever `fn` raised.
+local function withGlobals(map, fn)
+  local saved = {}
+  for k, v in pairs(map) do saved[k] = mocks[k]; mocks[k] = v end
+  local ok, err = pcall(fn)
+  for k in pairs(map) do mocks[k] = saved[k] end
+  if not ok then error(err, 0) end
+end
+
+local function none() return nil end
+
+test("compat: CastInfo takes a sentinel cast name as a cast and a sentinel channel name as a channel", function()
+  withGlobals({
+    UnitCastingInfo = function() return SECRET, nil, SECRET, nil, nil, nil, nil, SECRET end,
+    UnitChannelInfo = none,
+  }, function()
+    local kind, name, texture, ni = Compat.CastInfo("party1")
+    assertEqual(kind, "cast")
+    assertTrue(name == SECRET and texture == SECRET and ni == SECRET, "the returns are handed on untouched")
+  end)
+  withGlobals({
+    UnitCastingInfo = none,
+    UnitChannelInfo = function() return SECRET, nil, SECRET, nil, nil, nil, SECRET, nil, false end,
+  }, function()
+    local kind, name = Compat.CastInfo("party1")
+    assertEqual(kind, "channel")
+    assertTrue(name == SECRET, "the channel name is handed on untouched")
+  end)
+  withGlobals({ UnitCastingInfo = none, UnitChannelInfo = none }, function()
+    assertNil((Compat.CastInfo("party1")), "nil names: casting nothing")
+  end)
+end)
+
+test("compat: RaidMarker shows a sentinel index and hides on nil", function()
+  local tex = frame()
+  local set
+  withGlobals({
+    GetRaidTargetIndex = function() return SECRET end,
+    SetRaidTargetIconTexture = function(_, index) set = index end,
+  }, function()
+    assertTrue(Compat.RaidMarker(tex, "party1target"), "a present index shows")
+    assertTrue(set == SECRET, "handed to the client's setter untouched")
+  end)
+  withGlobals({ GetRaidTargetIndex = none, SetRaidTargetIconTexture = function() end }, function()
+    assertFalse(Compat.RaidMarker(tex, "party1target"), "a nil index hides")
+  end)
+end)
+
+--- `path`'s source with every `--` comment stripped, so prose never trips the scan.
+local function code(path)
+  local fh = assert(io.open(path, "r"))
+  local out = {}
+  for line in fh:lines() do out[#out + 1] = (line:gsub("%-%-.*$", "")) end
+  fh:close()
+  return table.concat(out, "\n")
+end
+
+test("compat: no truth test on a possibly secret cast, name, health or marker value", function()
+  -- red under: any of the shapes below put back. Each was a truth test on a value the catalog says
+  -- to compare with nil (review F-001).
+  local banned = {
+    ["core/Compat.lua"] = { "if name then", "if not cname then", "ok and index and" },
+    ["modules/CastBars.lua"] = { "showName and name or", "texture or FALLBACK_ICON",
+      "not UnitCastingInfo(", "not UnitChannelInfo(" },
+    ["modules/UnitButtons.lua"] = { "if pct then", "SetText(name or" },
+  }
+  for path, shapes in pairs(banned) do
+    local src = code(path)
+    for _, shape in ipairs(shapes) do
+      assertTrue(src:find(shape, 1, true) == nil, path .. " still truth-tests: " .. shape)
+    end
+  end
+end)

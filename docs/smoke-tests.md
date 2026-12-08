@@ -1204,3 +1204,9 @@ The LibKa0s v1.124.1 hotfix re-vendor (RV1241-PFE of Ka0sAddonsCommonTasks `docs
 kit revision 68) moves only the private number readers of WidgetsDragPlace, the six Feed files and Callout, so a secret
 number no longer raises when it is compared. This addon looks up none of those modules and adopts nothing
 ([revendor/2026-12-02-v1.124.1/](revendor/2026-12-02-v1.124.1/05_SUMMARY.md)), so it adds and amends no check.
+
+The 2026-12-08 collection sweep's PFE-3 (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`) turns every truth
+test on a possibly secret cast name, texture, health percent and raid-marker index into a comparison with nil
+([midnight-quirks.md](midnight-quirks.md), the vendored §2). A mock cannot trap a truth test, so the proof is in game:
+CAST-5 and UNIT-2 are owed again, in a dungeon on Retail 12.1.5 with zero Lua errors. Their `Result:` lines keep the
+2026-10-10 pass until the owner re-runs them.

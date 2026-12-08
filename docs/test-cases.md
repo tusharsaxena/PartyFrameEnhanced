@@ -482,7 +482,7 @@ Total.
 - slash: `status` still reports an unlock whose preview was refused
 - slash: `/pfe debug` hands its word to DebugLog:DebugVerb and toggles the window only on a decline
 
-### test_disabled.lua (24)
+### test_disabled.lua (25)
 
 - disabled: the baseline — enabled, the addon registers and draws
 - disabled: every registration the addon owns is UNREGISTERED, not gated
@@ -505,6 +505,7 @@ Total.
 - disabled: the pending-secure watcher is its own AceEvent target, armed once and released
 - disabled: in combat, the fade frames and holders hide once combat ends
 - disabled: unlocking through the seam prints only the collection line and writes nothing
+- disabled: under the perf hold alone a feature verb prints the perf line and writes nothing
 - disabled: one-shots armed before the disable are canceled by it, not drained
 - disabled: the notice retry never writes the account record on a stood-down addon
 - disabled: the suite leaves the world enabled for the suites after it
@@ -909,7 +910,7 @@ Total.
 | test_perf_buckets.lua | 3 |
 | test_prose.lua | 15 |
 | test_slash.lua | 39 |
-| test_disabled.lua | 24 |
+| test_disabled.lua | 25 |
 | test_diagnostics.lua | 18 |
 | test_launcher.lua | 31 |
 | test_launcher_skin_entry.lua | 1 |
@@ -934,4 +935,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **700** |
+| **Total** | **701** |

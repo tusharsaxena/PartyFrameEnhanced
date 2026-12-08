@@ -585,6 +585,46 @@ test("disabled: unlocking through the seam prints only the collection line and w
   assertEqual(NS.db.profile.locked, true, "the stored lock did not move")
 end)
 
+test("disabled: under the perf hold alone a feature verb prints the perf line and writes nothing", function()
+  -- slash-commands-§7, *Which refusal, by hold*: with `enabled` on and a perf capture holding the
+  -- addon down, `/pfe enable` would be false advice, so a feature verb answers the collection's
+  -- `Not available during a performance capture.` (LibKa0s-Slash-1.0 minor 24, `isPerfHeld`), and
+  -- the disabled line still wins when both holds are taken.
+  -- red under: no isPerfHeld in settings/Slash.lua's descriptor (the verb runs on a stood-down addon
+  -- and writes `locked`).
+  enable(true)
+  NS.SetByPath("locked", true)
+  settle()
+  local lc = NS.lifecycle
+  local function dispatch(msg)
+    local before = #mocks.__chat
+    NS.Slash:OnSlash(msg)
+    local out = {}
+    for i = before + 1, #mocks.__chat do out[#out + 1] = mocks.__chat[i] end
+    return out
+  end
+  local ok, err = pcall(function()
+    lc:Hold("perf")
+    mocks.__resetSvWrites()
+    local line = NS.Slash.__cli:PerfHeldLine()
+    T.assertLibraryConstant(line, "LibKa0s-Slash-1.0", "PERF_HELD_LINE")
+    local out = dispatch("unlock")
+    assertEqual(#out, 1, "exactly one chat line")
+    assertTrue(out[1]:find(line, 1, true) ~= nil, "the collection's perf line, saw " .. tostring(out[1]))
+    assertTrue(out[1]:find(NS.Slash.__cli:DisabledLine(), 1, true) == nil, "not the disabled line")
+    assertEqual(#mocks.__svWrites(), 0, "zero SavedVariables writes")
+    assertEqual(NS.db.profile.locked, true, "the stored lock did not move")
+    assertEqual(#dispatch("version"), 1, "a live verb still answers")
+    enable(false)
+    out = dispatch("unlock")
+    assertEqual(#out, 1)
+    assertTrue(out[1]:find(NS.Slash.__cli:DisabledLine(), 1, true) ~= nil, "both holds: the disabled line wins")
+  end)
+  lc:Release("perf")
+  enable(true)
+  if not ok then error(err, 0) end
+end)
+
 -- ── one-shots armed BEFORE the disable (PFE-1, PFE-2) ─────────────────────────────────────────
 -- Step 4 above runs after enable(false), whose settle() drains every pending one-shot, so it reads
 -- an already-empty queue. These cases arm the one-shots, disable through the seam WITHOUT settling,

@@ -24,7 +24,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | LAYER-1 – 4 | Frame layering | the free-placement plate under its bars, texts and marks over the border, the stand-in's strata, the strata tooltip |
 | LAUNCH-1 – 8 | Minimap button and broker | the logo, the tooltip, both clicks, the broker object, the account-wide row |
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
-| DIAG-1 – 17 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line |
+| DIAG-1 – 18 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture |
 | SKIN-1 – 43 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode) |
 | FOREVER-1 – 16 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat |
 | LOC-1 – 4 | Non-English client | load, class colors, spell names and detection on deDE or frFR |
@@ -678,6 +678,13 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   logging enabled` and the `[Init]` line, one `[Launcher] registered` line (or, with no broker
   library installed, the `absent` line naming it). `/pfe debug off` and `/pfe debug on` again → no
   second `[Launcher]` line. *Failure:* no `[Launcher]` line at all, or one per enable. Result: pass (owner-marked 2026-10-10)
+- **DIAG-18. Feature verbs under a capture (LibKa0s v1.129.0, Slash minor 24).** `/pfe perf start`, then
+  during arm B (the addon inert) `/pfe unlock`, `/pfe resetposition` and `/pfe skin` → each prints one
+  line, *Not available during a performance capture.*, after the `[PFE]` tag, and nothing unlocks,
+  moves or opens. Tick *Lock frame* off in the settings panel during the same arm → the same line, and
+  the box stays ticked. `/pfe version` still answers. Then `/pfe disable` while the capture still
+  holds → `/pfe unlock` prints the disabled line instead. Finish the walk and `/pfe enable`.
+  *Failure:* the gray *cannot unlock* wording, a second line, or an unlock during the arm. Result:
 
 ## Skins
 

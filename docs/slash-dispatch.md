@@ -70,6 +70,15 @@ and a `brandName`, and the dispatcher does the rest; the refusal's wording lives
 the addon failing to understand, not the addon refusing. The same answer goes to a reserved verb the
 addon never registered: nothing was refused, so nothing says it was (`LibKa0s-Slash-1.0` minor 14).
 
+**The perf hold has its own line.** The descriptor's `isPerfHeld` reads `NS.lifecycle:IsHeld("perf")`
+at dispatch time (`LibKa0s-Slash-1.0` minor 24, LibKa0s v1.129.0). With `enabled` on and a perf capture
+holding the addon down, the same four feature verbs answer the collection's `cli:PerfHeldLine()`, *Not
+available during a performance capture.*, and reach no handler; `/pfe enable` would be false advice
+there (slash-commands-§7, *Which refusal, by hold*). The disabled line wins when both holds are taken.
+The Lock frame row's validate (`NS.AcceptLock`, `modules/Preview.lua`) prints the same line through
+`NS.PerfHeldLine()`, as its disabled arm prints `NS.DisabledLine()`. Until v1.129.0 this addon refused
+an unlock under a perf run in its own gray wording and let `resetposition` and `skin` run.
+
 **Its refusals reach the debug console too.** The descriptor's `debug` is this addon's gated sink,
 so every refusal the dispatcher decides (this gate, an unknown verb, a `get` / `set` / `reset` the
 parser or the store refuses, a refused profile switch) writes one `[Cmd] refused <verb>: <guard>`

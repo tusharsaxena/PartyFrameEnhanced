@@ -25,7 +25,6 @@ local ROWS = {
   { file = "modules/Element.lua", substring = "return 1, 1, 1, 1", why = "a stored swatch that is no table: AceDB's defaults fill every one",
     category = "unreachable default" },
   { file = "modules/Preview.lua", substring = "REFUSED_COMBAT = \"|cff808080\"", why = CHAT, cause = "L13" },
-  { file = "modules/Preview.lua", substring = "REFUSED_SUSPENDED = \"|cff808080\"", why = CHAT, cause = "L13" },
 }
 
 return function(NS, mocks)

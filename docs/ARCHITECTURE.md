@@ -56,13 +56,7 @@ then the tag `CLAUDE.md`'s provenance line names), except `media/icons/`, which 
 `CLAUDE.md` `LibKa0s icons:` line (library-stack-§7), and what each re-vendor brought and what this
 addon adopted from it is recorded per tag under [revendor/](revendor/).
 
-### Per-client features
-
-The addon serves Retail and WoW Forever (clients-§1; the roster's Clients value is `Retail · Forever`).
-**All features serve both clients.** No module, settings page or tab, slash verb, launcher entry, key
-binding or event registration carries a `clients` declaration, and the addon never asks which client it
-is on. It ships no seed list (clients-§5). The headless suite runs under both kit profiles (clients-§6),
-and the kit's missing-globals suite checks the tracked source against both clients' API sets.
+### The WoW Forever port
 
 What the port checked, and what it changed (W2-PF-01, 2026-11-08):
 
@@ -104,6 +98,16 @@ every settings file, OptionsSetup and ElementRows before every page, and the pag
 whose order is the settings sidebar's; the TOC comments each one and
 `tests/test_loadorder.lua` pins the ones a mistake would break silently. Full table:
 [module-map.md](module-map.md).
+
+### Per-client features
+
+The addon serves Retail and WoW Forever (clients-§1; the roster's Clients value is `Retail · Forever`).
+**All features serve both clients.** No module, settings page or tab, slash verb, launcher entry, key
+binding or event registration carries a `clients` declaration, and the addon never asks which client it
+is on. It ships no seed list (clients-§5). The headless suite runs under both kit profiles (clients-§6),
+and the kit's missing-globals suite checks the tracked source against both clients' API sets.
+
+What the WoW Forever port checked and changed is in [The WoW Forever port](#the-wow-forever-port).
 
 ## Settings Schema
 
@@ -636,11 +640,14 @@ the addon now serves Forever; smoke check FOREVER-4 is the client's word on it.
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
 | `slash-dispatch.md` | Present | 19 commands in `NS.COMMANDS` (trigger: eight or more) |
 | `profiles.md` | Present | A profile control ships (`settings/Profiles.lua`) |
-| `midnight-quirks.md` | Present | Always (documentation-§3): the vendored client-quirks catalog (client-quirks-§1), plus the cast bars' and providers' secret-value workarounds |
+| `midnight-quirks.md` | Present | Clients `Retail · Forever` includes Retail (client-quirks-§1): the vendored client-quirks catalog (client-quirks-§1), plus the cast bars' and providers' secret-value workarounds |
 | `forever-quirks.md` | Present | The addon ships on WoW Forever (Clients `Retail · Forever`): the vendored Forever quirks catalog (forever-quirks-§1); its own section holds none yet |
 | `compat-layer.md` | Present | `core/Compat.lua` publishes 14 shims (the standard's grep over `core/Compat.lua`, `grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.' core/Compat.lua`), plus `IsSecret` routed from `LibKa0s-Compat-1.0`, which is the library's and is not counted (trigger: three or more) |
 | `message-bus.md` | Not applicable | 4 messages (trigger: more than ten) |
 | `debug.md` | Present | The diagnostics report is a debug surface (`/pfe diagnostics`, `modules/Diagnostics.lua`) |
+| `known-limitations.md` | Not applicable | `## Known Limitations` here is 41 lines (trigger: roughly 60) |
+| `taint.md` | Not applicable | `## Taint Notes` here is 56 lines (trigger: roughly 60) |
+| `forever-probes.md` | Not applicable | Clients includes Forever, but no unanswered Forever probe is recorded (trigger: a Forever port carries an unanswered probe) |
 
 ### Verification and record (documentation-§3)
 

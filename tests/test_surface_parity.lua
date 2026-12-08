@@ -127,8 +127,9 @@ test("parity: the Slash stub carries every dispatcher member the addon calls", f
     -- library's row formatter, header or list builder (LibKa0s docs/api/Slash/version-17-docs.md,
     -- "The degradation stub"): a degraded help index is allowed to look degraded.
     "HelpHeader", "HelpRows", "BuildListLines", "CliVersion", "Text",
-    -- Slash 24 (LibKa0s v1.129.0): the perf-hold refusal line. The descriptor passes no isPerfHeld,
-    -- so nothing here reads it.
+    -- Slash 24 (LibKa0s v1.129.0): the perf-hold refusal line. Its one reader, NS.PerfHeldLine
+    -- (settings/Slash.lua), type-checks cli.PerfHeldLine and answers nil from the library-absent
+    -- stub, which has no perf harness.
     "PerfHeldLine",
   })
 end)

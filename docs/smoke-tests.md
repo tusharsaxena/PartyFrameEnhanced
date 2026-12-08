@@ -1241,5 +1241,11 @@ issue #17). That reopens INSTALL-4: its `Result:` is pending until the owner run
 The LibKa0s v1.129.0 re-vendor (RV-PartyFrameEnhanced of the same sweep, kit revision 72, settling PFE-15) moves ten of
 the thirteen majors this addon looks up (all but Compat, Env and Media), with no member, signature or floor change under any of them, and adds six files this addon
 does not load a surface from (Recipes, Export, the icon browser's lease). It keeps INSTALL-4 open against the new tag.
-The library-absent Skin facade gains `Escape`, which nothing in this addon draws with, so no check moves for it
+The Skin facade gains `Escape` (minor 19), and the library-absent facade carries it too. The stand-in's gray *(test)*
+mark now draws through it (`modules/StandIn.lua` `testMark`): the live library's `Escape` in a normal build, the
+facade's when the library is absent. The bytes are unchanged: `test_standin`'s "(test) mark reads the skin's text.muted"
+case pins them under Ka0s Default and Ember with the old formula's output, and the parity case "the degraded Skin
+facade's Escape writes the library's bytes" holds the facade's copy to the library's. No row needs a re-run for it:
+the stand-in mark rows (PREV-6, SKIN-45 and FOREVER-10) look for
+the same gray, and the same skin color after a switch, that the old code drew, and no row runs a library-absent build
 ([revendor/2026-12-08-v1.129.0/](revendor/2026-12-08-v1.129.0/01_DELTA.md)).

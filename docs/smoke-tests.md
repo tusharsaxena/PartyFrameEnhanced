@@ -14,7 +14,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 |---|---|---|
 | INSTALL-1 – 4 | Install and load | fresh install, `/reload`, the AddOn-list logo, a clean load on the vendored LibKa0s |
 | SLASH-1 – 7 | Slash commands | help, the long alias, unknown verbs, version, list, set and reset, `/pfe skin` |
-| PANEL-1 – 11 | Settings panel | the landing page, the General tabs, the Defaults button, Size and position, every page after the descriptor names the addon, the 2026-10-24 layout of the Cast Bars, Target Frames and Pet Frames pages |
+| PANEL-1 – 12 | Settings panel | the landing page, the General tabs, the Defaults button, Size and position, every page after the descriptor names the addon, the 2026-10-24 layout of the Cast Bars, Target Frames and Pet Frames pages, the 2026-12-09 settings-rework words |
 | PROFILE-1 – 10 | Profiles | the Profiles page, the `profile` verb and its sub-verbs, Reset all settings |
 | STATE-1 – 9 | Enable, disable and stand-down | the live surface, refusals, the total stand-down |
 | PREV-1 – 9 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in |
@@ -120,7 +120,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 - **PANEL-2. General → Master controls.** Open **General** → a three-tab strip, **Master controls**,
   **All elements**, **Skin** (PANEL-3 checks All elements, UNIT-10 its health controls, SKIN-3 the
   Skin tab). Master controls holds,
-  in order, *Enable Party Frame Enhanced* · *General visibility* / *Master scale* · *Master alpha* /
+  in order, *Enable Party Frame Enhanced* · *General visibility* / *Master scale* · *Master opacity* /
   *Lock frame* · *Debug console* / *Minimap button*, then the button pair *Reset position* · *Reset
   all settings*. *General visibility* is a dropdown of four: Always, Only in combat, Only out of
   combat, Never. Hover *Lock frame* → the tooltip says that while it is unlocked the display shows
@@ -141,10 +141,10 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   General's **Defaults** → both revert, and the console shows one `[Set] reset general: 2 rows` line,
   not two `[Set]` lines. Result: pass (owner-marked 2026-10-10)
 - **PANEL-6. Size and position shows only what applies.** Cast Bars → Size and position opens with the
-  *Size* block (Width, Height), then *Placement*. With *Attach to party frames*, the *Attached to party
+  *Size* block (Width (px), Height (px)), then *Position*. With *Attach to party frames*, the *Attached to party
   frames* block is drawn and there is no *Free placement* heading at all; with *Match party frame
   width* ticked, *Width* is grayed. Switch to *Free placement* → the tab redraws at once with the *Free
-  placement* block (Growth direction, Spacing) in place of the attached one, and *Match party frame
+  placement* block (Growth direction, Spacing (px)) in place of the attached one, and *Match party frame
   width* grayed. With the page open, `/pfe set castbar.anchorMode attached` → it redraws back. Repeat
   on the Target Frames and Pet Frames pages. *Failure:* the redraw lags one click behind, an empty
   heading is left behind, or the dropdown closes itself mid-choice with a Lua error. Result: pass (owner-marked 2026-10-10)
@@ -160,7 +160,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   Interrupted), *Background* (with its own *Use the skin's color*), and *Border* last (*Show border*, unticked, then style, thickness, color, *Use the
   skin's border*, *Use the skin's color*). Text: *Shown text* (*Show spell name* · *Show time left*) above *Font*, whose block
   ends with *Use the skin's font*, *Use the skin's color* and *Use the skin's shadow*. In a new profile every *Use the skin's …* box is ticked and
-  *Bar texture* and *Font* are grayed, while no color swatch is; *Border style* and *Border thickness* are grayed while Show border is off, and go live when it is ticked under a skin whose border is None. Icon: *Show spell icon* · *Icon side* / *Show shield*. Hover *Width*
+  *Bar texture* and *Font* are grayed, while no color swatch is; *Border style* and *Border thickness* are grayed while Show border is off, and go live when it is ticked under a skin whose border is None. Icon: *Show spell icon* · *Icon side* / *Show shield*. Hover *Width (px)*
   and *Match party frame width* → each tooltip says when it is dimmed. Change one row on each tab,
   `/reload` → every value kept; the page's **Defaults** still resets the border rows. *Failure:* a row
   missing or duplicated, or a value that moved. (Amended by PF-05 of the 2026-10-29 skinning rollout:
@@ -170,7 +170,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   ends *Needs Color NPCs by reaction.* Text: *Shown text* (*Show name* · *Show health percent*) above
   *Font*; hover *Show health percent* → it ends *Needs Update health (the General page > All
   elements).* Fill, Border and Font each carry their *Use the skin's …* box, as on Cast Bars (PANEL-8).
-  Marker: *Show raid marker* / *Bar anchor point* / *X offset* · *Y offset*. Change one row
+  Marker: *Show raid marker* / *Bar anchor point* / *X offset (px)* · *Y offset (px)*. Change one row
   on each tab, `/reload` → every value kept. *Failure:* a row missing, or a value that moved.
   (Amended by PF-05 of the 2026-10-29 skinning rollout: the companions.) Result: pass (owner-marked 2026-10-30)
 - **PANEL-10. Pet Frames layout.** Pet Frames → the same five tabs as Target Frames. Bar: *Fill*,
@@ -184,6 +184,15 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   the rows around it, and a pick lands on the bar. Switch skins with a pullout open, then reopen it →
   it wears the new skin. *Failure:* a stock SharedMedia pullout, a blank list, or a Lua error at login
   now that AceGUI-3.0-SharedMediaWidgets is gone. Result:
+- **PANEL-12. The settings-rework words (2026-12-09).** Hover General's **Defaults** → *Restore
+  Master controls, All elements and the Skin tab on this profile to their addon defaults. Minimap
+  button is not changed.* On Cast Bars, Target Frames and Pet Frames → Size and position, the second
+  heading reads *Position*, and every pixel row reads *Width (px)*, *Height (px)*, *X offset (px)*,
+  *Y offset (px)* or *Spacing (px)*; on Target Frames and Pet Frames → Marker, *X offset (px)* and
+  *Y offset (px)*. Hover Cast Bars → Icon → *Icon side* → the tooltip ends *Needs Show spell icon.*;
+  General → All elements → *Target health refresh (seconds)* → *Needs Update health.*; each Marker
+  row under *Show raid marker* → *Needs Show raid marker.* *Failure:* a bare *Width* or *X offset*,
+  a *Placement* heading, or a label cut off by its slider. Result:
 
 ## Profiles
 
@@ -343,7 +352,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   while EllesmereUI hides Blizzard's frames → the bars disappear (no Blizzard frames on screen). Back
   to *Automatic* → they return under EllesmereUI's frames. Result: pass (owner-marked 2026-10-10)
 - **CAST-7. Settings.** Cast Bars page → five tabs (General, Size and position, Bar, Text, Icon).
-  Change *Normal cast color*, *Height* and *Font size* → live bars restyle at once. Turn *Enable cast bars*
+  Change *Normal cast color*, *Height (px)* and *Font size* → live bars restyle at once. Turn *Enable cast bars*
   off → no bar appears on the next cast. Result: pass (owner, 2026-10-24)
 - **CAST-8. A profile switch from preview (R6-PF1).** `/console scriptErrors 1`. Make two profiles,
   `A` on Ka0s Default and `B` on another skin (Glass), both past the first-run skin picker. On `A`,
@@ -390,7 +399,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   frame. Mark a member's pet → the skull appears on that pet frame; clear it → it goes. Result: pass (owner-marked 2026-10-10)
 - **UNIT-8. Marker placement.** `/pfe unlock` (the preview shows a skull on every target frame).
   Target Frames → Marker: set *Bar anchor point* to *Right* → the skull's center moves to the bar's right
-  end; drag *X offset* and *Y offset* → it follows, live. Untick *Show raid marker* → the skull goes
+  end; drag *X offset (px)* and *Y offset (px)* → it follows, live. Untick *Show raid marker* → the skull goes
   and the three placement controls gray out. Repeat on Pet Frames → Marker. *Failure:* the skull stays
   put until `/reload`. Result: pass (owner-marked 2026-10-10)
 - **UNIT-9. Marker over the border.** Target Frames → Bar → Border: tick *Show border* and pick a style (under Ka0s Default, whose border is None, your style draws), and mark a member's

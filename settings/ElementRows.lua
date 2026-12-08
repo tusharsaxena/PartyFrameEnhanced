@@ -40,7 +40,7 @@ ElementRows.POINT_LABELS = POINT_LABELS
 --- stack. Only the placement block the current anchor mode uses is DRAWN (`shownWhen`, LibKa0s
 --- v1.45.0): the other block's rows stay in the schema, stored, and `/pfe set` still reaches them.
 --- The library watches Anchor mode and redraws the tab once, on the next frame, when it changes.
---- Match party frame width sits in the selector's own Placement block, so it is dimmed rather than
+--- Match party frame width sits in the selector's own Position block, so it is dimmed rather than
 --- hidden in free placement, and Width is dimmed while Match party frame width sets it.
 function ElementRows.Position(page, prefix, D)
     local group = L["Size and position"]
@@ -57,17 +57,17 @@ function ElementRows.Position(page, prefix, D)
     end
     return {
         row{ path = "width", subgroup = L["Size"], order = 10, type = "number",
-             label = L["Width"],
+             label = L["Width (px)"],
              desc = L["Element width in pixels, before Master scale. Dimmed while attached with Match party frame width on."],
              default = D.width, min = 40, max = 400, step = 1, disabledIf = widthFromFrame },
         row{ path = "height", subgroup = L["Size"], order = 20, type = "number",
-             label = L["Height"], desc = L["Element height in pixels, before Master scale."],
+             label = L["Height (px)"], desc = L["Element height in pixels, before Master scale."],
              default = D.height, min = 8, max = 60, step = 1 },
-        row{ path = "anchorMode", subgroup = L["Placement"], order = 30, type = "string",
+        row{ path = "anchorMode", subgroup = L["Position"], order = 30, type = "string",
              label = L["Anchor mode"],
              desc = L["Attach each element to its party member's frame, or keep all five in one stack you place yourself."],
              default = D.anchorMode, values = ANCHOR_MODES, sorting = { "attached", "free" } },
-        row{ path = "matchWidth", subgroup = L["Placement"], order = 40, type = "bool",
+        row{ path = "matchWidth", subgroup = L["Position"], order = 40, type = "bool",
              label = L["Match party frame width"],
              desc = L["Attached only (dimmed in free placement): stretch each element across its party frame, edge to edge. Width is then ignored."],
              default = D.matchWidth, disabledIf = free },
@@ -78,17 +78,17 @@ function ElementRows.Position(page, prefix, D)
              label = L["Party frame point"], desc = L["The point on the party frame it is pinned to."],
              default = D.relativePoint, values = POINT_LABELS, sorting = C.POINTS, shownWhen = ATTACHED_ONLY },
         row{ path = "offsetX", subgroup = L["Attached to party frames"], order = 70, type = "number",
-             label = L["X offset"], desc = L["Horizontal nudge from the pin, in pixels."],
+             label = L["X offset (px)"], desc = L["Horizontal nudge from the pin, in pixels."],
              default = D.offsetX, min = -200, max = 200, step = 1, shownWhen = ATTACHED_ONLY },
         row{ path = "offsetY", subgroup = L["Attached to party frames"], order = 80, type = "number",
-             label = L["Y offset"], desc = L["Vertical nudge from the pin, in pixels."],
+             label = L["Y offset (px)"], desc = L["Vertical nudge from the pin, in pixels."],
              default = D.offsetY, min = -200, max = 200, step = 1, shownWhen = ATTACHED_ONLY },
         row{ path = "growth", subgroup = L["Free placement"], order = 90, type = "string",
              label = L["Growth direction"], desc = L["Which way the stack grows from its first element."],
              default = D.growth, values = GROWTH, sorting = { "DOWN", "UP", "RIGHT", "LEFT" },
              shownWhen = FREE_ONLY },
         row{ path = "spacing", subgroup = L["Free placement"], order = 100, type = "number",
-             label = L["Spacing"], desc = L["Gap between elements in the stack, in pixels."],
+             label = L["Spacing (px)"], desc = L["Gap between elements in the stack, in pixels."],
              default = D.spacing, min = 0, max = 40, step = 1, shownWhen = FREE_ONLY },
     }
 end

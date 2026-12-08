@@ -94,7 +94,7 @@ test("optionssetup: every feature page has a Size and position tab that opens wi
     assertEqual(tab[1].path, page .. ".width", page .. ": Width opens the tab")
     assertEqual(tab[1].subgroup, L["Size"])
     assertEqual(tab[2].path, page .. ".height")
-    assertEqual(tab[3].subgroup, L["Placement"], page .. ": placement follows the size")
+    assertEqual(tab[3].subgroup, L["Position"], page .. ": Position follows the size")
   end
 end)
 
@@ -129,13 +129,13 @@ test("optionssetup: Size and position draws only the placement block the anchor 
     local attachedDrawn = positionLabels(page, "attached")
     -- red under: the rows still gated by disabledIf (both blocks drawn, one dimmed), or a hidden
     -- block's heading drawn over nothing
-    assertEqual(attachedDrawn, table.concat({ L["Size and position"], L["Size"], L["Width"], L["Height"], L["Placement"],
+    assertEqual(attachedDrawn, table.concat({ L["Size and position"], L["Size"], L["Width (px)"], L["Height (px)"], L["Position"],
       L["Anchor mode"], L["Match party frame width"], L["Attached to party frames"], L["Anchor point"],
-      L["Party frame point"], L["X offset"], L["Y offset"] }, ","), page .. ": attached")
+      L["Party frame point"], L["X offset (px)"], L["Y offset (px)"] }, ","), page .. ": attached")
     local freeDrawn = positionLabels(page, "free")
-    assertEqual(freeDrawn, table.concat({ L["Size and position"], L["Size"], L["Width"], L["Height"], L["Placement"],
+    assertEqual(freeDrawn, table.concat({ L["Size and position"], L["Size"], L["Width (px)"], L["Height (px)"], L["Position"],
       L["Anchor mode"], L["Match party frame width"], L["Free placement"], L["Growth direction"],
-      L["Spacing"] }, ","), page .. ": free")
+      L["Spacing (px)"] }, ","), page .. ": free")
     NS.ApplyDefault(NS.FindSchemaRow(page .. ".anchorMode"))
     T.mocks.__fireTimers()
   end
@@ -163,7 +163,7 @@ test("optionssetup: Match party frame width dims in free placement, and Width wi
   NS.SetByPath("castbar.matchWidth", true)
   T.assertTrue(dimmed(rows, "castbar.width"), "the party frame sets the width, so Width is dimmed")
   NS.SetByPath("castbar.anchorMode", "free")
-  -- Match width is in the selector's own Placement block, so it is dimmed, never hidden (D-4).
+  -- Match width is in the selector's own Position block, so it is dimmed, never hidden (D-4).
   T.assertTrue(dimmed(rows, "castbar.matchWidth"), "free: Match party frame width is dimmed")
   T.assertFalse(dimmed(rows, "castbar.width"), "free placement always uses Width")
   for _, path in ipairs({ "castbar.point", "castbar.relativePoint", "castbar.offsetX", "castbar.offsetY",

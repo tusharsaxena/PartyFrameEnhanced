@@ -5,7 +5,7 @@ local addonName, NS = ...
 --     [ Master controls ][ All elements ][ Skin ]
 --
 --     Master controls  [Enable Party Frame Enhanced]  [General visibility]
---                      [Master scale]                 [Master alpha]
+--                      [Master scale]                 [Master opacity]
 --                      [Lock frame]                   [Debug console]
 --                      [Minimap button]                                      <- stored in db.global
 --                      [Reset position]               [Reset all settings]   <- afterGroup pair
@@ -237,7 +237,7 @@ NS.RegisterSchemaRows({
         order      = 60,
         type       = "number",
         label      = L["Target health refresh (seconds)"],
-        desc       = L["How often a shown target frame's health updates. Lower is smoother and costs more. Pet frames update on the game's own health events."],
+        desc       = L["How often a shown target frame's health updates. Lower is smoother and costs more. Pet frames update on the game's own health events. Needs Update health."],
         default    = D.general.tickInterval,
         min        = 0.1,
         max        = 1.0,
@@ -387,7 +387,7 @@ local function build(mainCategory)
     local ctx = H.CreatePanel("PartyFrameEnhancedGeneralPanel", "General", {
         pageKey         = PAGE,
         defaultsButton  = true,
-        defaultsTooltip = L["Restore every General setting on this profile to its addon default."],
+        defaultsTooltip = L["Restore Master controls, All elements and the Skin tab on this profile to their addon defaults. Minimap button is not changed."],
     })
     -- Parked: the Defaults button is built on first OnShow (options-ui-§5).
     ctx.panel.defaultsOnClick = function() H.RestoreDefaults(PAGE, ctx) end

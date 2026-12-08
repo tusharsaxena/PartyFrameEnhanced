@@ -583,7 +583,7 @@ Total.
 - optionssetup: without the library, opening the panel prints one honest line
 - optionssetup: the Options descriptor names the addon folder, and an IdList's help-mark art is declared when one is drawn
 
-### test_settings_layout.lua (9)
+### test_settings_layout.lua (12)
 
 - layout: every stored path, its page, default, range, values and wiring are unchanged
 - layout: General has three tabs; All elements holds Party frames, then Health updates
@@ -591,6 +591,9 @@ Total.
 - layout: every feature page's tabs, with Border merged into Bar
 - layout: Text opens with Shown text, then the font block
 - layout: Size and position keeps Size first, and its tooltips say why a row is dimmed
+- layout: Size and position's headings read Size, Position, then the two switched blocks
+- layout: every pixel row's label carries (px)
+- layout: General's Defaults tooltip says what it resets, and what it leaves
 - layout: the Cast Bars words, and Show spark rides the Fill block
 - layout: dependants say what they need, and the marker's point names the bar
 - layout: every media row is a Ka0sMedia picker, font and border among them
@@ -915,7 +918,7 @@ Total.
 | test_launcher.lua | 31 |
 | test_launcher_skin_entry.lua | 1 |
 | test_optionssetup.lua | 11 |
-| test_settings_layout.lua | 9 |
+| test_settings_layout.lua | 12 |
 | test_skinsetup.lua | 13 |
 | test_skin_holders.lua | 5 |
 | test_skin_hud.lua | 11 |
@@ -935,4 +938,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **701** |
+| **Total** | **704** |

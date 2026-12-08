@@ -78,15 +78,15 @@ rows[#rows + 1] = row{ path = "showMarker", group = L["Marker"], order = 10, typ
                        desc = L["The target's raid marker, when it has one."], default = D.showMarker }
 rows[#rows + 1] = row{ path = "markerPoint", group = L["Marker"], order = 20, type = "string",
                        solo = true, label = L["Bar anchor point"],
-                       desc = L["The point on the bar the marker's center sits on."],
+                       desc = L["The point on the bar the marker's center sits on. Needs Show raid marker."],
                        default = D.markerPoint, values = ElementRows.POINT_LABELS,
                        sorting = NS.Constants.POINTS, disabledIf = markerOff }
 rows[#rows + 1] = row{ path = "markerOffsetX", group = L["Marker"], order = 30, type = "number",
-                       label = L["X offset"], desc = L["Horizontal nudge of the marker, in pixels."],
+                       label = L["X offset (px)"], desc = L["Horizontal nudge of the marker, in pixels. Needs Show raid marker."],
                        default = D.markerOffsetX, min = -100, max = 100, step = 1,
                        disabledIf = markerOff }
 rows[#rows + 1] = row{ path = "markerOffsetY", group = L["Marker"], order = 40, type = "number",
-                       label = L["Y offset"], desc = L["Vertical nudge of the marker, in pixels."],
+                       label = L["Y offset (px)"], desc = L["Vertical nudge of the marker, in pixels. Needs Show raid marker."],
                        default = D.markerOffsetY, min = -100, max = 100, step = 1,
                        disabledIf = markerOff }
 

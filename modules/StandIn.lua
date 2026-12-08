@@ -28,12 +28,10 @@ NS.StandIn = StandIn
 -- time text, in game), and the name line is the one place nothing attaches over. The look of the
 -- frame it imitates stays the host's in every skin (skinning-§9 Preview stand-ins, owner U-24,
 -- 2026-11-20), but the mark is this addon's own annotation, so it follows the skin: `text.muted`,
--- read at each placement and on every skin switch (the OnLooksChanged repaint at the end).
+-- read at each placement and on every skin switch (the OnLooksChanged repaint at the end). The
+-- escape is the facade's (LibKa0s Skin minor 19, `S.Escape`): the text alone for a token it leaves alone.
 local function testMark()
-    local r, g, b = NS.Skin.Color("text.muted")
-    if type(r) ~= "number" then return L["(test)"] end
-    return ("|cff%02x%02x%02x%s|r"):format(math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5),
-        math.floor(b * 255 + 0.5), L["(test)"])
+    return NS.Skin.Escape("text.muted", L["(test)"])
 end
 
 local WHITE     = "Interface\\Buttons\\WHITE8X8"

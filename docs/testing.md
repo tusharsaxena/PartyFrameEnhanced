@@ -55,7 +55,7 @@ is typed outside `tests/` (`tests/test_sample_names.lua`, FB2-PFE-01, LibKa0s#10
 `tests/skin_facts.lua`. The library's own
 internals are tested in the LibKa0s repo and not again here (testing-§8).
 
-Nine suites arrive with the vendored kit (revision 68 at LibKa0s v1.124.1) and are wired by the pair
+Nine suites arrive with the vendored kit (revision 72 at LibKa0s v1.129.0) and are wired by the pair
 form testing-§9 prescribes, `{ name = "<suite>", dir = "tests/_kit/" }`: `test_prose` (below),
 `test_skin_values` and `test_skin_switch` (the two skin gates, whose facts are `tests/skin_facts.lua`),
 `test_client_globals` (no call of a global function a client lacks, checked against both clients' API
@@ -77,7 +77,10 @@ handler's return value. A suite that asserts "the handler returned early" certif
 exists to catch, because an early return is exactly what a draw gate does. `__fire` dispatches through
 the live registry; `__fireUnconditional` reaches a handler anyway, so "nothing ran" is a claim about
 the addon rather than about the harness. The three negative steps carry testing-§12 falsification
-comments and were each proven red by mutation before the suite was kept.
+comments and were each proven red by mutation before the suite was kept. Step 4 reads the live timer
+set after `enable(false)` has drained the queue, so two later cases (PFE-1, PFE-2) arm a resolve, a
+burst's follow-ups and the skin notice's combat retry, disable through the seam **without** settling,
+and assert nothing armed survives; red under a `C_Timer.After` armed before the disable.
 
 `tests/_kit/test_prose.lua` is the US-English prose gate (localization-§5), shipped in the kit and
 wired as `{ name = "test_prose", dir = "tests/_kit/" }`: it copies the standard's published

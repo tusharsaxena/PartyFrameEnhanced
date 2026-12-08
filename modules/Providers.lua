@@ -40,6 +40,14 @@ local active                  -- the provider the last resolve used, or nil
 local suspended = false
 local scheduled = false       -- a next-frame resolve is already queued
 local burstGen = 0            -- invalidates follow-ups from an older burst
+-- The three one-shots' C_Timer.NewTimer handles, so Suspend can cancel them (slash-commands-§7: a
+-- stand-down leaves nothing armed). A C_Timer.After returns no handle and fired on a stood-down addon.
+local resolveTimer            -- the queued next-frame resolve, while `scheduled`
+local followTimers = {}       -- the current burst's 0.1 s and 0.5 s follow-ups
+
+local function cancelTimer(t)
+    if t and type(t.Cancel) == "function" then t:Cancel() end
+end
 local standIn                 -- test mode's stand-in party frame (modules/StandIn.lua), or nil
 local stale = false           -- the map was edited while suspended; the next resolve re-sends LAYOUT
 
@@ -49,7 +57,7 @@ local hookedFns = {}
 -- ── requests ──────────────────────────────────────────────────────────────────────────────────
 
 local function runScheduled()
-    scheduled = false
+    scheduled, resolveTimer = false, nil
     Providers.Resolve()
 end
 
@@ -57,7 +65,13 @@ end
 function Providers.Request()
     if suspended or scheduled then return end
     scheduled = true
-    C_Timer.After(0, runScheduled)
+    resolveTimer = C_Timer.NewTimer(0, runScheduled)
+end
+
+local function cancelFollowUps()
+    cancelTimer(followTimers[1])
+    cancelTimer(followTimers[2])
+    followTimers[1], followTimers[2] = nil, nil
 end
 
 -- A structural change (roster, Edit Mode, an addon loading): resolve now, and again once frames that
@@ -68,8 +82,9 @@ local function burst()
     Providers.Request()
     burstGen = burstGen + 1
     local gen = burstGen
-    C_Timer.After(0.1, function() if gen == burstGen then Providers.Request() end end)
-    C_Timer.After(0.5, function() if gen == burstGen then Providers.Request() end end)
+    cancelFollowUps()
+    followTimers[1] = C_Timer.NewTimer(0.1, function() if gen == burstGen then Providers.Request() end end)
+    followTimers[2] = C_Timer.NewTimer(0.5, function() if gen == burstGen then Providers.Request() end end)
 end
 
 local function onAttributeChanged(_, name)
@@ -350,7 +365,15 @@ local ELLESMERE_ADDONS = { EllesmereUI = true, EllesmereUIRaidFrames = true }
 
 -- Each one refused costs only itself (events-frames-taint-§1): a bare block of RegisterEvent lines
 -- loses every line after the one that raised.
-local BURST_EVENTS = { "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "EDIT_MODE_LAYOUTS_UPDATED" }
+local BURST_EVENTS = { "PLAYER_ENTERING_WORLD", "EDIT_MODE_LAYOUTS_UPDATED" }
+
+-- A roster change bursts only in a party, or while the map still holds a frame: the flip out of a
+-- party, whose resolve empties it (or test mode's stand-in, which a resolve keeps). Solo or in a
+-- steady raid the map is empty and a resolve would only find itself asleep, so a raid's stream of
+-- roster updates arms nothing (PFE-11).
+local function onRoster()
+    if Units.InParty() or next(map) ~= nil then burst() end
+end
 
 -- A dependency that loads AFTER this addon (debug-logging-§8, Diagnosis): the one line says the
 -- resolve is re-run for it. ADDON_LOADED fires once per addon, so this is once per session.
@@ -363,6 +386,7 @@ end
 local function registerEvents()
     local rejected = NS.RejectedEvents
     NS.SafeRegisterEvents(ev, BURST_EVENTS, burst, rejected)
+    NS.SafeRegisterEvent(ev, "GROUP_ROSTER_UPDATE", onRoster, rejected)
     NS.SafeRegisterEvent(ev, "PLAYER_REGEN_ENABLED", Providers.Request, rejected)
     NS.SafeRegisterEvent(ev, "ADDON_LOADED", onAddonLoaded, rejected)
 end
@@ -397,6 +421,9 @@ end
 function Providers:Suspend()
     suspended = true
     scheduled = false
+    cancelTimer(resolveTimer)
+    resolveTimer = nil
+    cancelFollowUps()
     burstGen = burstGen + 1
     ev:UnregisterAllEvents()
     editModeCallback(false)

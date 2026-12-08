@@ -244,6 +244,7 @@ local quietClose = false -- true while NS.HideSkinPicker takes the picker down
 local owedProfile        -- the profile table this showing's own enter unlocked, while it is up
 local eyeMoved = false   -- the eye has moved the lock since the restore it would owe
 local restoreParked = false -- this close's restore unlock was refused, so the library parked it
+local notice             -- the skin notice's armed retry (O.SkinNoticeArm), built on the first ask
 
 --- The lock through the write seam, then the panel redrawn, as runLock does.
 local function setLocked(v)
@@ -339,6 +340,8 @@ end
 function NS.HideSkinPicker()
     dropPickerDeferral()
     dropPickerTimer()
+    -- The notice's combat retry (slash-commands-§7: a stand-down leaves nothing armed; PFE-1).
+    if notice then notice.Cancel() end
     local O = NS.Helpers
     if not (O and type(O.HideSkinPicker) == "function") then return end
     local owed = owedProfile
@@ -346,7 +349,9 @@ function NS.HideSkinPicker()
     local ok, err = pcall(O.HideSkinPicker)
     quietClose = false
     owedProfile = nil
-    -- THE PREVIEW's profile-event case: the profile left behind gets its stored lock back.
+    -- THE PREVIEW's profile-event case: the profile left behind gets its stored lock back. A raw store,
+    -- not the write seam, which addresses only the active profile: docs/ARCHITECTURE.md, Documented
+    -- deviations, architecture-§5 (PFE-6).
     if owed and NS.db and owed ~= NS.db.profile and owed.locked == false then owed.locked = nil end
     if not ok then error(err, 0) end
 end
@@ -377,9 +382,10 @@ end
 -- A release that wants every account to learn skins exist raises lib.SKIN_NOTICE_VERSION. The first
 -- addon to ask in a session claims the notice and shows the picker; every other addon records the
 -- version and stays quiet. The record is `db.global.skinNotice`, a number: account-wide, so a profile
--- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends.
-local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
-local noticeWaiting = false
+-- switch never shows it twice. In combat nothing is claimed, and the library's O.SkinNoticeArm
+-- (OptionsSkinPickerQueue minor 2, LibKa0s v1.129.0) asks again every five seconds until combat
+-- ends, on this addon's AceTimer, canceled by NS.HideSkinPicker (the stand-down's entry). Stood down,
+-- an ask records only, and a retry that fires stood down does nothing at all.
 
 local function noticeGlobal()
     local d = NS.db or (NS.addon and NS.addon.db)
@@ -391,24 +397,22 @@ local noticeStore = {
     set = function(v) local g = noticeGlobal(); if g then g.skinNotice = v end end,
 }
 
+local function scheduleRetry(delay, fn)
+    if NS.addon and NS.addon.ScheduleTimer then return NS.addon:ScheduleTimer(fn, delay) end
+end
+
+local function cancelRetry(handle)
+    if NS.addon and NS.addon.CancelTimer then NS.addon:CancelTimer(handle) end
+end
+
 function NS.MaybeShowSkinNotice()
     local O = NS.Helpers
-    if not (O and type(O.SkinNotice) == "function" and noticeGlobal()) then return nil, "unavailable" end
-    if NS.IsStoodDown and NS.IsStoodDown() then
-        -- A stood-down addon shows nothing, but a seen record still silences the rest (SG-L3).
-        O.SkinNotice(nil, noticeStore, true)
-        return nil, "standdown"
-    end
-    local spec = NS.SkinPickerSpec()
-    local frame, why = O.SkinNotice(spec, noticeStore)
-    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.After then
-        noticeWaiting = true
-        _G.C_Timer.After(NOTICE_RETRY, function()
-            noticeWaiting = false
-            NS.MaybeShowSkinNotice()
-        end)
-    end
-    return frame, why
+    if not (O and type(O.SkinNoticeArm) == "function" and noticeGlobal()) then return nil, "unavailable" end
+    notice = notice or O.SkinNoticeArm(NS.SkinPickerSpec, noticeStore, {
+        isStoodDown = function() return NS.IsStoodDown ~= nil and NS.IsStoodDown() == true end,
+        schedule = scheduleRetry, cancel = cancelRetry,
+    })
+    return notice.Ask()
 end
 
 local pickerFirstRun = NS.MaybeShowSkinPicker
@@ -473,6 +477,14 @@ if not Skin then
         return c
     end
     S.Color = color
+    -- LibKa0s v1.129.0 (Skin minor 19): the token's inline escape, read from the host copy the way
+    -- Color reads it; tostring(text) alone for a token the copy does not carry.
+    S.Escape = function(token, text)
+        local r, g, b = color(token)
+        if type(r) ~= "number" then return tostring(text) end
+        local function ch(x) return math.floor(math.max(0, math.min(1, x)) * 255 + 0.5) end
+        return ("|cff%02x%02x%02x%s|r"):format(ch(r), ch(g), ch(b), tostring(text))
+    end
     -- A HUD style value that follows the skin has no skin to follow without the library: the
     -- player's stored pick stands, and a caller's own fallback covers the sentinel.
     -- No skin to win: the player's stored three stand (Skin doc, What a consumer owes).

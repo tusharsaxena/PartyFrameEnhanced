@@ -86,16 +86,25 @@ filtering brought them down. The scenarios below pin the same properties here fr
 | `resolveUnchanged` | a resolve that finds the frames it had | 0 | 0 | 0 API calls; ≤ 24 bytes |
 | `anchorUnchanged` | all three features' placement, nothing changed | 0 (**0 `SetPoint`**) | 0 | 0 `SetPoint`; ≤ 24 bytes |
 | `followSyncUnchanged` | the in-combat follow's header sync (`modules/SecureFollow.lua`, #3), nothing changed: every LAYOUT, CONFIG, PROFILE and VISIBILITY runs it | 0 (0 attribute writes) | 0 | 0 attribute writes; ≤ 24 bytes (set 2026-10-01) |
-| `castStartStop` | start + stop on all five cast bars, after one untimed warm-up cycle | 55 | 0 | ≤ 24 bytes |
+| `castStartStop` | start + stop on all five cast bars, after one untimed warm-up cycle | 55 | 0.6 | ≤ 24 bytes |
 | `castTick` | five casting bars at the 0.1 s text refresh | 10 | 0 | ≤ 24 bytes |
 | `targetTickUnchanged` | a ticker pass, five targets, health unchanged | 0 | 0.1 | 0 API calls; ≤ 24 bytes |
 | `targetTickMoving` | a ticker pass, five targets, health changing | 15 | 0 | ≤ 24 bytes |
-| `settingsDrag` | one color-picker commit on the cast bars | 25 (0 `SetPoint`) | 925.9 | reported only |
-| `probeOverheadOff` / `On` | one cast cycle, capture off vs on | 11 / 11 | 0 / 0.5 | off: 0 bracket calls (`debugprofilestop` + `Perf.Note`), the stand-in for instrumentation absent; same API count; off ≤ 24 bytes |
+| `settingsDrag` | one color-picker commit on the cast bars | 25 (0 `SetPoint`) | 925.8 (927.0 under the Forever profile) | reported only |
+| `probeOverheadOff` / `On` | one cast cycle, capture off vs on | 11 / 11 | 0.6 / 1.2 | off: 0 bracket calls (`debugprofilestop` + `Perf.Note`), the stand-in for instrumentation absent; same API count; off ≤ 24 bytes |
+| `restackUnchanged` | the range-fade restack (`modules/RangeFade.lua`, through `RangeFade.SyncStrata`), nothing changed, over five member frames of 24 stub descendants each (twelve children, three of them aura containers of four buttons): every LAYOUT, VISIBILITY, PROFILE and general/master CONFIG runs it | 0 | 0.1 | ≤ 24 bytes (set 2026-12-08) |
 
 Figures from 2026-10-01 (Lua 5.1.5, WSL2), runs of `tests/perf.lua` that agreed to the last digit,
 re-measured on 2026-10-31 over three runs at LibKa0s v1.83.0. Every API and bytes figure held except
 `targetTickUnchanged`, which has read 0.1 bytes/iter since run `20261009-191745`, under its ceiling.
+Re-measured on 2026-12-08 at LibKa0s v1.124.1 under both kit profiles (`lua tests/perf.lua` and
+`KA0S_KIT_CLIENT=forever lua tests/perf.lua`), which agreed on every API and bytes figure except
+`settingsDrag`: `castStartStop` and `probeOverheadOff` read 0.6 bytes/iter and `probeOverheadOn` 1.2,
+where the table used to show 0, 0 and 0.5. That residue is **not** a per-cycle allocation: the same
+scenarios at 5000 iterations read 0.1 / 0.1 / 0.2 and at 20000 read 0.0 / 0.0 / 0.1, so it is a fixed
+~600 bytes per measured run (about 1.2 KB with capture on) spread over N, the same shape as the
+first-cast warm-up below. All three sit well under their 24-byte ceilings, and the table reports the
+1000-iteration figures as the runner prints them.
 Every ceiling is the figure measured plus 24 bytes — less than the 64 bytes one extra table costs, so
 the smallest allocation added to a hot path fails the run. Each was set on 2026-09-15 (`followSyncUnchanged`'s on 2026-10-01, when the scenario was added); `castStartStop`'s
 was re-derived on 2026-10-01 from 41 (16.6 + 24) to 24 (0 + 24), for the reason below.
@@ -128,10 +137,11 @@ appearing for the first time, each able to force a one-time rehash of a table's 
 
 Whether one of those keys crosses a power-of-two boundary in its table's hash part depends on how many
 keys the element and the mock tables already hold, which unrelated commits change. That is the 3.6 /
-5.4 flicker, and the earlier 16.6. Steady state is exactly 0.
+5.4 flicker, and the earlier 16.6. Steady state is 0 per cycle.
 
 `tests/perf.lua` now runs one untimed cycle before measuring, through the same `castCycle()` the
-measured body runs, so the two cannot drift. `castStartStop` reads 0, and its ceiling is 0 + 24 like
+measured body runs, so the two cannot drift. `castStartStop` read 0 on 2026-10-01 and reads 0.6 at
+2026-12-08 (a fixed ~600 bytes per run, not per cycle; see above), and its ceiling is 0 + 24 like
 every other hot path's. The 1000 measured iterations still run and are still asserted, so a real
 per-cycle allocation is not hidden by the warm-up. The fields are deliberately **not** pre-seeded in
 `CastBars:OnEnable`: in the client the cost is a few hundred bytes once per bar, which nothing can
@@ -155,6 +165,19 @@ that touched that file measured the same as its parent.
 
 Take away the mock's 288 bytes and the drag costs about 638 bytes in the addon and the library
 together, against about 596 at the perf pass. PF-11's 40 bytes account for nearly all of the rise.
+
+### The restack walk (2026-12-08)
+
+`restackUnchanged` was added on 2026-12-08 (review F-005) and first read **4588.5 bytes/iter**. The
+level walk in `modules/RangeFade.lua` built, for every frame it visited, a closure and a table of its
+children (`pcall(function() return { frame:GetChildren() } end)`), plus a fresh visited set per unit
+and a holder visitor closure per restack. The walk now reads the children as varargs straight off
+`pcall(frame.GetChildren, frame)` with `select`, reuses one weak-keyed visited set emptied at the start
+of each walk, and stacks the holders through one hoisted visitor: 920.1 after the walk, 720.1 after the
+visitor. The last 720 bytes were the kit mock's, not the addon's: the member frame answered
+`IsForbidden` through the mock's catch-all `__index` (a fresh 96-byte closure per read) and
+`GetFrameStrata` built 48 bytes per call, once per unit each. The scenario now has the member frames
+answer both directly, as the client's do, and reads 0.1 under both kit profiles.
 
 ### What the pass changed (2026-09-15)
 

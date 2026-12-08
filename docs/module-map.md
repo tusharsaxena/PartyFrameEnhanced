@@ -41,7 +41,7 @@ The TOC is the source of truth for order; `tests/test_loadorder.lua` pins the lo
 | 30 | `modules/Preview.lua` | preview, with the lock as its only switch (options-ui-§15): the two shapes it takes, the live switch, the refusals and exits | **load-bearing**: after StandIn, Anchor and Providers, which it drives |
 | 31 | `modules/Diagnostics.lua` | `NS.Diagnostics.Sections()`: the sections of `/pfe diagnostics` (identity, settings, party, frames, placement, elements, rangefade, secure, events), read-only ([debug.md](debug.md)) | conventional: `core/DebugLogSetup.lua` asks for the sections at run time, and every seam they read is reached through NS then |
 | 32 | `settings/Schema.lua` | the `LibKa0s-Schema-1.0` seam: the instance (registry, write seam, bracket, reset count, validation) bound onto the host names, and its degradation stub | before every page |
-| 33 | `settings/Slash.lua` | `NS.COMMANDS` (incl. `skin`, `enable` / `disable`, `lock` / `unlock`, `status`, `diagnostics` and `profile`; `runDebug` hands `debug diagnostics` to the same report, and `runProfile` routes the profile list and every switch through the library's `cli:CliProfile` / `cli:ProfileSwitch`), the Slash descriptor, `/pfe` + `/partyframeenhanced` | before OptionsSetup (the landing page renders its rows) |
+| 33 | `settings/Slash.lua` | `NS.COMMANDS` (incl. `skin`, `enable` / `disable`, `lock` / `unlock`, `status`, `diagnostics` and `profile`; `runDebug` asks the library's `DebugLog:DebugVerb` first, which hands `debug diagnostics` to the same report and `debug on` / `off` to `SetEnabled`, and `runProfile` routes the profile list and every switch through the library's `cli:CliProfile` / `cli:ProfileSwitch`), the Slash descriptor, `/pfe` + `/partyframeenhanced` | before OptionsSetup (the landing page renders its rows) |
 | 34 | `settings/OptionsSetup.lua` | `NS.Helpers` (the Options instance) + load-completing stub | **load-bearing**: before every page file |
 | 35 | `settings/About.lua` | the landing page body | after OptionsSetup |
 | 36 | `settings/General.lua` | Master controls + All elements tabs, the eight `skin.*` rows and the library's Skin tab (`H.AppearanceTab`, last), the reset popup | after OptionsSetup; **load-bearing** as a block with the pages below: each registers its options page at load, and the sidebar lists them in registration order |
@@ -61,3 +61,31 @@ included), secure attributes and state drivers, every frame's alpha calls, and t
 `test_skin_outline.lua`, `test_skin_verb.lua`, `test_skin_picker.lua`), `tests/skin_facts.lua` (the
 allow rows and painted surfaces of the kit's `test_skin_values` and `test_skin_switch`). `tests/_kit/` is
 vendored and never edited.
+
+## The WoW Forever port
+
+What the port checked, and what it changed (W2-PF-01, 2026-11-08):
+
+- **The party frames and Edit Mode, read against Blizzard's own UI source** (Gethe/wow-ui-source, the
+  `forever` branch at 1.60.1 (70862) against `live` at 12.1.5 (70783)). `PartyFrame` builds the same
+  `MemberFrame1..4` parent keys through `PartyMemberFramePool` and keeps the same `UpdatePartyFrames`;
+  `PartyMemberFrame.lua` and `PartyFrameTemplates.xml` are byte-identical; `CompactPartyFrame`'s
+  `memberUnitFrames` and `RefreshMembers` exist (Forever adds only OnShow and OnHide hooks);
+  `EditModeManagerFrame:UseRaidStylePartyFrames` and the `EditMode.Exit` EventRegistry event exist on
+  both; and `CompactUnitFrame`'s `outOfRange` flag exists on Forever. The providers
+  (`modules/Providers.lua`) and `Compat.UseRaidStyleParty` were already presence-guarded, so neither
+  changed. How Forever behaves at run time is the smoke's to answer
+  ([smoke-tests.md, WoW Forever](smoke-tests.md#wow-forever)).
+- **The strata read.** `RangeFade.StackFor` tests a party frame's strata for a secret before it indexes
+  the rank table, as the stand-in's `strataOf` already did: a secret strata is a string, so the type
+  test passes it, and indexing a table with a secret raises.
+- **Names** (forever-quirks-§4). On Forever, `UnitName` answers the first name and then the surname, so a
+  one-value read shows the first name alone. The target and pet labels, the stand-in's name and the
+  target and pet debug lines read `Compat.UnitCharacterName` (LibKa0s-Compat-1.0 minor 4), which answers
+  "First Surname" where `RegionalUniqueNamesEnabled()` is true and UnitName's own name elsewhere. A pet
+  or an NPC has no surname and reads as before. The target and pet labels sit between the bar's left
+  edge and the percent with word wrap off (`modules/Element.lua`), and the stand-in's name is now
+  anchored across its health bar the same way, so a two-word name too long for the frame is cut with an
+  ellipsis instead of drawn past it.
+- **The default skin** (skinning-§2): a fresh profile wears WoW Forever on Forever and Ka0s Default on
+  Retail (`NS.DEFAULT_SKIN`, `core/SkinSetup.lua`, from LibKa0s v1.94.0's `Skin:DefaultSkin()`).

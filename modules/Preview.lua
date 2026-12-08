@@ -42,8 +42,6 @@ NS.Preview = Preview
 
 local REFUSED_COMBAT = "|cff808080" ..
     L["cannot unlock during combat \226\128\148 the clickable frames cannot move until it ends"] .. "|r"
-local REFUSED_SUSPENDED = "|cff808080" ..
-    L["cannot unlock \226\128\148 a perf run has the addon suspended"] .. "|r"
 
 local placedId   -- the frame system the stand-in was last dressed as
 -- The console change-gate key for the stand-in's look, so a roster burst re-logs no unchanged look.
@@ -136,8 +134,12 @@ function NS.AcceptLock(locked)
         if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
         return false
     elseif NS.Perf.suspended then
-        why = REFUSED_SUSPENDED
         NS.Debug("Preview", "unlock refused: perf run suspended")
+        -- The slash gate's perf-hold line, byte for byte, as the disabled arm above prints its line.
+        local line = NS.PerfHeldLine and NS.PerfHeldLine()
+        if line then NS.Print(line) end
+        if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
+        return false
     end
     if not why then return true end
     NS.Print(why)

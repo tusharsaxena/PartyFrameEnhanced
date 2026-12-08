@@ -585,6 +585,128 @@ test("disabled: unlocking through the seam prints only the collection line and w
   assertEqual(NS.db.profile.locked, true, "the stored lock did not move")
 end)
 
+test("disabled: under the perf hold alone a feature verb prints the perf line and writes nothing", function()
+  -- slash-commands-§7, *Which refusal, by hold*: with `enabled` on and a perf capture holding the
+  -- addon down, `/pfe enable` would be false advice, so a feature verb answers the collection's
+  -- `Not available during a performance capture.` (LibKa0s-Slash-1.0 minor 24, `isPerfHeld`), and
+  -- the disabled line still wins when both holds are taken.
+  -- red under: no isPerfHeld in settings/Slash.lua's descriptor. `unlock` alone cannot show that,
+  -- because NS.AcceptLock refuses an unlock under the perf hold on the same line, so the seam's
+  -- answer and the dispatcher's look alike. `resetposition` and `skin` have no seam: without the
+  -- descriptor they reach their handlers, clear every stored position and ask for the skin picker
+  -- on a stood-down addon.
+  enable(true)
+  NS.SetByPath("locked", true)
+  settle()
+  local lc = NS.lifecycle
+  local O = NS.Helpers
+  local savedReset, savedSkinVerb = NS.Anchor.ResetPositions, O.SkinVerb
+  local resets, pickers = 0, 0
+  NS.Anchor.ResetPositions = function(...) resets = resets + 1; return savedReset(...) end
+  O.SkinVerb = function(...) pickers = pickers + 1; return savedSkinVerb(...) end
+  local pinned, savedPositions = {}, {}
+  for key, spec in pairs(NS.Anchor.__features) do
+    local cfg = spec.config()
+    savedPositions[key] = cfg.position
+    pinned[key] = { point = "TOPLEFT", x = 11, y = -22 }
+    cfg.position = pinned[key]
+  end
+  local function dispatch(msg)
+    local before = #mocks.__chat
+    NS.Slash:OnSlash(msg)
+    local out = {}
+    for i = before + 1, #mocks.__chat do out[#out + 1] = mocks.__chat[i] end
+    return out
+  end
+  local ok, err = pcall(function()
+    lc:Hold("perf")
+    mocks.__resetSvWrites()
+    local line = NS.Slash.__cli:PerfHeldLine()
+    T.assertLibraryConstant(line, "LibKa0s-Slash-1.0", "PERF_HELD_LINE")
+    local out = dispatch("unlock")
+    assertEqual(#out, 1, "exactly one chat line")
+    assertTrue(out[1]:find(line, 1, true) ~= nil, "the collection's perf line, saw " .. tostring(out[1]))
+    assertTrue(out[1]:find(NS.Slash.__cli:DisabledLine(), 1, true) == nil, "not the disabled line")
+    assertEqual(#mocks.__svWrites(), 0, "zero SavedVariables writes")
+    assertEqual(NS.db.profile.locked, true, "the stored lock did not move")
+    for _, verb in ipairs({ "resetposition", "skin" }) do
+      out = dispatch(verb)
+      assertEqual(#out, 1, verb .. ": exactly one chat line")
+      assertTrue(out[1]:find(line, 1, true) ~= nil, verb .. ": the collection's perf line, saw " .. tostring(out[1]))
+      assertEqual(#mocks.__svWrites(), 0, verb .. ": zero SavedVariables writes")
+    end
+    assertEqual(resets, 0, "resetposition never reached Anchor.ResetPositions")
+    assertEqual(pickers, 0, "skin never asked for the picker")
+    for key, spec in pairs(NS.Anchor.__features) do
+      assertTrue(spec.config().position == pinned[key], key .. ": the stored position did not move")
+    end
+    assertEqual(#dispatch("version"), 1, "a live verb still answers")
+    enable(false)
+    out = dispatch("unlock")
+    assertEqual(#out, 1)
+    assertTrue(out[1]:find(NS.Slash.__cli:DisabledLine(), 1, true) ~= nil, "both holds: the disabled line wins")
+  end)
+  lc:Release("perf")
+  NS.Anchor.ResetPositions, O.SkinVerb = savedReset, savedSkinVerb
+  for key, spec in pairs(NS.Anchor.__features) do spec.config().position = savedPositions[key] end
+  enable(true)
+  if not ok then error(err, 0) end
+end)
+
+-- ── one-shots armed BEFORE the disable (PFE-1, PFE-2) ─────────────────────────────────────────
+-- Step 4 above runs after enable(false), whose settle() drains every pending one-shot, so it reads
+-- an already-empty queue. These cases arm the one-shots, disable through the seam WITHOUT settling,
+-- and read the live set first: a C_Timer.After cannot be canceled, so it shows up here.
+
+local Options = mocks.LibStub("LibKa0s-Options-1.0")
+
+--- `fn()` with a resolve, a burst's two follow-ups and the combat skin-notice retry armed, the
+--- notice record and the library's claim cleared first and put back after, whatever `fn` raised.
+local function withArmedOneShots(fn)
+  enable(true)
+  local g = NS.db.global
+  local savedNotice, savedClaim = g.skinNotice, Options.__noticeClaimed
+  local savedLockdown = mocks.InCombatLockdown
+  local ok, err = pcall(function()
+    g.skinNotice, Options.__noticeClaimed = nil, nil
+    -- Leaving Edit Mode is a burst: a next-frame resolve plus the 0.1 s and 0.5 s follow-ups.
+    mocks.EventRegistry:TriggerEvent("EditMode.Exit")
+    mocks.InCombatLockdown = function() return true end
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat", "precondition: the notice waits out combat")
+    mocks.InCombatLockdown = savedLockdown
+    assertTrue(#mocks.__timers() >= 4, "precondition: the resolve, both follow-ups and the retry are armed, saw "
+      .. #mocks.__timers())
+    fn()
+  end)
+  mocks.InCombatLockdown = savedLockdown
+  settle()
+  g.skinNotice, Options.__noticeClaimed = savedNotice, savedClaim
+  enable(true)
+  if not ok then error(err, 0) end
+end
+
+test("disabled: one-shots armed before the disable are canceled by it, not drained", function()
+  -- red under: a C_Timer.After armed before the disable — the skin notice's combat retry
+  -- (core/SkinSetup.lua) or any of Providers' resolve and burst follow-ups (modules/Providers.lua).
+  -- None returns a handle, so the stand-down cannot cancel it and it fires on a stood-down addon.
+  withArmedOneShots(function()
+    NS.SetByPath("enabled", false)
+    assertEqual(#mocks.__timers(), 0, "nothing armed survives the stand-down")
+  end)
+end)
+
+test("disabled: the notice retry never writes the account record on a stood-down addon", function()
+  -- red under: an uncancelable retry. Another addon claims the notice while this one waits out
+  -- combat; the retry then re-enters on the stood-down branch and records db.global.skinNotice.
+  withArmedOneShots(function()
+    Options.__noticeClaimed = Options.SKIN_NOTICE_VERSION
+    NS.SetByPath("enabled", false)
+    settle()
+    assertEqual(NS.db.global.skinNotice, nil, "the stood-down addon wrote nothing")
+  end)
+end)
+
 test("disabled: the suite leaves the world enabled for the suites after it", function()
   enable(true)
   NS.SetByPath("locked", true)

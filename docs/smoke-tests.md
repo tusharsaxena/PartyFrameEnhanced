@@ -24,7 +24,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | LAYER-1 – 4 | Frame layering | the free-placement plate under its bars, texts and marks over the border, the stand-in's strata, the strata tooltip |
 | LAUNCH-1 – 8 | Minimap button and broker | the logo, the tooltip, both clicks, the broker object, the account-wide row |
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
-| DIAG-1 – 17 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line |
+| DIAG-1 – 18 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture |
 | SKIN-1 – 43 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode) |
 | FOREVER-1 – 16 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat |
 | LOC-1 – 4 | Non-English client | load, class colors, spell names and detection on deDE or frFR |
@@ -60,14 +60,30 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   did not load; it draws nothing and raises nothing, so nothing else will tell you (anti-pattern #82).
   Result: pass (owner-marked 2026-10-10)
 - **INSTALL-4. A clean load on the vendored LibKa0s.** With `libs/LibKa0s` at the tag `CLAUDE.md`'s provenance
-  line names (v1.91.0: Core 17, CorePixel 1, Item 3, Media 12, MediaIcons 1, Schema 3, Slash 21, Widgets 26, WidgetsDropdown 1, WidgetsDragHandle 13, WidgetsAutocomplete 8, WidgetsCopyWindow 5, DebugLog 22, DebugLogDiagnostics 7, DebugLogWindow 4, Options 37, OptionsWidgets 44, OptionsFlow 2, OptionsIds 7, OptionsIdSuggest 2, OptionsIdList 9, OptionsTabs 15, OptionsTabbed 2, OptionsCombat 4, OptionsCompose 19, OptionsDrawer 5, OptionsKeybinds 7, OptionsAppearance 7, OptionsSkinPicker 11, OptionsSkinPickerRows 1, OptionsSwitch 1, OptionsMedia 4, Perf 15, PerfPanel 13, Glow 2, Sim 2, SimTimeline 3, SimPanel 10, SimPanelRender 3, Skin 17, SkinOwnerTokens 1, SkinDefs 27, SkinDefsOthers 8, SkinPaint 19, SkinPaintExtras 19, SkinPaintHud 1, SkinAceConfirm 1, SkinPaintControls 17, SkinEUI 4, SkinAce 9, Charts 1, ChartsRender 1, Toast 4), log in, then `/reload` twice → no Lua error, and no chat line from LibKa0s
-  about a missing or older module. `/pfe config` → every page draws as it did. `/pfe status` writes its report to the debug console, and `/pfe unlock` unlocks the frames. *Failure:* a page
-  that comes up empty, or an error naming `PartyFrameEnhanced\libs\LibKa0s\…`. Then the icons the
-  `LibKa0s icons:` line declares (clear, close, copy, eye, settings; the last two are the skin picker's): `/pfe debug on`, open the console → its Copy
-  and Clear controls and its close x draw as icons, not blank squares or text; **Copy** → the copy
-  window's close x draws too; `/pfe perf` → the step panel's close x draws as an icon, matching the
-  console's. *Failure:* a blank square is a name missing from the declaration: the prune removed its
-  art, the path still resolves, and no headless gate sees it. Result: Passed (owner, 2026-11-24; first passed 2026-11-02, reopened by the LibKa0s v1.108.0 re-vendor)
+  line names (v1.129.0 today; the per-file LibStub minors are that tag's, recorded in its
+  [revendor/](revendor/) bundle, so this check does not restate them), log in, then `/reload` twice → no
+  Lua error, and no chat line from LibKa0s about a missing or older module. `/pfe config` → every page
+  draws as it did. `/pfe status` writes its report to the debug console, and `/pfe unlock` unlocks the
+  frames. *Failure:* a page that comes up empty, or an error naming `PartyFrameEnhanced\libs\LibKa0s\…`.
+  Then the twelve icons the `LibKa0s icons:` line declares, each where it draws:
+  - **clear, copy, close**: `/pfe debug on`, open the console → its Clear and Copy controls and its
+    close x draw as icons, not blank squares or text; **Copy** → the copy window's close x draws too;
+    `/pfe perf` → the step panel's close x draws as an icon, matching the console's.
+  - **eye, settings, chevron-down, reset**: `/pfe skin` → the skin picker's preview eye and its header
+    gear draw as icons, and its skin dropdown's arrow is a chevron; pick a font or texture override in
+    the picker → the reset mark beside that row draws as an icon.
+  - **chevron-down, chevron-up, confirm**: with a Ka0s skin applied, `/pfe config` → a dropdown's arrow
+    (General's frame-source dropdown, say) is a chevron; a page long enough to scroll shows chevron
+    arrows on its scrollbar's up and down steps; General → Skin → with the EllesmereUI skin source
+    picked, each EllesmereUI condition line leads with a check (met) or an x (not met) drawn as an icon.
+  - **info, move, volume-high**: declared with the library's skinned-chrome set (the v1.85.0
+    re-vendor, [revendor/2026-11-01-v1.85.0/](revendor/2026-11-01-v1.85.0/)); they draw on surfaces this
+    addon does not build today (an IdList's or a drag strip's help mark, a reorder handle, a sound row),
+    so there is nothing to look at. Note it if one shows up anywhere as a blank square.
+
+  *Failure:* a blank square is a name missing from the declaration: the prune removed its art, the path
+  still resolves, and no headless gate sees it. Result: pending (restated for all twelve declared icons
+  and the v1.124.1 tag, 2026-12-08, PFE-10; reopened by the v1.129.0 re-vendor, RV-PartyFrameEnhanced; last passed 2026-11-24 against five icons)
 
 ## Slash commands
 
@@ -662,6 +678,13 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   logging enabled` and the `[Init]` line, one `[Launcher] registered` line (or, with no broker
   library installed, the `absent` line naming it). `/pfe debug off` and `/pfe debug on` again → no
   second `[Launcher]` line. *Failure:* no `[Launcher]` line at all, or one per enable. Result: pass (owner-marked 2026-10-10)
+- **DIAG-18. Feature verbs under a capture (LibKa0s v1.129.0, Slash minor 24).** `/pfe perf start`, then
+  during arm B (the addon inert) `/pfe unlock`, `/pfe resetposition` and `/pfe skin` → each prints one
+  line, *Not available during a performance capture.*, after the `[PFE]` tag, and nothing unlocks,
+  moves or opens. Tick *Lock frame* off in the settings panel during the same arm → the same line, and
+  the box stays ticked. `/pfe version` still answers. Then `/pfe disable` while the capture still
+  holds → `/pfe unlock` prints the disabled line instead. Finish the walk and `/pfe enable`.
+  *Failure:* the gray *cannot unlock* wording, a second line, or an unlock during the arm. Result:
 
 ## Skins
 
@@ -1204,3 +1227,25 @@ The LibKa0s v1.124.1 hotfix re-vendor (RV1241-PFE of Ka0sAddonsCommonTasks `docs
 kit revision 68) moves only the private number readers of WidgetsDragPlace, the six Feed files and Callout, so a secret
 number no longer raises when it is compared. This addon looks up none of those modules and adopts nothing
 ([revendor/2026-12-02-v1.124.1/](revendor/2026-12-02-v1.124.1/05_SUMMARY.md)), so it adds and amends no check.
+
+The 2026-12-08 collection sweep's PFE-3 (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`) turns every truth
+test on a possibly secret cast name, texture, health percent and raid-marker index into a comparison with nil
+([midnight-quirks.md](midnight-quirks.md), the vendored §2). A mock cannot trap a truth test, so the proof is in game:
+CAST-5 and UNIT-2 are owed again, in a dungeon on Retail 12.1.5 with zero Lua errors. Their `Result:` lines keep the
+2026-10-10 pass until the owner re-runs them.
+
+The sweep's PFE-10 restates INSTALL-4 against the provenance line (the tag alone, no per-file minor list) and
+against all twelve icons the `LibKa0s icons:` line declares, each with where it draws (it named five before,
+issue #17). That reopens INSTALL-4: its `Result:` is pending until the owner runs it.
+
+The LibKa0s v1.129.0 re-vendor (RV-PartyFrameEnhanced of the same sweep, kit revision 72, settling PFE-15) moves ten of
+the thirteen majors this addon looks up (all but Compat, Env and Media), with no member, signature or floor change under any of them, and adds six files this addon
+does not load a surface from (Recipes, Export, the icon browser's lease). It keeps INSTALL-4 open against the new tag.
+The Skin facade gains `Escape` (minor 19), and the library-absent facade carries it too. The stand-in's gray *(test)*
+mark now draws through it (`modules/StandIn.lua` `testMark`): the live library's `Escape` in a normal build, the
+facade's when the library is absent. The bytes are unchanged: `test_standin`'s "(test) mark reads the skin's text.muted"
+case pins them under Ka0s Default and Ember with the old formula's output, and the parity case "the degraded Skin
+facade's Escape writes the library's bytes" holds the facade's copy to the library's. No row needs a re-run for it:
+the stand-in mark rows (PREV-6, SKIN-45 and FOREVER-10) look for
+the same gray, and the same skin color after a switch, that the old code drew, and no row runs a library-absent build
+([revendor/2026-12-08-v1.129.0/](revendor/2026-12-08-v1.129.0/01_DELTA.md)).

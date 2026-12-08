@@ -17,7 +17,8 @@ when that member is out of range (`modules/RangeFade.lua`). What it deliberately
 It runs on Retail Midnight and WoW Forever from one codebase (Interface 120105, 16001); see
 [Per-client features](#per-client-features).
 
-It is **party-only**: solo or in a raid it shows nothing and registers nothing. `/pfe unlock` previews
+It is **party-only**: solo or in a raid it shows nothing and registers no unit event; only the wiring
+that notices a party forming stays, and its roster handlers return early there. `/pfe unlock` previews
 it anyway, on the real party frames in a party and on a stand-in party frame out of one
 ([the design](superpowers/specs/2026-09-15-test-mode-design.md)).
 
@@ -30,65 +31,13 @@ launcher. The addon consumes thirteen LibKa0s majors through one setup file each
 (`core/Compat.lua`, the `IsSecret` guard and the `UnitCharacterName` reader), Bus (`core/Bus.lua`), Lifecycle
 (`core/LifecycleSetup.lua`), Perf (`core/PerfSetup.lua`), DebugLog (`core/DebugLogSetup.lua`),
 Launcher (`core/LauncherSetup.lua`), Schema (`settings/Schema.lua`), Slash (`settings/Slash.lua`)
-and Options (`settings/OptionsSetup.lua`). **Pool, Item and Widgets are vendored, not wired**: fifteen elements
-are created once at enable and never churn (so no pool), the addon handles no items, and it orders
-nothing (so no reorder list). **Glow and Sim are vendored, not wired** either: nothing here glows, and
-secure unit frames cannot show made-up units, so there is no simulator (LibKa0s#54). **Schema was adopted last** (#14): it waited on the library's
-`writeThrough` list (Schema minor 2), without which a library-less load, whose Master controls
-composer is hollow, would have stopped `/pfe enable`, `/pfe disable` and `/pfe lock` from writing.
+and Options (`settings/OptionsSetup.lua`). **Pool, Item, Widgets, Glow and Sim are vendored, not wired**: no element
+churns, no item is handled, nothing is reordered or glows, and secure unit frames cannot show made-up
+units, so there is no simulator (LibKa0s#54).
 
-Build status: v1.2.0 is the latest release (2026-10-09), gated on the release run
-[automated-tests/20261009-191745/](automated-tests/20261009-191745/ANALYSIS.md). What v1.2.0 adds over
-v1.1.0: target and pet frames follow an in-combat re-sort of the EllesmereUI or Blizzard raid-style party
-frames through SecureFollow instead of fading until combat ends; `/pfe profile` lists the profiles and
-`/pfe profile <name>` switches through the library's `CliProfile`; `/pfe diagnostics` turns debug logging
-on for the session and the console carries a Diagnostics link; a profile adopted unlocked in combat is
-relocked instead of previewed; `/pfe status` prints one unlocked flag. v1.1.0 (2026-09-27) was gated on
-[automated-tests/20260927-030324/](automated-tests/20260927-030324/ANALYSIS.md). v1.0.1 shipped with the
-offline perf pass, the release-candidate record, the first standards audit, the in-game smoke pass and
-the first party perf captures done. What v1.1.0 added over v1.0.1: every element fades
-with its party member's frame when they are out of range; the raid marker draws above the border,
-pet frames get one, and its default anchor is Top; the Size & Position section draws only the
-placement block the anchor mode uses; the launcher shows a status tooltip, opens settings on a left
-click and an Enabled / Locked options menu on a right click; `/pfe diagnostics` writes a
-diagnostics report for bug reports. LibKa0s is re-vendored whole (v1.62.0 in the release, and since
-then the tag `CLAUDE.md`'s provenance line names), except `media/icons/`, which is pruned to the
-`CLAUDE.md` `LibKa0s icons:` line (library-stack-§7), and what each re-vendor brought and what this
-addon adopted from it is recorded per tag under [revendor/](revendor/).
-
-### Per-client features
-
-The addon serves Retail and WoW Forever (clients-§1; the roster's Clients value is `Retail · Forever`).
-**All features serve both clients.** No module, settings page or tab, slash verb, launcher entry, key
-binding or event registration carries a `clients` declaration, and the addon never asks which client it
-is on. It ships no seed list (clients-§5). The headless suite runs under both kit profiles (clients-§6),
-and the kit's missing-globals suite checks the tracked source against both clients' API sets.
-
-What the port checked, and what it changed (W2-PF-01, 2026-11-08):
-
-- **The party frames and Edit Mode, read against Blizzard's own UI source** (Gethe/wow-ui-source, the
-  `forever` branch at 1.60.1 (70862) against `live` at 12.1.5 (70783)). `PartyFrame` builds the same
-  `MemberFrame1..4` parent keys through `PartyMemberFramePool` and keeps the same `UpdatePartyFrames`;
-  `PartyMemberFrame.lua` and `PartyFrameTemplates.xml` are byte-identical; `CompactPartyFrame`'s
-  `memberUnitFrames` and `RefreshMembers` exist (Forever adds only OnShow and OnHide hooks);
-  `EditModeManagerFrame:UseRaidStylePartyFrames` and the `EditMode.Exit` EventRegistry event exist on
-  both; and `CompactUnitFrame`'s `outOfRange` flag exists on Forever. The providers
-  (`modules/Providers.lua`) and `Compat.UseRaidStyleParty` were already presence-guarded, so neither
-  changed. How Forever behaves at run time is the smoke's to answer
-  ([smoke-tests.md, WoW Forever](smoke-tests.md#wow-forever)).
-- **The strata read.** `RangeFade.StackFor` tests a party frame's strata for a secret before it indexes
-  the rank table, as the stand-in's `strataOf` already did: a secret strata is a string, so the type
-  test passes it, and indexing a table with a secret raises.
-- **Names** (forever-quirks-§4). On Forever, `UnitName` answers the first name and then the surname, so a
-  one-value read shows the first name alone. The target and pet labels, the stand-in's name and the
-  target and pet debug lines read `Compat.UnitCharacterName` (LibKa0s-Compat-1.0 minor 4), which answers
-  "First Surname" where `RegionalUniqueNamesEnabled()` is true and UnitName's own name elsewhere. A pet
-  or an NPC has no surname and reads as before. The target and pet labels sit between the bar's left
-  edge and the percent with word wrap off (`modules/Element.lua`), and the stand-in's name is now
-  anchored across its health bar the same way, so a two-word name too long for the frame is cut with an
-  ellipsis instead of drawn past it.
-- **The default skin** (skinning-§2): a fresh profile wears WoW Forever on Forever and Ka0s Default on
-  Retail (`NS.DEFAULT_SKIN`, `core/SkinSetup.lua`, from LibKa0s v1.94.0's `Skin:DefaultSkin()`).
+Release history is the README's [Version History](../README.md#version-history); the release gate
+runs are under [automated-tests/](automated-tests/), and what each LibKa0s re-vendor brought and what
+this addon adopted from it is recorded per tag under [revendor/](revendor/).
 
 ## Module Map
 
@@ -105,6 +54,17 @@ whose order is the settings sidebar's; the TOC comments each one and
 `tests/test_loadorder.lua` pins the ones a mistake would break silently. Full table:
 [module-map.md](module-map.md).
 
+### Per-client features
+
+The addon serves Retail and WoW Forever (clients-§1; the roster's Clients value is `Retail · Forever`).
+**All features serve both clients.** No module, settings page or tab, slash verb, launcher entry, key
+binding or event registration carries a `clients` declaration, and the addon never asks which client it
+is on. It ships no seed list (clients-§5). The headless suite runs under both kit profiles (clients-§6),
+and the kit's missing-globals suite checks the tracked source against both clients' API sets.
+
+What the WoW Forever port checked and changed is in
+[module-map.md, The WoW Forever port](module-map.md#the-wow-forever-port).
+
 ## Settings Schema
 
 One schema (`settings/Schema.lua`) drives the panel, the CLI and the resets, and **one write seam** —
@@ -118,14 +78,10 @@ anything is stored, and prints its own one line), then stores a copy of the valu
 line (one per bulk act, counting only the rows that changed), runs the row's `onChange`, and
 publishes `CONFIG(<section>)` through the descriptor's `announce`.
 
-**`writeThrough = { "enabled", "locked" }`** (options-ui-§1 route (a)). On a library-less load the
-Master controls composer is hollow, so those two paths have no row, yet `/pfe enable|disable`
-(`runEnabled`), `/pfe lock|unlock` (`runLock`) and `modules/Preview.lua`'s `forceLock` (the combat,
-master-switch and perf re-lock) still write them. The instance and the host's degradation stub take
-the same list: a listed row-less path is stored raw, with no row's `onChange` and no CONFIG; any
-other row-less path is refused. On a full load the composed row takes the write as usual. The stub
-(`HostSchemaStub`, copied from the library's reference stub) is write-completing and log-silent;
-`tests/test_surface_parity.lua` pins it against the live instance and the library.
+**`writeThrough = { "enabled", "locked" }`** (options-ui-§1 route (a)) lets `/pfe enable|disable`,
+`/pfe lock|unlock` and Preview's `forceLock` still store those two paths on a library-less load, where
+the Master controls composer is hollow; the host stub (`HostSchemaStub`) takes the same list, and
+`tests/test_surface_parity.lua` pins it. Detail: [schema.md](schema.md#the-write-seam).
 
 - **The skin rows:** `skin.source`, `skin.skin`, `skin.ignorePanel`, `skin.ignoreFonts`,
   `skin.font`, `skin.texture`, `skin.outline` and `skin.pickerSeen`, General's Skin tab (key `Appearance`). They
@@ -135,22 +91,13 @@ other row-less path is refused. On a full load the composed row takes the write 
 - **Named non-setting state:** `castbar.position`, `target.position` and `pet.position` — each
   feature's free-placement anchor, written only by a drag. Owner: `modules/Anchor.lua`; writers: its
   drag-stop handler and `Anchor.ResetPositions` (the *Reset position* button, `/pfe resetposition`).
-- **Session-only rows:** `state.debugConsole` (the console window's visibility) — one row, not two.
-  `state.testMode` was the second until options-ui-§15 exempted this addon from the Test mode row:
-  unlocking already is its preview.
-- **Global rows:** `global.minimap.shown` (the launcher's minimap button) — stored, not session-only,
-  but in the **account-wide** store rather than the profile, because launcher-§3 fixes LibDBIcon's own
-  table there. `settings/General.lua` stamps the row's own `get`/`set` onto the composed row by path
-  (as it does the console row's), inverting the row's SHOWN sense onto LibDBIcon's stored
-  `global.minimap.hide` and calling `NS.Launcher:SetShown`; the library honors a row's own storage
-  ahead of the profile. The path reads in the row's own sense (launcher-§3) and is a CLI name only:
-  no `shown` key is ever stored (anti-pattern #81). `NS.IsGlobalSetting` names it: the validator
-  skips its resolution check (the path is not a storage path; the storage default is pinned by a
-  test instead), and the profile-reset count skips it. **A global row survives every reset the
-  panel ships** — *Reset all settings* and a page's own **Defaults** button — because launcher-§3
-  makes that a property of the setting. The instance's `resetExempt` refuses it inside the bulk
-  bracket both panel resets open, and Reset All's `skipRestoreAll` vetoes it too. `/pfe reset <path>`
-  runs outside a bracket and is unaffected.
+- **Session-only rows:** `state.debugConsole` (the console window's visibility), the only one:
+  unlocking is the preview, so there is no Test mode row (options-ui-§15).
+- **Global rows:** `global.minimap.shown` (the launcher's minimap button), in the **account-wide**
+  store because launcher-§3 fixes LibDBIcon's own table there. `settings/General.lua` stamps the
+  row's own inverting `get`/`set` onto it (the row says *shown*, LibDBIcon stores `hide`; no `shown`
+  key is ever stored, anti-pattern #81), and it survives every reset the panel ships
+  (`NS.IsGlobalSetting`, the instance's `resetExempt`). Why and how: [schema.md](schema.md#global).
 
 Shapes, defaults and the migration ladder: [schema.md](schema.md). The panel tree:
 [settings-panel.md](settings-panel.md). Profiles: [profiles.md](profiles.md).
@@ -158,19 +105,15 @@ Shapes, defaults and the migration ladder: [schema.md](schema.md). The panel tre
 ## Message Bus
 
 Closed bus on AceEvent messages (`core/Bus.lua`); each receiver registers on its own
-`NS.NewBusTarget()`, and every message has exactly one sending file (`tests/test_bus.lua` reads the
-source to check).
+`NS.NewBusTarget()`, and every message has exactly one sending file (`tests/test_bus.lua` checks).
 
-The stand-down record is **`LibKa0s-Bus-1.0`** (`libs/LibKa0s/Bus.lua`, `docs/api/Bus/version-2-docs.md`
-in LibKa0s). `core/Bus.lua` builds one record with `Bus:New{ name, isDown }`, where `isDown` asks
-`NS.IsStoodDown` at call time, and keeps the host's names as one-line delegates: `NS.NewBusTarget`
-(a tracked target per receiver), `NS.BusStandDown` (events and messages down, the record kept) and
-`NS.BusStandUp` (the record replayed as it is now; an entry the client refuses is named on the debug
-console). A registration a receiver makes while the addon is stood down is recorded and goes live at
-the stand-up. `NS.MSG` is `Bus.Catalog(addonName, {...})`: validated once at load, and strict, so a
-mistyped key raises at the call site. The publisher `NS.bus` stays host code. Without the library,
-`core/Bus.lua` falls back to the untracked-target stub the Bus document prescribes (see Known
-Limitations).
+The stand-down record is **`LibKa0s-Bus-1.0`**: `core/Bus.lua` builds one record with
+`Bus:New{ name, isDown }` (`isDown` asks `NS.IsStoodDown`) and keeps the host's names as delegates
+(`NS.NewBusTarget`, `NS.BusStandDown`, `NS.BusStandUp`, which replays the record as it is now, so a
+registration made while stood down goes live at the stand-up, and names any entry the client refuses
+on the debug console). `NS.MSG` is a strict `Bus.Catalog`, so a mistyped key raises at the call site;
+the publisher `NS.bus` stays host code. Without the library `core/Bus.lua` falls back to the
+untracked-target stub (Known Limitations).
 
 | Message | Sender | Payload | Consumers |
 |---|---|---|---|
@@ -181,34 +124,22 @@ Limitations).
 
 ## Slash Commands
 
-`/pfe` and `/partyframeenhanced`, nineteen verbs in `NS.COMMANDS` — the thirteen reserved ones
-(`enable` and `disable` among them, aliases for the `enabled` row and never a second switch, and
-`diagnostics`, which writes the report [debug.md](debug.md) describes), the reserved `skin` (the
-skin picker on demand, LibKa0s v1.82.0's `O.SkinVerb`) plus
+`/pfe` and `/partyframeenhanced`, nineteen verbs in `NS.COMMANDS`: the thirteen reserved ones (`enable`
+and `disable` are aliases for the `enabled` row, never a second switch; `diagnostics` writes the report
+[debug.md](debug.md) describes), the reserved `skin` (the picker on demand, `O.SkinVerb`), plus
 `resetposition`, `lock`, `unlock`, `status` and `profile`. The dispatcher is registered in
-`OnInitialize` in either state, so `/pfe` answers while the addon is disabled and the pair is never
-one-way (slash-commands-§2). What it answers then is the **whole reserved set, behaving normally** —
-and the bare `/pfe` opens the settings panel, which is the case that settled the standard's v2.57.0
-reversal of an earlier narrowing. The gate is `LibKa0s-Slash-1.0`'s: `settings/Slash.lua` hands it an
-`isEnabled` reader, a `brandName` and the live set (`LIVE_WHILE_DISABLED`, the standard's thirteen reserved verbs plus this
-addon's `status` and `profile`, so the report runs while the addon is disabled), and the library refuses everything else on one line it owns the
-wording of. `skin` and the three verbs that drive what this addon draws — `resetposition`, `lock`,
-`unlock` — are what is left. `profile` keeps its sub-verbs and routes the list and every switch (`profile <name>`,
-`profile use <name>`) through the library's `cli:CliProfile` / `cli:ProfileSwitch` (Slash minor 17),
-given the store through the descriptor's `profiles` field, so an unknown name is refused and never
-created. `status` is this addon's one report verb besides `diagnostics` (debug-logging-§15): its
-lines go to the debug console through `NS.DebugLog:Report`, ungated, with the console revealed and
-one chat pointer, and without the library the stub prints them in chat with no pointer. Every other
-verb's output (acknowledgments, refusals, usage, the help index, `/pfe list`, the profile list) stays
-in chat. Table and behavior: [slash-dispatch.md](slash-dispatch.md).
+`OnInitialize` in either state (slash-commands-§2). While disabled, `LibKa0s-Slash-1.0`'s gate keeps
+the reserved set plus `status` and `profile` live (`LIVE_WHILE_DISABLED`; the bare `/pfe` opens the
+panel) and refuses `skin`, `resetposition`, `lock` and `unlock` on one line the library words.
+`profile` switches and lists through the library's `cli:CliProfile` / `cli:ProfileSwitch`, so an
+unknown name is refused and never created. `status` is a report (debug-logging-§15): written to the
+debug console with one chat pointer. Every other verb answers in chat. Table and behavior:
+[slash-dispatch.md](slash-dispatch.md).
 
 ## Launcher
 
-**One object, registered twice** (launcher-§1). `core/LauncherSetup.lua` builds a single
-LibDataBroker-1.1 object of `type = "launcher"` through `LibKa0s-Launcher-1.0` and hands it to
-LibDBIcon-1.0: LibDBIcon draws the minimap button from it and any broker display (Titan Panel,
-ElvUI data texts, Bazooka) draws its own row from the very same object, so there is one `OnClick`,
-one icon, one label and one identity.
+**One object, registered twice** (launcher-§1): one LibDataBroker-1.1 `launcher` object, built through
+`LibKa0s-Launcher-1.0`, drives both LibDBIcon's minimap button and any broker display's row.
 
 | | |
 |---|---|
@@ -223,9 +154,7 @@ one icon, one label and one identity.
 | Registered | from `addon:OnEnable`, because the library resolves `db.global.minimap` at `Register` time and AceDB builds that table in `OnInitialize`. Idempotent |
 | Degradation | no stub. LibKa0s absent → no `NS.Launcher`, and its two callers already guard on it. LibDataBroker or LibDBIcon absent → the library reports it on one line and `Register` answers `false`; neither is a dependency, because LibKa0s is vendored into addons whose `libs/` folders are not identical |
 
-There is deliberately **no** setting that disables the broker object and none that reassigns either
-button: a broker display already offers its own per-plugin toggle, and what each button does is the
-library's, the same on every addon (launcher-§2), rather than a preference.
+There is deliberately **no** setting that disables the broker object or reassigns a button (launcher-§2).
 
 ## Event Subscriptions
 
@@ -236,10 +165,10 @@ library's, the same on every addon (launcher-§2), rather than a preference.
 | `PLAYER_REGEN_DISABLED` / `_ENABLED` | `core/PartyFrameEnhanced.lua` | the combat flag; ENABLED flushes the secure-write queue |
 | `ADDON_ACTION_BLOCKED` / `_FORBIDDEN` | `core/PartyFrameEnhanced.lua` | log a blocked action blamed on this addon, ungated |
 | `GROUP_ROSTER_UPDATE` | `core/PartyFrameEnhanced.lua` | the party-only flip (`NS.Units.InParty`): republish VISIBILITY |
-| `GROUP_ROSTER_UPDATE`, `PLAYER_ENTERING_WORLD`, `EDIT_MODE_LAYOUTS_UPDATED`, `PLAYER_REGEN_ENABLED`, `ADDON_LOADED` (EllesmereUI) | `modules/Providers.lua` (AceEvent, own target) | re-resolve the unit → frame map |
+| `GROUP_ROSTER_UPDATE`, `PLAYER_ENTERING_WORLD`, `EDIT_MODE_LAYOUTS_UPDATED`, `PLAYER_REGEN_ENABLED`, `ADDON_LOADED` (EllesmereUI) | `modules/Providers.lua` (AceEvent, own target) | re-resolve the unit → frame map; a roster change only in a party or while the map still holds a frame (the flip out of one), so a steady raid arms nothing (PFE-11) |
 | `EditMode.Exit` (EventRegistry callback) | `modules/Providers.lua` | re-resolve after Edit Mode closes |
 | `UNIT_SPELLCAST_*` ×13 (per unit, `RegisterUnitEvent`) | `modules/CastBars.lua` | cast bars |
-| `GROUP_ROSTER_UPDATE` (AceEvent, the module's own target) | `modules/CastBars.lua` | repaint the class-following colors (`recolorAll`): a member joining, leaving or swapping slots publishes no VISIBILITY (FB-PFE-01) |
+| `GROUP_ROSTER_UPDATE` (AceEvent, the module's own target) | `modules/CastBars.lua` | repaint the class-following colors (`recolorAll`): a member joining, leaving or swapping slots publishes no VISIBILITY (FB-PFE-01); in a party only (PFE-11) |
 | `UNIT_TARGET` (per owner, `RegisterUnitEvent`); `PLAYER_TARGET_CHANGED` and `RAID_TARGET_UPDATE` (AceEvent, the module's own target) -- all held only while the feature is on and in a party (`syncEvents`) | `modules/TargetFrames.lua` | target frames. `UNIT_TARGET` never fires for the player's own target, hence `PLAYER_TARGET_CHANGED`; the client does not dispatch unit events (such as `UNIT_NAME_UPDATE`) for compound tokens, so the repeating timer also repaints whole any shown button whose unit was unresolved (nil name) when it was painted -- e.g. a new member's target. Health comes from the same gated repeating timer |
 | `UNIT_PET` (owner), `UNIT_HEALTH` / `UNIT_MAXHEALTH` / `UNIT_NAME_UPDATE` (pet token), all `RegisterUnitEvent`; `RAID_TARGET_UPDATE` (AceEvent, the module's own target) -- all held only while the feature is on and in a party (`syncEvents`) | `modules/PetFrames.lua` | pet frames |
 | `UNIT_IN_RANGE_UPDATE` (AceEvent, the module's own target; registered only while the fade is on, in a party, on Blizzard's classic frames) | `modules/RangeFade.lua` | the classic frames' own range check: `PartyMemberFrame` never fades for range, so there is nothing to copy. On EllesmereUI and raid-style frames the fade comes from post-hooks on each member frame's `SetAlpha` / `SetAlphaFromBoolean` instead, and no event is registered |
@@ -251,103 +180,28 @@ Every row in this table registers through `NS.SafeRegisterEvent` / `NS.SafeRegis
 refuses costs only itself and lands once in `NS.RejectedEvents`, which the `/pfe status` report names
 (events-frames-taint-§1; `docs/midnight-quirks.md`).
 
-**Every registration in this table except the last comes off while the addon is stood down** — for
-either reason. Not gated: unregistered. See *The disabled state is total* below.
-
-The unit events above are registered only in a party (the party-only rule): each feature's
-`syncEvents` re-runs on VISIBILITY, which the roster flip republishes.
-
-Lifecycle, roster and Edit Mode events use AceEvent, each module on its own target. The per-unit
-game events are registered with `RegisterUnitEvent` on each element's own frame, so the client filters
-by unit in C rather than dispatching every unit's event into Lua. That is not a deviation from
-events-frames-taint-§1: the registrations sit on the elements themselves, not on frames made for
-events, as the standard's v2.63.0 changelog (item 5) ruled when it retired this addon's register row.
+**Every registration in this table except the last comes off while the addon is stood down**, for
+either reason: not gated, unregistered (*The disabled state is total*, below). The unit events are
+registered only in a party: each feature's `syncEvents` re-runs on VISIBILITY, which the roster flip
+republishes. They sit on each element's own frame through `RegisterUnitEvent`, so the client filters
+by unit in C; that is not a deviation from events-frames-taint-§1 (the standard's v2.63.0 changelog,
+item 5). Lifecycle, roster and Edit Mode events use AceEvent, each module on its own target.
 
 ## The disabled state is total
 
-**Disabled means the addon is not running.** Not hidden, not quiet, not skipping a repaint — not
-running (slash-commands-§7, anti-pattern #85). A player who unticks *Enable Party Frame Enhanced*
-has asked for the same outcome they would get by unticking the addon in Blizzard's own AddOns list,
-minus the `/reload`.
-
-### One latch, two named holds
-
-`core/LifecycleSetup.lua` builds one `LibKa0s-Lifecycle-1.0` instance. The addon is stood down
-whenever **at least one** hold is taken and stands up only when the **last** one is released.
-
-| Hold | Taken by | Lifetime |
-|---|---|---|
-| `disabled` | the stored `enabled` path — the Master-controls checkbox, `/pfe enable`, `/pfe disable`, `/pfe set enabled`, and an AceDB profile switch, all through `NS.ApplyEnabled` | **persisted**; surviving a `/reload` is the whole point of the setting |
-| `perf` | `LibKa0s-Perf-1.0` itself, for the capture's suspended arm. The host never writes it | **session-only**, never persisted |
-
-Releasing one hold **never** stands up an addon the other is still holding down, and that is the one
-sentence the latch exists for: `/pfe disable` and `/pfe enable` are both live, so a player can use
-either *during* a suspended perf arm. A resume that called a bare stand-up would bring the addon back
-mid-capture and silently ruin the run. There is no `:StandUp()` member to call.
-
-`NS.Perf.suspended` is a **view** of the latch, not a second copy; the library refuses a write to it.
-`NS.IsStoodDown()` is the one question every show ladder asks.
-
-### What stands down
-
-`NS.StandDown` (`core/PartyFrameEnhanced.lua`), in this order, and the order is load-bearing:
-
-1. the lifecycle events come off the addon object, and the first-run skin picker comes down
-   (`NS.HideSkinPicker`: a shown picker closed without marking it seen, a held start and a lit login
-   fuse dropped), so it comes back on the next login the addon stands up for;
-2. every module's `Suspend` runs — every `RegisterUnitEvent` on every element frame actually
-   **unregistered**, every timer and `OnUpdate` canceled, and the ten target and pet buttons' secure
-   visibility state drivers **unregistered** (`UnitButtons.Release`), not replaced with `"hide"`:
-   at once out of combat, deferred to `PLAYER_REGEN_ENABLED` in combat. A feature that is merely
-   switched off keeps its `"hide"` driver; only the stand-down releases it. Providers also
-   unregisters its `EditMode.Exit` EventRegistry callback, and its resolve burst arms nothing while
-   suspended. SecureFollow gates every in-combat follow off (`<f>-live` false, `pfe-provider`
-   `"none"`) and unwraps each member frame where its wrap is the outermost; where another addon
-   wrapped the same script after it, that wrap is restored and ours stays attached, gated off (the
-   `slash-commands-§7` row under Documented deviations). That restoring re-wrap runs through
-   `xpcall` with `geterrorhandler()`, as the wrap itself is guarded: a refusal is reported, never
-   discarded, and the unwrap pass goes on to the next frame;
-3. `VISIBILITY` is published, so every element's show ladder re-decides and answers no **at the
-   source** — a hidden frame comes back on a combat transition or a settings change, so hiding
-   imperatively is not enough;
-4. every bus receiver is unregistered, events and messages both (`NS.BusStandDown`, `core/Bus.lua`).
-
-A handler that merely early-returns does **not** satisfy any of this. An early return means the addon
-did not stop watching, it stopped reacting, and it still pays the dispatch the player switched it off
-to stop paying.
-
-Secure work — a state driver, `SetAttribute`, a `SetPoint` on a secure button — is refused under
-combat lockdown, so a stand-down that lands in combat holds the write pending and finishes it on
-`PLAYER_REGEN_ENABLED`. That listener lives on its own AceEvent target (not the addon object, whose
-`PLAYER_REGEN_ENABLED` is `OnLeaveCombat`, and not a bus target, which the stand-down releases), is
-armed only while something is queued, and unregisters itself the moment it fires.
-
-### What survives, because it is setup
-
-The chat command registration, the dispatcher and the `COMMANDS` table; the settings-category
-registration and the panel body; the AceDB handle, the single write seam and AceDB's
-`OnProfileChanged` / `OnProfileCopied` / `OnProfileReset` callbacks (a profile switch can flip
-`enabled` with nothing else touched, so `adoptProfile` re-evaluates the latch before it publishes
-anything); the launcher's registration; and the skin owner's registration with `LibKa0s-Skin-1.0`
-(its recorded frames and `OnLooksChanged` listeners, so a skin picked while the addon is off is worn
-when it stands up). None of these is a feature, and keeping them live costs
-nothing the stand-down was trying to reclaim.
-
-### Standing back up
-
-`NS.StandUp` replays the bus registrations, re-registers the lifecycle events, re-reads the combat
-state, flushes any deferred secure write and runs every module's `Resume` — rebuilding from the
-settings **as they are now**, never from a snapshot taken on the way down (performance-§6). A setting
-changed while the addon was off comes back correctly.
-
-### The evidence
-
-`tests/test_disabled.lua` is the conformance suite slash-commands-§7 requires, and every negative
-assertion in it reads the **registration set** out of the kit's recording mock rather than a
-handler's return value — a suite written against an early return cannot tell a draw gate from a
-stand-down. It carries the falsification comments on the three negative steps, and all three were
-proven red by mutation: dropping the teardown from `NS.StandDown`, a raw frame that writes and prints
-on entering combat while disabled, and replacing the latch with a boolean.
+**Disabled means the addon is not running** (slash-commands-§7, anti-pattern #85): the outcome of
+unticking it in Blizzard's AddOns list, minus the `/reload`. One `LibKa0s-Lifecycle-1.0` latch
+(`core/LifecycleSetup.lua`) holds the addon down while at least one of two holds is taken: `disabled`
+(the persisted `enabled` path, through `NS.ApplyEnabled`) and `perf` (the Perf library's suspended
+arm, session-only). Releasing one never stands up an addon the other still holds, and
+`NS.IsStoodDown()` is the one question every show ladder asks. `NS.StandDown` takes the skin picker
+down, runs every module's `Suspend` (unit events unregistered, timers canceled, state drivers
+released, SecureFollow gated off), publishes `VISIBILITY` and then releases every bus receiver; secure
+work that lands in combat finishes on `PLAYER_REGEN_ENABLED`. Setup survives: the slash dispatcher,
+the settings panel, AceDB and its profile callbacks, the launcher and the skin owner. `NS.StandUp`
+rebuilds from the settings as they are now. `tests/test_disabled.lua` is the conformance suite and
+reads the registration set, never a handler's return. The order, what survives and why, and the
+evidence: [data-flow.md](data-flow.md#the-disabled-state-is-total).
 
 ## Taint Notes
 
@@ -429,146 +283,16 @@ relative to a base frame. The tiers, bottom up:
 
 ## Skins
 
-The 2026-10-29 skinning rollout (Ka0sAddonsCommonTasks `docs/2026-10-29-SKINNING_ROLLOUT/`, items
-PF-01 to PF-05) adopted `LibKa0s-Skin-1.0` (skinning-§1 to §6). The shape is LootHistory's, the
-collection's first adopter; only the paths, the brand and the preview are this addon's.
-
-- **The seam.** `core/SkinSetup.lua` registers the owner `"PartyFrameEnhanced"` (the folder name) at
-  file load, labeled *Ka0s Party Frame Enhanced*, with its read and write seams (`NS.SkinChoice`,
-  `NS.WriteSkinChoice`, both through the one write seam `NS.SetByPath`), the debug console as the
-  EllesmereUI provider's log, and this addon's one **owner token**, `pf.mover` (the free-placement
-  plate's wash: Ka0s Default's exact `0, 0.6, 1, 0.25`, every other skin its `list.sel`, except High Contrast, whose `list.sel` is opaque black, so
-  its plate is its yellow focus color at 0.25; gap PF-G1).
-  It publishes `NS.Skin`, the owner's facade, which every surface this addon draws reads, and
-  `NS.ApplySkinChoice`, `NS.ApplySkinIgnore`, `NS.ApplySkinOverride`, `NS.ApplySkinOutline`,
-  `NS.SkinPaintAceTree`, the picker's four functions and `NS.RunSkinVerb`
-  ([module-map.md](module-map.md)). Without the library a degraded facade
-  answers every vocabulary name, `Token` and `Color` from `NS.SKIN_FALLBACK` and the owner token's
-  default, and `Resolve` answers the player's own pick, so the addon draws what it drew before skins.
-  `tests/test_surface_parity.lua` holds the degraded facade and the fallback copy to the live library.
-- **The choice is per profile.** Eight rows under `skin.` ([schema.md](schema.md)): the source and the
-  skin, the Scope's two exceptions (*Ignore settings panel*, on in a new profile, and *Ignore fonts*),
-  the Font and texture overrides (`""` for the skin's own), the Font outline and `pickerSeen`. All but `pickerSeen` are
-  drawn by the library's Skin tab (`O.AppearanceTab`, key `Appearance`), General's last tab, since the
-  page has no Keybindings tab ([settings-panel.md](settings-panel.md#skin)). Each row's `onChange`
-  applies only its own half, so a tab pick or another addon's *Copy to every Ka0s addon* is one
-  effective `Skin:SetChoice` and one repaint, while a bare `/pfe set skin.skin obsidian` still
-  repaints.
-- **Repaint flow.** `NS.ApplySkinChoice` runs at the end of `NS:InitDB` and first in every profile
-  adopt (switch, copy, reset), before the latch and the PROFILE message, applying the stored pair
-  with the stored exceptions and overrides. `Skin:SetChoice` repaints every frame recorded for the
-  owner and then fires `NS.Skin.OnLooksChanged`, on which the free-placement holders, the cast bars,
-  the target frames and the pet frames each restyle (the target and pet frames' secure restyle
-  through `NS.RunSecure`, deferred to combat's end under lockdown).
-- **The HUD follows the skin's bar texture, border style and font** (skinning-§6).
-  Each of `castbar`, `target` and `pet` has `barTextureFromSkin`, `borderStyleFromSkin` and
-  `fontFromSkin`, the composers' *Use the skin's …* companions, default true (X3). `modules/Element.lua`
-  resolves the picks through `S.Resolve("bar.texture" | "hud.font", pick, companion)` and the border
-  through `S.BarBorder` at restyle time only, never on the hot path, and falls back to the player's pick where
-  the facade answers nothing (since LibKa0s v1.81.0 every Ka0s skin names its own `hud.font`, so
-  for the face that is the degraded facade). Since LibKa0s v1.82.0 two more follow it, through
-  `Element.FontStyle` at restyle time, both in the structure signature: the **size**, while the face
-  follows the skin (`S.HudFontSize(stored, fontFromSkin)`: the stored size times the skin's HUD size
-  over Ka0s Default's 12, so the text is as wide in every skin; the stored value is never
-  rewritten; its own face or *Ignore fonts* draws the stored size), and the **Font flags**' default,
-  *From skin* (`"@skin"`, `S.FontFlags`), which follows the Skin tab's *Font outline* (OUTLINE under
-  All text and HUD text only, none under Off); a flag the player picked wins. **The colors and the
-  shadow follow it too** (FS-PF-FLIP, the owner's rulings of 2026-11-01, reversing X4): five
-  companions per section, drawn by `Element.Drawn` after a class color that resolved (a class toggle
-  with no class to show, an NPC say, follows the skin) and on no meaning color. In preview a unit
-  that does not exist resolves the player stand-in (`Element.StandIn`, LibKa0s Core minor 20, FB-PFE-01),
-  and the cast bars repaint those colors on VISIBILITY and GROUP_ROSTER_UPDATE. Ka0s
-  Default keeps its pixels through the owner tokens `pf.castFill`, `pf.targetFill`, `pf.petFill` and
-  `pf.barBg`. The shadow goes through `S.HudFont`, which puts a font object on each string, so the
-  structure signature signs the resolved `S.HudShadow()`, and a restyle that ran is followed by the
-  colors. A skin switch recolors the target and pet frames at once, whatever the media keys did.
-  The spark, the shield, the raid marker and the cast-state, reaction and class colors stay the
-  client's or the player's under every skin. The skin's gloss (`S.BarGloss`, cause A3) sits on the
-  fill while the bar's texture is the skin's. The Font and texture overrides reach the HUD through the same tokens (`hud.font`,
-  `bar.texture`) wherever a companion is on. The Scope's *Ignore fonts* keeps each section's own face
-  whatever its font companion says, and the library decides it: while the owner ignores fonts,
-  `S.Resolve("hud.font", pick, true)` answers the stored pick (LibKa0s v1.81.0, Skin minor 8), so
-  `Element.MediaKeys` composes nothing of its own. The border is `S.BarBorder`'s answer, as in
-  AuraMaster: a skin's real style wins, Show border included, at the skin's thickness; a skin's *None*
-  is no border of its own, so the stored Show border, style and thickness stand with the companion on
-  or off (the owner's ruling of 2026-11-01; the README's troubleshooting table and smoke check SKIN-25
-  say so). Show border therefore stays off by default: on, it would draw the shipped Blizzard Tooltip
-  on every untouched profile. No schema step writes it, so a stored Show border stands. A
-  `None` style clears the backdrop as Show border off does, so no border color is set on it.
-- **Cast icon edge (cause A1).** `S.IconBorder` takes the icon Texture itself: the library's holder, a
-  plain mouse-off child on the icon's bounds, carries a 1 px edge in every skin, and zooms the icon so
-  its own edge never shows (LibKa0s v1.85.0 R3-L3). The cast bar is a HUD, so the call passes
-  `hud = true` (R4-HUD): the edge is the skin's HUD `icon.border` (black under Ka0s Default), never
-  the window `icon.outline` (gray #4D4D57 under Ka0s Default), through every replay and skin switch.
-  It has no setting, and it shows and hides with the icon.
-- **The one-time reset (O2).** Schema v2's profile step sets the texture and font companions true on
-  every stored HUD section, and the border companion true except where the section draws a border
-  (`borderShow = true`), where it is written false so the border survives Ka0s Default's `None`
-  (DECISIONS PartyFrameEnhanced D2; [schema.md](schema.md#migrations)). **So under Ka0s Default the
-  HUD looks different after this run** (X5, D11): the bars draw the Ka0s Default bar instead of
-  Blizzard's and their text Ka0s Default's HUD face (Oxanium SemiBold then, Prototype since LibKa0s
-  v1.82.0) instead of Friz Quadrata. That is the rulings' intended change, not a regression.
-- **The one step onto the skin (FS-PF-FLIP).** Schema v4, `NS.ResetProfileToSkin`, moves existing
-  profiles too, by the owner's ruling, including the border v2 kept: `Skin.FollowOnce` over the listed
-  companions and `fontFlags`, gated per profile by `skin.fullSkinReset`, which has no schema row. It
-  also runs after every `RunMigrations` and first in every profile adopt. Stored colors and picks
-  stay for a player who turns a companion off ([schema.md](schema.md#migrations)).
-- **The free-placement holders** (`modules/Anchor.lua`) are the one surface outside the HUD this addon
-  draws: the plate reads `pf.mover`, and the caption takes `S.Text`'s accent role (gold under Ka0s
-  Default, as before, in the skin's body face).
-- **The first-run skin picker** (O3; X6). `NS.MaybeShowSkinPicker` shows the library's picker
-  (`O.SkinPicker`) while the profile's `skin.pickerSeen` is false and the addon stands up: two seconds
-  after the login or reload entry, and after every profile event, because a new, copied or reset
-  profile carries its own flag; a start in combat waits for `PLAYER_REGEN_ENABLED`. Only the player's
-  close writes `pickerSeen`; `NS.HideSkinPicker` (the stand-down, and first in every profile adopt)
-  takes it down unmarked. Its gear opens General on the Skin tab. **Its preview is unlock mode**
-  (`spec.preview`, mode `"unlock"`, LibKa0s OptionsSkinPicker minor 11; R6-PV), because unlocking
-  is this addon's preview (options-ui-§15): the placeholders on the real party frames, or the
-  stand-in out of a party. A picker shown with the elements locked unlocks them, the eye toggles
-  the lock (lit while unlocked), and every close puts the lock back as it was at open; an unlock the
-  player made before the picker opened is left alone. Enter and exit write `locked` through the
-  write seam and redraw the panel, the path `/pfe lock` and `/pfe unlock` take, so the refusals
-  (combat, a perf suspend, disabled) hold and the Lock frame box and the launcher stay in step. A
-  profile event closes the picker after AceDB switched, so the profile a showing's own unlock was
-  written to is put back to its stored default there (`owedProfile` in `core/SkinSetup.lua`). The
-  lock is stored, so a `/reload` while the picker is up leaves the elements unlocked until `/pfe
-  lock`. This replaces the enter-only eye of DECISIONS D6. Since LibKa0s v1.81.0
-  (OptionsSkinPicker minor 2) the window is titled *Choose a skin* and the brand, *Ka0s Party Frame
-  Enhanced*, has its own line above the dropdown (`frame.ownerLabel`), the window widening to fit it. Since
-  LibKa0s v1.83.0 it also carries the Skin tab's rows: Font and Texture as media pickers, Font outline
-  and the Scope. They preview like a skin pick, and Apply saves them through `NS.WriteSkinChoice`.
-  `/pfe skin` (`NS.RunSkinVerb`, `O.SkinVerb`) shows the same window on demand.
-- **The library draws the rest.** The settings pages (the Options descriptor's `addonName` is the
-  owner), the debug console and its copy window, and the perf panel are the library's and carry the
-  owner already. The Profiles page's AceConfigDialog tree is painted after every Open
-  (`NS.SkinPaintAceTree`, `settings/Profiles.lua`); nothing is painted while *Ignore settings panel*
-  is on. That switch covers the settings panel only: the tool windows, the first-run picker, the
-  holders and the HUD keep the skin whatever it says. *Ignore fonts* reaches every string the library
-  paints, the tool windows' labels and the HUD included (LibKa0s v1.81.0). This addon places no
-  library widget on a settings page of its own, so it passes no `panel` flag.
-- **The EllesmereUI provider** is the library's (`SkinEUI.lua`). With source `eui` and its gate
-  holding, the owner wears EllesmereUI's look (Ka0s Default with EllesmereUI's accent, panel color
-  and font over it); otherwise the Ka0s skin, and the Skin tab names the failing condition. `ka0s` to
-  `eui` is live; back needs one reload. `## OptionalDeps` already names EllesmereUI. This addon reads
-  `EllesmereUIDB` itself only for the stand-in's size, never for the skin gate (the `library-stack-§6`
-  row under *Documented deviations*).
-- **What stays unskinned, on purpose.** The stand-in party frame (`modules/StandIn.lua`) imitates the
-  frame system it stands in for, so offsets tuned against it hold: skinning-§9's *Preview stand-ins*
-  class (owner U-24, 2026-11-20). Its *(test)* mark is this addon's own annotation, so it reads
-  `text.muted` and repaints on a skin switch; the picker's unlock preview changes only the mark and
-  the attached elements. The reset confirmation is a
-  StaticPopup (Blizzard's). Chat lines (`NS.PREFIX`, the `ON` / `OFF` marks, refusals) go to the
-  chat frame, which is not a skinned surface (X7). The launcher's tooltip is GameTooltip, drawn by
-  `LibKa0s-Launcher-1.0`.
-- **The two skin gates (kit revision 50, skinning-§1).** `test_skin_values` fails on a typed color or
-  texture no kit category takes and no row in `tests/skin_facts.lua` names: the rows are the stand-in's
-  look, art and fallback hues (cause `SD-RULE`, the plan item holding the owner's U-24), one unreachable
-  default (a kit row category, revision 58) and the preview refusals' chat lines (L13). `test_skin_switch`
-  takes the painted surfaces the same file declares, each part of each element (the bar texture and the
-  background texture with `expect = "texture"`, drawn through a LibSharedMedia fake that gives every key
-  a path of its own, and both text lines), the spell icon's edge, a holder's plate and caption and the
-  stand-in's *(test)* mark, and fails one whose drawn families do not each change under a probe skin
-  (kit revision 58).
+`LibKa0s-Skin-1.0` (skinning-§1 to §6), adopted in the 2026-10-29 skinning rollout. `core/SkinSetup.lua`
+registers the owner `"PartyFrameEnhanced"` at file load, with its read and write seams through
+`NS.SetByPath` and one owner token, `pf.mover`, and publishes `NS.Skin`, the facade every surface this
+addon draws reads (a degraded facade answers without the library). The choice is per profile: eight
+`skin.` rows, drawn by the library's Skin tab on General. The HUD follows the skin's bar texture,
+border, font, size, outline, colors and shadow through per-section *Use the skin's …* companions; the
+free-placement holders read `pf.mover`; the first-run skin picker previews through unlock mode. The
+stand-in party frame stays unskinned on purpose (skinning-§9). The seam, the repaint flow, the HUD's
+companions, the schema steps onto the skin, the picker, and what stays unskinned:
+[skins.md](skins.md).
 
 ## Known Limitations
 
@@ -604,12 +328,9 @@ collection's first adopter; only the paths, the brand and the preview are this a
   drew before skins (the HUD the player's own picks, the holders their fixed plate and gold caption),
   from `core/SkinSetup.lua`'s degraded facade. The `skin.*` rows are still stored and read.
 
-Every deferred item is a GitHub issue (#1–#14 and #16; #13 and #16 still `state:untriaged`); the spec's §10 is the list
-#1–#13 were filed from, and #14 was the deferred `LibKa0s-Schema-1.0` adoption, now landed. #15 is a
-player's report from the WoW Forever client (interface 16001), then unsupported: checkbox rows failed to
-render in the settings panel there (`AceGUIWidget-CheckBox.lua`'s `SetValue` called the global
-`SetDesaturation`, which Forever lacks). The vendored Ace3 (ac3d1225, CheckBox v27) carries the fix and
-the addon now serves Forever; smoke check FOREVER-4 is the client's word on it.
+Every deferred item is a GitHub issue (#1–#14 and #16; #13 and #16 still `state:untriaged`; #14, the
+`LibKa0s-Schema-1.0` adoption, has landed). #15, a Forever checkbox report from before the port, is fixed
+by the vendored Ace3 (CheckBox v27); smoke check FOREVER-4 is the client's word on it.
 
 ## Documentation map
 
@@ -632,11 +353,14 @@ the addon now serves Forever; smoke check FOREVER-4 is the client's word on it.
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
 | `slash-dispatch.md` | Present | 19 commands in `NS.COMMANDS` (trigger: eight or more) |
 | `profiles.md` | Present | A profile control ships (`settings/Profiles.lua`) |
-| `midnight-quirks.md` | Present | Always (documentation-§3): the vendored client-quirks catalog (client-quirks-§1), plus the cast bars' and providers' secret-value workarounds |
+| `midnight-quirks.md` | Present | Clients `Retail · Forever` includes Retail (client-quirks-§1): the vendored client-quirks catalog (client-quirks-§1), plus the cast bars' and providers' secret-value workarounds |
 | `forever-quirks.md` | Present | The addon ships on WoW Forever (Clients `Retail · Forever`): the vendored Forever quirks catalog (forever-quirks-§1); its own section holds none yet |
 | `compat-layer.md` | Present | `core/Compat.lua` publishes 14 shims (the standard's grep over `core/Compat.lua`, `grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.' core/Compat.lua`), plus `IsSecret` routed from `LibKa0s-Compat-1.0`, which is the library's and is not counted (trigger: three or more) |
 | `message-bus.md` | Not applicable | 4 messages (trigger: more than ten) |
 | `debug.md` | Present | The diagnostics report is a debug surface (`/pfe diagnostics`, `modules/Diagnostics.lua`) |
+| `known-limitations.md` | Not applicable | `## Known Limitations` here is 38 lines (trigger: roughly 60) |
+| `taint.md` | Not applicable | `## Taint Notes` here is 56 lines (trigger: roughly 60) |
+| `forever-probes.md` | Not applicable | Clients includes Forever, but no unanswered Forever probe is recorded (trigger: a Forever port carries an unanswered probe) |
 
 ### Verification and record (documentation-§3)
 
@@ -653,8 +377,7 @@ the addon now serves Forever; smoke check FOREVER-4 is the client's word on it.
 
 | Doc | Covers |
 |---|---|
-
-None.
+| `skins.md` | How the addon wears `LibKa0s-Skin-1.0`: the seam, the per-profile choice, the repaint flow, the HUD's skin companions, the schema steps onto the skin, the first-run picker, what stays unskinned, the kit's two skin gates |
 
 Frozen material named once as directories, never row by row: `automated-tests/<run>/`,
 `perf-analysis/<run>/`, `revendor/<date>/`, `audits/`, `reviews/` and `superpowers/` (the v0.1.0
@@ -664,8 +387,9 @@ design spec and its checkpointed build plan).
 
 | Rule | What differs | Why | Decided | Re-check trigger |
 |---|---|---|---|---|
-| `slash-commands-§7` | On stand-down, `modules/SecureFollow.lua` unwraps a member frame's `OnAttributeChanged` only where its `SecureHandlerWrapScript` wrap is the outermost. Where another addon wrapped the same script after it, that wrap is restored exactly and ours stays attached while disabled, its snippet gated off (`<f>-live` false, `pfe-provider` `"none"`) — a gate, which §7 permits only for one-way hooks | `SecureHandlerUnwrapScript` pops the outermost wrap whoever owns it; there is no by-header unwrap, so removing ours from under another addon's wrap would mean tearing theirs off. The gated wrapper does no work beyond an attribute read per `unit` change on that one frame | 2026-10-01 (GI-PF-02, #3; owner default D9 in the 2026-10-01 GitHub issue pass, pending the owner's ratification) | Blizzard offers a safe by-header unwrap, or the standard extends the `hooksecurefunc` carve-out to secure wraps that cannot be unwrapped safely |
+| `slash-commands-§7` | On stand-down, `modules/SecureFollow.lua` unwraps a member frame's `OnAttributeChanged` only where its `SecureHandlerWrapScript` wrap is the outermost. Where another addon wrapped the same script after it, that wrap is restored exactly and ours stays attached while disabled, its snippet gated off (`<f>-live` false, `pfe-provider` `"none"`) — a gate, which §7 permits only for one-way hooks | `SecureHandlerUnwrapScript` pops the outermost wrap whoever owns it; there is no by-header unwrap, so removing ours from under another addon's wrap would mean tearing theirs off. The gated wrapper does no work beyond an attribute read per `unit` change on that one frame. v2.127.0 widened §7's one-way carve-out from `hooksecurefunc` alone to any registration the API gives no way to undo (`AddTooltipPostCall`, a third-party one-shot); a secure wrap still falls outside it, because `SecureHandlerUnwrapScript` exists and is only unsafe when ours is not the outermost wrap, so this row stands | 2026-10-01 (GI-PF-02, #3; owner default D9 in the 2026-10-01 GitHub issue pass; the row is the ratification, re-read against v2.127.0 on 2026-12-08) | Blizzard offers a safe by-header unwrap, or the standard extends the `hooksecurefunc` carve-out to secure wraps that cannot be unwrapped safely |
 | `library-stack-§6` | `modules/Providers.lua` `ellesmereConfiguredSize()` reads `EllesmereUIDB.profiles[active].addons.EllesmereUIRaidFrames.partyFrameWidth` / `partyFrameHeight`, read-only and nil-guarded, only to size the preview stand-in out of a party | EllesmereUI's hidden party buttons carry its raid size until it lays out a party, so measuring one copies the wrong frame; the fallback is EllesmereUI's own 125 × 60. Filed by the 2026-09-23 audit as PFE-15 (`docs/audits/2026-09-23/`); registered by commit 79cd225 (PF-22). It is not skinning-§5's skin gate, which this addon never reads or copies (the library's `SkinEUI.lua` owns it): skinning-§5 keeps a row ratified before the provider existed (2026-10-29 skinning rollout, DECISIONS PartyFrameEnhanced D9) | 2026-09-24 | EllesmereUI exposes its configured party size through a frame or API, or its hidden party buttons report party size |
+| `architecture-§5` | `core/SkinSetup.lua` `NS.HideSkinPicker` clears `locked` on the profile a profile event left behind (`owed.locked = nil`, a raw store into that profile's table) instead of writing it through `NS.SetByPath`, when the first-run skin picker's preview unlocked that profile and the picker is taken down after AceDB switched | The write seam addresses the ACTIVE profile only: this addon's `resolveRoot` (settings/Schema.lua) answers `NS.db.profile`, and LibKa0s-Schema-1.0 at v1.129.0 offers no write or reset against a given profile root (`S.Set` reacts and announces as a change to the live profile, and `lib.Write` is the raw helper the seam itself calls). The store only puts back the stored default (nil, which reads locked) on a profile nothing is listening to; `tests/test_skin_picker.lua` pins it (PFE-6, audit PFE-33) | 2026-12-08 (PFE-6) | LibKa0s-Schema-1.0 gains a write or reset that takes a profile root |
 
 ### Files over the 1500-line cap
 

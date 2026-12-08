@@ -127,8 +127,13 @@ test("preview: unlocking is refused in combat, disabled or suspended — one lin
   assertTrue(refusal:find("|cff808080", 1, true) == nil, "not gray")
   NS.db.profile.enabled = true
   isOff()
+  -- Under the perf hold alone the slash gate refuses `unlock` itself (Slash minor 24, isPerfHeld),
+  -- so the seam is reached from the Lock frame row, and prints the gate's perf line, not gray.
   NS.lifecycle:Hold("perf")
-  assertTrue(slash("unlock"):find("suspended", 1, true) ~= nil)
+  local held = capture(function() NS.SetByPath("locked", false) end)
+  assertEqual(held, slash("unlock"), "the perf refusal is the gate's line")
+  assertTrue(held:find(NS.Slash.__cli:PerfHeldLine(), 1, true) ~= nil, held)
+  assertTrue(held:find("|cff808080", 1, true) == nil, "not gray")
   NS.lifecycle:Release("perf")
   isOff()
   off()

@@ -229,23 +229,41 @@ local function readable(frame)
         and not (type(frame.IsForbidden) == "function" and frame:IsForbidden() == true)
 end
 
-local function topLevel(frame, seen)
-    seen = seen or {}
+-- The walk allocates nothing per frame: the children come back from pcall as varargs, read with
+-- select rather than packed into a table, and the visited set is one weak-keyed table emptied at the
+-- start of every walk rather than built per call. restack walks all five units' subtrees on every
+-- LAYOUT, VISIBILITY, PROFILE and general/master CONFIG; packing children took ~4.6 KB a restack
+-- (tests/perf.lua's restackUnchanged, docs/performance.md).
+local seen = setmetatable({}, { __mode = "k" })
+
+local walk
+
+-- `top` raised to the highest level among the children handed back by a pcall'd GetChildren.
+local function overKids(top, ok, ...)
+    if not ok then return top end
+    for i = 1, select("#", ...) do
+        local child = select(i, ...)
+        if not seen[child] and readable(child) then
+            local lvl = walk(child)
+            if lvl > top then top = lvl end
+        end
+    end
+    return top
+end
+
+walk = function(frame)
     seen[frame] = true
     local ok, top = pcall(frame.GetFrameLevel, frame)
     -- A refused read ends the branch: in an instance the aura buttons answer IsForbidden() false
     -- and still refuse every read, GetChildren included.
     if not ok or type(top) ~= "number" then return 0 end
     if type(frame.GetChildren) ~= "function" then return top end
-    local okKids, kids = pcall(function() return { frame:GetChildren() } end)
-    if not okKids then return top end
-    for _, child in ipairs(kids) do
-        if not seen[child] and readable(child) then
-            local lvl = topLevel(child, seen)
-            if lvl > top then top = lvl end
-        end
-    end
-    return top
+    return overKids(top, pcall(frame.GetChildren, frame))
+end
+
+local function topLevel(frame)
+    for k in pairs(seen) do seen[k] = nil end
+    return walk(frame)
 end
 
 -- Any member frame of the active system: a unit with none of its own stacks with its party.
@@ -287,21 +305,26 @@ end
 
 -- Every holder onto the lowest included unit's stack (strata, level), read by restack's own pass so
 -- the level walk runs once per unit.
+-- The pass's target, read by the one hoisted visitor below so a restack builds no closure.
+local holderStrata, holderLevel, holderKey
+
+local function stackHolder(holder, feature)
+    if holderStacked[holder] ~= holderKey then
+        holder:SetFrameStrata(holderStrata)
+        holder:SetFrameLevel(holderLevel)
+        holderStacked[holder] = holderKey
+        if NS.State.debug then
+            NS.DebugChanged("Fade:holder:" .. feature, "Fade", "%s holder at %s %d", feature, holderStrata, holderLevel)
+        end
+    end
+end
+
 local function restackHolders(strata, level)
     local anchor = NS.Anchor
     if not (strata and anchor and anchor.ForEachHolder) then return end
     level = level + LEVEL.BACKPLATE
-    local key = strata .. ":" .. level
-    anchor.ForEachHolder(function(holder, feature)
-        if holderStacked[holder] ~= key then
-            holder:SetFrameStrata(strata)
-            holder:SetFrameLevel(level)
-            holderStacked[holder] = key
-            if NS.State.debug then
-                NS.DebugChanged("Fade:holder:" .. feature, "Fade", "%s holder at %s %d", feature, strata, level)
-            end
-        end
-    end)
+    holderStrata, holderLevel, holderKey = strata, level, strata .. ":" .. level
+    anchor.ForEachHolder(stackHolder)
 end
 
 local function restack()

@@ -281,6 +281,47 @@ assert_(bracketOffPerIter == 0,
 assert_(bracketOnPerIter > 0, "the bracket counters saw no calls with capture on; the zero-overhead check is blind")
 assert_(probeOff.apiPerIter == probeOn.apiPerIter, "the probe changed how many API calls a pass makes")
 
+-- 9. The range-fade restack with nothing changed (modules/RangeFade.lua's restack, through
+--    RangeFade.SyncStrata). LAYOUT, VISIBILITY, PROFILE and a general/master CONFIG each run it, and
+--    for every unit it walks the whole party-frame subtree for the highest frame level. The subtree
+--    is a stand-in of a raid-style member frame's realistic shape: twelve children (health and power
+--    bars, texts, the role/ready/selection overlays, aura containers), three of them aura containers
+--    holding four buttons each, so 24 descendants three levels deep. The stubs hand their children
+--    back through unpack over a table built here, once, so the walk's garbage is the addon's alone.
+local function stubFrame(level, kids)
+  local f = { __level = level, __kids = kids or {} }
+  function f:GetFrameLevel() return self.__level end
+  function f:GetChildren() return unpack(self.__kids) end
+  f.IsForbidden = function() return false end
+  return f
+end
+for i = 1, #NS.Units.LIST do
+  local kids = {}
+  for k = 1, 12 do
+    local buttons
+    if k <= 3 then
+      buttons = {}
+      for b = 1, 4 do buttons[b] = stubFrame(20 + i + b) end
+    end
+    kids[k] = stubFrame(10 + k, buttons)
+  end
+  local member = container.memberUnitFrames[i]
+  rawset(member, "__restackKids", kids)
+  rawset(member, "GetChildren", function(self) return unpack(rawget(self, "__restackKids")) end)
+  -- The kit mock answers IsForbidden through its catch-all __index (a fresh no-op closure per
+  -- read, 96 bytes) and builds 48 bytes per GetFrameStrata: 720 bytes a restack that are the
+  -- harness's, not the addon's. The member frame is the client's, so it answers both directly.
+  rawset(member, "IsForbidden", function() return false end)
+  rawset(member, "GetFrameStrata", function() return "MEDIUM" end)
+end
+NS.RangeFade.SyncStrata()   -- the first pass after the subtree arrived restacks; the measured ones find it unchanged
+local stackedStrata, stackedLevel = NS.RangeFade.StackFor("party4")
+local restack = measure("restackUnchanged", N, NS.RangeFade.SyncStrata)
+-- The walk is live: the level answered is over the deepest aura button, not the member frame itself.
+assert_(type(stackedLevel) == "number" and stackedLevel > 24,
+  ("restack measured %s at level %s; the subtree walk did not reach the aura buttons"):format(
+    tostring(stackedStrata), tostring(stackedLevel)))
+
 -- ── ceilings ────────────────────────────────────────────────────────────────────────────────
 --
 -- Set on 2026-09-15, after the perf pass (docs/performance.md records the before/after), and
@@ -289,7 +330,8 @@ assert_(probeOff.apiPerIter == probeOn.apiPerIter, "the probe changed how many A
 -- the first-cast warm-up above, one-time table growth on each bar, spread over 1000 iterations;
 -- whether a new key crossed a power-of-two boundary in a hash part depended on how many keys the
 -- element and the mock already held, which is why it moved at commits that touched no cast path.
--- With the untimed warm-up cycle it reads 0, and its ceiling is 0 + 24 like every other hot
+-- With the untimed warm-up cycle it read 0 (0.6 on 2026-12-08: a fixed ~600 bytes per run that falls
+-- as 1/N, not a per-cycle cost; docs/performance.md), and its ceiling is 0 + 24 like every other hot
 -- path's. Each ceiling is its figure plus 24: SMALLER than the cheapest regression
 -- it exists to catch — one extra table per iteration costs 64 bytes under this interpreter — so the
 -- smallest allocation anyone can add to one of these paths trips it. Raise one only by re-measuring
@@ -308,6 +350,7 @@ local CEILINGS = {
   targetTickUnchanged  = 24,
   targetTickMoving     = 24,
   probeOverheadOff     = 24,
+  restackUnchanged     = 24,   -- 0.1 + 24 (2026-12-08); read 4588.5 before the walk stopped packing children
 }
 for _, r in ipairs(results) do
   local ceiling = CEILINGS[r.name]
@@ -344,7 +387,7 @@ if #failures > 0 then
 end
 
 -- Keep the unused locals honest: these are reported, not asserted beyond the table above.
-local _ = castBurst and castTick and tickMoving and drag
+local _ = castBurst and castTick and tickMoving and drag and restack
 
 if opts.out then
   local buckets = {}

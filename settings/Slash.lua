@@ -136,6 +136,15 @@ end
 --- validate in modules/Preview.lua — prints the same bytes the slash gate prints.
 function NS.DisabledLine() return cli:DisabledLine() end
 
+--- The collection's perf-hold refusal line (slash-commands-§7, *Which refusal, by hold*; LibKa0s
+--- Slash minor 24), for the same reason: the Lock frame row's validate prints the bytes the slash
+--- gate prints under the perf hold alone. Nil from the library-absent stub, which has no perf
+--- harness to hold the addon down.
+function NS.PerfHeldLine()
+    if type(cli.PerfHeldLine) ~= "function" then return nil end
+    return cli:PerfHeldLine()
+end
+
 --- Flip the lock. THE ONE TOGGLE: the launcher menu's *Locked* entry (core/LauncherSetup.lua's
 --- `toggleLock`, launcher-§2) lands here, so the menu drives the same `locked` path the Lock frame
 --- checkbox and `/pfe lock` / `/pfe unlock` drive, through the same seam, and holds no copy of that
@@ -253,19 +262,12 @@ function runPerf(rest)
     for _, line in ipairs(NS.Perf.OnCommand(rest or "")) do print(line) end
 end
 
--- `/pfe debug` toggles the WINDOW; `on`/`off` go through the one SetEnabled seam (debug-logging-§5).
--- `diagnostics` is tested FIRST, in any case, and runs the report (debug-logging-§14); every other
--- word, `diag` included, is an ordinary unknown word and toggles the window.
+-- `/pfe debug` toggles the WINDOW. The library's DebugVerb answers the words first, in any case:
+-- `diagnostics` runs the report (debug-logging-§14) and `on`/`off` go through the one SetEnabled seam
+-- (debug-logging-§5). Every other word, `diag` included, is declined and toggles the window. The
+-- library-absent stub (core/DebugLogSetup.lua) carries the same DebugVerb.
 function runDebug(rest)
-    local sub = ((rest or ""):match("^%s*(%S*)") or ""):lower()
-    if sub == "diagnostics" then
-        NS.DebugLog:RunDiagnostics()
-        return
-    end
-    if sub == "on" or sub == "off" then
-        NS.DebugLog:SetEnabled(sub == "on")
-        return
-    end
+    if NS.DebugLog:DebugVerb(rest) then return end
     NS.DebugLog:Toggle()
 end
 
@@ -489,6 +491,10 @@ cli = SlashLib:New({
     -- the stored path through the same getter every other reader uses — there is no session flag
     -- and no second copy of the switch anywhere in this addon.
     isEnabled    = function() return NS.GetSetting("enabled") == true end,
+    -- The perf hold, asked at dispatch time like isEnabled (Slash minor 24): with `enabled` on and a
+    -- capture holding the addon down, a feature verb prints the collection's perf line and reaches
+    -- no handler. The disabled line wins when both holds are taken.
+    isPerfHeld   = function() return NS.lifecycle ~= nil and NS.lifecycle:IsHeld("perf") end,
     -- The plain-text brand name, and the SAME string core/LauncherSetup.lua gives the LDB object as
     -- `label` (launcher-§1). One brand spelling, not a second invented for this one line.
     brandName    = "Ka0s Party Frame Enhanced",

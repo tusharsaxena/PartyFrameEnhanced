@@ -364,7 +364,7 @@ test("Skin picker: a profile switch under the picker's unlock leaves the profile
     back = locked()
   end)
   if NS.db.DeleteProfile then pcall(NS.db.DeleteProfile, NS.db, "PickerProbe3", true) end
-  assertTrue(stored ~= false, "the profile left behind is stored locked again")
+  assertEqual(stored, nil, "the profile left behind is back on its stored default, which reads locked")
   assertTrue(back, "and comes back locked")
 end))
 
@@ -444,7 +444,7 @@ test("Skin picker: a close in combat that owes nothing leaves the next showing's
   NS.db:SetProfile("Default")
   settle()
   if NS.db.DeleteProfile then pcall(NS.db.DeleteProfile, NS.db, "PickerProbe6", true) end
-  assertTrue(stored ~= false, "the profile left behind is stored locked again")
+  assertEqual(stored, nil, "the profile left behind is back on its stored default, which reads locked")
 end))
 
 test("Skin picker: the preview's unlock in combat is the unlock's own refusal", clean(function()
@@ -494,6 +494,53 @@ test("Skin picker: the write seam a saved pick reaches stores both halves", clea
   NS.SkinPickerSpec().set("ka0s", "obsidian")
   assertEqual(select(2, NS.SkinChoice()), "obsidian")
   assertEqual(NS.GetSetting("skin.source"), "ka0s")
+end))
+
+-- ── the one-time skin notice's combat retry (O.SkinNoticeArm) ───────────────────────────────
+
+--- `fn(g, Options)` with the account record and the library's session claim cleared, both put back
+--- and combat lifted after, whatever `fn` raised.
+local function noticeFresh(fn)
+  local Options = mocks.LibStub("LibKa0s-Options-1.0")
+  local g = NS.db.global
+  local savedNotice, savedClaim, savedLockdown = g.skinNotice, Options.__noticeClaimed, mocks.InCombatLockdown
+  g.skinNotice, Options.__noticeClaimed = nil, nil
+  local ok, err = pcall(fn, g, Options)
+  mocks.InCombatLockdown = savedLockdown
+  settle()
+  NS.HideSkinPicker()
+  g.skinNotice, Options.__noticeClaimed = savedNotice, savedClaim
+  if not ok then error(err, 0) end
+end
+
+test("Skin notice: in combat it arms one retry, and the retry claims the notice once combat ends", clean(function()
+  -- red under: no retry (the notice is lost to a login in combat), or a second ask in combat arming
+  -- a second retry.
+  noticeFresh(function(g, Options)
+    mocks.InCombatLockdown = function() return true end
+    local before = #mocks.__timers()
+    local frame, why = NS.MaybeShowSkinNotice()
+    assertEqual(frame, nil)
+    assertEqual(why, "combat")
+    assertEqual(select(2, NS.MaybeShowSkinNotice()), "combat")
+    assertEqual(#mocks.__timers() - before, 1, "one retry armed for two asks in combat")
+    assertEqual(g.skinNotice, nil, "nothing is claimed in combat")
+    mocks.InCombatLockdown = function() return false end
+    settle()
+    assertEqual(g.skinNotice, Options.SKIN_NOTICE_VERSION, "the retry claimed the notice out of combat")
+  end)
+end))
+
+test("Skin notice: the stand-down puts out an armed retry", clean(function()
+  -- red under: a retry the stand-down's HideSkinPicker does not cancel.
+  noticeFresh(function()
+    mocks.InCombatLockdown = function() return true end
+    local before = #mocks.__timers()
+    NS.MaybeShowSkinNotice()
+    assertEqual(#mocks.__timers() - before, 1, "precondition: the retry is armed")
+    NS.HideSkinPicker()
+    assertEqual(#mocks.__timers() - before, 0, "the stand-down's entry canceled it")
+  end)
 end))
 
 -- ── the Profiles page's AceGUI tree ──────────────────────────────────────────────────────────

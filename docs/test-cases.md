@@ -124,7 +124,7 @@ Total.
 - bus: without the library nothing is recorded, so a stand-down leaves the receivers live (a stated limitation)
 - bus: without the library NS.MSG declares the same four names
 
-### test_compat.lua (12)
+### test_compat.lua (15)
 
 - compat: IsSecret answers false without the client's issecretvalue
 - compat: FrameUnit prefers displayedUnit, then unit, then unitToken, then the attribute
@@ -138,8 +138,11 @@ Total.
 - compat: IsSecret is the library's member on the live load
 - compat: without the library the guard stub answers what the library answers, fixture for fixture
 - compat: NS.Compat carries every LibKa0s-Compat-1.0 member it wires
+- compat: CastInfo takes a sentinel cast name as a cast and a sentinel channel name as a channel
+- compat: RaidMarker shows a sentinel index and hides on nil
+- compat: no truth test on a possibly secret cast, name, health or marker value
 
-### test_providers.lua (16)
+### test_providers.lua (19)
 
 - providers: Blizzard classic maps party1..4 by unitToken and never the player
 - providers: Blizzard raid-style maps the player too, and follows a re-sort
@@ -157,6 +160,9 @@ Total.
 - providers: suspended, requests do nothing and events come off
 - providers: a refused event name costs only itself, and is recorded once across a disable/enable
 - providers: /pfe status names the events the client refused
+- providers: in a raid, a roster change arms no resolve and recolors no cast bar
+- providers: the roster change that turns a party into a raid still empties the map
+- providers: in a party, a roster change still bursts
 
 ### test_anchor.lua (11)
 
@@ -172,7 +178,7 @@ Total.
 - anchor: a holder opts out of the client's layout cache; the addon owns its position
 - anchor: a holder still builds on a client without SetDontSavePosition
 
-### test_profile_switch.lua (8)
+### test_profile_switch.lua (9)
 
 - profile switch: Anchor places by the NEW profile even when it hears PROFILE first
 - profile switch: a real SetProfile each way follows the profile
@@ -182,6 +188,7 @@ Total.
 - profile switch: copying a locked profile in combat changes nothing and says nothing
 - profile switch: VISIBILITY heard before CastBars' PROFILE paints the preview cast from the new profile
 - profile switch: leaving preview for a profile on another skin repaints the cast bars without an error
+- profile switch: the skin step's reskin applies the NEW profile's click-to-target, never the old one's
 
 ### test_castbars.lua (14)
 
@@ -433,7 +440,7 @@ Total.
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
 - prose self-test: a malformed waived is a failure, not a silence
 
-### test_slash.lua (38)
+### test_slash.lua (39)
 
 - slash: every NS.COMMANDS entry is a positional {name, desc, fn} triple
 - slash: the reserved verbs are all present
@@ -473,8 +480,9 @@ Total.
 - slash: `status` prints the frame system's label through NS.L
 - slash: `status` names an unlock with preview on once
 - slash: `status` still reports an unlock whose preview was refused
+- slash: `/pfe debug` hands its word to DebugLog:DebugVerb and toggles the window only on a decline
 
-### test_disabled.lua (22)
+### test_disabled.lua (25)
 
 - disabled: the baseline — enabled, the addon registers and draws
 - disabled: every registration the addon owns is UNREGISTERED, not gated
@@ -497,6 +505,9 @@ Total.
 - disabled: the pending-secure watcher is its own AceEvent target, armed once and released
 - disabled: in combat, the fade frames and holders hide once combat ends
 - disabled: unlocking through the seam prints only the collection line and writes nothing
+- disabled: under the perf hold alone a feature verb prints the perf line and writes nothing
+- disabled: one-shots armed before the disable are canceled by it, not drained
+- disabled: the notice retry never writes the account record on a stood-down addon
 - disabled: the suite leaves the world enabled for the suites after it
 
 ### test_diagnostics.lua (18)
@@ -736,7 +747,7 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
-### test_skin_picker.lua (26)
+### test_skin_picker.lua (28)
 
 - Skin picker: the spec names this owner, its seams, the Skin tab and the eye
 - Skin picker: an unseen profile shows it; a seen one does not
@@ -762,6 +773,8 @@ Total.
 - Skin picker: the preview's enter and exit write the lock through the seam and redraw the panel
 - Skin picker: Apply with no pick saves nothing and marks the picker seen
 - Skin picker: the write seam a saved pick reaches stores both halves
+- Skin notice: in combat it arms one retry, and the retry claims the notice once combat ends
+- Skin notice: the stand-down puts out an armed retry
 - Profiles page: the tree AceConfigDialog drew is painted for this owner, after the Open
 - Profiles page: the seam binds the owner and degrades to nothing painted
 
@@ -785,7 +798,7 @@ Total.
 - skin verb: refused while the addon is disabled, and no picker shows
 - skin verb: without LibKa0s the verb prints the library-absent line
 
-### test_surface_parity.lua (18)
+### test_surface_parity.lua (19)
 
 - parity: the Core stub publishes everything core/CoreSetup.lua publishes live
 - parity: the Core stub's SafeRegister* pcall a raising target, answer false and append once
@@ -804,6 +817,7 @@ Total.
 - parity: the degraded Skin facade answers every name the live facade carries
 - parity: the Skin seam publishes the same NS members on both paths
 - parity: each host-copy skin token is the live library's Ka0s Default value
+- parity: the degraded Skin facade's Escape writes the library's bytes for each host-copy token
 - parity: the degraded Skin facade's FontFlags and HudFontSize never answer nil
 
 ### test_diagnostics_contract.lua (9)
@@ -875,10 +889,10 @@ Total.
 | test_perfsetup.lua | 5 |
 | test_lifecycle.lua | 7 |
 | test_bus.lua | 13 |
-| test_compat.lua | 12 |
-| test_providers.lua | 16 |
+| test_compat.lua | 15 |
+| test_providers.lua | 19 |
 | test_anchor.lua | 11 |
-| test_profile_switch.lua | 8 |
+| test_profile_switch.lua | 9 |
 | test_castbars.lua | 14 |
 | test_targetframes.lua | 28 |
 | test_petframes.lua | 11 |
@@ -895,8 +909,8 @@ Total.
 | test_library_lines.lua | 13 |
 | test_perf_buckets.lua | 3 |
 | test_prose.lua | 15 |
-| test_slash.lua | 38 |
-| test_disabled.lua | 22 |
+| test_slash.lua | 39 |
+| test_disabled.lua | 25 |
 | test_diagnostics.lua | 18 |
 | test_launcher.lua | 31 |
 | test_launcher_skin_entry.lua | 1 |
@@ -910,10 +924,10 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 43 |
 | test_client_globals.lua | 3 |
-| test_skin_picker.lua | 26 |
+| test_skin_picker.lua | 28 |
 | test_skin_outline.lua | 8 |
 | test_skin_verb.lua | 6 |
-| test_surface_parity.lua | 18 |
+| test_surface_parity.lua | 19 |
 | test_diagnostics_contract.lua | 8 |
 | test_vendor_sync.lua | 3 |
 | test_eol.lua | 2 |
@@ -921,4 +935,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **687** |
+| **Total** | **701** |

@@ -124,7 +124,7 @@ The repeating paths, and why each is quiet when nothing changed:
 There are exactly two slash forms, and no third:
 
 - `/pfe diagnostics`, a row of the `COMMANDS` table in `settings/Slash.lua`;
-- `/pfe debug diagnostics`, the first word `runDebug` tests, in any case.
+- `/pfe debug diagnostics`, the first word the library's `DebugLog:DebugVerb` tests for `runDebug`, in any case.
 
 The console's orange **Diagnostics** link runs the same report.
 

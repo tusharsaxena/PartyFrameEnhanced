@@ -301,3 +301,60 @@ test("providers: /pfe status names the events the client refused", function()
   rejected[1], rejected[2] = nil, nil
   assertTrue(out:find("Events the client refused: FOO_EVENT, BAR_EVENT", 1, true) ~= nil, out)
 end)
+
+-- PFE-11 (review F-004): in a raid the party-only rule is off, so a roster change there is noise. Only
+-- the flip out of a party needs a resolve (to empty the map); a steady raid arms no timer and runs
+-- no recolor.
+local function rosterCost(fn)
+  while mocks.__fireTimers() > 0 do end
+  local requests, colors = 0, 0
+  local request, apply = Providers.Request, NS.Element.ApplyColors
+  Providers.Request = function(...) requests = requests + 1; return request(...) end
+  NS.Element.ApplyColors = function(...) colors = colors + 1; return apply(...) end
+  local before = #mocks.__timers
+  local ok, err = pcall(fn)
+  local timers = #mocks.__timers - before
+  Providers.Request, NS.Element.ApplyColors = request, apply
+  assertTrue(ok, tostring(err))
+  return requests, timers, colors
+end
+
+test("providers: in a raid, a roster change arms no resolve and recolors no cast bar", function()
+  -- red under: GROUP_ROSTER_UPDATE in BURST_EVENTS and CastBars' recolor with no InParty gate
+  mocks.__context.inGroup, mocks.__context.inRaid = true, false
+  installClassic({ "party1" })
+  Providers.Resolve()
+  local ctx = mocks.__context
+  ctx.inGroup, ctx.inRaid = true, true
+  mocks.__fireEvent("GROUP_ROSTER_UPDATE")   -- the flip out of the party: that one may cost
+  local requests, timers, colors = rosterCost(function() mocks.__fireEvent("GROUP_ROSTER_UPDATE") end)
+  assertEqual(requests, 0, "no resolve requested")
+  assertEqual(timers, 0, "no timer armed")
+  assertEqual(colors, 0, "recolorAll did not run")
+  reset()
+  while mocks.__fireTimers() > 0 do end
+end)
+
+test("providers: the roster change that turns a party into a raid still empties the map", function()
+  mocks.__context.inGroup, mocks.__context.inRaid = true, false
+  installClassic({ "party1" })
+  Providers.Resolve()
+  assertTrue(Providers.FrameFor("party1") ~= nil, "mapped in the party")
+  mocks.__context.inRaid = true
+  mocks.__fireEvent("GROUP_ROSTER_UPDATE")
+  while mocks.__fireTimers() > 0 do end
+  assertNil(Providers.FrameFor("party1"), "the flip resolved: nothing mapped in a raid")
+  reset()
+  while mocks.__fireTimers() > 0 do end
+end)
+
+test("providers: in a party, a roster change still bursts", function()
+  mocks.__context.inGroup, mocks.__context.inRaid = true, false
+  installClassic({ "party1" })
+  Providers.Resolve()
+  local requests, timers = rosterCost(function() mocks.__fireEvent("GROUP_ROSTER_UPDATE") end)
+  assertTrue(requests >= 1, "a resolve was requested")
+  assertTrue(timers >= 3, "the resolve and both follow-ups were armed")
+  reset()
+  while mocks.__fireTimers() > 0 do end
+end)

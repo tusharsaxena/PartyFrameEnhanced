@@ -61,7 +61,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   did not load; it draws nothing and raises nothing, so nothing else will tell you (anti-pattern #82).
   Result: pass (owner-marked 2026-10-10)
 - **INSTALL-4. A clean load on the vendored LibKa0s.** With `libs/LibKa0s` at the tag `CLAUDE.md`'s provenance
-  line names (v1.130.0 today; the per-file LibStub minors are that tag's, recorded in its
+  line names (v1.130.1 today; the per-file LibStub minors are that tag's, recorded in its
   [revendor/](revendor/) bundle, so this check does not restate them), log in, then `/reload` twice → no
   Lua error, and no chat line from LibKa0s about a missing or older module. `/pfe config` → every page
   draws as it did. `/pfe status` writes its report to the debug console, and `/pfe unlock` unlocks the
@@ -1311,3 +1311,8 @@ follows a subsection, and no page here carries one. The composed *Use the skin's
 tooltips gain a closing sentence naming *the General page > Skin*, and no row quotes them. Sim adds only an opt-in
 panel pin, and this addon builds no simulator. The release keeps INSTALL-4 open against the new tag
 ([revendor/2026-12-09-v1.130.0/](revendor/2026-12-09-v1.130.0/01_DELTA.md)).
+
+The LibKa0s v1.130.1 re-vendor (kit revision 74) changes only the test kit's runner, which now reads perf rows wider
+than five columns. No LibStub minor moves and nothing under `libs/LibKa0s/` changes, so the payload this addon ships is
+byte for byte the one INSTALL-4 passed against on 2026-12-10, and that result stands. No row is added or re-opened
+([revendor/2026-12-10-v1.130.1/](revendor/2026-12-10-v1.130.1/01_DELTA.md)).

@@ -43,8 +43,8 @@ frame just to the right, and their pet's frame below that. Everything starts loc
 made-up data so you can see what you're arranging. Each member's bars show a different state (a cast,
 a channel, one you can't interrupt, an interrupt, and on Retail an empowered cast on your own), and the
 target frames show a hostile, a neutral and a friendly target plus a player, so every color you pick
-shows up right away. Solo, you get a stand-in party frame to hang party1's set on; switch an element
-to free placement to see all five. `/pfe lock` brings the real data back. It won't unlock in combat, and a pull locks it for you.
+shows up right away. Solo, you get a stand-in party frame with the first party member's bars on it;
+switch a feature to free placement to see all five. `/pfe lock` brings the real data back. It won't unlock in combat, and a pull locks it for you.
 
 Setting it up the way you like takes three steps. The **Cast Bars**, **Target Frames** and
 **Pet Frames** pages are laid out the same way, so you do each step once per feature.
@@ -145,7 +145,6 @@ you file there gets seen.
 ## Credits
 
 The close, copy and clear marks on the debug console and the perf panel, the skin picker's settings
-and preview marks, and the small marks LibKa0s draws beside skinned controls, come from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury,
-under the MIT license. Only the icons the addon draws are shipped. The icons are bundled inside
-the LibKa0s payload, with their license text beside them
-(`libs/LibKa0s/media/icons/LICENSE-open-iconic.txt`).
+and preview marks, and the small marks beside skinned controls, come from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury,
+under the MIT license. Only the icons the addon draws are shipped, with the set's license text
+beside them.

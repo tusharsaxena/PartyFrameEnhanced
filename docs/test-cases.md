@@ -578,7 +578,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_optionssetup.lua (11)
+### test_optionssetup.lua (15)
 
 - optionssetup: the live and degraded builds veto the same rows from Reset All
 - optionssetup: the degraded load registers every host-declared row; the gap is the composers'
@@ -591,6 +591,10 @@ Total.
 - optionssetup: Reset All resets the active profile only — the list and the active profile stay
 - optionssetup: without the library, opening the panel prints one honest line
 - optionssetup: the Options descriptor names the addon folder, and an IdList's help-mark art is declared when one is drawn
+- optionssetup: the Reset all settings press asks the library's combat refusal before it confirms
+- optionssetup: in combat, Reset all settings opens no confirmation
+- optionssetup: in combat, the confirmation's Yes resets nothing and claims no reset
+- optionssetup: out of combat, the confirmation's Yes resets
 
 ### test_settings_layout.lua (12)
 
@@ -926,7 +930,7 @@ Total.
 | test_diagnostics.lua | 18 |
 | test_launcher.lua | 31 |
 | test_launcher_skin_entry.lua | 1 |
-| test_optionssetup.lua | 11 |
+| test_optionssetup.lua | 15 |
 | test_settings_layout.lua | 12 |
 | test_skinsetup.lua | 13 |
 | test_skin_holders.lua | 5 |
@@ -947,4 +951,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **713** |
+| **Total** | **717** |

@@ -45,7 +45,11 @@ The two reset rows above, and each page's **Defaults** header button.
   Skin tab on this profile to their addon defaults. Minimap button is not changed.* (options-ui-§13);
   each feature page's reads *Restore every <page> setting on this profile to its addon default.*
 - **Reset all settings** / `/pfe resetall`: a **profile reset** of the active profile — the same act as
-  Profiles → Reset Profile. The popup text is the collection's one wording, verbatim.
+  Profiles → Reset Profile. The popup text is the collection's one wording, verbatim. The button's press and
+  the popup's **Yes** each refuse in combat through the library's `O.RefuseInCombat("defaults", "all")`
+  (options-ui-§2, LibKa0s Options 41). The popup sits above the page's combat cover, so a confirmation opened
+  before a pull could otherwise be accepted in it. `/pfe resetall` is not the options surface, and this rule does
+  not reach it (options-ui-§2).
 - **One row is exempt from both** (launcher-§3): **Minimap button**, `global.minimap.shown`. Whether
   the button is on the minimap is a per-installation display preference, in the same class as the
   position the player dragged it to, so no reset may move it in either direction.

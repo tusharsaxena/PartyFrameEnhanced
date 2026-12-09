@@ -96,6 +96,16 @@ if NS.DebugLog and NS.DebugLog.ConsoleCheckbox then
     ownStorage[DEBUG_CONSOLE_PATH] = { get = console.get, set = console.set }
 end
 
+-- The global reset's two combat checks (options-ui-§2, anti-pattern #132). Its StaticPopup sits at
+-- DIALOG above the page's combat cover, so a confirmation opened before a pull can still be
+-- accepted in it, past the library's write seam. The press asks before it opens the popup, and the
+-- popup's OnAccept asks again, both through the library's own refusal (LibKa0s Options 41): the gray
+-- notice once per combat and one Cfg line, never a sentence of this addon's. Feature-detected, so an
+-- older Options copy winning LibStub answers "not refused" rather than raising.
+local function resetAllRefused()
+    return type(H.RefuseInCombat) == "function" and H.RefuseInCombat("defaults", "all") or false
+end
+
 local masterRows, masterTail = H.MasterControls({
     prefix           = "",
     page             = PAGE,
@@ -119,7 +129,10 @@ local masterRows, masterTail = H.MasterControls({
     onResetPosition  = function()
         if NS.Anchor and NS.Anchor.ResetPositions then NS.Anchor.ResetPositions() end
     end,
-    onResetAll       = function() StaticPopup_Show("PARTYFRAMEENHANCED_RESET_ALL") end,
+    onResetAll       = function()
+        if resetAllRefused() then return end
+        StaticPopup_Show("PARTYFRAMEENHANCED_RESET_ALL")
+    end,
 })
 
 -- The composer emits data; the host's onChange is attached by PATH, so an upstream reorder cannot
@@ -372,6 +385,7 @@ StaticPopupDialogs["PARTYFRAMEENHANCED_RESET_ALL"] = {
     whileDead    = true,
     hideOnEscape = true,
     OnAccept     = function()
+        if resetAllRefused() then return end
         if NS.Helpers and NS.Helpers.RestoreAllDefaults then
             NS.Helpers.RestoreAllDefaults()
             print(L["All settings reset to defaults"])

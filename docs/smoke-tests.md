@@ -15,7 +15,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | INSTALL-1 – 4 | Install and load | fresh install, `/reload`, the AddOn-list logo, a clean load on the vendored LibKa0s |
 | SLASH-1 – 7 | Slash commands | help, the long alias, unknown verbs, version, list, set and reset, `/pfe skin` |
 | PANEL-1 – 12 | Settings panel | the landing page, the General tabs, the Defaults button, Size and position, every page after the descriptor names the addon, the 2026-10-24 layout of the Cast Bars, Target Frames and Pet Frames pages, the 2026-12-09 settings-rework words |
-| PROFILE-1 – 10 | Profiles | the Profiles page, the `profile` verb and its sub-verbs, Reset all settings |
+| PROFILE-1 – 11 | Profiles | the Profiles page, the `profile` verb and its sub-verbs, Reset all settings, and its refusal in combat |
 | STATE-1 – 9 | Enable, disable and stand-down | the live surface, refusals, the total stand-down |
 | PREV-1 – 11 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states and the target reactions in the preview |
 | CAST-1 – 10 | Cast bars | placement per member, channels, interrupts, the frame-system switch, settings, a profile switch from preview, the preview's class color, a roster change repainting the text |
@@ -237,6 +237,12 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   affected."* → **Yes** → the settings are back at their defaults, you are still on the same profile,
   and the profile list is unchanged. The button's tooltip names *"the same thing Profiles -> Reset
   Profile does"*, with a plain `->` for the arrow. `/pfe resetall` does the same act. Result: pass (owner-marked 2026-10-10)
+- **PROFILE-11. Reset all settings refuses in combat (options-ui-§2, LibKa0s v1.130.0).** Change Master opacity,
+  press General's *Reset all settings* and leave the popup open. Pull a training dummy, then press **Yes**
+  while in combat → one gray *settings are locked during combat* line and no *All settings reset to
+  defaults* line, and Master opacity keeps your value. Leave combat, press *Reset all settings* again →
+  the popup opens, and **Yes** now resets. `/debug` on shows one `Cfg` line, *defaults all refused (in
+  combat)*. Result:
 
 ## Enable, disable and stand-down
 

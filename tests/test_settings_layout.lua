@@ -342,6 +342,47 @@ test("layout: Size and position keeps Size first, and its tooltips say why a row
   end
 end)
 
+test("layout: Size and position's headings read Size, Position, then the two switched blocks", function()
+  local L = NS.L
+  for _, page in ipairs({ "castbar", "target", "pet" }) do
+    local _, byTab = drawn(page)
+    -- red under: the old Placement heading (options-ui-§16 names it Position), or a heading split
+    assertEqual(headings(byTab[L["Size and position"]]), table.concat({ L["Size"], L["Position"],
+      L["Attached to party frames"], L["Free placement"] }, ","), page)
+  end
+end)
+
+test("layout: every pixel row's label carries (px)", function()
+  local want = { width = "Width (px)", height = "Height (px)", offsetX = "X offset (px)",
+                 offsetY = "Y offset (px)", spacing = "Spacing (px)" }
+  for _, page in ipairs({ "castbar", "target", "pet" }) do
+    local rows = byPath(page)
+    -- red under: a bare "Width" or "X offset" label (options-ui-§21 Units: pixels are "(px)")
+    for key, label in pairs(want) do assertEqual(rows[page .. "." .. key].label, label, page .. "." .. key) end
+    if page ~= "castbar" then
+      -- The Marker tab gives the object, so the label carries no "Marker" prefix.
+      assertEqual(rows[page .. ".markerOffsetX"].label, "X offset (px)", page)
+      assertEqual(rows[page .. ".markerOffsetY"].label, "Y offset (px)", page)
+    end
+  end
+end)
+
+test("layout: General's Defaults tooltip says what it resets, and what it leaves", function()
+  local H, captured = NS.Helpers, nil
+  local page
+  for _, p in ipairs(H.__pages()) do if p.key == "general" then page = p end end
+  assertTrue(page ~= nil, "the General page was built")
+  local createPanel = H.CreatePanel
+  -- Capture the opts, then stop the builder before it registers a second General page.
+  H.CreatePanel = function(_, _, opts) captured = opts; error("stop", 0) end
+  pcall(page.builder, {})
+  H.CreatePanel = createPanel
+  -- red under: the old "Restore every General setting ..." text, which named neither the Skin tab
+  -- nor the Minimap button it leaves alone (options-ui-§13)
+  assertEqual(captured and captured.defaultsTooltip, "Restore Master controls, All elements and the Skin "
+    .. "tab on this profile to their addon defaults. Minimap button is not changed.")
+end)
+
 test("layout: the Cast Bars words, and Show spark rides the Fill block", function()
   local L = NS.L
   local rows = byPath("castbar")
@@ -366,7 +407,13 @@ test("layout: dependants say what they need, and the marker's point names the ba
     assertTrue(endsWith(tip(rows[page .. ".showPercent"]),
       "Needs Update health (the General page > All elements)."), page)
     assertEqual(rows[page .. ".markerPoint"].label, L["Bar anchor point"], page)
+    for _, key in ipairs({ "markerPoint", "markerOffsetX", "markerOffsetY" }) do
+      -- red under: a Marker dependent whose tooltip does not name its switch (options-ui-§21)
+      assertTrue(endsWith(tip(rows[page .. "." .. key]), "Needs Show raid marker."), page .. "." .. key)
+    end
   end
+  assertTrue(endsWith(tip(byPath("castbar")["castbar.iconSide"]), "Needs Show spell icon."), "iconSide")
+  assertTrue(endsWith(tip(byPath("general")["general.tickInterval"]), "Needs Update health."), "tickInterval")
   local rows = byPath("target")
   for _, key in ipairs({ "hostileColor", "neutralColor", "friendlyColor" }) do
     assertTrue(endsWith(tip(rows["target." .. key]), "Needs Color NPCs by reaction."), key)

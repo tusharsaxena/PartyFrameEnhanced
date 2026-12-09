@@ -114,6 +114,10 @@ test("parity: the Options stub carries every helper the degraded build can reach
     -- Options 40 (LibKa0s v1.129.0): the skin notice's armed combat retry. Its one caller,
     -- NS.MaybeShowSkinNotice, asks the live library for it and answers "unavailable" without one.
     "SkinNoticeArm",
+    -- Options 41 (LibKa0s v1.130.0): the combat refusal for a host's own confirmation. Its callers,
+    -- the Reset all settings press and its popup's OnAccept (settings/General.lua), feature-detect it,
+    -- and a library-absent build draws no settings page to reach them from.
+    "RefuseInCombat",
     -- Constants the composers stamp onto their rows; nothing here reads the tables themselves.
     "CLASS_COLOR_NOTE", "FONT_FLAGS", "FONT_FLAGS_SORT", "VISIBILITY_SORT", "VISIBILITY_VALUES",
   })

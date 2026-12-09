@@ -1,5 +1,6 @@
 -- tests/test_optionssetup.lua — settings/OptionsSetup.lua as a FILE: the global reset's veto on both
--- builds, and the degraded stub's load-completing member set with its measured schema counts.
+-- builds, and the degraded stub's load-completing member set with its measured schema counts. Also
+-- the global reset's confirmation (settings/General.lua), refused in combat on the press and the accept.
 
 local T = _G.PFE_TEST
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -94,7 +95,7 @@ test("optionssetup: every feature page has a Size and position tab that opens wi
     assertEqual(tab[1].path, page .. ".width", page .. ": Width opens the tab")
     assertEqual(tab[1].subgroup, L["Size"])
     assertEqual(tab[2].path, page .. ".height")
-    assertEqual(tab[3].subgroup, L["Placement"], page .. ": placement follows the size")
+    assertEqual(tab[3].subgroup, L["Position"], page .. ": Position follows the size")
   end
 end)
 
@@ -129,13 +130,13 @@ test("optionssetup: Size and position draws only the placement block the anchor 
     local attachedDrawn = positionLabels(page, "attached")
     -- red under: the rows still gated by disabledIf (both blocks drawn, one dimmed), or a hidden
     -- block's heading drawn over nothing
-    assertEqual(attachedDrawn, table.concat({ L["Size and position"], L["Size"], L["Width"], L["Height"], L["Placement"],
+    assertEqual(attachedDrawn, table.concat({ L["Size and position"], L["Size"], L["Width (px)"], L["Height (px)"], L["Position"],
       L["Anchor mode"], L["Match party frame width"], L["Attached to party frames"], L["Anchor point"],
-      L["Party frame point"], L["X offset"], L["Y offset"] }, ","), page .. ": attached")
+      L["Party frame point"], L["X offset (px)"], L["Y offset (px)"] }, ","), page .. ": attached")
     local freeDrawn = positionLabels(page, "free")
-    assertEqual(freeDrawn, table.concat({ L["Size and position"], L["Size"], L["Width"], L["Height"], L["Placement"],
+    assertEqual(freeDrawn, table.concat({ L["Size and position"], L["Size"], L["Width (px)"], L["Height (px)"], L["Position"],
       L["Anchor mode"], L["Match party frame width"], L["Free placement"], L["Growth direction"],
-      L["Spacing"] }, ","), page .. ": free")
+      L["Spacing (px)"] }, ","), page .. ": free")
     NS.ApplyDefault(NS.FindSchemaRow(page .. ".anchorMode"))
     T.mocks.__fireTimers()
   end
@@ -163,7 +164,7 @@ test("optionssetup: Match party frame width dims in free placement, and Width wi
   NS.SetByPath("castbar.matchWidth", true)
   T.assertTrue(dimmed(rows, "castbar.width"), "the party frame sets the width, so Width is dimmed")
   NS.SetByPath("castbar.anchorMode", "free")
-  -- Match width is in the selector's own Placement block, so it is dimmed, never hidden (D-4).
+  -- Match width is in the selector's own Position block, so it is dimmed, never hidden (D-4).
   T.assertTrue(dimmed(rows, "castbar.matchWidth"), "free: Match party frame width is dimmed")
   T.assertFalse(dimmed(rows, "castbar.width"), "free placement always uses Width")
   for _, path in ipairs({ "castbar.point", "castbar.relativePoint", "castbar.offsetX", "castbar.offsetY",
@@ -295,4 +296,156 @@ test("optionssetup: the Options descriptor names the addon folder, and an IdList
   local art = io.open("libs/LibKa0s/media/icons/info.tga", "rb")
   assertTrue(art ~= nil, "libs/LibKa0s/media/icons/info.tga is vendored")
   if art then art:close() end
+end)
+
+-- ── the global reset's confirmation refuses in combat (options-ui-§2, LibKa0s Options 41) ──────
+
+local RESET_ALL = "PARTYFRAMEENHANCED_RESET_ALL"
+
+--- The General page's *Reset all settings* button, from a render of the page through the library
+--- (the kit's AceGUI records every widget it makes), and a function that hides the page again.
+local function resetAllButton()
+  local mocks = T.mocks
+  local panel = mocks.__subcategories["General"]
+  local ace = mocks.LibStub("AceGUI-3.0")
+  panel:Show()
+  if panel.__fire then panel:__fire("OnShow") end
+  mocks.__fireTimers()
+  -- The newest one: a page shown again keeps the widgets its first show drew.
+  local found
+  for i = 1, #ace.__created do
+    local w = ace.__created[i]
+    if w.type == "Button" and w.text == NS.L["Reset all settings"] then found = w end
+  end
+  assertTrue(found ~= nil, "the General page draws Reset all settings")
+  return found, function()
+    panel:Hide()
+    if panel.__fire then panel:__fire("OnHide") end
+  end
+end
+
+--- Run `fn` inside a combat, entered and left through the events the library's lock listens to.
+--- The addon answers the edges itself (the unlock preview locks), so a case reads the chat from
+--- inside `fn`, after the edge.
+local function inCombat(fn)
+  local mocks = T.mocks
+  local savedLockdown = mocks.InCombatLockdown
+  mocks.InCombatLockdown = function() return true end
+  mocks.__fireEvent("PLAYER_REGEN_DISABLED")
+  local ok, err = pcall(fn)
+  mocks.InCombatLockdown = savedLockdown
+  mocks.__fireEvent("PLAYER_REGEN_ENABLED")
+  mocks.__fireTimers()
+  if not ok then error(err, 0) end
+end
+
+local function chatSince(mark)
+  local out = {}
+  for i = mark + 1, #T.mocks.__chat do out[#out + 1] = tostring(T.mocks.__chat[i]) end
+  return out
+end
+
+local function hasLine(lines, needle)
+  for _, line in ipairs(lines) do
+    if line:find(needle, 1, true) then return true end
+  end
+  return false
+end
+
+local function spyPopups()
+  local mocks = T.mocks
+  local saved, shown = mocks.StaticPopup_Show, {}
+  mocks.StaticPopup_Show = function(which) shown[#shown + 1] = which end
+  return shown, function() mocks.StaticPopup_Show = saved end
+end
+
+local NOTICE_HEAD = "settings are locked during combat"
+
+--- Record every RefuseInCombat call (its arguments and answer) and pass it through to the library.
+--- The page reaches it by field at call time, so the spy sees each ask. The notice is printed once
+--- per combat, and the headless world may already have had it this combat, so the cases assert
+--- the ask and the absence of any other line rather than the notice's arrival.
+local function spyRefusal()
+  local H = NS.Helpers
+  local saved, asks = H.RefuseInCombat, {}
+  assertTrue(type(saved) == "function", "LibKa0s Options 41 publishes RefuseInCombat")
+  H.RefuseInCombat = function(...)
+    local answer = saved(...)
+    asks[#asks + 1] = { args = table.concat({ ... }, "/"), answer = answer }
+    return answer
+  end
+  return asks, function() H.RefuseInCombat = saved end
+end
+
+local function onlyNotices(lines)
+  for _, line in ipairs(lines) do
+    if not line:find(NOTICE_HEAD, 1, true) then return false, line end
+  end
+  return true
+end
+
+test("optionssetup: the Reset all settings press asks the library's combat refusal before it confirms", function()
+  -- red under: a press that calls StaticPopup_Show without O.RefuseInCombat (options-ui-§2's
+  -- first check), or one that asks InCombatLockdown() itself.
+  local button, hide = resetAllButton()
+  local shown, unspy = spyPopups()
+  local asks, unspyRefusal = spyRefusal()
+  local ok, err = pcall(function() button:__fire("OnClick") end)
+  unspyRefusal()
+  unspy()
+  hide()
+  if not ok then error(err, 0) end
+  assertEqual(#asks, 1, "the press asked the refusal once")
+  assertEqual(asks[1].args, "defaults/all", "naming the act")
+  assertEqual(asks[1].answer, false, "out of combat it answers no")
+  assertEqual(shown[1], RESET_ALL, "so the press opens the confirmation")
+end)
+
+test("optionssetup: in combat, Reset all settings opens no confirmation", function()
+  local button, hide = resetAllButton()
+  local shown, unspy = spyPopups()
+  local lines
+  local ok, err = pcall(inCombat, function()
+    local mark = #T.mocks.__chat
+    button:__fire("OnClick")
+    lines = chatSince(mark)
+  end)
+  unspy()
+  hide()
+  if not ok then error(err, 0) end
+  assertEqual(#shown, 0, "no popup opened in combat")
+  local fine, stray = onlyNotices(lines)
+  assertTrue(fine, "no line but the library's notice: " .. tostring(stray))
+end)
+
+test("optionssetup: in combat, the confirmation's Yes resets nothing and claims no reset", function()
+  -- red under: an OnAccept that runs RestoreAllDefaults and prints "All settings reset to
+  -- defaults" with no refusal of its own, reached when the popup was opened before the pull.
+  NS.SetByPath("alpha", 0.5)
+  local asks, unspyRefusal = spyRefusal()
+  local lines, kept
+  local ok, err = pcall(inCombat, function()
+    local mark = #T.mocks.__chat
+    T.mocks.StaticPopupDialogs[RESET_ALL].OnAccept()
+    lines, kept = chatSince(mark), NS.GetSetting("alpha")
+  end)
+  unspyRefusal()
+  if not ok then error(err, 0) end
+  assertEqual(kept, 0.5, "the setting kept its value in combat")
+  assertEqual(NS.GetSetting("alpha"), 0.5, "the setting kept its value")
+  assertTrue(#asks >= 1 and asks[1].args == "defaults/all" and asks[1].answer == true,
+             "the accept asked the library's refusal first, and was refused")
+  assertFalse(hasLine(lines, NS.L["All settings reset to defaults"]), "no reset is claimed")
+  local fine, stray = onlyNotices(lines)
+  assertTrue(fine, "no line but the library's notice: " .. tostring(stray))
+  NS.ApplyDefault(NS.FindSchemaRow("alpha"))
+end)
+
+test("optionssetup: out of combat, the confirmation's Yes resets", function()
+  NS.SetByPath("alpha", 0.5)
+  local mark = #T.mocks.__chat
+  T.mocks.StaticPopupDialogs[RESET_ALL].OnAccept()
+  T.mocks.__fireTimers()
+  assertEqual(NS.GetSetting("alpha"), NS.defaults.profile.alpha, "Yes reset the setting")
+  assertTrue(hasLine(chatSince(mark), NS.L["All settings reset to defaults"]), "and says so")
 end)

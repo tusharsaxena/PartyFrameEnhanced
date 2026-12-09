@@ -5,7 +5,7 @@ local addonName, NS = ...
 --     [ Master controls ][ All elements ][ Skin ]
 --
 --     Master controls  [Enable Party Frame Enhanced]  [General visibility]
---                      [Master scale]                 [Master alpha]
+--                      [Master scale]                 [Master opacity]
 --                      [Lock frame]                   [Debug console]
 --                      [Minimap button]                                      <- stored in db.global
 --                      [Reset position]               [Reset all settings]   <- afterGroup pair
@@ -96,6 +96,16 @@ if NS.DebugLog and NS.DebugLog.ConsoleCheckbox then
     ownStorage[DEBUG_CONSOLE_PATH] = { get = console.get, set = console.set }
 end
 
+-- The global reset's two combat checks (options-ui-§2, anti-pattern #132). Its StaticPopup sits at
+-- DIALOG above the page's combat cover, so a confirmation opened before a pull can still be
+-- accepted in it, past the library's write seam. The press asks before it opens the popup, and the
+-- popup's OnAccept asks again, both through the library's own refusal (LibKa0s Options 41): the gray
+-- notice once per combat and one Cfg line, never a sentence of this addon's. Feature-detected, so an
+-- older Options copy winning LibStub answers "not refused" rather than raising.
+local function resetAllRefused()
+    return type(H.RefuseInCombat) == "function" and H.RefuseInCombat("defaults", "all") or false
+end
+
 local masterRows, masterTail = H.MasterControls({
     prefix           = "",
     page             = PAGE,
@@ -119,7 +129,10 @@ local masterRows, masterTail = H.MasterControls({
     onResetPosition  = function()
         if NS.Anchor and NS.Anchor.ResetPositions then NS.Anchor.ResetPositions() end
     end,
-    onResetAll       = function() StaticPopup_Show("PARTYFRAMEENHANCED_RESET_ALL") end,
+    onResetAll       = function()
+        if resetAllRefused() then return end
+        StaticPopup_Show("PARTYFRAMEENHANCED_RESET_ALL")
+    end,
 })
 
 -- The composer emits data; the host's onChange is attached by PATH, so an upstream reorder cannot
@@ -237,7 +250,7 @@ NS.RegisterSchemaRows({
         order      = 60,
         type       = "number",
         label      = L["Target health refresh (seconds)"],
-        desc       = L["How often a shown target frame's health updates. Lower is smoother and costs more. Pet frames update on the game's own health events."],
+        desc       = L["How often a shown target frame's health updates. Lower is smoother and costs more. Pet frames update on the game's own health events. Needs Update health."],
         default    = D.general.tickInterval,
         min        = 0.1,
         max        = 1.0,
@@ -372,6 +385,7 @@ StaticPopupDialogs["PARTYFRAMEENHANCED_RESET_ALL"] = {
     whileDead    = true,
     hideOnEscape = true,
     OnAccept     = function()
+        if resetAllRefused() then return end
         if NS.Helpers and NS.Helpers.RestoreAllDefaults then
             NS.Helpers.RestoreAllDefaults()
             print(L["All settings reset to defaults"])
@@ -387,7 +401,7 @@ local function build(mainCategory)
     local ctx = H.CreatePanel("PartyFrameEnhancedGeneralPanel", "General", {
         pageKey         = PAGE,
         defaultsButton  = true,
-        defaultsTooltip = L["Restore every General setting on this profile to its addon default."],
+        defaultsTooltip = L["Restore Master controls, All elements and the Skin tab on this profile to their addon defaults. Minimap button is not changed."],
     })
     -- Parked: the Defaults button is built on first OnShow (options-ui-§5).
     ctx.panel.defaultsOnClick = function() H.RestoreDefaults(PAGE, ctx) end

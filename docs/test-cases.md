@@ -124,7 +124,7 @@ Total.
 - bus: without the library nothing is recorded, so a stand-down leaves the receivers live (a stated limitation)
 - bus: without the library NS.MSG declares the same four names
 
-### test_compat.lua (15)
+### test_compat.lua (19)
 
 - compat: IsSecret answers false without the client's issecretvalue
 - compat: FrameUnit prefers displayedUnit, then unit, then unitToken, then the attribute
@@ -135,12 +135,16 @@ Total.
 - compat: IsSecret answers exactly one boolean, true only for what the client marks secret
 - compat: UnitCharacterName is the library's member on the live load
 - compat: without the library UnitCharacterName answers UnitName's name alone and joins nothing
+- compat: ClientKey is the library's member on the live load, and nil without the library
 - compat: IsSecret is the library's member on the live load
 - compat: without the library the guard stub answers what the library answers, fixture for fixture
 - compat: NS.Compat carries every LibKa0s-Compat-1.0 member it wires
 - compat: CastInfo takes a sentinel cast name as a cast and a sentinel channel name as a channel
 - compat: RaidMarker shows a sentinel index and hides on nil
 - compat: no truth test on a possibly secret cast, name, health or marker value
+- compat: FrameUnit's guard rejects a secret string the type test would let through
+- compat: ClassToken's guard rejects a secret class token the type test would let through
+- compat: Reaction's guard rejects a secret reaction the type test would let through
 
 ### test_providers.lua (19)
 
@@ -190,7 +194,7 @@ Total.
 - profile switch: leaving preview for a profile on another skin repaints the cast bars without an error
 - profile switch: the skin step's reskin applies the NEW profile's click-to-target, never the old one's
 
-### test_castbars.lua (14)
+### test_castbars.lua (15)
 
 - castbars: each included unit's bar registers exactly the cast events, for its own unit
 - castbars: nothing in the addon registers a UNIT_SPELLCAST event globally
@@ -205,9 +209,10 @@ Total.
 - castbars: a secret notInterruptible picks the fill and the shield on the C side
 - castbars: the show decision hides a casting bar for master off, Never, and a missing frame
 - castbars: preview shows every included bar with placeholder content, and clears on exit
+- castbars: preview draws each cast state on its own unit
 - castbars: suspended, every bar unregisters and hides; resumed, they come back
 
-### test_targetframes.lua (28)
+### test_targetframes.lua (31)
 
 - targetframes: every button is a secure unit button acting on its owner's target
 - targetframes: the state driver folds General visibility in, and hides what is not allowed
@@ -229,6 +234,9 @@ Total.
 - targetframes: a new Health refresh pace restarts a running ticker at it
 - targetframes: the marker sits on its configured point of the bar, nudged by its offsets
 - targetframes: preview shows every allowed button with placeholder content
+- targetframes: preview draws hostile, neutral, friendly and a player's class with reaction on
+- targetframes: party4's placeholder is the library's sample hunter in the client's name shape
+- preview: the target placeholders carry the skull, and none with Show raid marker off
 - targetframes: PLAYER_TARGET_CHANGED is registered ONCE, on the module, not per button
 - targetframes: PLAYER_TARGET_CHANGED repaints the player's target button
 - targetframes: suspended, no events, no ticker, every driver unregistered
@@ -238,7 +246,7 @@ Total.
 - targetframes: the module's own events are held only while the feature is on and in a party
 - targetframes: the debug line's UnitName is not evaluated with debug off
 
-### test_petframes.lua (11)
+### test_petframes.lua (14)
 
 - petframes: each button acts on its owner's pet token
 - petframes: click to target unticked and re-ticked in combat stays on after combat
@@ -251,6 +259,9 @@ Total.
 - petframes: the marker sits on its configured point of the bar, nudged by its offsets
 - petframes: the marker draws above the border
 - petframes: RAID_TARGET_UPDATE is held only while the feature is on and in a party
+- petframes: preview shows every allowed button with placeholder content
+- preview: the pet placeholders carry the skull, and none with Show raid marker off
+- petframes: a secret pet name and health go to the widgets untouched
 
 ### test_securefollow.lua (23)
 
@@ -422,7 +433,7 @@ Total.
 - perf: each nested bucket is observed inside the parent it declares
 - perf: capture off, no bracket calls the sink
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -438,6 +449,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_slash.lua (39)
@@ -569,7 +581,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_optionssetup.lua (11)
+### test_optionssetup.lua (15)
 
 - optionssetup: the live and degraded builds veto the same rows from Reset All
 - optionssetup: the degraded load registers every host-declared row; the gap is the composers'
@@ -582,8 +594,12 @@ Total.
 - optionssetup: Reset All resets the active profile only — the list and the active profile stay
 - optionssetup: without the library, opening the panel prints one honest line
 - optionssetup: the Options descriptor names the addon folder, and an IdList's help-mark art is declared when one is drawn
+- optionssetup: the Reset all settings press asks the library's combat refusal before it confirms
+- optionssetup: in combat, Reset all settings opens no confirmation
+- optionssetup: in combat, the confirmation's Yes resets nothing and claims no reset
+- optionssetup: out of combat, the confirmation's Yes resets
 
-### test_settings_layout.lua (9)
+### test_settings_layout.lua (12)
 
 - layout: every stored path, its page, default, range, values and wiring are unchanged
 - layout: General has three tabs; All elements holds Party frames, then Health updates
@@ -591,6 +607,9 @@ Total.
 - layout: every feature page's tabs, with Border merged into Bar
 - layout: Text opens with Shown text, then the font block
 - layout: Size and position keeps Size first, and its tooltips say why a row is dimmed
+- layout: Size and position's headings read Size, Position, then the two switched blocks
+- layout: every pixel row's label carries (px)
+- layout: General's Defaults tooltip says what it resets, and what it leaves
 - layout: the Cast Bars words, and Show spark rides the Fill block
 - layout: dependants say what they need, and the marker's point names the bar
 - layout: every media row is a Ka0sMedia picker, font and border among them
@@ -889,13 +908,13 @@ Total.
 | test_perfsetup.lua | 5 |
 | test_lifecycle.lua | 7 |
 | test_bus.lua | 13 |
-| test_compat.lua | 15 |
+| test_compat.lua | 19 |
 | test_providers.lua | 19 |
 | test_anchor.lua | 11 |
 | test_profile_switch.lua | 9 |
-| test_castbars.lua | 14 |
-| test_targetframes.lua | 28 |
-| test_petframes.lua | 11 |
+| test_castbars.lua | 15 |
+| test_targetframes.lua | 31 |
+| test_petframes.lua | 14 |
 | test_securefollow.lua | 23 |
 | test_rangefade.lua | 17 |
 | test_layers.lua | 5 |
@@ -908,14 +927,14 @@ Total.
 | test_debug_coverage.lua | 13 |
 | test_library_lines.lua | 13 |
 | test_perf_buckets.lua | 3 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_slash.lua | 39 |
 | test_disabled.lua | 25 |
 | test_diagnostics.lua | 18 |
 | test_launcher.lua | 31 |
 | test_launcher_skin_entry.lua | 1 |
-| test_optionssetup.lua | 11 |
-| test_settings_layout.lua | 9 |
+| test_optionssetup.lua | 15 |
+| test_settings_layout.lua | 12 |
 | test_skinsetup.lua | 13 |
 | test_skin_holders.lua | 5 |
 | test_skin_hud.lua | 11 |
@@ -935,4 +954,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **701** |
+| **Total** | **720** |

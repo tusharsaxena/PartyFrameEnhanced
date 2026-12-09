@@ -219,18 +219,20 @@ end)
 
 test("targetframes: a secret class and a secret reaction never reach a table lookup", function()
   -- red under: RAID_CLASS_COLORS[secret] or reactionColor(secret) — the client raises on both.
+  -- On the kit's simulator (TS-7): indexing, calling, arithmetic, concatenation and a comparison
+  -- with another secret all raise, where the old local sentinel trapped indexing alone.
   prep()
-  local SECRET = setmetatable({}, { __index = function() error("a secret was indexed") end })
-  mocks.issecretvalue = function(v) return v == SECRET end
+  local SECRET = T.secret("party2's target")
+  local restore = T.installSecretValue(mocks)   -- kit 73: on the mock env too; restores both
   mocks.UnitIsPlayer = function() return SECRET end
   NS.SetByPath("target.useClassColorBar", true)
   target("party2", { name = SECRET, class = SECRET, reaction = SECRET, health = SECRET, healthMax = SECRET })
   local cfg = NS.db.profile.target
   assertEqual(buttons.party2.bar.__color[1], cfg.hostileColor.r, "unknown reaction reads as hostile")
-  assertTrue(buttons.party2.text.__text == SECRET, "a secret name goes to SetText untouched")
-  assertTrue(buttons.party2.bar.__value == SECRET, "a secret health goes to SetValue untouched")
+  assertTrue(rawequal(buttons.party2.text.__text, SECRET), "a secret name goes to SetText untouched")
+  assertTrue(rawequal(buttons.party2.bar.__value, SECRET), "a secret health goes to SetValue untouched")
   NS.SetByPath("target.useClassColorBar", false)
-  mocks.issecretvalue = nil
+  restore()
   mocks.UnitIsPlayer = function(u) local d = mocks.__units[u]; return d and d.isPlayer or false end
   mocks.__units.party2target = nil
   drain()
@@ -354,6 +356,96 @@ test("targetframes: preview shows every allowed button with placeholder content"
   NS.State.preview = false
   NS.PublishVisibility()
   assertEqual(buttons.party1.__drivers.visibility, "[@party1target,exists] show; hide")
+end)
+
+-- The unlock preview draws one reaction per unit (TS-2 of docs/test-sim/2026-12-09/), so Neutral color,
+-- Friendly color and a player target's class color show while unlocked. party1 stays hostile (the
+-- stand-in's target, unchanged), and party4 is a player target: the library's sample hunter.
+local function previewFill(unit)
+  local c = buttons[unit].bar.__color
+  return ("%s,%s,%s"):format(c[1], c[2], c[3])
+end
+local function rgbOf(c) return ("%s,%s,%s"):format(c.r, c.g, c.b) end
+
+test("targetframes: preview draws hostile, neutral, friendly and a player's class with reaction on", function()
+  -- red under: previewColors returning hostileColor for every unit.
+  prep()
+  local cfg = NS.db.profile.target
+  NS.SetByPath("target.colorReaction", true)
+  NS.SetByPath("target.useClassColorBar", true)
+  NS.State.preview = true
+  NS.PublishVisibility()
+  local ok, err = pcall(function()
+    assertEqual(previewFill("party1"), rgbOf(cfg.hostileColor), "party1: hostile")
+    assertEqual(previewFill("party2"), rgbOf(cfg.neutralColor), "party2: neutral")
+    assertEqual(previewFill("party3"), rgbOf(cfg.friendlyColor), "party3: friendly")
+    assertEqual(previewFill("party4"), rgbOf(mocks.RAID_CLASS_COLORS[HUNTER.classFile]),
+      "party4: a player target in its class color")
+    assertEqual(previewFill("player"), rgbOf(cfg.hostileColor), "player: hostile")
+    -- Each swatch repaints its bar live.
+    NS.SetByPath("target.neutralColor", { r = 0.1, g = 0.2, b = 0.3, a = 1 })
+    assertEqual(previewFill("party2"), "0.1,0.2,0.3", "the new neutral color, live")
+    -- Reaction off: every NPC placeholder takes the fill with the player's class, and party4 its own.
+    NS.SetByPath("target.colorReaction", false)
+    local _, playerClass = mocks.UnitClass("player")
+    assertEqual(previewFill("party2"), rgbOf(mocks.RAID_CLASS_COLORS[playerClass]), "party2, reaction off")
+    assertEqual(previewFill("party4"), rgbOf(mocks.RAID_CLASS_COLORS[HUNTER.classFile]), "party4, reaction off")
+  end)
+  for _, key in ipairs({ "colorReaction", "useClassColorBar", "neutralColor" }) do
+    NS.SetByPath("target." .. key, NS.defaults.profile.target[key])
+  end
+  NS.State.preview = false
+  NS.PublishVisibility()
+  if not ok then error(err, 0) end
+end)
+
+test("targetframes: party4's placeholder is the library's sample hunter in the client's name shape", function()
+  -- red under: a literal label, or the realm left on (TS-3 of docs/test-sim/2026-12-09/). Retail
+  -- draws the name alone, as a live player target does; WoW Forever the first name and surname
+  -- (forever-quirks-§4). Without LibKa0s-Sim-1.0 the label falls back to "Preview target".
+  prep()
+  local client = dofile("tests/_kit/mock_client.lua").current()
+  local hunter = Sample(client)[1]
+  NS.State.preview = true
+  NS.PublishVisibility()
+  local realLibStub = mocks.LibStub
+  local ok, err = pcall(function()
+    local want = client == "forever" and (hunter.name .. " " .. hunter.surname) or hunter.name
+    assertEqual(buttons.party4.text.__text, want, "the sample hunter, " .. client .. "'s shape")
+    assertEqual(buttons.party1.text.__text, "Preview target", "the NPC placeholders keep their label")
+    mocks.LibStub = setmetatable({}, {
+      __index = realLibStub,
+      __call = function(_, name, silent)
+        if name == "LibKa0s-Sim-1.0" then return nil end
+        return realLibStub(name, silent)
+      end,
+    })
+    NS.PublishVisibility()
+    assertEqual(buttons.party4.text.__text, "Preview target", "no library: the unnamed placeholder")
+  end)
+  mocks.LibStub = realLibStub
+  NS.State.preview = false
+  NS.PublishVisibility()
+  if not ok then error(err, 0) end
+end)
+
+test("preview: the target placeholders carry the skull, and none with Show raid marker off", function()
+  -- red under: dropping SetRaidTargetIconTexture from the target's paintPreview
+  -- (TS-5 of docs/test-sim/2026-12-09/)
+  prep()
+  NS.State.preview = true
+  NS.PublishVisibility()
+  for _, unit in ipairs(NS.Units.LIST) do
+    assertEqual(buttons[unit].marker.__marker, 8, unit .. ": the skull")
+    assertTrue(buttons[unit].marker:IsShown(), unit .. ": shown")
+  end
+  NS.SetByPath("target.showMarker", false)
+  for _, unit in ipairs(NS.Units.LIST) do
+    assertFalse(buttons[unit].marker:IsShown(), unit .. ": hidden with Show raid marker off")
+  end
+  NS.SetByPath("target.showMarker", true)
+  NS.State.preview = false
+  NS.PublishVisibility()
 end)
 
 -- ── the player's own target (UNIT_TARGET does not fire for it) ────────────────────

@@ -11,7 +11,7 @@ Notes line and the slash command list, with no tabs. Under it are five pages:
 
 | Page | Covers |
 |---|---|
-| General | **Master controls**: enable, general visibility, master scale / alpha, lock, debug console, minimap button, reset position, reset all<br>**All elements**, what the three features share: *Party frames* (which frame system elements attach to; whether your own row is included; fading with the party frames out of range; the frame strata), then *Health updates* (one *Update health* switch and the *Target health refresh* pace, shared by target and pet frames)<br>**Skin** (the library's tab, last): the skin source, the nine skins, the Font and texture overrides, the Scope, *Copy to every Ka0s addon…* |
+| General | **Master controls**: enable, general visibility, master scale / opacity, lock, debug console, minimap button, reset position, reset all<br>**All elements**, what the three features share: *Party frames* (which frame system elements attach to; whether your own row is included; fading with the party frames out of range; the frame strata), then *Health updates* (one *Update health* switch and the *Target health refresh* pace, shared by target and pet frames)<br>**Skin** (the library's tab, last): the skin source, the nine skins, the Font and texture overrides, the Scope, *Copy to every Ka0s addon…* |
 | Cast Bars | **General**: enable, fade out when a cast ends<br>**Size and position**: size (width, height), then anchor mode, match width, the attached pin (points, offsets), the free stack (growth, spacing); only the block the anchor mode uses is drawn (`shownWhen`, LibKa0s v1.45.0)<br>**Bar**: the fill block and the spark, the cast-state palette, the background, the border block with *Show border*<br>**Text**: the shown text (spell name, time left), then the font block<br>**Icon**: spell icon and its side, the shield |
 | Target Frames | **General**: enable, click to target<br>**Size and position**: as Cast Bars<br>**Bar**: the fill block, NPC reaction colors, the background, the border block<br>**Text**: the shown text (name, health percent), then the font block<br>**Marker**: the target's raid marker, its point on the bar, X/Y offsets |
 | Pet Frames | **General**: enable, click to target<br>**Size and position**: as Cast Bars<br>**Bar**: the fill block (*Use class color* = the owner's class), the background, the border block<br>**Text**: the shown text (name, health percent), then the font block<br>**Marker**: the pet's raid marker, its point on the bar, X/Y offsets |
@@ -29,7 +29,7 @@ free-placement stacks are movable, so every row applies.
 | Enable Party Frame Enhanced | `enabled` | addon-wide switch; publishes VISIBILITY |
 | General visibility | `visibility` | Always / Only in combat / Only out of combat / Never; publishes VISIBILITY |
 | Master scale | `scale` | multiplies every element's size (CONFIG "master") |
-| Master alpha | `alpha` | multiplies every element's alpha (CONFIG "master") |
+| Master opacity | `alpha` | multiplies every element's alpha (CONFIG "master") |
 | Lock frame | `locked` | **The addon's one preview switch**, and its tooltip says so: the composer's `lockIsPreview` sentence (LibKa0s compose minor 9), then the host's `notes.locked`, *Unlocking is refused in combat, and combat locks it again.* (options-ui-§15, which is why there is no Test mode row). Off = unlocked = preview mode, grabbable free-placement stacks, placeholders on the real party frames in a party and `modules/StandIn.lua`'s stand-in raised in party1's place out of one (`NS.OnLockChanged` → `modules/Preview.lua`). Unlocking is refused in combat, with the addon disabled, or during a perf-run suspend, and the box snaps back; locking is never refused, and entering combat forces it |
 | Debug console | `state.debugConsole` | session-only; shows or hides the console window |
 | Minimap button | `global.minimap.shown` | shows or hides the launcher's minimap button (launcher-§3). **The row and its path say SHOWN and the stored key (LibDBIcon's `global.minimap.hide`) says HIDDEN**, so its get/set invert at the single write seam (`settings/General.lua` stamps them onto the composed row) and call `NS.Launcher:SetShown`, so the button follows the checkbox immediately. Stored in the **global** store, not the profile: a profile switch must not move the player's buttons. It also **survives both resets** — *Reset all settings* and this page's own *Defaults* button — because the choice is a per-installation display preference, like the button's position; see *Resets* below. LibDBIcon owns the same table and writes `hide` from its own menu and `minimapPos` when the button is dragged. **The button's tooltip** (launcher-§1) is drawn by `LibKa0s-Launcher-1.0` on every hover, the addon disabled or not: the label and `v<version>`, `Enabled: Yes\|No` (this page's *Enable* row), `Locked: Yes\|No` (the *Lock frame* row), `Left-click: Open settings` and `Right-click: Options menu`. There is no `Test mode` line, because the addon has no Test mode row. **The button's clicks** (launcher-§2): left-click opens this panel in either state; right-click opens the options menu, *Enabled* (this page's *Enable* row, through the `/pfe enable\|disable` handler) and *Locked* (the *Lock frame* row, through `NS.ToggleLock`), with *Locked* grayed while the addon is disabled, then the *Open settings* action (never grayed) and *Open skin selector* (the `/pfe skin` picker, grayed while disabled) |
@@ -41,8 +41,15 @@ free-placement stacks are movable, so every row applies.
 The two reset rows above, and each page's **Defaults** header button.
 
 - **Defaults** (header button, per page): that page's rows only, one `[Set] reset <page>: N rows` line.
+  Each tooltip says what it resets. General's reads *Restore Master controls, All elements and the
+  Skin tab on this profile to their addon defaults. Minimap button is not changed.* (options-ui-§13);
+  each feature page's reads *Restore every <page> setting on this profile to its addon default.*
 - **Reset all settings** / `/pfe resetall`: a **profile reset** of the active profile — the same act as
-  Profiles → Reset Profile. The popup text is the collection's one wording, verbatim.
+  Profiles → Reset Profile. The popup text is the collection's one wording, verbatim. The button's press and
+  the popup's **Yes** each refuse in combat through the library's `O.RefuseInCombat("defaults", "all")`
+  (options-ui-§2, LibKa0s Options 41). The popup sits above the page's combat cover, so a confirmation opened
+  before a pull could otherwise be accepted in it. `/pfe resetall` is not the options surface, and this rule does
+  not reach it (options-ui-§2).
 - **One row is exempt from both** (launcher-§3): **Minimap button**, `global.minimap.shown`. Whether
   the button is on the minimap is a per-installation display preference, in the same class as the
   position the player dragged it to, so no reset may move it in either direction.
@@ -73,7 +80,7 @@ One switch and one pace for both unit-button features, so target and pet frames 
 | Control | Schema path | Behavior |
 |---|---|---|
 | Update health | `general.updateHealth` | off: target and pet bars are drawn full with no percent; the target ticker runs only to repaint a target that had not resolved yet, and no pet health event is registered. *Show health percent* on both Text tabs dims with it |
-| Target health refresh (seconds) | `general.tickInterval` | the target health ticker's pace (0.1–1.0); a new pace restarts a running ticker. Pets update from the game's own health events, so it does not apply to them. Dimmed while *Update health* is off |
+| Target health refresh (seconds) | `general.tickInterval` | the target health ticker's pace (0.1–1.0); a new pace restarts a running ticker. Pets update from the game's own health events, so it does not apply to them. Dimmed while *Update health* is off; its tooltip ends *Needs Update health.* |
 
 ### Skin
 
@@ -114,13 +121,16 @@ composers, and every companion there resolves to the **tracked unit's** class
 
 | Subgroup | Controls → path |
 |---|---|
-| Size | Width → `width` (dimmed while attached with *Match party frame width* on; its tooltip says so) · Height → `height` |
-| Placement | Anchor mode → `anchorMode` · Match party frame width → `matchWidth` (dimmed in free placement; its tooltip says so) |
-| Attached to party frames | Anchor point → `point` · Party frame point → `relativePoint` · X/Y offset → `offsetX`/`offsetY` (all dimmed in free placement) |
-| Free placement | Growth direction → `growth` · Spacing → `spacing` (both dimmed while attached) |
+| Size | Width (px) → `width` (dimmed while attached with *Match party frame width* on; its tooltip says so) · Height (px) → `height` |
+| Position | Anchor mode → `anchorMode` · Match party frame width → `matchWidth` (dimmed in free placement; its tooltip says so) |
+| Attached to party frames | Anchor point → `point` · Party frame point → `relativePoint` · X offset (px) / Y offset (px) → `offsetX`/`offsetY` (drawn only while attached) |
+| Free placement | Growth direction → `growth` · Spacing (px) → `spacing` (drawn only in free placement) |
 
-Dimming is the library's `disabledIf`, re-evaluated on every write, so switching the anchor mode dims
-the other block on the same frame. A dimmed row keeps its stored value, and `/pfe set` still writes it.
+Only the block the current anchor mode uses is drawn (the library's `shownWhen`): switching the anchor
+mode redraws the tab once, on the next frame. The hidden block's rows stay in the schema, keep their
+stored values, and `/pfe set` still writes them. *Width* and *Match party frame width* are dimmed
+instead (`disabledIf`), as their tooltips say. Every pixel row's label carries "(px)"
+(options-ui-§21).
 
 ### Bar
 
@@ -152,7 +162,7 @@ Skin tab's Font outline, and a picked flag wins.
 
 | Subgroup | Controls → path |
 |---|---|
-| — | Show spell icon → `showIcon` · Icon side → `iconSide` · Show shield → `showShield` |
+| — | Show spell icon → `showIcon` · Icon side → `iconSide` (its tooltip ends *Needs Show spell icon.*) · Show shield → `showShield` |
 
 ## Target Frames
 
@@ -194,7 +204,7 @@ As on Cast Bars.
 
 | Subgroup | Controls → path |
 |---|---|
-| — | Show raid marker → `showMarker` · Bar anchor point → `markerPoint` · X/Y offset → `markerOffsetX`/`markerOffsetY` (the last three dimmed while the marker is off) |
+| — | Show raid marker → `showMarker` · Bar anchor point → `markerPoint` · X offset (px) / Y offset (px) → `markerOffsetX`/`markerOffsetY` (the last three dimmed while the marker is off; each tooltip ends *Needs Show raid marker.*) |
 
 The marker's center sits on *Bar anchor point* of the bar; the default, *Top*, is half over the bar's top edge, centered.
 
@@ -234,7 +244,7 @@ As on Cast Bars.
 
 | Subgroup | Controls → path |
 |---|---|
-| — | as on Target Frames: Show raid marker → `showMarker` · Bar anchor point → `markerPoint` · X/Y offset → `markerOffsetX`/`markerOffsetY` |
+| — | as on Target Frames: Show raid marker → `showMarker` · Bar anchor point → `markerPoint` · X offset (px) / Y offset (px) → `markerOffsetX`/`markerOffsetY` |
 
 ## Profiles
 

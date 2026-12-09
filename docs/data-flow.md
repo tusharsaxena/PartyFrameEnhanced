@@ -81,7 +81,7 @@ Off / preview / suspended / no party frame → fade 1
 ```
 
 The client multiplies the fade frame's alpha into the element's own, so the element's alpha stays its
-own: the Master alpha, the reshuffle fade, the cast bar's fade-out.
+own: the Master opacity, the reshuffle fade, the cast bar's fade-out.
 
 ## 5. Whether it is shown
 

@@ -47,6 +47,8 @@ Kit.setSurfaceSource{
 
 _G.PFE_TEST = Kit.expose{
   NS = NS, mocks = mocks,
+  -- The secret-value simulator (T.secret, T.reveal, T.installSecretValue, T.installSecretType;
+  -- tests/_kit/secrets.lua) arrives through Kit.expose itself from kit revision 73.
   -- What the loader was actually fed, so tests/test_loadorder.lua compares it against a fresh read.
   loadedAddonFiles = ADDON_FILES,
   loadedLibFiles   = LIB_FILES,

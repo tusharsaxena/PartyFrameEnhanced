@@ -34,6 +34,13 @@ The harness is the vendored LibKa0s testkit under `tests/_kit/` (never edited he
 holds only this addon's load list — the library half derived from `libs/LibKa0s/LibKa0s.xml`, the
 addon half from `PartyFrameEnhanced.toc` — the lifecycle kick (`NS:InitDB()`, then
 `NS.addon:OnEnable()`, which enables every module and registers the settings panel) and the suite list.
+The secret-value simulator reaches the suites through `Kit.expose` itself (kit revision 73):
+`T.secret`, `T.reveal`, `T.installSecretValue` and `T.installSecretType`. The cast, target and pet
+combat-path cases run on it through `T.installSecretValue(mocks)`, which sets the mock the loader's
+environment reads first as well as the global, and whose restore puts both back. `tests/test_compat.lua`
+adds `T.installSecretType(mocks)` for the guards that test `IsSecret` and then `type()`. In the client a
+secret string's type is `"string"`, and the shadow answers the same for a kit wrapper, so only the
+guard rejects it.
 `tests/wow_mock.lua` is a thin extender over the kit's base mock. `tests/launcher_env.lua` loads the
 whole tree a second time against fake LibDataBroker-1.1 / LibDBIcon-1.0 majors, because the main
 world is deliberately the broker-less one, and installs `tests/mock_menu.lua` (the library's own
@@ -55,7 +62,7 @@ is typed outside `tests/` (`tests/test_sample_names.lua`, FB2-PFE-01, LibKa0s#10
 `tests/skin_facts.lua`. The library's own
 internals are tested in the LibKa0s repo and not again here (testing-§8).
 
-Nine suites arrive with the vendored kit (revision 72 at LibKa0s v1.129.0) and are wired by the pair
+Nine suites arrive with the vendored kit (revision 73 at LibKa0s v1.130.0) and are wired by the pair
 form testing-§9 prescribes, `{ name = "<suite>", dir = "tests/_kit/" }`: `test_prose` (below),
 `test_skin_values` and `test_skin_switch` (the two skin gates, whose facts are `tests/skin_facts.lua`),
 `test_client_globals` (no call of a global function a client lacks, checked against both clients' API

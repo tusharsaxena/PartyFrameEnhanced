@@ -31,9 +31,11 @@ launcher. The addon consumes thirteen LibKa0s majors through one setup file each
 (`core/Compat.lua`, the `IsSecret` guard and the `UnitCharacterName` reader), Bus (`core/Bus.lua`), Lifecycle
 (`core/LifecycleSetup.lua`), Perf (`core/PerfSetup.lua`), DebugLog (`core/DebugLogSetup.lua`),
 Launcher (`core/LauncherSetup.lua`), Schema (`settings/Schema.lua`), Slash (`settings/Slash.lua`)
-and Options (`settings/OptionsSetup.lua`). **Pool, Item, Widgets, Glow and Sim are vendored, not wired**: no element
-churns, no item is handled, nothing is reordered or glows, and secure unit frames cannot show made-up
-units, so there is no simulator (LibKa0s#54).
+and Options (`settings/OptionsSetup.lua`). **Sim is read for its data only**: `modules/TargetFrames.lua`
+takes the first sample protagonist from `Sim.Sample()` for party4's preview target (preview-mode,
+*Sample characters*; nil without the library, and the frame draws an NPC placeholder), but secure unit
+frames cannot show made-up units, so there is no simulator (LibKa0s#54). **Pool, Item, Widgets and
+Glow are vendored, not wired**: no element churns, no item is handled, and nothing is reordered or glows.
 
 Release history is the README's [Version History](../README.md#version-history); the release gate
 runs are under [automated-tests/](automated-tests/), and what each LibKa0s re-vendor brought and what
@@ -58,8 +60,10 @@ whose order is the settings sidebar's; the TOC comments each one and
 
 The addon serves Retail and WoW Forever (clients-§1; the roster's Clients value is `Retail · Forever`).
 **All features serve both clients.** No module, settings page or tab, slash verb, launcher entry, key
-binding or event registration carries a `clients` declaration, and the addon never asks which client it
-is on. It ships no seed list (clients-§5). The headless suite runs under both kit profiles (clients-§6),
+binding or event registration carries a `clients` declaration. The one client question is
+`NS.Compat.ClientKey()`, read only to pick the player's row of the cast bars' preview data (the empowered
+cast placeholder is Retail's; a per-client table, not a feature, TS-1 of
+[test-sim/2026-12-09/](test-sim/2026-12-09/04_PLAN.md)). It ships no seed list (clients-§5). The headless suite runs under both kit profiles (clients-§6),
 and the kit's missing-globals suite checks the tracked source against both clients' API sets.
 
 What the WoW Forever port checked and changed is in
@@ -355,7 +359,7 @@ by the vendored Ace3 (CheckBox v27); smoke check FOREVER-4 is the client's word 
 | `profiles.md` | Present | A profile control ships (`settings/Profiles.lua`) |
 | `midnight-quirks.md` | Present | Clients `Retail · Forever` includes Retail (client-quirks-§1): the vendored client-quirks catalog (client-quirks-§1), plus the cast bars' and providers' secret-value workarounds |
 | `forever-quirks.md` | Present | The addon ships on WoW Forever (Clients `Retail · Forever`): the vendored Forever quirks catalog (forever-quirks-§1); its own section holds none yet |
-| `compat-layer.md` | Present | `core/Compat.lua` publishes 14 shims (the standard's grep over `core/Compat.lua`, `grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.' core/Compat.lua`), plus `IsSecret` routed from `LibKa0s-Compat-1.0`, which is the library's and is not counted (trigger: three or more) |
+| `compat-layer.md` | Present | `core/Compat.lua` publishes 14 shims (the standard's grep over `core/Compat.lua`, `grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.' core/Compat.lua`), plus `IsSecret`, `UnitCharacterName` and `ClientKey` routed from `LibKa0s-Compat-1.0`, which are the library's and are not counted (trigger: three or more) |
 | `message-bus.md` | Not applicable | 4 messages (trigger: more than ten) |
 | `debug.md` | Present | The diagnostics report is a debug surface (`/pfe diagnostics`, `modules/Diagnostics.lua`) |
 | `known-limitations.md` | Not applicable | `## Known Limitations` here is 38 lines (trigger: roughly 60) |
@@ -380,8 +384,10 @@ by the vendored Ace3 (CheckBox v27); smoke check FOREVER-4 is the client's word 
 | `skins.md` | How the addon wears `LibKa0s-Skin-1.0`: the seam, the per-profile choice, the repaint flow, the HUD's skin companions, the schema steps onto the skin, the first-run picker, what stays unskinned, the kit's two skin gates |
 
 Frozen material named once as directories, never row by row: `automated-tests/<run>/`,
-`perf-analysis/<run>/`, `revendor/<date>/`, `audits/`, `reviews/` and `superpowers/` (the v0.1.0
-design spec and its checkpointed build plan).
+`perf-analysis/<run>/`, `revendor/<date>/`, `settings-rework/<date>/`, `test-sim/<date>/` (the test and
+sim mode re-looks: the preview's inventory, coverage matrix, fix list and execution plan), `audits/`,
+`reviews/` and `superpowers/` (the v0.1.0 design spec and its checkpointed build plan, and the test-mode
+design and plan that `/pfe test` was built from before the lock became the only preview switch).
 
 ## Documented deviations
 
@@ -389,7 +395,7 @@ design spec and its checkpointed build plan).
 |---|---|---|---|---|
 | `slash-commands-§7` | On stand-down, `modules/SecureFollow.lua` unwraps a member frame's `OnAttributeChanged` only where its `SecureHandlerWrapScript` wrap is the outermost. Where another addon wrapped the same script after it, that wrap is restored exactly and ours stays attached while disabled, its snippet gated off (`<f>-live` false, `pfe-provider` `"none"`) — a gate, which §7 permits only for one-way hooks | `SecureHandlerUnwrapScript` pops the outermost wrap whoever owns it; there is no by-header unwrap, so removing ours from under another addon's wrap would mean tearing theirs off. The gated wrapper does no work beyond an attribute read per `unit` change on that one frame. v2.127.0 widened §7's one-way carve-out from `hooksecurefunc` alone to any registration the API gives no way to undo (`AddTooltipPostCall`, a third-party one-shot); a secure wrap still falls outside it, because `SecureHandlerUnwrapScript` exists and is only unsafe when ours is not the outermost wrap, so this row stands | 2026-10-01 (GI-PF-02, #3; owner default D9 in the 2026-10-01 GitHub issue pass; the row is the ratification, re-read against v2.127.0 on 2026-12-08) | Blizzard offers a safe by-header unwrap, or the standard extends the `hooksecurefunc` carve-out to secure wraps that cannot be unwrapped safely |
 | `library-stack-§6` | `modules/Providers.lua` `ellesmereConfiguredSize()` reads `EllesmereUIDB.profiles[active].addons.EllesmereUIRaidFrames.partyFrameWidth` / `partyFrameHeight`, read-only and nil-guarded, only to size the preview stand-in out of a party | EllesmereUI's hidden party buttons carry its raid size until it lays out a party, so measuring one copies the wrong frame; the fallback is EllesmereUI's own 125 × 60. Filed by the 2026-09-23 audit as PFE-15 (`docs/audits/2026-09-23/`); registered by commit 79cd225 (PF-22). It is not skinning-§5's skin gate, which this addon never reads or copies (the library's `SkinEUI.lua` owns it): skinning-§5 keeps a row ratified before the provider existed (2026-10-29 skinning rollout, DECISIONS PartyFrameEnhanced D9) | 2026-09-24 | EllesmereUI exposes its configured party size through a frame or API, or its hidden party buttons report party size |
-| `architecture-§5` | `core/SkinSetup.lua` `NS.HideSkinPicker` clears `locked` on the profile a profile event left behind (`owed.locked = nil`, a raw store into that profile's table) instead of writing it through `NS.SetByPath`, when the first-run skin picker's preview unlocked that profile and the picker is taken down after AceDB switched | The write seam addresses the ACTIVE profile only: this addon's `resolveRoot` (settings/Schema.lua) answers `NS.db.profile`, and LibKa0s-Schema-1.0 at v1.129.0 offers no write or reset against a given profile root (`S.Set` reacts and announces as a change to the live profile, and `lib.Write` is the raw helper the seam itself calls). The store only puts back the stored default (nil, which reads locked) on a profile nothing is listening to; `tests/test_skin_picker.lua` pins it (PFE-6, audit PFE-33) | 2026-12-08 (PFE-6) | LibKa0s-Schema-1.0 gains a write or reset that takes a profile root |
+| `architecture-§5` | `core/SkinSetup.lua` `NS.HideSkinPicker` clears `locked` on the profile a profile event left behind (`owed.locked = nil`, a raw store into that profile's table) instead of writing it through `NS.SetByPath`, when the first-run skin picker's preview unlocked that profile and the picker is taken down after AceDB switched | The write seam addresses the ACTIVE profile only: this addon's `resolveRoot` (settings/Schema.lua) answers `NS.db.profile`, and LibKa0s-Schema-1.0 at v1.130.0 offers no write or reset against a given profile root (`S.Set` reacts and announces as a change to the live profile, and `lib.Write` is the raw helper the seam itself calls). The store only puts back the stored default (nil, which reads locked) on a profile nothing is listening to; `tests/test_skin_picker.lua` pins it (PFE-6, audit PFE-33) | 2026-12-08 (PFE-6) | LibKa0s-Schema-1.0 gains a write or reset that takes a profile root |
 
 ### Files over the 1500-line cap
 

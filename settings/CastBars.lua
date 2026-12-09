@@ -73,7 +73,7 @@ ElementRows.Append(rows, ElementRows.Font(PAGE, P, D))
 
 for i, spec in ipairs({
     { "showIcon", "bool", L["Show spell icon"], L["The spell's icon at one end of the bar."] },
-    { "iconSide", "string", L["Icon side"], L["Which end of the bar the icon sits at."],
+    { "iconSide", "string", L["Icon side"], L["Which end of the bar the icon sits at. Needs Show spell icon."],
       { LEFT = L["Left"], RIGHT = L["Right"] }, { "LEFT", "RIGHT" } },
     { "showShield", "bool", L["Show shield"], L["A small shield on a cast that cannot be interrupted."] },
 }) do

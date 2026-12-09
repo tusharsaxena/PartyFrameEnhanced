@@ -78,7 +78,7 @@ L["Reload your interface (/reload) to finish changing the skin."] =
 
 -- Shared element rows (settings/ElementRows.lua)
 for _, key in ipairs({
-    "General", "Placement", "Attached to party frames", "Free placement", "Size",
+    "General", "Position", "Attached to party frames", "Free placement", "Size",
     "Border", "Text", "Font", "Bar", "Fill", "Background", "Background color", "Icon",
     "Top left", "Top", "Top right", "Left", "Center", "Right", "Bottom left", "Bottom", "Bottom right",
     "Attach to party frames", "Down", "Up",
@@ -86,12 +86,12 @@ for _, key in ipairs({
     "Match party frame width", "Attached only (dimmed in free placement): stretch each element across its party frame, edge to edge. Width is then ignored.",
     "Anchor point", "The point on the element that is pinned.",
     "Party frame point", "The point on the party frame it is pinned to.",
-    "X offset", "Horizontal nudge from the pin, in pixels.",
-    "Y offset", "Vertical nudge from the pin, in pixels.",
+    "X offset (px)", "Horizontal nudge from the pin, in pixels.",
+    "Y offset (px)", "Vertical nudge from the pin, in pixels.",
     "Growth direction", "Which way the stack grows from its first element.",
-    "Spacing", "Gap between elements in the stack, in pixels.",
-    "Width", "Element width in pixels, before Master scale. Dimmed while attached with Match party frame width on.",
-    "Height", "Element height in pixels, before Master scale.",
+    "Spacing (px)", "Gap between elements in the stack, in pixels.",
+    "Width (px)", "Element width in pixels, before Master scale. Dimmed while attached with Match party frame width on.",
+    "Height (px)", "Element height in pixels, before Master scale.",
 }) do L[key] = key end
 
 -- Cast bars (settings/CastBars.lua, modules/CastBars.lua)
@@ -107,13 +107,13 @@ for _, key in ipairs({
     "Shown text", "Show spell name", "The spell's name on the bar.",
     "Show time left", "Seconds left on the cast, at the bar's right end.",
     "Show spell icon", "The spell's icon at one end of the bar.",
-    "Icon side", "Which end of the bar the icon sits at.",
+    "Icon side", "Which end of the bar the icon sits at. Needs Show spell icon.",
     "Show shield", "A small shield on a cast that cannot be interrupted.",
     "Show spark", "A bright edge riding the fill.",
     "Restore every Cast Bars setting on this profile to its addon default.",
     -- Fallbacks for the client's own localized INTERRUPTED / FAILED globals.
     "Interrupted", "Failed",
-    "Preview cast",
+    "Preview cast", "Preview channel", "Preview empower",
 }) do L[key] = key end
 
 -- Target and pet frames (settings/TargetFrames.lua, settings/PetFrames.lua, the modules)
@@ -160,9 +160,10 @@ for _, key in ipairs({
 for _, key in ipairs({
     "Size and position", "Update health", "Health updates", "Bar anchor point",
     "Track health on target and pet frames. Off: their bars stay full with no percent, and no health updates run.",
-    "How often a shown target frame's health updates. Lower is smoother and costs more. Pet frames update on the game's own health events.",
-    "The point on the bar the marker's center sits on.",
-    "Horizontal nudge of the marker, in pixels.", "Vertical nudge of the marker, in pixels.",
+    "How often a shown target frame's health updates. Lower is smoother and costs more. Pet frames update on the game's own health events. Needs Update health.",
+    "The point on the bar the marker's center sits on. Needs Show raid marker.",
+    "Horizontal nudge of the marker, in pixels. Needs Show raid marker.",
+    "Vertical nudge of the marker, in pixels. Needs Show raid marker.",
 }) do L[key] = key end
 
 -- Slash surface, chat replies and unit labels (settings/Slash.lua, settings/About.lua, core/Units.lua)
@@ -210,8 +211,8 @@ L["Reset this profile to the addon's defaults? Everything you have configured or
     "Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded \226\128\148 your other profiles are not affected."
 L["Yes"] = "Yes"
 L["No"] = "No"
-L["Restore every General setting on this profile to its addon default."] =
-    "Restore every General setting on this profile to its addon default."
+L["Restore Master controls, All elements and the Skin tab on this profile to their addon defaults. Minimap button is not changed."] =
+    "Restore Master controls, All elements and the Skin tab on this profile to their addon defaults. Minimap button is not changed."
 
 -- Frame-system labels (modules/Providers.lua; "EllesmereUI" is listed with the General page above)
 L["Blizzard (raid-style)"] = "Blizzard (raid-style)"

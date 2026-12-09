@@ -178,3 +178,84 @@ test("petframes: RAID_TARGET_UPDATE is held only while the feature is on and in 
   party(true)
   assertTrue(moduleHolds("RAID_TARGET_UPDATE"), "back in a party")
 end)
+
+-- ── the unlock preview's placeholder (TS-5 of docs/test-sim/2026-12-09/) ─────────────────────
+
+local function previewOn(on)
+  NS.State.preview = on
+  NS.PublishVisibility()
+end
+
+test("petframes: preview shows every allowed button with placeholder content", function()
+  -- red under: paintPreview passing 65 for the pet, or a label other than "Preview pet"
+  prep()
+  previewOn(true)
+  local btn = buttons.party1
+  assertEqual(btn.__drivers.visibility, "show")
+  assertEqual(btn.text.__text, "Preview pet")
+  assertEqual(btn.bar.__value, 80, "the pet placeholder sits at 80%")
+  assertEqual(btn.text2.__text, "", "Show health percent is off by default")
+  NS.SetByPath("pet.showPercent", true)
+  assertEqual(btn.text2.__text, "80%")
+  NS.SetByPath("pet.showPercent", NS.defaults.profile.pet.showPercent)
+  assertEqual(btn.text2.__text, "", "off again, the percent clears")
+  NS.SetByPath("pet.showPercent", true)
+  NS.SetByPath("general.updateHealth", false)
+  assertEqual(btn.bar.__value, 100, "Update health off draws the placeholder full")
+  assertEqual(btn.text2.__text, "", "and with no percent")
+  NS.SetByPath("general.updateHealth", true)
+  NS.SetByPath("pet.showPercent", NS.defaults.profile.pet.showPercent)
+  previewOn(false)
+  assertEqual(btn.__drivers.visibility, "[@partypet1,exists] show; hide")
+end)
+
+test("preview: the pet placeholders carry the skull, and none with Show raid marker off", function()
+  -- red under: dropping SetRaidTargetIconTexture from the pet's paintPreview
+  prep()
+  previewOn(true)
+  assertTrue(buttons.party1.__allowed, "party1 previews")
+  for _, unit in ipairs(NS.Units.LIST) do
+    if buttons[unit].__allowed then
+      assertEqual(buttons[unit].marker.__marker, 8, unit .. ": the skull")
+      assertTrue(buttons[unit].marker:IsShown(), unit .. ": shown")
+    end
+  end
+  NS.SetByPath("pet.showMarker", false)
+  for _, unit in ipairs(NS.Units.LIST) do
+    assertFalse(buttons[unit].marker:IsShown(), unit .. ": hidden with Show raid marker off")
+  end
+  NS.SetByPath("pet.showMarker", true)
+  previewOn(false)
+end)
+
+-- ── the combat path on the kit's secret simulator (TS-7 of docs/test-sim/2026-12-09/) ────────
+
+test("petframes: a secret pet name and health go to the widgets untouched", function()
+  -- red under: a truth test or a concatenation of the pet name in paintAll or logPet. The
+  -- simulator raises on concatenation, indexing, calling, arithmetic and a secret-to-secret
+  -- comparison; a truth test it cannot trap, so the console line is asserted to carry the
+  -- stringified form, which only NS.SafeToString produces.
+  prep()
+  local name, health, healthMax = T.secret("Wolf"), T.secret(40), T.secret(80)
+  local restore = T.installSecretValue(mocks)   -- kit 73: on the mock env too; restores both
+  local wasDebug = NS.State.debug
+  NS.State.debug = true
+  NS.DebugForget("Pet:party1")
+  mocks.__units.partypet1 = { name = name, health = health, healthMax = healthMax }
+  local btn = buttons.party1
+  local ok, err = pcall(function()
+    local lines = T.console(function() btn:__fire("OnEvent", "UNIT_PET", "party1") end)
+    assertTrue(rawequal(btn.text.__text, name), "the secret name goes to SetText untouched")
+    assertTrue(rawequal(btn.bar.__value, health), "the secret health goes to SetValue untouched")
+    assertTrue(rawequal(btn.bar.__max, healthMax), "and the secret maximum to SetMinMaxValues")
+    local found = false
+    for _, line in ipairs(lines) do
+      if tostring(line):find("party1 pet: <secret>", 1, true) then found = true end
+    end
+    assertTrue(found, "logPet writes the stringified form, never the name")
+  end)
+  NS.State.debug = wasDebug
+  restore()
+  mocks.__units.partypet1 = nil
+  if not ok then error(err, 0) end
+end)

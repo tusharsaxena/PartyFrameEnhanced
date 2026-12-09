@@ -83,7 +83,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
     so there is nothing to look at. Note it if one shows up anywhere as a blank square.
 
   *Failure:* a blank square is a name missing from the declaration: the prune removed its art, the path
-  still resolves, and no headless gate sees it. Result: pending (restated for all twelve declared icons
+  still resolves, and no headless gate sees it. Result: pass (owner-marked 2026-12-10)
   and the v1.124.1 tag, 2026-12-08, PFE-10; reopened by the v1.129.0 re-vendor, RV-PartyFrameEnhanced; last passed 2026-11-24 against five icons)
 
 ## Slash commands
@@ -193,7 +193,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   *Y offset (px)*. Hover Cast Bars → Icon → *Icon side* → the tooltip ends *Needs Show spell icon.*;
   General → All elements → *Target health refresh (seconds)* → *Needs Update health.*; each Marker
   row under *Show raid marker* → *Needs Show raid marker.* *Failure:* a bare *Width* or *X offset*,
-  a *Placement* heading, or a label cut off by its slider. Result:
+  a *Placement* heading, or a label cut off by its slider. Result: pass (owner-marked 2026-12-10)
 
 ## Profiles
 
@@ -242,7 +242,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   while in combat → one gray *settings are locked during combat* line and no *All settings reset to
   defaults* line, and Master opacity keeps your value. Leave combat, press *Reset all settings* again →
   the popup opens, and **Yes** now resets. `/debug` on shows one `Cfg` line, *defaults all refused (in
-  combat)*. Result:
+  combat)*. Result: pass (owner-marked 2026-12-10)
 
 ## Enable, disable and stand-down
 
@@ -344,7 +344,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   color*, *Empowered color*, *Can't be interrupted color* and *Interrupted color* in turn → each repaints
   its own bar at once; untick *Show shield* → party3's shield goes. `/pfe lock` → every bar goes. Zero Lua
   errors. *Failure:* every bar the same plain cast, a color change that waits for a live cast, or a held
-  bar that fades away while unlocked. Result:
+  bar that fades away while unlocked. Result: pass (owner-marked 2026-12-10)
 - **PREV-11. The target reactions and the sample name in the preview (TS-2 and TS-3,
   docs/test-sim/2026-12-09/).** Retail. As PREV-10 (a party of five, or solo in free placement), with
   Target Frames → *Color NPCs by reaction* on and *Use class color* on, `/pfe unlock` → the target
@@ -354,7 +354,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   color*, *Neutral color* and *Friendly color* in turn → each repaints its own placeholders at once. Untick
   *Color NPCs by reaction* → every placeholder takes the bar fill in your class color, and party4 stays
   Hunter green. *Failure:* every placeholder red with reaction on, a swatch that changes nothing while
-  unlocked, or a realm after party4's name. Result:
+  unlocked, or a realm after party4's name. Result: pass (owner-marked 2026-12-10)
 
 ## Cast bars
 
@@ -398,7 +398,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   class color (party4's player target its own, PREV-11); with reaction on → party1's target the hostile
   color. Pet Frames with *Use
   class color* on → the preview pet bars draw your class color. *Failure:* the orange cast color or
-  the white font color on any preview bar. Result:
+  the white font color on any preview bar. Result: pass (owner-marked 2026-12-10)
 - **CAST-10. A roster change repaints the text (FB-PFE-01; Ka0sAddonsCommonTasks S-P2).** In a party,
   Cast Bars → Text → *Use class color* on, *Use the skin's color* off. A member of one class casts →
   their spell name is in their class color. Have that member leave and another class join (or two
@@ -1150,7 +1150,7 @@ and a target dummy.
   to party4 show the channel, can't-be-interrupted and interrupted states as PREV-10 describes, and
   party4's target placeholder reads the sample hunter's **first name and surname**, cut with an ellipsis
   inside the frame rather than running past it. `/pfe lock`, and set both anchor modes back. Zero Lua
-  errors. Result:
+  errors. Result: pass (owner-marked 2026-12-10)
 
 ## Non-English client
 

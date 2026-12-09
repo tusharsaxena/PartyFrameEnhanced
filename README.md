@@ -19,6 +19,7 @@ of the three can live in its own movable stack instead.
 - Target frames show the target's name, health and raid marker. Players are colored by class and
   everything else by hostility. Click one to target that unit.
 - Pet frames show the pet's name, health and raid marker, and clicking one targets the pet.
+- Nine skins change the look of every bar, frame and line of text in one pick.
 
 ## Screenshots
 
@@ -51,25 +52,29 @@ Setting it up the way you like takes three steps. The **Cast Bars**, **Target Fr
 - Pick what you want. The first box on each page's **General** tab turns that feature on or off,
   so switch off anything you don't need. The **General** page's **All elements** tab decides whether
   you get a row for yourself too (**Include my own row**) and which party frames to attach to. Leave
-  **Frame system** on **Automatic** unless you run both Blizzard's frames and EllesmereUI's.
+  **Frame system** on **Automatic** unless you run both Blizzard's frames and EllesmereUI's. The
+  same tab holds **Frame strata**, the layer everything draws on, and **Update health** for the
+  target and pet frames.
 - Place each feature on its **Size and position** tab. Attached, it sits on each party frame, and
   the anchor points and X and Y offsets nudge it into place. Switch **Anchor mode** to **Free
   placement** and all five go in one stack you drag wherever you want, with a growth direction and
   spacing. The tab only shows the settings for the mode you picked.
-- Make it look right. The **Bar** tab holds the fill, the colors, the background and the border,
-  and the **Text** tab chooses which text is shown and its font. Cast bars get a color for each
-  kind of cast, target frames can color NPCs by how they feel about you, and target and pet frames
-  have a **Marker** tab for the raid marker.
+- Make it look right. Start with a skin on the **General** page's **Skin** tab, which sets the
+  texture, border, font, text shadow and most colors for everything. After that, the **Bar** tab holds the
+  fill, the colors, the background and the border, and the **Text** tab chooses which text is shown
+  and its font. Untick a **Use the skin's** box there to use your own pick instead. Cast bars get a
+  color for each kind of cast, target frames can color NPCs by how they feel about you, and target
+  and pet frames have a **Marker** tab for the raid marker.
 
 When someone wanders out of range, their cast bar, target frame and pet frame dim with their party
-frame. The minimap button opens the settings on a left click. A right click gives you **Enabled**
-and **Locked** switches, then **Open settings** and **Open skin selector**. You can hide the button
-on the **General** page.
+frame (untick **Fade with party frames** if you'd rather they didn't). The minimap button opens the
+settings on a left click. A right click gives you **Enabled** and **Locked** switches, then **Open
+settings** and **Open skin selector**. You can hide the button on the **General** page.
 
 `/pfe skin` opens the skin picker. Pick a skin from its list to preview it on your bars and frames,
-and **Apply** keeps it. If your frames are locked, they unlock while the picker is up so the preview
-has something to paint; the eye turns that unlock off and on, and closing the picker puts the lock
-back the way it was.
+and **Apply** keeps it; close the picker without applying and your old skin comes back. If your
+frames are locked, they unlock while the picker is up so the preview has something to paint; the eye
+turns that unlock off and on, and closing the picker puts the lock back the way it was.
 
 Everything else is under Settings → AddOns → Ka0s Party Frame Enhanced, which `/pfe` opens, and
 `/pfe help` (or `/partyframeenhanced help`) lists every command.
@@ -131,6 +136,7 @@ you file there gets seen.
 
 | Version | Date | Highlights |
 |---|---|---|
+| Unreleased | Unreleased | - Runs on WoW Forever as well as Retail, from one download.<br>- Skins: pick one of nine on the **General** page's new **Skin** tab, or in the picker that `/pfe skin` opens (it also shows once on each profile). The skin dresses the bars and the text (and the settings panel, if you untick **Ignore settings panel**), and every profile moves onto it once with your own colors and picks kept: untick a **Use the skin's** box on a **Bar** or **Text** tab to get yours back.<br>- The **Skin** tab can also swap the skin's font and bar texture, choose where text gets an outline (**Font outline**), keep the fonts in the game's own look, take the look from EllesmereUI, and copy your choice to your other Ka0s addons. Font lists draw each font in its own face.<br>- New **Frame strata** setting. By default the bars and frames now sit on your party frames' layer, so they no longer draw over windows that cover your party frames.<br>- Unlocked, each party member's cast bar shows a different kind of cast and each target frame a different reaction (or a player), so every color you set shows at once. Solo, **Use class color** in the preview shows your own class.<br>- Settings moved: the **General** page's party frame and health settings share one **All elements** tab, each feature's Border tab is now the end of its **Bar** tab, and **Show spark** moved from the **Icon** tab to **Bar**. The **Text** tab opens with which text is shown.<br>- Settings renamed: Size & Position is **Size and position**, with a **Position** heading, and sizes and offsets end in "(px)". Master alpha is **Master opacity**, Fade out is **Fade out when a cast ends**, Cast color is **Normal cast color**, Health refresh is **Target health refresh**, and the marker's Anchor point is **Bar anchor point**.<br>- The minimap button's right-click menu has **Open skin selector**.<br>- `/pfe status` writes its report to the debug console, where you can copy it.<br>- The **Reset all settings** confirmation can no longer be accepted in combat.<br>- The addon does less work in a raid, where it shows nothing. |
 | 1.2.0 | 2026-10-09 | - When EllesmereUI or Blizzard raid-style frames re-sort your party in combat, target and pet frames now move with them instead of fading until combat ends.<br>- `/pfe profile` lists your profiles and `/pfe profile <name>` switches to one. A name that doesn't exist is refused with the list (and a did-you-mean if only the case is off), and switching is blocked in combat.<br>- `/pfe diagnostics` turns debug logging on for the rest of the session, and the debug console has a Diagnostics link that runs the same report.<br>- Copying an unlocked profile mid-fight no longer unlocks your frames.<br>- `/pfe status` no longer says "unlocked" twice. |
 | 1.1.0 | 2026-09-27 | - When a party member is out of range, their cast bar, target frame and pet frame fade with their party frame. Turn off **Fade with party frames** if you'd rather they didn't.<br>- Raid markers draw above the border, pet frames get their own raid marker, and the marker sits at the top of the bar by default.<br>- The minimap button's tooltip shows whether the addon is enabled and locked. Left-click opens settings, and right-click gives you Enabled and Locked switches.<br>- `/pfe diagnostics` writes a report to paste into a bug report, and the README has a new "Reporting a bug" section.<br>- The Size & Position tab only shows the settings for the placement you picked, and the settings panel stays locked during combat. |
 | 1.0.1 | 2026-09-18 | - Fixed the target frame of someone who joins your party while already targeting something: it stayed blank and red until they changed target, and now fills in with the right name and color straight away. |

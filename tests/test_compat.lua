@@ -264,3 +264,54 @@ test("compat: no truth test on a possibly secret cast, name, health or marker va
     end
   end
 end)
+
+-- ── a guard, then a type test: the kit's type shadow (kit revision 73) ──────────────────────────
+--
+-- The stand-in SECRET above is a table, so `type(v) ~= "string"` alone already rejects it, and
+-- deleting the IsSecret guard in front of that test left every case above green. In the client a
+-- secret string's type() is "string". T.installSecretType(mocks) answers a kit wrapper's underlying
+-- type to the chunks the loader runs over `mocks`, so here only the guard stands between a secret
+-- and the code after it.
+
+local function withTypedSecrets(fn)
+  local restoreIsv = T.installSecretValue(mocks)
+  local restoreType = T.installSecretType(mocks)
+  local ok, err = pcall(fn)
+  restoreType()
+  restoreIsv()
+  if not ok then error(err, 0) end
+end
+
+test("compat: FrameUnit's guard rejects a secret string the type test would let through", function()
+  -- red under: plainUnit's `Compat.IsSecret(u) or` deleted (the secret comes back as the unit).
+  withTypedSecrets(function()
+    local unit = T.secret("party1")
+    assertEqual(Compat.FrameUnit(frame({ displayedUnit = unit, unit = "party2" })), "party2",
+                "a secret displayedUnit is skipped for the next field")
+    local f = frame()
+    f.GetAttribute = function() return unit end
+    assertNil(Compat.FrameUnit(f), "a secret attribute is no unit")
+  end)
+end)
+
+test("compat: ClassToken's guard rejects a secret class token the type test would let through", function()
+  -- red under: ClassToken's `Compat.IsSecret(classToken) or` deleted.
+  local saved = mocks.UnitClass
+  mocks.UnitClass = function() return T.secret("Hunter"), T.secret("HUNTER") end
+  local ok, err = pcall(withTypedSecrets, function()
+    assertNil(Compat.ClassToken("party1"), "a secret class token reads as no class")
+  end)
+  mocks.UnitClass = saved
+  if not ok then error(err, 0) end
+end)
+
+test("compat: Reaction's guard rejects a secret reaction the type test would let through", function()
+  -- red under: Reaction's `Compat.IsSecret(v) or` deleted.
+  local saved = mocks.UnitReaction
+  mocks.UnitReaction = function() return T.secret(2) end
+  local ok, err = pcall(withTypedSecrets, function()
+    assertNil(Compat.Reaction("party1target"), "a secret reaction reads as unknown")
+  end)
+  mocks.UnitReaction = saved
+  if not ok then error(err, 0) end
+end)

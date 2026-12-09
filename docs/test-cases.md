@@ -124,7 +124,7 @@ Total.
 - bus: without the library nothing is recorded, so a stand-down leaves the receivers live (a stated limitation)
 - bus: without the library NS.MSG declares the same four names
 
-### test_compat.lua (16)
+### test_compat.lua (19)
 
 - compat: IsSecret answers false without the client's issecretvalue
 - compat: FrameUnit prefers displayedUnit, then unit, then unitToken, then the attribute
@@ -142,6 +142,9 @@ Total.
 - compat: CastInfo takes a sentinel cast name as a cast and a sentinel channel name as a channel
 - compat: RaidMarker shows a sentinel index and hides on nil
 - compat: no truth test on a possibly secret cast, name, health or marker value
+- compat: FrameUnit's guard rejects a secret string the type test would let through
+- compat: ClassToken's guard rejects a secret class token the type test would let through
+- compat: Reaction's guard rejects a secret reaction the type test would let through
 
 ### test_providers.lua (19)
 
@@ -905,7 +908,7 @@ Total.
 | test_perfsetup.lua | 5 |
 | test_lifecycle.lua | 7 |
 | test_bus.lua | 13 |
-| test_compat.lua | 16 |
+| test_compat.lua | 19 |
 | test_providers.lua | 19 |
 | test_anchor.lua | 11 |
 | test_profile_switch.lua | 9 |
@@ -951,4 +954,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **717** |
+| **Total** | **720** |

@@ -37,7 +37,10 @@ addon half from `PartyFrameEnhanced.toc` — the lifecycle kick (`NS:InitDB()`, 
 The secret-value simulator reaches the suites through `Kit.expose` itself (kit revision 73):
 `T.secret`, `T.reveal`, `T.installSecretValue` and `T.installSecretType`. The cast, target and pet
 combat-path cases run on it through `T.installSecretValue(mocks)`, which sets the mock the loader's
-environment reads first as well as the global, and whose restore puts both back.
+environment reads first as well as the global, and whose restore puts both back. `tests/test_compat.lua`
+adds `T.installSecretType(mocks)` for the guards that test `IsSecret` and then `type()`. In the client a
+secret string's type is `"string"`, and the shadow answers the same for a kit wrapper, so only the
+guard rejects it.
 `tests/wow_mock.lua` is a thin extender over the kit's base mock. `tests/launcher_env.lua` loads the
 whole tree a second time against fake LibDataBroker-1.1 / LibDBIcon-1.0 majors, because the main
 world is deliberately the broker-less one, and installs `tests/mock_menu.lua` (the library's own

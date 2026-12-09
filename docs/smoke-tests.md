@@ -61,7 +61,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   did not load; it draws nothing and raises nothing, so nothing else will tell you (anti-pattern #82).
   Result: pass (owner-marked 2026-10-10)
 - **INSTALL-4. A clean load on the vendored LibKa0s.** With `libs/LibKa0s` at the tag `CLAUDE.md`'s provenance
-  line names (v1.129.0 today; the per-file LibStub minors are that tag's, recorded in its
+  line names (v1.130.0 today; the per-file LibStub minors are that tag's, recorded in its
   [revendor/](revendor/) bundle, so this check does not restate them), log in, then `/reload` twice → no
   Lua error, and no chat line from LibKa0s about a missing or older module. `/pfe config` → every page
   draws as it did. `/pfe status` writes its report to the debug console, and `/pfe unlock` unlocks the
@@ -1297,3 +1297,11 @@ unlock preview draw one cast state per cast bar and one target reaction per targ
 hunter on party4's target. It adds PREV-10, PREV-11 and FOREVER-17, all owed. It amends CAST-9's expectation, whose
 Result was already owed: only the plain-cast bar follows the class now. PREV-1 keeps its sign-off, because its steps
 and expectation are unchanged (every bar is still drawn full, the target at 65% with a skull, the pet at 80%).
+
+The LibKa0s v1.130.0 re-vendor (the 2026-12-09 addon polish, kit revision 73) moves two of the majors this addon looks
+up: Options (six files) and Sim (three). Under neither does a signature or a floor move. Options gains
+`O.RefuseInCombat`, which this addon adopts in its own commit. OptionsFlow 4 now reports a row with no subgroup that
+follows a subsection, and no page here carries one. The composed *Use the skin's font* and *Use the skin's texture*
+tooltips gain a closing sentence naming *the General page > Skin*, and no row quotes them. Sim adds only an opt-in
+panel pin, and this addon builds no simulator. The release keeps INSTALL-4 open against the new tag
+([revendor/2026-12-09-v1.130.0/](revendor/2026-12-09-v1.130.0/01_DELTA.md)).

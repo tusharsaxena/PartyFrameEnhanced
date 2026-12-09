@@ -31,9 +31,11 @@ launcher. The addon consumes thirteen LibKa0s majors through one setup file each
 (`core/Compat.lua`, the `IsSecret` guard and the `UnitCharacterName` reader), Bus (`core/Bus.lua`), Lifecycle
 (`core/LifecycleSetup.lua`), Perf (`core/PerfSetup.lua`), DebugLog (`core/DebugLogSetup.lua`),
 Launcher (`core/LauncherSetup.lua`), Schema (`settings/Schema.lua`), Slash (`settings/Slash.lua`)
-and Options (`settings/OptionsSetup.lua`). **Pool, Item, Widgets, Glow and Sim are vendored, not wired**: no element
-churns, no item is handled, nothing is reordered or glows, and secure unit frames cannot show made-up
-units, so there is no simulator (LibKa0s#54).
+and Options (`settings/OptionsSetup.lua`). **Sim is read for its data only**: `modules/TargetFrames.lua`
+takes the first sample protagonist from `Sim.Sample()` for party4's preview target (preview-mode,
+*Sample characters*; nil without the library, and the frame draws an NPC placeholder), but secure unit
+frames cannot show made-up units, so there is no simulator (LibKa0s#54). **Pool, Item, Widgets and
+Glow are vendored, not wired**: no element churns, no item is handled, and nothing is reordered or glows.
 
 Release history is the README's [Version History](../README.md#version-history); the release gate
 runs are under [automated-tests/](automated-tests/), and what each LibKa0s re-vendor brought and what
@@ -384,7 +386,8 @@ by the vendored Ace3 (CheckBox v27); smoke check FOREVER-4 is the client's word 
 Frozen material named once as directories, never row by row: `automated-tests/<run>/`,
 `perf-analysis/<run>/`, `revendor/<date>/`, `settings-rework/<date>/`, `test-sim/<date>/` (the test and
 sim mode re-looks: the preview's inventory, coverage matrix, fix list and execution plan), `audits/`,
-`reviews/` and `superpowers/` (the v0.1.0 design spec and its checkpointed build plan).
+`reviews/` and `superpowers/` (the v0.1.0 design spec and its checkpointed build plan, and the test-mode
+design and plan that `/pfe test` was built from before the lock became the only preview switch).
 
 ## Documented deviations
 

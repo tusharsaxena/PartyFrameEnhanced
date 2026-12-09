@@ -31,7 +31,7 @@ Start here, then read the docs:
 - **`docs/testing.md`** — how to verify: the headless harness, lint, and the green commit gate.
 - Topic detail in `docs/` as needed (`schema.md`, `settings-panel.md`, `smoke-tests.md`, …).
 - **Resume point** — `docs/ARCHITECTURE.md` (Known Limitations, Documented deviations) and the repo's
-  GitHub issues. `docs/superpowers/plans/` holds the v0.1.0 build plan, which is history.
+  GitHub issues. `docs/superpowers/plans/` holds the v0.1.0 build plan and the test-mode plan, which are history.
 
 Green gate before every commit: `lua tests/run.lua`, `KA0S_KIT_CLIENT=forever lua tests/run.lua` (the
 addon serves Retail and WoW Forever, so the suite runs under both kit profiles, clients-§6) and

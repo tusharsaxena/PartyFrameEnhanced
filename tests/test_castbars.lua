@@ -166,11 +166,8 @@ test("castbars: a secret notInterruptible picks the fill and the shield on the C
   -- On the kit's simulator (TS-7): indexing, calling, arithmetic, concatenation and a comparison
   -- with another secret all raise. A truth test cannot be trapped in Lua 5.1, so the curve and
   -- alpha counts below are what prove the flag never met an `if`.
-  local Kit = T.Kit
-  local SECRET = Kit.secret(true)
-  local savedMock = mocks.issecretvalue
-  mocks.issecretvalue = nil   -- the loader's environment reaches the global only through a nil mock
-  local restore = Kit.installSecretValue()
+  local SECRET = T.secret(true)
+  local restore = T.installSecretValue(mocks)   -- kit 73: on the mock env too; restores both
   local evaluated, alphaFromBool = 0, 0
   mocks.C_CurveUtil = { EvaluateColorValueFromBoolean = function(flag, _, b)
     assertTrue(rawequal(flag, SECRET), "the secret flag reaches the curve evaluator untouched")
@@ -190,7 +187,7 @@ test("castbars: a secret notInterruptible picks the fill and the shield on the C
   fire("party2", "UNIT_SPELLCAST_INTERRUPTIBLE")
   assertEqual(el.shield.__alpha, 0)
   restore()
-  mocks.issecretvalue, mocks.C_CurveUtil = savedMock, nil
+  mocks.C_CurveUtil = nil
   rawset(el.shield, "SetAlphaFromBoolean", nil)
   clear("party2")
 end)

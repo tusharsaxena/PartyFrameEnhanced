@@ -236,11 +236,8 @@ test("petframes: a secret pet name and health go to the widgets untouched", func
   -- comparison; a truth test it cannot trap, so the console line is asserted to carry the
   -- stringified form, which only NS.SafeToString produces.
   prep()
-  local Kit = T.Kit
-  local name, health, healthMax = Kit.secret("Wolf"), Kit.secret(40), Kit.secret(80)
-  local savedMock = mocks.issecretvalue
-  mocks.issecretvalue = nil   -- the loader's environment reaches the global only through a nil mock
-  local restore = Kit.installSecretValue()
+  local name, health, healthMax = T.secret("Wolf"), T.secret(40), T.secret(80)
+  local restore = T.installSecretValue(mocks)   -- kit 73: on the mock env too; restores both
   local wasDebug = NS.State.debug
   NS.State.debug = true
   NS.DebugForget("Pet:party1")
@@ -259,7 +256,6 @@ test("petframes: a secret pet name and health go to the widgets untouched", func
   end)
   NS.State.debug = wasDebug
   restore()
-  mocks.issecretvalue = savedMock
   mocks.__units.partypet1 = nil
   if not ok then error(err, 0) end
 end)

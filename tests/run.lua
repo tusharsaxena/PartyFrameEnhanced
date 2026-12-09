@@ -47,10 +47,8 @@ Kit.setSurfaceSource{
 
 _G.PFE_TEST = Kit.expose{
   NS = NS, mocks = mocks,
-  -- The kit table itself, for the members Kit.expose does not copy: the secret-value simulator
-  -- (Kit.secret, Kit.reveal, Kit.installSecretValue; tests/_kit/secrets.lua), which the combat-path
-  -- cases use (TS-7 of docs/test-sim/2026-12-09/).
-  Kit = Kit,
+  -- The secret-value simulator (T.secret, T.reveal, T.installSecretValue, T.installSecretType;
+  -- tests/_kit/secrets.lua) arrives through Kit.expose itself from kit revision 73.
   -- What the loader was actually fed, so tests/test_loadorder.lua compares it against a fresh read.
   loadedAddonFiles = ADDON_FILES,
   loadedLibFiles   = LIB_FILES,

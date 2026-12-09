@@ -222,11 +222,8 @@ test("targetframes: a secret class and a secret reaction never reach a table loo
   -- On the kit's simulator (TS-7): indexing, calling, arithmetic, concatenation and a comparison
   -- with another secret all raise, where the old local sentinel trapped indexing alone.
   prep()
-  local Kit = T.Kit
-  local SECRET = Kit.secret("party2's target")
-  local savedMock = mocks.issecretvalue
-  mocks.issecretvalue = nil   -- the loader's environment reaches the global only through a nil mock
-  local restore = Kit.installSecretValue()
+  local SECRET = T.secret("party2's target")
+  local restore = T.installSecretValue(mocks)   -- kit 73: on the mock env too; restores both
   mocks.UnitIsPlayer = function() return SECRET end
   NS.SetByPath("target.useClassColorBar", true)
   target("party2", { name = SECRET, class = SECRET, reaction = SECRET, health = SECRET, healthMax = SECRET })
@@ -236,7 +233,6 @@ test("targetframes: a secret class and a secret reaction never reach a table loo
   assertTrue(rawequal(buttons.party2.bar.__value, SECRET), "a secret health goes to SetValue untouched")
   NS.SetByPath("target.useClassColorBar", false)
   restore()
-  mocks.issecretvalue = savedMock
   mocks.UnitIsPlayer = function(u) local d = mocks.__units[u]; return d and d.isPlayer or false end
   mocks.__units.party2target = nil
   drain()

@@ -1,0 +1,15 @@
+# 05 Summary
+
+- **Tag:** LibKa0s v1.129.0 -> v1.130.0. The base comes from the CLAUDE.md provenance line (3a) and agrees with the last payload commit, `6770da2`. Eleven files moved a minor: Options 41, OptionsWidgets 48, OptionsFlow 4, OptionsHeader 2, OptionsCompose 22, OptionsComposeMaster 2, Sim 8, SimPanel 13, SimPanelRender 6, Callout 8 and WaypointArrow 4. `Schema.lua` and `SimTimeline.lua` changed in comments only. No file is new or removed. Kit revision 72 -> 73.
+- **Span bundle:** none is owed (3h prints nothing). **Base correction:** none (Step 0 is ok).
+- **Delivered for free (class A):** kit 73's prose gate now skips `docs/seed-research/`, `docs/test-sim/` and `docs/settings-rework/` (G-23). This addon's Documentation map already named both stores it keeps, so nothing further is owed. The composed skin tooltips now name *the General page > Skin* (G-47). OptionsFlow 4's report is silent here (G-39), and the Sim document correction needs nothing (G-02).
+- **Blockers:** one, found before the copy and confirmed by the gate after it. Options 41's new instance member `RefuseInCombat` turned `tests/test_surface_parity.lua`'s Options stub check red (old page: no row; new page, line 2752: `RefuseInCombat ... O41`). I put it on that case's ignore list, with its reason, in the re-vendor commit `f30f3b0`. OptionsFlow 4's tightened contract was checked page by page before the copy, and no page here carries a row it would report.
+- **Icons:** the `LibKa0s icons:` line is unchanged (12 names). The prune kept 14 files under `media/icons` and removed every other icon file the copy restored, plus all 362 sound files (there is no sounds line). Only Open Iconic ships, so the README credits are unchanged. There was no provenance split and no dead stub mirror.
+- **Adopted:**
+  - B1 `T.installSecretValue(mocks)` and `Kit.expose` carrying the simulator (`9d8b554`, GAPS G-22).
+  - B2 `O.RefuseInCombat` on the Reset-all press and its popup's `OnAccept` (`3dcac6d`, options-ui-§2's MUST from this release). This fixes a live defect: a confirmation accepted in combat reset the profile.
+  - B3 `T.installSecretType(mocks)` proving the three `IsSecret`-then-`type()` guards in `core/Compat.lua` (`d41770c`, G-22's point 3).
+- **Declined:** B4 `needs`, B5 `PageHeader{ layout }`, B6 `Section{ parent }`, B7 Sim `close = "session"`, C1 Callout `tag` and C2 WaypointArrow `sampleStrip`, each with its reason in `03_DECISIONS.md`. This run makes no GitHub writes, so no issue was filed. B4's open standards question is tracked as side-findings S-1 in Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/plan-data/side-findings/PartyFrameEnhanced.md`.
+- **Skipped or unreached:** none.
+- **Gates:** after each commit, `ka0s-bounded luacheck .` reported 0 warnings and 0 errors in 94 files. Both the Retail and Forever kit profiles reported 713/713 (re-vendor), 713/713 (B1), 717/717 (B2) and 720/720 (B3), each with 1 declared skip. `docs/test-cases.md` and the README badge are at 720.
+- **Smoke owed:** INSTALL-4 stays open against v1.130.0. PROFILE-11 (Reset all refuses in combat) is new. Both `Result:` lines are left for the owner.

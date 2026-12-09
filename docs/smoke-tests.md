@@ -84,7 +84,8 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 
   *Failure:* a blank square is a name missing from the declaration: the prune removed its art, the path
   still resolves, and no headless gate sees it. Result: pass (owner-marked 2026-12-10)
-  and the v1.124.1 tag, 2026-12-08, PFE-10; reopened by the v1.129.0 re-vendor, RV-PartyFrameEnhanced; last passed 2026-11-24 against five icons)
+  (History: restated for all twelve declared icons and the v1.124.1 tag, 2026-12-08, PFE-10; reopened by
+  the v1.129.0 re-vendor, RV-PartyFrameEnhanced; previously passed 2026-11-24 against five icons.)
 
 ## Slash commands
 

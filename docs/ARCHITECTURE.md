@@ -14,7 +14,7 @@ stacks them in one movable free-placement group. Every element fades with its pa
 when that member is out of range (`modules/RangeFade.lua`). What it deliberately leaves out is
 [scope.md](scope.md).
 
-It runs on Retail Midnight and WoW Forever from one codebase (Interface 120105, 16001); see
+It runs on Retail Midnight and WoW Forever from one codebase (Interface 120107, 16001); see
 [Per-client features](#per-client-features).
 
 It is **party-only**: solo or in a raid it shows nothing and registers no unit event; only the wiring
@@ -300,7 +300,7 @@ companions, the schema steps onto the skin, the picker, and what stays unskinned
 
 ## Known Limitations
 
-- **Retail and WoW Forever** (Interface 120105, 16001), one codebase and no client branching: every
+- **Retail and WoW Forever** (Interface 120107, 16001), one codebase and no client branching: every
   feature serves both clients ([Per-client features](#per-client-features)). No Classic flavor.
 - Party only, by design: solo or in a raid of any size nothing shows (`/pfe unlock` previews it). Arena
   frames are not attached to (#11).

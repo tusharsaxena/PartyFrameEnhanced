@@ -107,7 +107,7 @@ All four out-of-game suites go through one vendored runner, and every recorded r
 tests/_kit/run-automated-tests.sh                                          # all four, writes a bundle
 tests/_kit/run-automated-tests.sh --suite lint --suite tests --no-bundle   # the green gate, Retail; writes nothing
 KA0S_KIT_CLIENT=forever tests/_kit/run-automated-tests.sh --suite tests --no-bundle   # and as WoW Forever
-tests/_kit/run-automated-tests.sh --release 1.2.0                          # the release run
+tests/_kit/run-automated-tests.sh --release 2.0.0                          # the release run
 ```
 
 The runner passes the environment through, so `KA0S_KIT_CLIENT` picks the kit profile for its `tests` suite.

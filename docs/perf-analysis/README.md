@@ -71,8 +71,10 @@ lifecycle lines — the three inputs `/dev-copilot:wow-perf-analysis` needs. The
 `PartyFrameEnhancedPerfDB.runs`, in `WTF/Account/<ACCOUNT>/SavedVariables/PartyFrameEnhanced.lua`,
 outside the AceDB tree.
 
-For this addon the useful arms are a **party** pull (five units casting, targets changing) — solo play
-exercises only your own row, and never the pet frames. Take both arms:
+For this addon the useful arms are a **party** pull (five units casting, targets changing). The addon
+is party-only, so a solo run registers no unit event and every bucket stays empty
+([20261210-121508](20261210-121508/ANALYSIS.md) is that run): it measures the instrument, not the
+addon. Take both arms:
 
 - **somewhere quiet** — an instance, or a spot no other player wanders through. A city square moves
   the frame-time delta more than the addon does (the first capture's delta was ~99% environment);
@@ -88,6 +90,9 @@ exercises only your own row, and never the pet frames. Take both arms:
 | 20260915-161824 | 0.1.0 | `2026-09-15 16:14` | Solo Vengeance Demon Hunter in Silvermoon City: your own cast bar and target frame only. 0.861 ms/s of bracketed cost; the +1.63 ms/frame delta is about 99% environment or unbracketed client work; the health tick renders 4.89 buttons a pass solo | [ANALYSIS](20260915-161824/ANALYSIS.md) |
 | 20260918-102842 | 0.1.0 | `2026-09-18 10:26` | First party capture: Protection Paladin in a party of five, Murder Row, a different pull per arm. 0.451 ms/s of bracketed cost; the +1.45 ms/frame delta is about 99% environment. The target health ticker never ran (no `targetTick`/`targetRender`), and fewer than one cast bar showed per frame on average | [ANALYSIS](20260918-102842/ANALYSIS.md) |
 | 20260918-104528 | 0.1.0 | `2026-09-18 10:40` | Same party and zone with health updates on: every party-side bucket but pets measured. 0.800 ms/s of bracketed cost, 0.352 ms/s of it the health ticker at 4.41 renders per pass; the +0.89 ms/frame delta is about 98% outside the brackets. Settles why 20260918-102842 had no ticker: *Update health* was off | [ANALYSIS](20260918-104528/ANALYSIS.md) |
+| 20261210-121508 | 1.2.0 | `2026-12-10 12:13` | First capture on **WoW Forever** (interface 16001): solo level-48 Hunter in Desolace, 39.7 s active arm. `buckets` is empty: **no bracketed path ran** (the addon is party-only, so solo it registers no unit event), 0 ms/s of accounted cost. The −0.49 ms/frame delta is backwards-signed and unresolved, a near A/A noise reading for ~35 s Forever arms | [ANALYSIS](20261210-121508/ANALYSIS.md) |
 
-Still unmeasured: the pet-frame path (`petEvent` has never fired), and a solo capture confirming that
-the health ticker no longer renders hidden target buttons.
+Still unmeasured: anything on WoW Forever (the one Forever capture was solo, so nothing ran), the
+pet-frame path (`petEvent` has never fired in four captures), and the hidden-button check on the
+health ticker, which under the party-only rule needs a party of two (at most two renders per pass)
+rather than a solo run.

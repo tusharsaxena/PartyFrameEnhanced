@@ -61,7 +61,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   did not load; it draws nothing and raises nothing, so nothing else will tell you (anti-pattern #82).
   Result: pass (owner-marked 2026-10-10)
 - **INSTALL-4. A clean load on the vendored LibKa0s.** With `libs/LibKa0s` at the tag `CLAUDE.md`'s provenance
-  line names (v1.130.1 today; the per-file LibStub minors are that tag's, recorded in its
+  line names (v1.131.0 today; the per-file LibStub minors are that tag's, recorded in its
   [revendor/](revendor/) bundle, so this check does not restate them), log in, then `/reload` twice → no
   Lua error, and no chat line from LibKa0s about a missing or older module. `/pfe config` → every page
   draws as it did. `/pfe status` writes its report to the debug console, and `/pfe unlock` unlocks the
@@ -1317,3 +1317,13 @@ The LibKa0s v1.130.1 re-vendor (kit revision 74) changes only the test kit's run
 than five columns. No LibStub minor moves and nothing under `libs/LibKa0s/` changes, so the payload this addon ships is
 byte for byte the one INSTALL-4 passed against on 2026-12-10, and that result stands. No row is added or re-opened
 ([revendor/2026-12-10-v1.130.1/](revendor/2026-12-10-v1.130.1/01_DELTA.md)).
+
+The LibKa0s v1.131.0 re-vendor (the 2026-12-10 perf findings remediation) moves two of the majors this addon looks
+up: Perf (minor 18: an empty capture's report prints `(no bucket fired)` under the bucket header) and Options
+(OptionsSkinPicker 13, OptionsSkinPickerQueue 3: a player's close of the skin picker settles a profile holding no
+skin on the client's default). This addon's profile default is already the client's skin, WoW Forever on Forever and
+Ka0s Default on Retail, so a new profile closed with the close mark keeps that skin worn, and
+`tests/test_skin_picker.lua` pins it on both clients. TooltipBlock 3 also arrives, and this addon builds no tooltip
+block. The payload changed, so the release keeps INSTALL-4 open against the new tag, and SKIN-18's close on a fresh
+profile is worth a look on each client
+([revendor/2026-12-10-v1.131.0/](revendor/2026-12-10-v1.131.0/01_DELTA.md)).

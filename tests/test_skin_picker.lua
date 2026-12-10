@@ -489,6 +489,28 @@ test("Skin picker: Apply with no pick saves nothing and marks the picker seen", 
   assertEqual(NS.GetSetting(PATH), true, "Apply marks the picker seen")
 end))
 
+test("Skin picker: a new profile closed with no choice wears and stores the client's default skin", clean(function()
+  -- The owner's ruling of 2026-12-10 (PF-LK-04, LibKa0s v1.131.0: OptionsSkinPicker 13 settles a
+  -- store with no skin on Skin:DefaultSkin()). This addon's profile default already reads
+  -- DefaultSkin() (defaults/Profile.lua), so a new profile's get answers it and the close leaves it.
+  -- red under: a profile default that is not the client's skin, or a close that wrote another skin.
+  local client = dofile("tests/_kit/mock_client.lua").current() == "forever" and "forever" or "ka0s"
+  local db = NS.db
+  db:SetProfile("PickerDefaultProbe")
+  settle()
+  local f = NS.MaybeShowSkinPicker()
+  assertTrue(f ~= nil and f:IsShown(), "a new profile shows the picker")
+  assertTrue(f.close ~= nil, "the window has its close control")
+  f.close:__fire("OnClick")
+  settle()
+  assertFalse(f:IsShown(), "the close control closes the window")
+  assertEqual(select(2, NS.SkinChoice()), client, "the profile answers the client's default skin")
+  assertEqual(select(2, Skin:GetChoice(OWNER)), client, "and worn")
+  assertEqual(NS.GetSetting(PATH), true, "the close marks the picker seen")
+  db:SetProfile("Default")
+  if db.DeleteProfile then pcall(db.DeleteProfile, db, "PickerDefaultProbe", true) end
+end))
+
 test("Skin picker: the write seam a saved pick reaches stores both halves", clean(function()
   -- Apply, the gear and Apply to all call spec.set(source, key); a pick itself never does.
   NS.SkinPickerSpec().set("ka0s", "obsidian")

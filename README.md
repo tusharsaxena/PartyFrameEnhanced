@@ -44,29 +44,30 @@ Supports Retail and WoW Forever.
 Install it and join a party. Each member gets a cast bar across the top of their frame, a target
 frame just to the right, and their pet's frame below that. Everything starts locked. Type
 `/pfe unlock`, or untick **Lock frame** on the **General** page, and every bar and frame fills with
-made-up data so you can see what you're arranging. Each member's bars show a different state (a cast,
+made-up data so you can see what you're arranging. Each member shows a different cast state (a cast,
 a channel, one you can't interrupt, an interrupt, and on Retail an empowered cast on your own), and the
 target frames show a hostile, a neutral and a friendly target plus a player, so every color you pick
-shows up right away. Solo, you get a stand-in party frame with the first party member's bars on it;
-switch a feature to free placement to see all five. `/pfe lock` brings the real data back. It won't unlock in combat, and a pull locks it for you.
+shows up at once. Solo, you get a stand-in party frame with the first member's bars on it; switch a
+feature to free placement to see all five. `/pfe lock` brings the real data back. It won't unlock in
+combat, and a pull locks it for you.
 
 The **Cast Bars**, **Target Frames** and **Pet Frames** pages are laid out the same way, so
 setting things up goes the same on each.
 
-- Pick what you want. The first box on each page's **General** tab turns that feature on or off,
-  so switch off anything you don't need. The **General** page's **All elements** tab decides whether
-  you get a row for yourself too (**Include my own row**) and which party frames to attach to. Leave
-  **Frame system** on **Automatic** unless you run both Blizzard's frames and EllesmereUI's. The
-  same tab holds **Frame strata**, the layer everything draws on, and **Update health** for the
-  target and pet frames.
+- Pick what you want. The first box on each page's **General** tab turns that feature on or off.
+  The **General** page's **All elements** tab decides whether you get a row for yourself too
+  (**Include my own row**) and which party frames to attach to; leave **Frame system** on
+  **Automatic** unless you run both Blizzard's frames and EllesmereUI's. The same tab holds **Frame
+  strata**, the layer everything draws on, and **Update health** for the target and pet frames.
 - Place each feature on its **Size and position** tab. Attached, it sits on each party frame, and
   the anchor points and X and Y offsets nudge it into place. Switch **Anchor mode** to **Free
   placement** and all five go in one stack you drag wherever you want, with a growth direction and
-  spacing. The tab only shows the settings for the mode you picked.
+  spacing; `/pfe resetposition` puts every stack back in its default spot. The tab only shows the
+  settings for the mode you picked.
 - Make it look right. Start with a skin on the **General** page's **Skin** tab, which sets the
-  texture, border, font, text shadow and most colors for everything. After that, the **Bar** tab holds the
-  fill, the colors, the background and the border, and the **Text** tab chooses which text is shown
-  and its font. Untick a **Use the skin's** box there to use your own pick instead. Cast bars get a
+  texture, border, font, text shadow and most colors for everything. Then the **Bar** tab holds the
+  fill, colors, background and border, and the **Text** tab chooses which text is shown and its font.
+  Untick a **Use the skin's** box there to use your own pick instead. Cast bars get a
   color for each kind of cast, target frames can color NPCs by how they feel about you, and target
   and pet frames have a **Marker** tab for the raid marker.
 
@@ -75,10 +76,12 @@ frame (untick **Fade with party frames** if you'd rather they didn't). The minim
 settings on a left click. A right click gives you **Enabled** and **Locked** switches, then **Open
 settings** and **Open skin selector**. You can hide the button on the **General** page.
 
-`/pfe skin` opens the skin picker. Pick a skin from its list to preview it on your bars and frames,
-and **Apply** keeps it; close the picker without applying and your old skin comes back. If your
-frames are locked, they unlock while the picker is up so the preview has something to paint; the eye
-turns that unlock off and on, and closing the picker puts the lock back the way it was.
+`/pfe skin` opens the skin picker you saw on first login. Pick a skin from its list to preview it on
+your bars and frames, and **Apply** keeps it; close the picker without applying and your old skin
+comes back. Locked frames unlock while the picker is up so the preview has something to paint; the
+eye turns that off and on, and closing the picker puts the lock back. A new install starts on Ka0s
+Default on Retail and WoW Forever on the Forever client, where names also show first name and
+surname.
 
 Everything else is under Settings → AddOns → Ka0s Party Frame Enhanced, which `/pfe` opens, and
 `/pfe help` (or `/partyframeenhanced help`) lists every command.
@@ -115,8 +118,8 @@ Enhanced is built around that, so a pull can't break it.
 | Nothing shows next to my party frames | Type `/pfe status`. It writes a short report to the debug console (chat tells you it did) that says which party frames the addon found, which members have a frame, and whether something is switched off. The usual culprits are **General visibility** set to **Never** or the wrong **Frame system** on the **General** page. Solo or in a raid, nothing shows on purpose; `/pfe unlock` shows you what it would look like. |
 | My own row is missing | Blizzard's classic party layout doesn't show you. Use the raid-style layout, EllesmereUI, or free placement. |
 | Target or pet frames are missing after someone joined mid-fight | On EllesmereUI and Blizzard's raid-style party frames they should move with their party member straight away; if they fade instead, send `/pfe diagnostics` with a bug report. On Blizzard's classic party frames they come back when combat ends, because the game doesn't let addons move clickable frames in combat. |
-| Cast bars or target frames draw over other windows, or hide behind something | By default they sit on the same layer as your party frames, so a window that covers your party frames covers them too. To change that, pick another layer under **Frame strata** on the **General** page. |
-| My bars changed texture and font after an update, or a window asked me to choose a skin | The addon now wears a skin, picked on the **General** page's **Skin** tab (the window that asks shows once per profile). The bar texture, border, font, colors and text shadow follow the skin unless you untick **Use the skin's texture**, **border**, **font**, **color** or **shadow** on a page's **Bar** and **Text** tabs. The update puts every profile on the skin once: your own colors and picks are kept and come back when you untick the box. Cast state, reaction and class colors never follow it, and your font sizes stay as you set them: while the font follows the skin, a skin with a wider or narrower face draws the text a little smaller or larger so it takes the same room. **Font flags** start on **From skin**, which follows the Skin tab's **Font outline** (all text, HUD text only, or off); pick a flag to keep your own. `/pfe skin` opens the skin window again whenever you want it. |
+| Cast bars or target frames draw over other windows, or hide behind something | By default they sit on your party frames' layer, so whatever covers your party frames covers them too. Pick another layer under **Frame strata** on the **General** page. |
+| My bars changed texture and font after an update, or a window asked me to choose a skin | The addon now wears a skin (the picker shows once per profile). Texture, border, font, colors and text shadow follow it unless you untick **Use the skin's texture**, **border**, **font**, **color** or **shadow** on a page's **Bar** and **Text** tabs, which brings back your own picks, kept from before. Cast state, reaction and class colors never follow the skin. Font sizes stay as you set them, though a skin's wider or narrower face draws slightly smaller or larger to fill the same room. **Font flags** start on **From skin**, following the Skin tab's **Font outline**; pick a flag to keep your own. |
 | A border I didn't ask for appears, or **Show border** does nothing | Show border is off by default. A skin with no border of its own (**Ka0s Default** among them) draws your **Show border**, **Border style** and thickness. Azeroth, High Contrast, WoW Default and WoW Midnight have their own border, which draws whatever Show border says; untick **Use the skin's border** on the same **Bar** tab to use yours. |
 | The settings panel won't open, or it's grayed out | It locks in combat on purpose. Try again once combat ends. |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |

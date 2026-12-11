@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "Party Frame Enhanced",
+    "tagline": "Cast bars, targets and pets for your party",
+    "accent": "#1f8fff"
+  },
+  "shots": [
+    {
+      "id": "01-hero",
+      "file": "01-hero.png",
+      "skin": "ka0s",
+      "setup": [
+        "Take it on Retail (your own row shows an empowered cast there)",
+        "Solo, out of a group, so no party member names can show",
+        "Cast Bars, Target Frames and Pet Frames pages: on each, Size and position tab, set Anchor mode to Free placement",
+        "General page, All elements tab: tick Include my own row",
+        "/pfe unlock",
+        "If a stand-in party frame shows, keep it out of the crop: it carries your character name"
+      ],
+      "shows": "The three free-placement stacks side by side: cast bars, target frames and pet frames, every row filled with preview data; no character names in the crop"
+    },
+    {
+      "id": "02-cast-bars",
+      "file": "02-cast-bars.png",
+      "skin": "ka0s",
+      "setup": [
+        "Take it on Retail",
+        "As 01, frame the cast bar stack up close"
+      ],
+      "shows": "The cast bar stack: a cast, a channel, one with the shield, the interrupted one in red, and the empowered cast on your own row"
+    },
+    {
+      "id": "03-targets-pets",
+      "file": "03-targets-pets.png",
+      "skin": "ka0s",
+      "setup": [
+        "As 01, frame the target frame and pet frame stacks up close"
+      ],
+      "shows": "Target frames in hostile, neutral and friendly colors plus the sample player target, and the pet frames beside them"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "01-hero",
+      "crop": "auto",
+      "kicker": "PARTY FRAMES",
+      "headline": [
+        "See what your",
+        "party is doing"
+      ],
+      "body": "A cast bar, a target frame and a pet frame for every party member,\nattached to Blizzard or EllesmereUI party frames, or in stacks\nyou place yourself."
+    },
+    {
+      "id": "02-cast-bars",
+      "layout": "strip",
+      "shot": "02-cast-bars",
+      "crop": "auto",
+      "kicker": "CAST BARS",
+      "headline": [
+        "Every cast,",
+        "at a glance"
+      ],
+      "body": "Each party member's cast bar takes its color from the kind of cast,\nand the game runs the timer, so it keeps working in combat.",
+      "callouts": [
+        {
+          "title": "Casts and channels",
+          "text": "A color for each kind of cast",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Can't interrupt",
+          "text": "A small shield on the bar",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Interrupted",
+          "text": "The bar flashes red",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Empowered",
+          "text": "Your own empowered casts, on Retail",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-targets-pets",
+      "layout": "strip",
+      "shot": "03-targets-pets",
+      "crop": "auto",
+      "kicker": "TARGETS AND PETS",
+      "headline": [
+        "Who they target,",
+        "and their pets"
+      ],
+      "body": "Target frames show what each member has targeted, pet frames show\ntheir pets. Click either one to target that unit.",
+      "callouts": [
+        {
+          "title": "Hostility colors",
+          "text": "Hostile, neutral and friendly NPCs",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Class colors",
+          "text": "Player targets in their class color",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Pet frames",
+          "text": "Name, health and raid marker",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Click to target",
+          "text": "Each frame is a target button",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04-skins",
+      "layout": "skins",
+      "kicker": "SKINS",
+      "headline": [
+        "Nine skins,",
+        "one click"
+      ],
+      "body": "A skin sets the texture, border, font and colors of every bar and frame.\nPreview each one with /pfe skin before you apply it."
+    }
+  ],
+  "skins": {
+    "surface": "the debug console (/pfe debug) with the unlocked free-placement stacks (/pfe unlock) placed beside it; skin picked with /pfe skin; no character names in frame",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    }
+  }
+}

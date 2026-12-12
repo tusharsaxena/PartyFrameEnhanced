@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "Party Frame Enhanced",
+    "tagline": "Cast bars, targets and pets for your party",
+    "accent": "#1f8fff"
+  },
+  "shots": [
+    {
+      "id": "01-hero",
+      "file": "01-hero.png",
+      "skin": "ka0s",
+      "setup": [
+        "Solo, out of a group",
+        "/pfe unlock, so the stand-in row shows a preview cast bar, target frame and pet frame"
+      ],
+      "shows": "One party row unlocked: the preview cast bar with its timer, the preview target frame and the preview pet frame; the character name on the cast bar is blurred in the cleaned copy"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "01-hero",
+      "crop": [
+        1568,
+        632,
+        441,
+        168
+      ],
+      "kicker": "PARTY FRAMES",
+      "headline": [
+        "See what your",
+        "party is doing"
+      ],
+      "body": "A cast bar, a target frame and a pet frame for every party member,\nattached to Blizzard or EllesmereUI party frames, or in stacks\nyou place yourself."
+    },
+    {
+      "id": "02-one-row",
+      "layout": "callouts",
+      "shot": "01-hero",
+      "crop": [
+        1568,
+        632,
+        441,
+        168
+      ],
+      "kicker": "EVERY PARTY MEMBER",
+      "headline": [
+        "Three frames",
+        "per party member"
+      ],
+      "body": "Each party member gets all three, attached to their party frame\nor placed in stacks you move yourself.",
+      "callouts": [
+        {
+          "title": "Cast bar",
+          "text": "Colored by the kind of cast, timed by the game, red when interrupted",
+          "target": [
+            0.639,
+            0.673
+          ]
+        },
+        {
+          "title": "Target frame",
+          "text": "Name and health, colored by class or hostility",
+          "target": [
+            0.946,
+            0.31
+          ]
+        },
+        {
+          "title": "Raid marker",
+          "text": "On target and pet frames",
+          "target": [
+            0.821,
+            0.214
+          ]
+        },
+        {
+          "title": "Pet frame",
+          "text": "Click it to target the pet",
+          "target": [
+            0.866,
+            0.429
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-skins",
+      "layout": "skins",
+      "kicker": "SKINS",
+      "headline": [
+        "Nine skins,",
+        "one click"
+      ],
+      "body": "A skin sets the texture, border, font and colors of every bar and frame.\nPreview each one with /pfe skin before you apply it."
+    }
+  ],
+  "skins": {
+    "surface": "The skin picker (/pfe skin) with the unlocked preview row (/pfe unlock) below it, each skin selected in the picker; the character name on the cast bar blurred in the cleaned copy",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        1604,
+        259,
+        370,
+        400
+      ],
+      "obsidian": [
+        1604,
+        259,
+        370,
+        400
+      ],
+      "azeroth": [
+        1604,
+        259,
+        370,
+        400
+      ],
+      "glass": [
+        1605,
+        260,
+        368,
+        398
+      ],
+      "contrast": [
+        1604,
+        259,
+        370,
+        400
+      ],
+      "ember": [
+        1604,
+        259,
+        370,
+        400
+      ],
+      "wow": [
+        1599,
+        254,
+        384,
+        410
+      ],
+      "midnight": [
+        1604,
+        259,
+        370,
+        400
+      ],
+      "forever": [
+        1604,
+        259,
+        370,
+        400
+      ]
+    }
+  },
+  "capture": {
+    "commit": "04e82961684391726b62524089a1319db006c330",
+    "date": "2026-12-13"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1698335,
+      "date": "2026-12-13",
+      "images": [
+        {
+          "id": 2387447,
+          "file": "showcase.gif",
+          "title": "Party Frame Enhanced: Cast bars, targets and pets for your party",
+          "url": "https://media.forgecdn.net/attachments/2387/447/partyframeenhanced-showcase-gif.gif"
+        },
+        {
+          "id": 2387448,
+          "file": "01-hero.jpg",
+          "title": "See what your party is doing",
+          "url": "https://media.forgecdn.net/attachments/2387/448/partyframeenhanced-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2387449,
+          "file": "02-one-row.jpg",
+          "title": "Three frames per party member",
+          "url": "https://media.forgecdn.net/attachments/2387/449/partyframeenhanced-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2387450,
+          "file": "03-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2387/450/partyframeenhanced-showcase-03-jpg.jpg"
+        }
+      ]
+    }
+  }
+}

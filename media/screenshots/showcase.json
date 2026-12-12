@@ -170,5 +170,37 @@
   "capture": {
     "commit": "04e82961684391726b62524089a1319db006c330",
     "date": "2026-12-13"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1698335,
+      "date": "2026-12-13",
+      "images": [
+        {
+          "id": 2387447,
+          "file": "showcase.gif",
+          "title": "Party Frame Enhanced: Cast bars, targets and pets for your party",
+          "url": "https://media.forgecdn.net/attachments/2387/447/partyframeenhanced-showcase-gif.gif"
+        },
+        {
+          "id": 2387448,
+          "file": "01-hero.jpg",
+          "title": "See what your party is doing",
+          "url": "https://media.forgecdn.net/attachments/2387/448/partyframeenhanced-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2387449,
+          "file": "02-one-row.jpg",
+          "title": "Three frames per party member",
+          "url": "https://media.forgecdn.net/attachments/2387/449/partyframeenhanced-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2387450,
+          "file": "03-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2387/450/partyframeenhanced-showcase-03-jpg.jpg"
+        }
+      ]
+    }
   }
 }

@@ -23,10 +23,10 @@
       "layout": "title",
       "shot": "01-hero",
       "crop": [
-        1600,
-        659,
-        377,
-        109
+        1568,
+        632,
+        441,
+        168
       ],
       "kicker": "PARTY FRAMES",
       "headline": [
@@ -40,10 +40,10 @@
       "layout": "callouts",
       "shot": "01-hero",
       "crop": [
-        1600,
-        659,
-        377,
-        109
+        1568,
+        632,
+        441,
+        168
       ],
       "kicker": "EVERY PARTY MEMBER",
       "headline": [
@@ -56,32 +56,32 @@
           "title": "Cast bar",
           "text": "Colored by the kind of cast, timed by the game, red when interrupted",
           "target": [
-            0.531,
-            0.642
+            0.639,
+            0.673
           ]
         },
         {
           "title": "Target frame",
           "text": "Name and health, colored by class or hostility",
           "target": [
-            0.984,
-            0.229
+            0.946,
+            0.31
           ]
         },
         {
           "title": "Raid marker",
           "text": "On target and pet frames",
           "target": [
-            0.862,
-            0.073
+            0.821,
+            0.214
           ]
         },
         {
           "title": "Pet frame",
           "text": "Click it to target the pet",
           "target": [
-            0.862,
-            0.413
+            0.866,
+            0.429
           ]
         }
       ]
@@ -112,63 +112,63 @@
     },
     "crop": {
       "ka0s": [
-        1600,
+        1604,
         259,
-        377,
-        509
+        370,
+        400
       ],
       "obsidian": [
-        1600,
+        1604,
         259,
-        377,
-        509
+        370,
+        400
       ],
       "azeroth": [
-        1600,
+        1604,
         259,
-        377,
-        509
+        370,
+        400
       ],
       "glass": [
-        1600,
-        259,
-        377,
-        509
+        1605,
+        260,
+        368,
+        398
       ],
       "contrast": [
-        1600,
+        1604,
         259,
-        377,
-        509
+        370,
+        400
       ],
       "ember": [
-        1600,
+        1604,
         259,
-        377,
-        509
+        370,
+        400
       ],
       "wow": [
-        1597,
-        247,
-        383,
-        521
+        1599,
+        254,
+        384,
+        410
       ],
       "midnight": [
-        1600,
+        1604,
         259,
-        377,
-        509
+        370,
+        400
       ],
       "forever": [
-        1600,
+        1604,
         259,
-        377,
-        509
+        370,
+        400
       ]
     }
   },
   "capture": {
-    "commit": "89710a0b8155dcb47de110e38f212792e0c628e5",
+    "commit": "04e82961684391726b62524089a1319db006c330",
     "date": "2026-12-13"
   }
 }

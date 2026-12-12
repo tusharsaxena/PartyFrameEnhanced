@@ -11,39 +11,10 @@
       "file": "01-hero.png",
       "skin": "ka0s",
       "setup": [
-        "Take it on Retail (your own row shows an empowered cast there)",
-        "Solo, out of a group, so no party member names can show",
-        "Cast Bars, Target Frames and Pet Frames pages: on each, Size and position tab, set Anchor mode to Free placement",
-        "General page, All elements tab: tick Include my own row",
-        "/pfe unlock",
-        "If a stand-in party frame shows, keep it out of the crop: it carries your character name"
+        "Solo, out of a group",
+        "/pfe unlock, so the stand-in row shows a preview cast bar, target frame and pet frame"
       ],
-      "shows": "The three free-placement stacks side by side: cast bars, target frames and pet frames, every row filled with preview data; no character names in the crop"
-    },
-    {
-      "id": "02-cast-bars",
-      "file": "02-cast-bars.png",
-      "skin": "ka0s",
-      "setup": [
-        "Take it on Retail (your own row shows an empowered cast there)",
-        "Solo, out of a group, so no party member names can show",
-        "Cast Bars page: Size and position tab, Anchor mode set to Free placement",
-        "General page, All elements tab: tick Include my own row",
-        "/pfe unlock, then frame the cast bar stack up close"
-      ],
-      "shows": "The cast bar stack: a cast, a channel, one with the shield, the interrupted one in red, and the empowered cast on your own row"
-    },
-    {
-      "id": "03-targets-pets",
-      "file": "03-targets-pets.png",
-      "skin": "ka0s",
-      "setup": [
-        "Take it on Retail",
-        "Solo, out of a group, so no party member names can show",
-        "Target Frames and Pet Frames pages: Size and position tab, Anchor mode set to Free placement",
-        "/pfe unlock, then frame the target frame and pet frame stacks up close"
-      ],
-      "shows": "Target frames in hostile, neutral and friendly colors plus the sample player target, and the pet frames beside them"
+      "shows": "One party row unlocked: the preview cast bar with its timer, the preview target frame and the preview pet frame; the character name on the cast bar is blurred in the cleaned copy"
     }
   ],
   "slides": [
@@ -51,7 +22,12 @@
       "id": "01-hero",
       "layout": "title",
       "shot": "01-hero",
-      "crop": "auto",
+      "crop": [
+        1600,
+        659,
+        377,
+        109
+      ],
       "kicker": "PARTY FRAMES",
       "headline": [
         "See what your",
@@ -60,99 +36,58 @@
       "body": "A cast bar, a target frame and a pet frame for every party member,\nattached to Blizzard or EllesmereUI party frames, or in stacks\nyou place yourself."
     },
     {
-      "id": "02-cast-bars",
+      "id": "02-one-row",
       "layout": "callouts",
-      "shot": "02-cast-bars",
-      "crop": "auto",
-      "kicker": "CAST BARS",
-      "headline": [
-        "Every cast,",
-        "at a glance"
+      "shot": "01-hero",
+      "crop": [
+        1600,
+        659,
+        377,
+        109
       ],
-      "body": "Each party member's cast bar takes its color from the kind of cast,\nand the game runs the timer, so it keeps working in combat.",
+      "kicker": "EVERY PARTY MEMBER",
+      "headline": [
+        "Three frames",
+        "per party member"
+      ],
+      "body": "Each party member gets all three, attached to their party frame\nor placed in stacks you move yourself.",
       "callouts": [
         {
-          "title": "Casts and channels",
-          "text": "A color for each kind of cast",
+          "title": "Cast bar",
+          "text": "Colored by the kind of cast, timed by the game, red when interrupted",
           "target": [
-            0.5,
-            0.5
+            0.531,
+            0.642
           ]
         },
         {
-          "title": "Can't interrupt",
-          "text": "A small shield on the bar",
+          "title": "Target frame",
+          "text": "Name and health, colored by class or hostility",
           "target": [
-            0.5,
-            0.5
+            0.984,
+            0.229
           ]
         },
         {
-          "title": "Interrupted",
-          "text": "The bar flashes red",
+          "title": "Raid marker",
+          "text": "On target and pet frames",
           "target": [
-            0.5,
-            0.5
+            0.862,
+            0.073
           ]
         },
         {
-          "title": "Empowered",
-          "text": "Your own empowered casts, on Retail",
+          "title": "Pet frame",
+          "text": "Click it to target the pet",
           "target": [
-            0.5,
-            0.5
+            0.862,
+            0.413
           ]
         }
       ]
     },
     {
-      "id": "03-targets-pets",
-      "layout": "callouts",
-      "shot": "03-targets-pets",
-      "crop": "auto",
-      "kicker": "TARGETS AND PETS",
-      "headline": [
-        "Who they target,",
-        "and their pets"
-      ],
-      "body": "Target frames show what each member has targeted, pet frames show\ntheir pets. Click either one to target that unit.",
-      "callouts": [
-        {
-          "title": "Hostility colors",
-          "text": "Hostile, neutral and friendly NPCs",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Class colors",
-          "text": "Player targets in their class color",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Pet frames",
-          "text": "Name, health and raid marker",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Click to target",
-          "text": "Each frame is a target button",
-          "target": [
-            0.5,
-            0.5
-          ]
-        }
-      ]
-    },
-    {
-      "id": "04-skins",
+      "id": "03-skins",
       "layout": "skins",
       "kicker": "SKINS",
       "headline": [
@@ -163,7 +98,7 @@
     }
   ],
   "skins": {
-    "surface": "The unlocked cast bar stack (/pfe unlock, Free placement) with the skin picker (/pfe skin) beside it, each skin selected in the picker; no character names in frame",
+    "surface": "The skin picker (/pfe skin) with the unlocked preview row (/pfe unlock) below it, each skin selected in the picker; the character name on the cast bar blurred in the cleaned copy",
     "shots": {
       "ka0s": "skin-ka0s.png",
       "obsidian": "skin-obsidian.png",
@@ -174,6 +109,66 @@
       "wow": "skin-wow.png",
       "midnight": "skin-midnight.png",
       "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        1600,
+        259,
+        377,
+        509
+      ],
+      "obsidian": [
+        1600,
+        259,
+        377,
+        509
+      ],
+      "azeroth": [
+        1600,
+        259,
+        377,
+        509
+      ],
+      "glass": [
+        1600,
+        259,
+        377,
+        509
+      ],
+      "contrast": [
+        1600,
+        259,
+        377,
+        509
+      ],
+      "ember": [
+        1600,
+        259,
+        377,
+        509
+      ],
+      "wow": [
+        1597,
+        247,
+        383,
+        521
+      ],
+      "midnight": [
+        1600,
+        259,
+        377,
+        509
+      ],
+      "forever": [
+        1600,
+        259,
+        377,
+        509
+      ]
     }
+  },
+  "capture": {
+    "commit": "89710a0b8155dcb47de110e38f212792e0c628e5",
+    "date": "2026-12-13"
   }
 }

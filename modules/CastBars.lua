@@ -204,12 +204,21 @@ local function readStages(unit)
 end
 
 --- Place the marks recorded in el.__stageAt across the bar's current width. Re-run on every
---- size change of the bar (OnSizeChanged, wired at build) and every restyle.
+--- size change of the bar (OnSizeChanged, wired at build) and every restyle. The width is read
+--- back off the bar (attached and matching the party frame, it comes from the party frame's
+--- edges, not from a setting), and a bar handed a secret (the cast colors and the shield take one
+--- in combat) has secret geometry (docs/midnight-quirks.md): a secret width or height draws no
+--- marks rather than meeting arithmetic. Logged once to the debug console.
 local function layoutPips(el)
     local pips, at, n = el.pips, el.__stageAt, el.__stageCount or 0
     if not pips then return end
     local bar = el.bar
-    local w, h = bar:GetWidth() or 0, bar:GetHeight() or 0
+    local w, h = bar:GetWidth(), bar:GetHeight()
+    if n > 0 and (Compat.IsSecret(w) or Compat.IsSecret(h)) then
+        NS.DebugOnce("Cast:stagesGeom", "Cast", "cast bar width is secret (%s): no stage marks", el.unit)
+        n = 0
+    end
+    if n > 0 then w, h = w or 0, h or 0 end
     for i = 1, MAX_PIPS do
         local pip = pips[i]
         if i <= n then

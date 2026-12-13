@@ -201,7 +201,7 @@ Total.
 - profile switch: leaving preview for a profile on another skin repaints the cast bars without an error
 - profile switch: the skin step's reskin applies the NEW profile's click-to-target, never the old one's
 
-### test_castbars.lua (29)
+### test_castbars.lua (30)
 
 - castbars: each included unit's bar registers exactly the cast events, for its own unit
 - castbars: nothing in the addon registers a UNIT_SPELLCAST event globally
@@ -221,6 +221,7 @@ Total.
 - castbars: the marks follow the bar's width when it changes
 - castbars: a plain cast or channel draws no stage marks
 - castbars: a secret stage share draws no marks and does no arithmetic on it (fail closed)
+- castbars: a bar whose width reads secret draws no marks and does no arithmetic on it
 - castbars: no stage API (WoW Forever) or no answer draws no marks
 - castbars: Show empower stages off hides the marks, live, and on draws them again
 - castbars: the marks paint from the owner token pf.stagePip on every restyle
@@ -292,6 +293,19 @@ Total.
 - petframes: preview shows every allowed button with placeholder content
 - preview: the pet placeholders carry the skull, and none with Show raid marker off
 - petframes: a secret pet name and health go to the widgets untouched
+
+### test_unitstyle.lua (10)
+
+- unitstyle: a unit with no style of its own draws the section itself
+- unitstyle: a unit's override wins, every other key reads through to the base
+- unitstyle: the panel reads the edited unit's value, the CLI path reads the base
+- unitstyle: only style rows are per-unit; the General and Size and position rows edit the base
+- unitstyle: a page editing one unit draws its per-unit rows alone; a reset reaches every row
+- unitstyle: Same as others drops the unit's style and repaints its bar
+- unitstyle: a target frame and a pet frame paint each unit with its own style
+- unitstyle: the page's Defaults drops every unit's own style with the base rows
+- unitstyle: the banner lists All units and each unit, marking a unit with its own style
+- unitstyle: a profile reset drops every unit's own style
 
 ### test_securefollow.lua (23)
 
@@ -951,9 +965,10 @@ Total.
 | test_providers.lua | 23 |
 | test_anchor.lua | 11 |
 | test_profile_switch.lua | 9 |
-| test_castbars.lua | 29 |
+| test_castbars.lua | 30 |
 | test_targetframes.lua | 40 |
 | test_petframes.lua | 14 |
+| test_unitstyle.lua | 10 |
 | test_securefollow.lua | 23 |
 | test_rangefade.lua | 22 |
 | test_layers.lua | 5 |
@@ -993,4 +1008,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **759** |
+| **Total** | **770** |

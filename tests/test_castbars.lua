@@ -374,6 +374,30 @@ test("castbars: a secret stage share draws no marks and does no arithmetic on it
   if not ok then error(err, 0) end
 end)
 
+test("castbars: a bar whose width reads secret draws no marks and does no arithmetic on it", function()
+  -- red under: placing the marks at share * GetWidth(). A bar handed a secret (the cast colors and
+  -- the shield take one in combat) has secret geometry (docs/midnight-quirks.md), and the kit's
+  -- secret raises on the multiplication, which fails the cast start itself.
+  local restore = T.installSecretValue(mocks)
+  local bar = bars.party2.bar
+  local realWidth = rawget(bar, "GetWidth")
+  local ok, err = pcall(function()
+    withEmpower("party2", { 0.5, 0.5 }, function(el)
+      assertEqual(shownMarks(el), "100.0", "plain geometry: the mark")
+      rawset(bar, "GetWidth", function() return T.secret(200) end)
+      bar:__fire("OnSizeChanged", 200, 16)
+      assertEqual(el.state, "casting", "the cast still shows")
+      assertEqual(shownMarks(el), "", "secret width: no marks")
+      rawset(bar, "GetWidth", realWidth)
+      bar:__fire("OnSizeChanged", 200, 16)
+      assertEqual(shownMarks(el), "100.0", "plain again: the mark is back")
+    end)
+  end)
+  rawset(bar, "GetWidth", realWidth)
+  restore()
+  if not ok then error(err, 0) end
+end)
+
 test("castbars: no stage API (WoW Forever) or no answer draws no marks", function()
   withEmpower("party1", nil, function(el)
     assertEqual(shownMarks(el), "")

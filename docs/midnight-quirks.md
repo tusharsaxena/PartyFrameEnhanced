@@ -455,9 +455,11 @@ cast's STOP.
 start of an empowered cast and **failing closed**: a secret table, or any secret entry, draws no marks
 and logs one `[Cast]` debug line, checked before a single share is summed or compared. Whether the
 returns are secret for a party member in combat is unmeasured; smoke check CAST-11 records what the
-client does. The marks are placed at each stage's running sum times the bar's plain width, re-placed
-on the bar's `OnSizeChanged`, and the last share (the hold at full charge, which ends at the bar's end)
-draws none.
+client does. The marks are placed at each stage's running sum times the bar's width, re-placed on the
+bar's `OnSizeChanged`, and the last share (the hold at full charge, which ends at the bar's end) draws
+none. The width is read back off the bar (attached and matching the party frame, no setting holds it),
+and a bar handed a secret has secret geometry (the catalog entry above; the cast colors and the shield
+take one in combat), so a secret width or height also fails closed: no marks, one `[Cast]` debug line.
 
 ## Cast target
 

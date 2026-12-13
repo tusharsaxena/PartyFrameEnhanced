@@ -1,0 +1,13 @@
+PFE-REV independent review of feat/2026-12-13-issue-batch (RV-PFE, PFE-16, PFE-4, PFE-6, PFE-8, PFE-13, PFE-7, PFE-5). Verdict: APPROVE after one fix.
+
+Findings:
+1. CONFIRMED, FIXED (76990f1): PFE-4 layoutPips multiplied stage shares by bar:GetWidth(); the bar takes secrets in combat (BoolValue fill color, shield SetAlphaFromBoolean), so its geometry reads secret (midnight-quirks catalog) and an in-combat empowered cast would raise. Now fails closed on a secret width/height (no marks, one [Cast] debug line); headless case added; midnight-quirks Empowered casts note updated.
+2. CONFIRMED, FIXED (76990f1): docs drift - docs/test-cases.md (generated) lacked test_unitstyle.lua and said 759; README badge said 759/759. Regenerated; badge 770/770.
+3. DISMISSED: payload diff vs v1.132.0 archive shows only media/sounds/callout absent - correct, no 'LibKa0s sounds:' line means none (prune-icons.lua). Provenance line v1.132.0, icons line unchanged, test_vendor_sync green; tests/_kit identical to testkit/.
+4. DISMISSED: Own range check spell ids - match EllesmereUI's REZ/FRIENDLY/FOREVER_HEAL tables as installed.
+5. DISMISSED: UnitEmpoweredStagePercentages scale - fractions (EllesmereUI sums them and multiplies by width).
+6. DISMISSED (by design, owner ruling): target auras hidden in combat (readers raise while ShouldAurasBeSecret); cast-target separator is U+00BB not an arrow (glyph coverage).
+7. NOTED, not a defect: a unit's own style may override a 'Use the skin's' companion; the Skin tab's follow-once writes the base only.
+Checked: v7 migration (rangeFade=false -> rangeFadeMode off) idempotent + tested; secure buttons parented at creation to plain feature fade frames; per-unit writes routed only via panel instance id; Defaults resets all rows and clears units; PlayerFrame mapped only under classic provider with includePlayer; no British spellings in the diff; smoke rows present for every item.
+
+Gate (HEAD 76990f1): lua tests/run.lua 770 passed / 0 failed / 1 skipped (771); KA0S_KIT_CLIENT=forever 770/0/1 (771); ka0s-bounded luacheck . 0 warnings / 0 errors in 97 files; 1500-line cap green.

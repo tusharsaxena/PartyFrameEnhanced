@@ -383,6 +383,7 @@ by the vendored Ace3 (CheckBox v27); smoke check FOREVER-4 is the client's word 
 | Doc | Covers |
 |---|---|
 | `skins.md` | How the addon wears `LibKa0s-Skin-1.0`: the seam, the per-profile choice, the repaint flow, the HUD's skin companions, the schema steps onto the skin, the first-run picker, what stays unskinned, the kit's two skin gates |
+| `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
 
 Frozen material named once as directories, never row by row: `automated-tests/<run>/`,
 `perf-analysis/<run>/`, `revendor/<date>/`, `settings-rework/<date>/`, `test-sim/<date>/` (the test and

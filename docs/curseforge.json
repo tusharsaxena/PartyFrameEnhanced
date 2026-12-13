@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "categories": {
+    "main": "Unit Frames",
+    "additional": []
+  },
+  "flags": {
+    "allowComments": true,
+    "unlisted": false,
+    "projectPages": false,
+    "thirdPartyDistribution": true,
+    "automaticPackaging": true
+  },
+  "wiki": "",
+  "donation": null,
+  "socials": [],
+  "relations": [
+    {
+      "project": "EllesmereUI",
+      "type": "Optional Dependency"
+    }
+  ],
+  "logo": {
+    "sha256": "9c8c4ee208d70f82f3301b14cb7d62a3c72bfafbc0718c8bc5ea7863864f4dbc",
+    "date": "2026-12-13"
+  }
+}

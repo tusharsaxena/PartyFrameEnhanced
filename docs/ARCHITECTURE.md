@@ -307,8 +307,11 @@ companions, the schema steps onto the skin, the picker, and what stays unskinned
   frames are not attached to (#11).
 - Blizzard (both layouts) and EllesmereUI are the only frame systems detected; others use free
   placement (#2).
-- Blizzard's classic party layout never shows the player, so the player's attached elements have no
-  frame there (free placement covers it; #8).
+- Blizzard's classic party layout never shows the player, so there the player's row attaches to the
+  player's own unit frame, `PlayerFrame`, while *Include my own row* is on (#8, PFE-8). The attached
+  sides and offsets are the party frames' own, so on the default layout the player's target frame can
+  sit over Blizzard's TargetFrame; free placement, or a per-feature side and offset, moves it (UNIT-12
+  records what the owner sees).
 - Secure target/pet frames can't be moved by Lua in combat. On the providers that re-sort in combat
   (EllesmereUI, Blizzard raid-style), a restricted snippet wrapped on each member frame moves them
   beside the right member at once (`modules/SecureFollow.lua`); a member frame created in combat
@@ -337,7 +340,9 @@ Every deferred item is a GitHub issue (#1–#14 and #16; #13 still `state:untria
 `LibKa0s-Schema-1.0` adoption, has landed; #16, the Cast Bars *Icon side* dimming, is built by PFE-16 of the
 2026-12-13 issue batch and closes when that batch merges; #4, the empowered cast's stage marks, is built by PFE-4 of
 the same batch and closes with it; #6, the cast's target on the bar, is built by PFE-6 of the same batch and
-closes with it, though whether the client answers it for a party member is the owner's CAST-13 to record). #15, a Forever checkbox report from before the port, is fixed
+closes with it, though whether the client answers it for a party member is the owner's CAST-13 to record; #8, the
+player's row on Blizzard's classic layout, is built by PFE-8 of the same batch and closes with it, with UNIT-12 and
+FOREVER-21 owed). #15, a Forever checkbox report from before the port, is fixed
 by the vendored Ace3 (CheckBox v27); smoke check FOREVER-4 is the client's word on it.
 
 ## Documentation map

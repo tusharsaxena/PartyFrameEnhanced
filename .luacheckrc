@@ -41,7 +41,7 @@ read_globals = {
   "geterrorhandler",
   -- Frame systems we attach to — read-only, presence-guarded (library-stack-§6).
   "EditModeManagerFrame", "CompactPartyFrame", "PartyFrame", "ERFPartyHeader",
-  "ERFPartySelfButton", "EventRegistry",
+  "ERFPartySelfButton", "EventRegistry", "PlayerFrame",
   -- EllesmereUI's saved settings: the stand-in's party frame size (modules/Providers.lua), read-only.
   "EllesmereUIDB",
   -- The perf bracket's clock (performance-§2).

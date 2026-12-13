@@ -66,9 +66,11 @@ local function reset()
   mocks.__context.inGroup = true
   mocks.ERFPartyHeader, mocks.ERFPartySelfButton = nil, nil
   mocks.CompactPartyFrame, mocks.PartyFrame, mocks.EditModeManagerFrame = nil, nil, nil
+  mocks.PlayerFrame = nil
   mocks.C_AddOns, mocks.UnitIsUnit = nil, nil
   mocks.__context.inRaid = false
   NS.db.profile.general.provider = "auto"
+  NS.db.profile.general.includePlayer = true
   Providers.Resolve()
 end
 
@@ -82,12 +84,72 @@ local function layouts(fn)
   return n
 end
 
-test("providers: Blizzard classic maps party1..4 by unitToken and never the player", function()
+-- The player's own unit frame, which Blizzard's classic party layout leaves the player on (#8).
+local function installPlayerFrame(unit)
+  local f = mocks.CreateFrame("Button", "PlayerFrame")
+  rawset(f, "unit", unit or "player")
+  f:Show()
+  mocks.PlayerFrame = f
+  return f
+end
+
+test("providers: Blizzard classic maps party1..4 by unitToken, and no player without PlayerFrame", function()
   local frames = installClassic({ "party1", "party2", "party3", "party4" })
   Providers.Resolve()
   assertEqual(Providers.ActiveId(), "blizzard-party")
   assertEqual(Providers.FrameFor("party2"), frames.party2)
-  assertNil(Providers.FrameFor("player"), "the classic layout never shows the player")
+  assertNil(Providers.FrameFor("player"), "no member frame shows the player, and there is no PlayerFrame")
+  reset()
+end)
+
+test("providers: Blizzard classic pins the player's row to PlayerFrame (#8)", function()
+  local frames = installClassic({ "party1", "party2" })
+  local pf = installPlayerFrame()
+  Providers.Resolve()
+  assertEqual(Providers.FrameFor("player"), pf)
+  assertEqual(Providers.FrameFor("party1"), frames.party1)
+  -- PlayerFrame is not a member frame: the active system's member walk never yields it.
+  local seen = false
+  Providers.ForEachActiveFrame(function(f) seen = seen or f == pf end)
+  assertTrue(not seen, "ForEachActiveFrame stays on the party member frames")
+  reset()
+end)
+
+test("providers: classic's PlayerFrame follows Include my own row, and a toggle re-sends LAYOUT", function()
+  installClassic({ "party1" })
+  local pf = installPlayerFrame()
+  NS.db.profile.general.includePlayer = false
+  Providers.Resolve()
+  assertNil(Providers.FrameFor("player"), "off: the player's row maps to nothing")
+  NS.db.profile.general.includePlayer = true
+  assertEqual(layouts(function() Providers.Resolve() end), 1)
+  assertEqual(Providers.FrameFor("player"), pf)
+  reset()
+end)
+
+test("providers: classic's PlayerFrame maps by name, in a vehicle too, and drops while hidden", function()
+  installClassic({ "party1" })
+  local pf = installPlayerFrame("vehicle")
+  Providers.Resolve()
+  assertEqual(Providers.FrameFor("player"), pf, "the frame's unit field reads vehicle; the map still pins it")
+  -- A hide (a pet battle, an addon hiding it) is hooked like a member frame's and empties the slot.
+  pf:Hide()
+  Providers.Resolve()
+  assertNil(Providers.FrameFor("player"))
+  local hooked = false
+  for _, h in ipairs(mocks.__hooks()) do
+    if h.target == pf and h.kind == "HookScript" and h.name == "OnShow" then hooked = true end
+  end
+  assertTrue(hooked, "PlayerFrame's OnShow is hooked, so a show re-resolves")
+  reset()
+end)
+
+test("providers: PlayerFrame is classic-only: raid-style keeps its own player frame", function()
+  local frames = installRaidStyle({ "player", "party1" })
+  installPlayerFrame()
+  Providers.Resolve()
+  assertEqual(Providers.ActiveId(), "blizzard-raid")
+  assertEqual(Providers.FrameFor("player"), frames.player)
   reset()
 end)
 

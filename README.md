@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-738%2F738_passing-green)
+![Tests](https://img.shields.io/badge/Tests-742%2F742_passing-green)
 
 ![Party Frame Enhanced: Cast bars, targets and pets for your party](https://media.forgecdn.net/attachments/2387/447/partyframeenhanced-showcase-gif.gif)
 
@@ -120,7 +120,7 @@ Enhanced is built around that, so a pull can't break it.
 | Symptom | Fix |
 |---|---|
 | Nothing shows next to my party frames | Type `/pfe status`. It writes a short report to the debug console (chat tells you it did) that says which party frames the addon found, which members have a frame, and whether something is switched off. The usual culprits are **General visibility** set to **Never** or the wrong **Frame system** on the **General** page. Solo or in a raid, nothing shows on purpose; `/pfe unlock` shows you what it would look like. |
-| My own row is missing | Blizzard's classic party layout doesn't show you. Use the raid-style layout, EllesmereUI, or free placement. |
+| My own row is missing | Make sure **Include my own row** is ticked on the **General** page. On Blizzard's classic party layout, which doesn't show you, your row attaches to your own player frame instead. |
 | Target or pet frames are missing after someone joined mid-fight | On EllesmereUI and Blizzard's raid-style party frames they should move with their party member straight away; if they fade instead, send `/pfe diagnostics` with a bug report. On Blizzard's classic party frames they come back when combat ends, because the game doesn't let addons move clickable frames in combat. |
 | Cast bars or target frames draw over other windows, or hide behind something | By default they sit on your party frames' layer, so whatever covers your party frames covers them too. Pick another layer under **Frame strata** on the **General** page. |
 | My bars changed texture and font after an update, or a window asked me to choose a skin | The addon now wears a skin (the picker shows once per profile). Texture, border, font, colors and text shadow follow it unless you untick **Use the skin's texture**, **border**, **font**, **color** or **shadow** on a page's **Bar** and **Text** tabs, which brings back your own picks, kept from before. Cast state, reaction and class colors never follow the skin. Font sizes stay as you set them, though a skin's wider or narrower face draws slightly smaller or larger to fill the same room. **Font flags** start on **From skin**, following the Skin tab's **Font outline**; pick a flag to keep your own. |

@@ -146,9 +146,13 @@ Total.
 - compat: ClassToken's guard rejects a secret class token the type test would let through
 - compat: Reaction's guard rejects a secret reaction the type test would let through
 
-### test_providers.lua (19)
+### test_providers.lua (23)
 
-- providers: Blizzard classic maps party1..4 by unitToken and never the player
+- providers: Blizzard classic maps party1..4 by unitToken, and no player without PlayerFrame
+- providers: Blizzard classic pins the player's row to PlayerFrame (#8)
+- providers: classic's PlayerFrame follows Include my own row, and a toggle re-sends LAYOUT
+- providers: classic's PlayerFrame maps by name, in a vehicle too, and drops while hidden
+- providers: PlayerFrame is classic-only: raid-style keeps its own player frame
 - providers: Blizzard raid-style maps the player too, and follows a re-sort
 - providers: EllesmereUI outranks Blizzard in Automatic, and reads the secure unit attribute
 - providers: the General page can pin Blizzard even with EllesmereUI on screen

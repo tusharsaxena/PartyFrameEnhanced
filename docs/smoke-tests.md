@@ -18,15 +18,15 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | PROFILE-1 – 11 | Profiles | the Profiles page, the `profile` verb and its sub-verbs, Reset all settings, and its refusal in combat |
 | STATE-1 – 9 | Enable, disable and stand-down | the live surface, refusals, the total stand-down |
 | PREV-1 – 12 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states and the target reactions in the preview, the stand-in's sample name |
-| CAST-1 – 12 | Cast bars | placement per member, channels, interrupts, the frame-system switch, settings, a profile switch from preview, the preview's class color, a roster change repainting the text, the empowered cast's stage marks live and in the preview |
-| UNIT-1 – 11 | Target and pet frames | placement, health, colors, raid markers, health updates, click to target |
+| CAST-1 – 14 | Cast bars | placement per member, channels, interrupts, the frame-system switch, settings, a profile switch from preview, the preview's class color, a roster change repainting the text, the empowered cast's stage marks live and in the preview, the cast's target live and in the preview |
+| UNIT-1 – 12 | Target and pet frames | placement, health, colors, raid markers, health updates, click to target, your own row on the classic party frames |
 | FADE-1 – 4 | Out-of-range fade | EllesmereUI, Blizzard raid-style and classic, the switch and preview |
 | LAYER-1 – 4 | Frame layering | the free-placement plate under its bars, texts and marks over the border, the stand-in's strata, the strata tooltip |
 | LAUNCH-1 – 8 | Minimap button and broker | the logo, the tooltip, both clicks, the broker object, the account-wide row |
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
 | DIAG-1 – 18 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture |
 | SKIN-1 – 43 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode) |
-| FOREVER-1 – 19 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert |
+| FOREVER-1 – 21 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames |
 | LOC-1 – 4 | Non-English client | load, class colors, spell names and detection on deDE or frFR |
 
 ## Before you start
@@ -497,6 +497,19 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   frame → you target the pet. Out of combat, untick *Click to target* on Target Frames → clicks pass
   through; tick it back → clicks target again (toggling it in combat, through `/pfe set`, is
   COMBAT-7). Result: pass (owner-marked 2026-10-10)
+- **UNIT-12. Your own row on Blizzard's classic party frames (PFE-8, issue #8).** Retail, in a party,
+  Edit Mode's *Use Raid-Style Party Frames* off, General → All elements → *Include my own row* ticked,
+  and every feature's *Anchor mode* on *Attached*. Target a mob, cast a spell with a cast time and, on a
+  pet class, have your pet out → your cast bar, target frame and pet frame sit beside your own player
+  frame (top left by default), as each member's sit beside their party frame, and draw over the player
+  frame's art, not under it. **Record** whether your target frame or pet frame covers Blizzard's own
+  target frame (to the right of the player frame), and if so the side and offsets that clear it. Click
+  your target frame → you target the mob. Open Edit Mode, move the player frame and close it → your
+  elements move with it at once. Untick *Include my own row* → your elements go; tick it → they come
+  back. If a vehicle is at hand, get in → they stay on the player frame. Turn *Use Raid-Style Party
+  Frames* on → they move to your raid-style frame. *Failure:* your elements in free placement or missing
+  while included, elements under the player frame, elements left where the player frame was before the
+  move, an `ADDON_ACTION_BLOCKED` naming PartyFrameEnhanced, or a Lua error. Result:
 
 ## Out-of-range fade
 
@@ -1157,7 +1170,9 @@ and a target dummy.
   Blizzard raid-style. Result: passed (owner, 2026-11-08)
 - **FOREVER-6. Classic party frames.** The same setting off, `/reload` if the frames do not swap → the
   elements attach to each party member's classic frame; the player's own have no frame there and sit in
-  free placement, as on Retail (#8). Result: passed (owner, 2026-11-08)
+  free placement, as on Retail (#8). (Amended by PFE-8 of the 2026-12-13 issue batch: the player's own now
+  attach to the player frame while *Include my own row* is on; FOREVER-21 checks that, and this row keeps
+  its sign-off for the party members.) Result: passed (owner, 2026-11-08)
 - **FOREVER-7. Edit Mode re-anchors.** Open Edit Mode, move the party frames, and close it → on exit
   every element moves to its member's new position at once, with no error, on both layouts.
   Result: passed (owner, 2026-11-08)
@@ -1217,6 +1232,11 @@ and a target dummy.
   answers no target for a party member there). Any of the three is acceptable; record which in
   docs/forever-quirks.md. *Failure:* a Lua error naming `UnitSpellTargetName` or
   `UnitSpellTargetClass`, or a target on the wrong bar. Result:
+- **FOREVER-21. Your own row on the classic party frames (PFE-8).** In a party, Edit Mode's *Use
+  Raid-Style Party Frames* off and *Include my own row* ticked → your cast bar, target frame and pet
+  frame attach beside your own player frame, as UNIT-12 on Retail, and follow it through an Edit Mode
+  move. Untick *Include my own row* → they go. **Record** whether they cover Blizzard's target frame.
+  *Failure:* your elements in free placement while included, or a Lua error. Result:
 
 ## Non-English client
 
@@ -1411,3 +1431,8 @@ The 2026-12-13 issue batch's PFE-6 (issue #6) draws the cast's target after the 
 Text → Shown text row, *Show cast target* (off by default). CAST-13 and CAST-14 are new and owed, and FOREVER-20
 records what WoW Forever answers. PANEL-8's Text list gains that row between *Show spell name* and *Show time left*; its
 other rows are unchanged, so it keeps its sign-off and CAST-13 checks the new row.
+
+The 2026-12-13 issue batch's PFE-8 (issue #8) attaches the player's row to the player's own frame, `PlayerFrame`, on
+Blizzard's classic party layout while *Include my own row* is on; it adds no setting. UNIT-12 and FOREVER-21 are new
+and owed. FOREVER-6's expectation for the player's own elements changes with it; its party-member steps are unchanged,
+so it keeps its sign-off and FOREVER-21 checks the player's row.

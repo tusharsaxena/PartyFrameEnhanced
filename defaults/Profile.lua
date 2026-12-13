@@ -140,6 +140,12 @@ NS.defaults.profile = {
         -- The marker's center sits on this point of the bar, nudged by the offsets (before Master
         -- scale). TOP, 0, 0 puts it half over the bar's top edge, centered, clear of the name.
         showMarker = true, markerPoint = "TOP", markerOffsetX = 0, markerOffsetY = 0,
+
+        -- PFE#7, both off by default. Up to four harmful auras on the target, beside the bar (only the
+        -- ones you can dispel, HARMFUL|RAID, while auraDispellable is on); the target's own target as
+        -- a text line below or above the bar.
+        showAuras = false, auraDispellable = false, auraCount = 4, auraSize = 18, auraPoint = "RIGHT",
+        showToT = false, totPoint = "BOTTOM",
     },
 
     pet = {

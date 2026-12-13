@@ -23,6 +23,10 @@ local _, NS = ...
 -- owner to change target, and unit events such as UNIT_NAME_UPDATE are not dispatched for compound
 -- tokens -- so such a button is marked pending and the ticker repaints it whole until it resolves.
 --
+-- THE EXTRAS (PFE#7): harmful auras and the target of target, modules/TargetAuras.lua. Neither token
+-- gets an event of its own, so while either is on the ticker below runs for them too and repaints
+-- them on every shown button; every whole repaint paints them as well.
+--
 -- COLOR: a player target in its class color when "Use class color" is on; an NPC by its reaction
 -- when "Color NPCs by reaction" is on; the bar color as it draws otherwise (Element.FillColor). The
 -- target's class, player-ness and reaction can each be secret: an unknown class falls through to that
@@ -33,6 +37,7 @@ local Compat      = NS.Compat
 local Units       = NS.Units
 local Element     = NS.Element
 local UnitButtons = NS.UnitButtons
+local TargetAuras = NS.TargetAuras
 local L           = NS.L
 
 local TargetFrames = NS.RegisterModule({ name = "TargetFrames" })
@@ -100,6 +105,7 @@ local function paintAll(btn)
     end
     paintColors(btn, token)
     if cfg.showMarker then Compat.RaidMarker(btn.marker, token) else btn.marker:Hide() end
+    TargetAuras.Paint(btn, cfg)
 end
 
 -- The preview's targets, one per unit, so every reaction swatch shows while unlocked (TS-2 of
@@ -156,6 +162,7 @@ local function paintPreview(btn)
     else
         btn.marker:Hide()
     end
+    TargetAuras.PaintPreview(btn, cfg)
 end
 
 -- ── the health ticker ─────────────────────────────────────────────────────────────────────────
@@ -164,14 +171,15 @@ local function featureOn()
     return not suspended and cfg.enabled and Element.MasterShows()
 end
 
--- One shown button's share of a tick: a pending one repainted whole, otherwise its health. Answers
--- whether it is still pending.
+-- One shown button's share of a tick: a pending one repainted whole, otherwise its health and the
+-- extras that are on. Answers whether it is still pending.
 local function tickButton(btn)
     local t1 = Perf.on and debugprofilestop()
     if btn.__pending then
         paintAll(btn)
-    elseif gen.updateHealth then
-        UnitButtons.RenderHealth(btn, btn.token, cfg.showPercent)
+    else
+        if gen.updateHealth then UnitButtons.RenderHealth(btn, btn.token, cfg.showPercent) end
+        if TargetAuras.Wanted(cfg) then TargetAuras.Paint(btn, cfg) end
     end
     if t1 then Perf.Note("targetRender", debugprofilestop() - t1, "targetTick") end
     return btn.__pending
@@ -189,17 +197,20 @@ local function tick()
     end
     NS.CombatStats.targetTicks = (NS.CombatStats.targetTicks or 0) + 1
     if t0 then Perf.Note("targetTick", debugprofilestop() - t0) end
-    if not any or (not pending and not gen.updateHealth) then TargetFrames.UpdateTicker() end
+    if not any or (not pending and not gen.updateHealth and not TargetAuras.Wanted(cfg)) then
+        TargetFrames.UpdateTicker()
+    end
 end
 
 -- Whether the ticker has something to do: the feature on, not previewing, and at least one allowed
--- button shown by its state driver that needs it -- for its health, or because its unit had not
--- resolved when it was painted (see paintAll).
+-- button shown by its state driver that needs it -- for its health, for the extras (auras, target of
+-- target), or because its unit had not resolved when it was painted (see paintAll).
 local function tickerWanted()
     if not (featureOn() and not NS.State.preview) then return false end
+    local always = gen.updateHealth or TargetAuras.Wanted(cfg)
     for _, unit in ipairs(Units.LIST) do
         local btn = buttons[unit]
-        if btn.__allowed and btn:IsVisible() and (gen.updateHealth or btn.__pending) then return true end
+        if btn.__allowed and btn:IsVisible() and (always or btn.__pending) then return true end
     end
     return false
 end
@@ -332,9 +343,12 @@ local function reskinAll()
     -- Size and anchors on a secure button are protected: the whole restyle is one secure write.
     NS.RunSecure("target:reskin", function()
         local t0 = Perf.on and debugprofilestop()
+        local scale = NS.GetSetting("scale") or 1
         for _, unit in ipairs(Units.LIST) do
+            local btn = buttons[unit]
             -- S.HudFont puts a font object on the text, so its color goes back on after.
-            if Element.Reskin(buttons[unit], cfg, nil) then recolor(buttons[unit]) end
+            if Element.Reskin(btn, cfg, nil) then recolor(btn) end
+            TargetAuras.Layout(btn, cfg, scale)
         end
         if t0 then Perf.Note("reskin", debugprofilestop() - t0) end
     end)
@@ -358,6 +372,7 @@ function TargetFrames:OnEnable()
     cfg, gen = NS.db.profile.target, NS.db.profile.general
     for _, unit in ipairs(Units.LIST) do
         local btn = UnitButtons.Create("Target", unit, Units.TARGET[unit])
+        TargetAuras.Build(btn, Units.TARGET[unit] .. "target")
         btn:SetScript("OnEvent", onEvent)
         btn:HookScript("OnShow", onVisibility)
         btn:HookScript("OnHide", onVisibility)

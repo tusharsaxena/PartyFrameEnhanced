@@ -619,3 +619,206 @@ test("targetframes: the debug line's UnitName is not evaluated with debug off", 
   mocks.__units.party1target = nil
   drain()
 end)
+
+-- ── PFE#7: harmful auras and the target of target (modules/TargetAuras.lua) ──────────────────────
+
+local TOT_LEAD = "\194\187 "
+
+-- The client's aura list for one token, by filter: auras[token][filter] = { { icon, count }, ... }.
+-- Counts the reads; `secret` makes ShouldAurasBeSecret answer true, `raiseAt` makes that index raise.
+local function withAuras(spec, body)
+  local reads = { n = 0 }
+  mocks.C_UnitAuras = { GetAuraDataByIndex = function(token, index, filter)
+    reads.n = reads.n + 1
+    reads.filter = filter
+    if spec.raiseAt == index then error("Auras cannot be accessed when secret") end
+    local list = spec.auras[token] and spec.auras[token][filter]
+    local a = list and list[index]
+    if not a then return nil end
+    return { icon = a[1], applications = a[2] or 0 }
+  end }
+  mocks.C_Secrets = { ShouldAurasBeSecret = function() return spec.secret == true end }
+  local ok, err = pcall(body, reads)
+  mocks.C_UnitAuras, mocks.C_Secrets = nil, nil
+  for _, key in ipairs({ "showAuras", "auraDispellable", "auraCount", "auraPoint", "showToT", "totPoint" }) do
+    NS.SetByPath("target." .. key, NS.defaults.profile.target[key])
+  end
+  mocks.__units.party1target, mocks.__units.party1targettarget = nil, nil
+  drain()
+  if not ok then error(err, 0) end
+end
+
+local function shownIcons(btn)
+  local out = {}
+  for i, icon in ipairs(btn.auras) do
+    if icon:IsShown() then out[#out + 1] = tostring(icon.__texture) .. (icon.count:IsShown() and ("x" .. tostring(icon.count.__text)) or "") end
+    assertTrue(i <= NS.TargetAuras.MAX)
+  end
+  return table.concat(out, ",")
+end
+
+test("targetframes: auras and target of target are off by default, and off nothing is read", function()
+  local D = NS.defaults.profile.target
+  assertEqual(D.showAuras, false)
+  assertEqual(D.showToT, false)
+  assertEqual(D.auraCount, 4)
+  prep()
+  withAuras({ auras = { party1target = { HARMFUL = { { "a" } } } } }, function(reads)
+    target("party1", { name = "Boar", reaction = 2 })
+    assertEqual(reads.n, 0, "no aura read while Show harmful auras is off")
+    assertEqual(shownIcons(buttons.party1), "")
+    assertEqual(buttons.party1.text3.__text, "")
+  end)
+end)
+
+test("targetframes: up to four harmful auras show as icons, a stack count over the icon", function()
+  -- red under: no icons drawn, a fifth icon, or the stack count of 1 drawn.
+  prep()
+  local five = { { "i1", 1 }, { "i2", 3 }, { "i3" }, { "i4" }, { "i5" } }
+  withAuras({ auras = { party1target = { HARMFUL = five } } }, function(reads)
+    NS.SetByPath("target.showAuras", true)
+    target("party1", { name = "Boar", reaction = 2 })
+    assertEqual(shownIcons(buttons.party1), "i1,i2x3,i3,i4")
+    assertEqual(reads.filter, "HARMFUL")
+    NS.SetByPath("target.auraCount", 2)
+    assertEqual(shownIcons(buttons.party1), "i1,i2x3", "Number of auras caps the row")
+  end)
+end)
+
+test("targetframes: Only dispellable by me reads HARMFUL|RAID", function()
+  prep()
+  withAuras({ auras = { party1target = { HARMFUL = { { "all" } }, ["HARMFUL|RAID"] = { { "mine" } } } } },
+    function(reads)
+    NS.SetByPath("target.showAuras", true)
+    NS.SetByPath("target.auraDispellable", true)
+    target("party1", { name = "Boar", reaction = 2 })
+    assertEqual(reads.filter, "HARMFUL|RAID")
+    assertEqual(shownIcons(buttons.party1), "mine")
+  end)
+end)
+
+test("targetframes: while auras are secret, or a read raises, no aura is read or shown", function()
+  -- red under: reading while ShouldAurasBeSecret says true (the read raises in combat, client-quirks-§2),
+  -- an unguarded read taking the repaint down, or the last list left up.
+  prep()
+  local list = { party1target = { HARMFUL = { { "i1" }, { "i2" } } } }
+  local spec = { auras = list }
+  withAuras(spec, function(reads)
+    NS.SetByPath("target.showAuras", true)
+    target("party1", { name = "Boar", reaction = 2 })
+    assertEqual(shownIcons(buttons.party1), "i1,i2")
+    spec.secret = true
+    reads.n = 0
+    mocks.__fireTimers()
+    assertEqual(reads.n, 0, "secret: not even asked")
+    assertEqual(shownIcons(buttons.party1), "", "secret: hidden, not left stale")
+    spec.secret, spec.raiseAt = false, 2
+    mocks.__fireTimers()
+    assertEqual(shownIcons(buttons.party1), "", "a raise mid-walk hides the row")
+    assertEqual(buttons.party1.text.__text, "Boar", "and the repaint still ran")
+    spec.raiseAt = nil
+    mocks.__fireTimers()
+    assertEqual(shownIcons(buttons.party1), "i1,i2", "back on the next tick")
+  end)
+end)
+
+test("targetframes: the ticker runs for the extras and repaints auras on the compound token", function()
+  -- red under: tickerWanted ignoring the extras with Update health off (no UNIT_AURA for partyNtarget).
+  prep()
+  drain()
+  NS.SetByPath("general.updateHealth", false)
+  local list = { party1target = { HARMFUL = {} } }
+  local ok, err = pcall(withAuras, { auras = list }, function()
+    target("party1", { name = "Boar", reaction = 2 })
+    assertFalse(TargetFrames.TickerRunning(), "nothing to refresh")
+    NS.SetByPath("target.showAuras", true)
+    assertTrue(TargetFrames.TickerRunning(), "an extra on: the ticker runs")
+    list.party1target.HARMFUL[1] = { "new" }
+    mocks.__fireTimers()
+    assertEqual(shownIcons(buttons.party1), "new", "picked up by the tick")
+    NS.SetByPath("target.showAuras", false)
+    NS.SetByPath("target.showToT", true)
+    assertTrue(TargetFrames.TickerRunning(), "the target of target keeps it running")
+  end)
+  NS.SetByPath("general.updateHealth", true)
+  if not ok then error(err, 0) end
+end)
+
+test("targetframes: the target of target is a line of its own, in its class color when plain", function()
+  prep()
+  withAuras({ auras = {} }, function()
+    NS.SetByPath("target.showToT", true)
+    mocks.__units.party1targettarget = { name = "Tank", isPlayer = true, class = "HUNTER" }
+    target("party1", { name = "Boar", reaction = 2 })
+    assertEqual(buttons.party1.totToken, "party1targettarget")
+    assertEqual(buttons.player.totToken, "targettarget")
+    assertEqual(buttons.party1.text3.__text, TOT_LEAD .. "|cffabd473Tank|r")
+    mocks.__units.party1targettarget = { name = "Boar" }
+    mocks.__fireTimers()
+    assertEqual(buttons.party1.text3.__text, TOT_LEAD .. "Boar", "an NPC: uncolored, and refreshed by the tick")
+    mocks.__units.party1targettarget = { exists = false }
+    mocks.__fireTimers()
+    assertEqual(buttons.party1.text3.__text, "", "no one")
+    NS.SetByPath("target.showToT", false)
+    assertEqual(buttons.party1.text3.__text, "")
+  end)
+end)
+
+test("targetframes: a secret target-of-target name goes straight to SetFormattedText", function()
+  -- red under: concatenating or comparing the name in Lua (the kit's secret traps both).
+  prep()
+  local restore = T.installSecretValue(mocks)
+  local SECRET = T.secret("Tank")
+  local line = buttons.party1.text3
+  local got
+  local real = rawget(line, "SetFormattedText")
+  rawset(line, "SetFormattedText", function(_, fmt, ...) got = { fmt, ... } end)
+  local ok, err = pcall(withAuras, { auras = {} }, function()
+    NS.SetByPath("target.showToT", true)
+    mocks.__units.party1targettarget = { name = SECRET }
+    target("party1", { name = "Boar", reaction = 2 })
+    assertEqual(got[1], "%s%s")
+    assertTrue(rawequal(got[3], SECRET), "untouched")
+  end)
+  rawset(line, "SetFormattedText", real)
+  restore()
+  if not ok then error(err, 0) end
+end)
+
+test("targetframes: the extras are laid out from the settings, icons past the line on its side", function()
+  prep()
+  local btn = buttons.party1
+  withAuras({ auras = {} }, function()
+    NS.SetByPath("target.auraPoint", "LEFT")
+    assertEqual(btn.auras[1].__lastPoint, "RIGHT", "left of the bar: the first icon's right edge on it")
+    assertTrue(btn.auras[1].__lastRel == btn)
+    assertTrue(btn.auras[2].__lastRel == btn.auras[1], "the rest in a row")
+    NS.SetByPath("target.totPoint", "TOP")
+    assertEqual(btn.text3.__lastPoint, "BOTTOMRIGHT", "above the bar")
+    NS.SetByPath("target.totPoint", "BOTTOM")
+    assertEqual(btn.text3.__lastPoint, "TOPRIGHT", "below the bar")
+  end)
+end)
+
+test("targetframes: preview draws sample auras and a sample target of target", function()
+  prep()
+  local Sim = mocks.LibStub("LibKa0s-Sim-1.0")
+  local person = Sim.Sample()[2]
+  local who = person.surname ~= nil and person.fullName or person.name
+  local ok, err = pcall(withAuras, { auras = {} }, function(reads)
+    NS.SetByPath("target.showAuras", true)
+    NS.SetByPath("target.showToT", true)
+    NS.SetByPath("target.auraCount", 3)
+    NS.State.preview = true
+    reads.n = 0
+    NS.PublishVisibility()
+    local icons = shownIcons(buttons.party1)
+    assertEqual(select(2, icons:gsub(",", ",")) + 1, 3, "as many icons as asked for")
+    assertTrue(icons:find("x3", 1, true) ~= nil, "one with a stack count")
+    assertEqual(reads.n, 0, "the preview reads no aura")
+    assertTrue(buttons.party1.text3.__text:find(who, 1, true) ~= nil, "the sample's name")
+  end)
+  NS.State.preview = false
+  NS.PublishVisibility()
+  if not ok then error(err, 0) end
+end)

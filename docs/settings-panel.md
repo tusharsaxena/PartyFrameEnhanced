@@ -13,7 +13,7 @@ Notes line and the slash command list, with no tabs. Under it are five pages:
 |---|---|
 | General | **Master controls**: enable, general visibility, master scale / opacity, lock, debug console, minimap button, reset position, reset all<br>**All elements**, what the three features share: *Party frames* (which frame system elements attach to; whether your own row is included; fading with the party frames out of range; the frame strata), then *Health updates* (one *Update health* switch and the *Target health refresh* pace, shared by target and pet frames)<br>**Skin** (the library's tab, last): the skin source, the nine skins, the Font and texture overrides, the Scope, *Copy to every Ka0s addon…* |
 | Cast Bars | **General**: enable, fade out when a cast ends<br>**Size and position**: size (width, height), then anchor mode, match width, the attached pin (points, offsets), the free stack (growth, spacing); only the block the anchor mode uses is drawn (`shownWhen`, LibKa0s v1.45.0)<br>**Bar**: the fill block and the spark, the cast-state palette, the background, the border block with *Show border*<br>**Text**: the shown text (spell name, time left), then the font block<br>**Icon**: spell icon and its side, the shield |
-| Target Frames | **General**: enable, click to target<br>**Size and position**: as Cast Bars<br>**Bar**: the fill block, NPC reaction colors, the background, the border block<br>**Text**: the shown text (name, health percent), then the font block<br>**Marker**: the target's raid marker, its point on the bar, X/Y offsets |
+| Target Frames | **General**: enable, click to target<br>**Size and position**: as Cast Bars<br>**Bar**: the fill block, NPC reaction colors, the background, the border block<br>**Text**: the shown text (name, health percent), then the font block<br>**Marker**: the target's raid marker, its point on the bar, X/Y offsets<br>**Auras**: up to four of the target's harmful auras, only the dispellable ones, how many, icon size and side |
 | Pet Frames | **General**: enable, click to target<br>**Size and position**: as Cast Bars<br>**Bar**: the fill block (*Use class color* = the owner's class), the background, the border block<br>**Text**: the shown text (name, health percent), then the font block<br>**Marker**: the pet's raid marker, its point on the bar, X/Y offsets |
 | Profiles | AceDBOptions: create, switch, copy, reset, delete profiles |
 
@@ -208,7 +208,7 @@ As on Cast Bars.
 
 | Subgroup | Controls → path |
 |---|---|
-| Shown text | Show name → `showName` · Show health percent → `showPercent` (dimmed while Update health is off; its tooltip ends *Needs Update health (the General page > All elements).*) |
+| Shown text | Show name → `showName` · Show health percent → `showPercent` (dimmed while Update health is off; its tooltip ends *Needs Update health (the General page > All elements).*) · Show target of target → `showToT` (off by default; a line of its own, *» Name*, in the class color when the game answers the class plainly) · Target of target position → `totPoint` (*Below the bar*, the default, or *Above the bar*; dimmed while the line is off) |
 | Font | the font block |
 
 ### Marker
@@ -218,6 +218,18 @@ As on Cast Bars.
 | — | Show raid marker → `showMarker` · Bar anchor point → `markerPoint` · X offset (px) / Y offset (px) → `markerOffsetX`/`markerOffsetY` (the last three dimmed while the marker is off; each tooltip ends *Needs Show raid marker.*) |
 
 The marker's center sits on *Bar anchor point* of the bar; the default, *Top*, is half over the bar's top edge, centered.
+
+### Auras
+
+| Subgroup | Controls → path |
+|---|---|
+| — | Show harmful auras → `showAuras` (off by default) · Only dispellable by me → `auraDispellable` (the `HARMFUL\|RAID` filter) · Number of auras → `auraCount` (1-4, default 4) · Icon size (px) → `auraSize` (8-40, default 18) · Icon position → `auraPoint` (*Right of the bar*, the default, *Left of the bar*, *Above the bar*, *Below the bar*); every row after the first is dimmed while auras are off and its tooltip ends *Needs Show harmful auras.* |
+
+The icons are plain textures beside the bar, a stack count over an icon with more than one. The game
+hides auras from addons in combat on both clients (client-quirks-§2), so the icons are hidden then and
+come back on the first refresh after combat; the target of target line keeps updating. Both extras
+refresh on the target health ticker (*Target health refresh*), which runs while either is on. Icons on
+the same side as the target of target line sit past it.
 
 ## Pet Frames
 

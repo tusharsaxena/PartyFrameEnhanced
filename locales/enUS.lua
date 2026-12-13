@@ -147,6 +147,17 @@ for _, key in ipairs({
     "The pet's raid marker, when it has one.",
     "Restore every Pet Frames setting on this profile to its addon default.",
     "Preview target", "Preview pet",
+    -- PFE#7: the Auras tab and the target of target line.
+    "Auras", "Show harmful auras",
+    "Up to four harmful auras on the target, as icons beside the bar. The game hides auras from addons in combat, so they show out of combat only.",
+    "Only dispellable by me", "Show only the harmful auras you can dispel. Needs Show harmful auras.",
+    "Number of auras", "How many aura icons at most. Needs Show harmful auras.",
+    "Icon size (px)", "Aura icon size in pixels, before Master scale. Needs Show harmful auras.",
+    "Icon position", "Which side of the bar the icons sit on. Needs Show harmful auras.",
+    "Right of the bar", "Left of the bar", "Above the bar", "Below the bar",
+    "Show target of target", "Who the target is targeting, on a line of its own, in their class color when the game says.",
+    "Target of target position", "Whether the line sits below or above the bar. Needs Show target of target.",
+    "Preview target of target",
 }) do L[key] = key end
 
 -- Preview mode and the holders' labels (modules/Preview.lua, modules/Anchor.lua)

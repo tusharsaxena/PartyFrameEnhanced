@@ -81,6 +81,8 @@ target.borderShow = false  borderStyle  borderStyleFromSkin = true  borderSize =
 target.font  fontFromSkin = true  fontSize = 10  fontColor  fontColorFromSkin = true  useClassColorFont = false  fontFlags = "@skin"  fontShadow = false  fontShadowFromSkin = true
 target.showName = true  showPercent = true  showMarker = true
 target.markerPoint = "TOP"  markerOffsetX = 0  markerOffsetY = 0
+target.showAuras = false  auraDispellable = false  auraCount = 4  auraSize = 18  auraPoint = "RIGHT"   (PFE#7)
+target.showToT = false  totPoint = "BOTTOM"   (PFE#7)
 
 pet.enabled = true  pet.clickToTarget = true
 pet.anchorMode = "attached"  point = "TOPLEFT"  relativePoint = "TOPRIGHT"  offsetX = 4  offsetY = -20

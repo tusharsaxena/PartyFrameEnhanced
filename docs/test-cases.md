@@ -233,7 +233,7 @@ Total.
 - castbars: the preview's casts show the sample target while Show cast target is on
 - castbars: suspended, every bar unregisters and hides; resumed, they come back
 
-### test_targetframes.lua (31)
+### test_targetframes.lua (40)
 
 - targetframes: every button is a secure unit button acting on its owner's target
 - targetframes: the state driver folds General visibility in, and hides what is not allowed
@@ -266,6 +266,15 @@ Total.
 - targetframes: the marker draws above the border
 - targetframes: the module's own events are held only while the feature is on and in a party
 - targetframes: the debug line's UnitName is not evaluated with debug off
+- targetframes: auras and target of target are off by default, and off nothing is read
+- targetframes: up to four harmful auras show as icons, a stack count over the icon
+- targetframes: Only dispellable by me reads HARMFUL|RAID
+- targetframes: while auras are secret, or a read raises, no aura is read or shown
+- targetframes: the ticker runs for the extras and repaints auras on the compound token
+- targetframes: the target of target is a line of its own, in its class color when plain
+- targetframes: a secret target-of-target name goes straight to SetFormattedText
+- targetframes: the extras are laid out from the settings, icons past the line on its side
+- targetframes: preview draws sample auras and a sample target of target
 
 ### test_petframes.lua (14)
 
@@ -943,7 +952,7 @@ Total.
 | test_anchor.lua | 11 |
 | test_profile_switch.lua | 9 |
 | test_castbars.lua | 29 |
-| test_targetframes.lua | 31 |
+| test_targetframes.lua | 40 |
 | test_petframes.lua | 14 |
 | test_securefollow.lua | 23 |
 | test_rangefade.lua | 22 |
@@ -984,4 +993,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **750** |
+| **Total** | **759** |

@@ -336,6 +336,14 @@ companions, the schema steps onto the skin, the picker, and what stays unskinned
   whether `C_Spell.IsSpellInRange` answers a secret in combat, and whether a superseded Forever rank
   still answers, is unmeasured (FADE-7 to FADE-9, FOREVER-22). Target frames measure the range to the party
   member, not to the member's target.
+- The target frames' harmful auras (#7, PFE-7) show **out of combat only**. While
+  `C_Secrets.ShouldAurasBeSecret` answers true, every combat context on both clients, the aura readers
+  raise (client-quirks-§2, forever-quirks-§3), so the icons hide rather than show a stale list and come
+  back on the first ticker pass after combat. Blizzard's `AuraContainer` engine, which can draw in
+  combat, is not used: whether it serves a compound token such as `party1target`, which gets no
+  `UNIT_AURA`, is unmeasured. The target of target is a name and keeps updating in combat. Both
+  extras refresh on the target health ticker (compound tokens get no events), which runs while
+  either is on; UNIT-13 to UNIT-17 and FOREVER-23 are owed.
 - On a load without LibKa0s the bus has no stand-down record: `core/Bus.lua` falls back to the
   untracked-target stub `LibKa0s-Bus-1.0`'s document prescribes, so each receiver still gets its own
   target, but a disable leaves the bus registrations live. The modules' own `Suspend` hooks and the
@@ -354,7 +362,8 @@ Every deferred item is a GitHub issue (#1–#14 and #16; #13 still `state:untria
 the same batch and closes with it; #6, the cast's target on the bar, is built by PFE-6 of the same batch and
 closes with it, though whether the client answers it for a party member is the owner's CAST-13 to record; #8, the
 player's row on Blizzard's classic layout, is built by PFE-8 of the same batch and closes with it, with UNIT-12 and
-FOREVER-21 owed). #15, a Forever checkbox report from before the port, is fixed
+FOREVER-21 owed; #7, the target frames' auras and target of target, is built by PFE-7 of the same batch and closes
+with it, with UNIT-13 to UNIT-17 and FOREVER-23 owed). #15, a Forever checkbox report from before the port, is fixed
 by the vendored Ace3 (CheckBox v27); smoke check FOREVER-4 is the client's word on it.
 
 ## Documentation map

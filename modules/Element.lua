@@ -48,6 +48,14 @@ function Element.FontStyle(cfg)
     return flags, size
 end
 
+--- Dress an icon texture as the cast bar's spell icon is: its art zoomed past its own edge, and the
+--- skin's HUD icon border (ICON_EDGE). The target frames' aura icons wear the same (PFE#7).
+function Element.DressIcon(tex)
+    tex:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    NS.Skin.IconBorder(tex, ICON_EDGE)
+    return tex
+end
+
 --- Add the shared regions to `root`. opts = { icon, spark, shield, marker }.
 function Element.Build(root, opts)
     opts = opts or {}
@@ -76,8 +84,7 @@ function Element.Build(root, opts)
     root.text2:SetJustifyH("RIGHT")
     if opts.icon then
         root.icon = root:CreateTexture(nil, "ARTWORK")
-        root.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-        NS.Skin.IconBorder(root.icon, ICON_EDGE)
+        Element.DressIcon(root.icon)
     end
     if opts.spark then
         root.spark = overlay:CreateTexture(nil, "OVERLAY")
@@ -237,6 +244,8 @@ local function applyFonts(el, cfg, fontKey, scale, flags, size)
     size = size * scale
     applyFont(el.text, font, size, flags, cfg)
     applyFont(el.text2, font, size, flags, cfg)
+    -- A third line, the target frame's target of target (PFE#7): same face, placed by its feature.
+    if el.text3 then applyFont(el.text3, font, size, flags, cfg) end
     el.text2:ClearAllPoints()
     el.text2:SetPoint("RIGHT", el.bar, "RIGHT", -3, 0)
     el.text:ClearAllPoints()
@@ -350,6 +359,20 @@ function Element.ApplyColors(el, cfg, resolve)
         "HudTextColor")
     el.text:SetTextColor(r, g, b, a)
     el.text2:SetTextColor(r, g, b, a)
+    if el.text3 then el.text3:SetTextColor(r, g, b, a) end
+end
+
+--- A class token's color as the "aarrggbb" a |c escape takes, or nil. The token must be plain (a
+--- caller drops a secret one first); an unknown token answers nil, and the text then draws in its
+--- font color. The cast bar's target and the target frame's target of target both use it.
+function Element.ClassHex(token)
+    local colors = RAID_CLASS_COLORS
+    local c = token ~= nil and type(colors) == "table" and colors[token] or nil
+    if type(c) ~= "table" then return nil end
+    if type(c.colorStr) == "string" then return c.colorStr end
+    if type(c.r) ~= "number" then return nil end
+    return ("ff%02x%02x%02x"):format(math.floor(c.r * 255 + 0.5), math.floor(c.g * 255 + 0.5),
+        math.floor(c.b * 255 + 0.5))
 end
 
 --- The stored swatch's channels.

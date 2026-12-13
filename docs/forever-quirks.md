@@ -326,3 +326,9 @@ None recorded yet. A Forever behavior this addon meets is written here, with its
 Open: whether `UnitSpellTargetName` and `UnitSpellTargetClass` answer for a party member's cast on
 Forever (*Show cast target*, PFE-6). Both are in the client's global list; smoke check FOREVER-20 is
 the probe, and its result is recorded here.
+
+Open: the target frames' auras (PFE-7) read `C_UnitAuras.GetAuraDataByIndex` on `partyNtarget`, asked
+`C_Secrets.ShouldAurasBeSecret` first, and hide while it says true, on forever-quirks-§3's measured raise.
+Whether the read answers for a compound token out of combat, and whether the target of target's name
+reads on `partyNtargettarget`, is unmeasured; smoke check FOREVER-23 is the probe, and its result is
+recorded here.

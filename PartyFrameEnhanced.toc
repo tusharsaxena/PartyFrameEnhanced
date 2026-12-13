@@ -88,6 +88,9 @@ modules\Element.lua
 modules\CastBars.lua
 # Before TargetFrames and PetFrames: publishes NS.UnitButtons, which both capture at file scope.
 modules\UnitButtons.lua
+# Before TargetFrames: publishes NS.TargetAuras (the target frame's auras and target of target),
+# which it captures at file scope; after Element, whose DressIcon and ClassHex it reads at call time.
+modules\TargetAuras.lua
 modules\TargetFrames.lua
 modules\PetFrames.lua
 # LOAD-BEARING: after Providers (reads NS.Providers.__list at load for the re-sorting providers'

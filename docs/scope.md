@@ -7,7 +7,8 @@ EllesmereUI's show:
 
 - a **cast bar** per party member;
 - a **target frame** per party member — what that member is targeting: name, health, class or
-  reaction color, raid marker; click to target it;
+  reaction color, raid marker; click to target it; optionally (PFE#7, both off by default) up to four of
+  the target's harmful auras and a target-of-target line;
 - a **pet frame** per party member — name, health, raid marker; click to target the pet.
 
 **Unlocked** (`/pfe unlock`), every element shows made-up content through its live paint, one state per
@@ -42,8 +43,10 @@ feature serves both clients. English only.
   blocks the frame's own handler (`docs/ARCHITECTURE.md`, Taint Notes). The one other read is EllesmereUI's configured party frame size,
   taken read-only from its saved settings (`EllesmereUIDB`) to size the preview stand-in out of a
   party (a recorded `library-stack-§6` deviation in `docs/ARCHITECTURE.md`).
-- **Auras, power, target-of-target, focus.** The target frame is a compact "who is my party member
-  hitting or healing" readout, not a second unit frame.
+- **Power, focus, buffs, aura timers.** The target frame is a compact "who is my party member
+  hitting or healing" readout, not a second unit frame. Its two extras (PFE#7) stop at up to four
+  harmful aura icons with stack counts and one target-of-target line; the auras are drawn out of combat
+  only, because the game refuses aura reads to addons in combat (client-quirks-§2).
 - **Range to a member's target.** Own range check (PFE#13) measures the range to the party member;
   a target frame never fades by the range to the member's target, a compound token outside
   `UnitInRange`'s group-member domain (the owner's ruling, 2026-12-13).

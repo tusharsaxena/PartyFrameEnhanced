@@ -262,18 +262,9 @@ end
 
 -- ── the cast's target (PFE#6) ─────────────────────────────────────────────────────────────────
 
---- A class token's color as the "aarrggbb" a |c escape takes, or nil. The token is plain by
---- construction (Compat.SpellTarget drops a secret one, the preview's sample is a table row), and an
---- unknown token answers nil: the target then draws in the bar's font color.
-local function classHex(token)
-    local colors = RAID_CLASS_COLORS
-    local c = token ~= nil and type(colors) == "table" and colors[token] or nil
-    if type(c) ~= "table" then return nil end
-    if type(c.colorStr) == "string" then return c.colorStr end
-    if type(c.r) ~= "number" then return nil end
-    return ("ff%02x%02x%02x"):format(math.floor(c.r * 255 + 0.5), math.floor(c.g * 255 + 0.5),
-        math.floor(c.b * 255 + 0.5))
-end
+-- The target's class color: Element.ClassHex (the token is plain by construction: Compat.SpellTarget
+-- drops a secret one, the preview's sample is a table row).
+local classHex = Element.ClassHex
 
 --- The main text: the spell's name, its target, both, or nothing. `name` and `target` may be secret,
 --- so neither is ever truth-tested, compared with anything but nil, concatenated or measured in Lua:

@@ -94,6 +94,8 @@ NS.defaults.profile = {
         -- outline decides; a picked flag wins. v3 (core/Database.lua) moved a stored OUTLINE here.
         fontFlags = "@skin", fontShadow = false, fontShadowFromSkin = true,
         showName = true, showTime = true,
+        -- The cast's target after the spell's name (PFE#6): off by default.
+        showTarget = false,
 
         -- Icon and marks
         showIcon = true, iconSide = "LEFT", showShield = true, showSpark = true,

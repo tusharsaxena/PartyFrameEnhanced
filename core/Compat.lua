@@ -132,6 +132,28 @@ function Compat.CastDuration(unit, kind)
     return nil
 end
 
+--- Who `unit`'s current cast is aimed at (PFE#6): the target's name, possibly secret, for SetText /
+--- SetFormattedText only, and its class token when the client answers it PLAIN, else nil. Nil, nil
+--- when the client has no such API, the call raises, or the cast has no target (a nil name, or a
+--- plain empty one). The name is compared with nil before anything else, and with "" only once it is
+--- known plain; a secret class is dropped before it can index a color table. Whether these answer
+--- for a party member, and whether the answer is secret in combat, is unmeasured: smoke check
+--- CAST-13 records what the client does (docs/midnight-quirks.md, Cast target).
+function Compat.SpellTarget(unit)
+    local fn = UnitSpellTargetName
+    if type(fn) ~= "function" then return nil, nil end
+    local ok, name = pcall(fn, unit)
+    if not ok or name == nil then return nil, nil end
+    if not Compat.IsSecret(name) and (type(name) ~= "string" or name == "") then return nil, nil end
+    local classToken
+    local cfn = UnitSpellTargetClass
+    if type(cfn) == "function" then
+        local okC, c = pcall(cfn, unit)
+        if okC and not Compat.IsSecret(c) and type(c) == "string" then classToken = c end
+    end
+    return name, classToken
+end
+
 --- Hand `duration` to the status bar's engine-side timer: casts and empowers fill, channels drain.
 --- Returns true when the engine animates the bar; false means the caller drives it by hand (a build
 --- without SetTimerDuration), from the same object's getters passed straight to SetValue.

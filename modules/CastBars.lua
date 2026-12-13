@@ -77,6 +77,12 @@ local PIP_WIDTH = 2
 local PIP_END = 0.999    -- a cumulative share at or past this is the bar's end: no mark
 local PREVIEW_STAGES = { 0.3, 0.25, 0.25, 0.2 }
 
+-- The cast's target (PFE#6), drawn after the spell's name as "Flash Heal » Tank" while Show cast
+-- target is on. The separator is U+00BB, not an arrow (U+2192): the default HUD face (Ka0s Prototype)
+-- and most bundled faces have no arrow glyph, and every one has ». With Show spell name off the target
+-- draws alone behind TARGET_LEAD.
+local TARGET_SEP, TARGET_LEAD = " \194\187 ", "\194\187 "
+
 local bars = {}          -- unit → element
 CastBars.__bars = bars
 local cfg                -- NS.db.profile.castbar, re-bound by rebind() (below)
@@ -254,6 +260,49 @@ local function applyStages(el)
     end
 end
 
+-- ── the cast's target (PFE#6) ─────────────────────────────────────────────────────────────────
+
+--- A class token's color as the "aarrggbb" a |c escape takes, or nil. The token is plain by
+--- construction (Compat.SpellTarget drops a secret one, the preview's sample is a table row), and an
+--- unknown token answers nil: the target then draws in the bar's font color.
+local function classHex(token)
+    local colors = RAID_CLASS_COLORS
+    local c = token ~= nil and type(colors) == "table" and colors[token] or nil
+    if type(c) ~= "table" then return nil end
+    if type(c.colorStr) == "string" then return c.colorStr end
+    if type(c.r) ~= "number" then return nil end
+    return ("ff%02x%02x%02x"):format(math.floor(c.r * 255 + 0.5), math.floor(c.g * 255 + 0.5),
+        math.floor(c.b * 255 + 0.5))
+end
+
+--- The main text: the spell's name, its target, both, or nothing. `name` and `target` may be secret,
+--- so neither is ever truth-tested, compared with anything but nil, concatenated or measured in Lua:
+--- both go straight to SetText / SetFormattedText, which render a secret. `hex` is plain or nil.
+local function paintLabel(el, name, target, hex)
+    local showSpell = cfg.showName and name ~= nil
+    if target == nil then
+        if showSpell then el.text:SetText(name) else el.text:SetText("") end
+        return
+    end
+    local sep = TARGET_SEP
+    if not showSpell then name, sep = "", TARGET_LEAD end
+    if hex then
+        el.text:SetFormattedText("%s%s|c%s%s|r", name, sep, hex, target)
+    else
+        el.text:SetFormattedText("%s%s%s", name, sep, target)
+    end
+end
+
+--- The preview's target: the library's first sample protagonist in the shape a live name takes (the
+--- first name and surname where names carry one, forever-quirks-§4), in its class color; without
+--- LibKa0s-Sim-1.0 the "Preview target" label, uncolored (preview-mode, *Sample characters*).
+local function previewTarget()
+    local Sim = LibStub and LibStub("LibKa0s-Sim-1.0", true)
+    local person = Sim and Sim.Sample and Sim.Sample()[1]
+    if type(person) ~= "table" then return L["Preview target"], nil end
+    return person.surname ~= nil and person.fullName or person.name, classHex(person.classFile)
+end
+
 -- ── the per-bar clock (only while something is showing) ──────────────────────────────────────
 
 local onUpdate
@@ -295,8 +344,11 @@ local function start(el, hint)
         end
     end
     -- Compared with nil, never truth-tested: the name may be secret (docs/midnight-quirks.md §2).
-    -- An `x and name or ""` would truth-test it in the `or`.
-    if cfg.showName and name ~= nil then el.text:SetText(name) else el.text:SetText("") end
+    -- An `x and name or ""` would truth-test it in the `or`. The target is read at each start (a
+    -- re-target mid-cast is a new cast to the client), and only while Show cast target is on.
+    local target, classToken
+    if cfg.showTarget then target, classToken = Compat.SpellTarget(el.unit) end
+    paintLabel(el, name, target, classHex(classToken))
     el.text2:SetText("")
     if el.icon then el.icon:SetTexture(texture == nil and FALLBACK_ICON or texture) end
     if cfg.showSpark then el.spark:Show() else el.spark:Hide() end
@@ -448,7 +500,9 @@ local function renderPreview(el)
         el.kind, el.state, el.notInterruptible = spec.kind, "casting", spec.notInterruptible == true
         el.bar:SetMinMaxValues(0, 1)
         el.bar:SetValue(1)
-        el.text:SetText(cfg.showName and spec.label or "")
+        local target, hex
+        if cfg.showTarget then target, hex = previewTarget() end
+        paintLabel(el, spec.label, target, hex)
         el.text2:SetText(cfg.showTime and "1.2" or "")
         if cfg.showSpark then el.spark:Show() else el.spark:Hide() end
         applyFill(el)

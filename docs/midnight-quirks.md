@@ -342,6 +342,7 @@ What this addon meets, and on which units:
 | Return | Secret when | Where handled |
 |---|---|---|
 | `UnitCastingInfo` / `UnitChannelInfo` name, texture, times, `notInterruptible`, spellID, castID | any unit but the player and their pet, under restrictions | `core/Compat.lua` `CastInfo`; `modules/CastBars.lua` |
+| `UnitSpellTargetName` / `UnitSpellTargetClass` (the cast's target, PFE-6) | **unmeasured**: assumed secret like the cast name | `core/Compat.lua` `SpellTarget`; `modules/CastBars.lua` `paintLabel` (see *Cast target* below) |
 | duration-object getters (`GetRemainingDuration` …) | in combat | passed straight to `SetTimerDuration` / `SetFormattedText`, never bound to a local |
 | `UnitIsUnit` on a compound token (`party1target`) | **always** | `Compat.UnitIsUnit` answers nil (unknown); no feature branches on it |
 | a SecureGroupHeader child's `unit` attribute, `IsVisible` on other addons' frames | can be | `Compat.FrameUnit` rejects a secret; `Compat.FrameVisible` fails open |
@@ -455,6 +456,25 @@ returns are secret for a party member in combat is unmeasured; smoke check CAST-
 client does. The marks are placed at each stage's running sum times the bar's plain width, re-placed
 on the bar's `OnSizeChanged`, and the last share (the hold at full charge, which ends at the bar's end)
 draws none.
+
+## Cast target
+
+*Show cast target* (PFE-6, issue #6; off by default) draws the cast's target after the spell's name,
+*Flash Heal » Tank*. `UnitCastingInfo` does not return a target, so the name comes from
+`UnitSpellTargetName(unit)` and the class from `UnitSpellTargetClass(unit)`, both read through
+`Compat.SpellTarget` at each start of a cast. Whether either answers for a party member, and whether
+the answer is secret in combat, has not been measured, so the code assumes the worst:
+
+- The name is compared with nil only, and with `""` only once `IsSecret` says it is plain. It is never
+  concatenated, measured or truth-tested: it goes straight to `SetText` or `SetFormattedText`, which
+  render a secret.
+- The class colors the target only when it is plain: a secret class is dropped before it can index
+  `RAID_CLASS_COLORS`, and the target then draws in the bar's font color.
+- A missing API, a raising call or a nil name draws the spell's name alone.
+
+The separator is U+00BB (»), not an arrow: the default HUD face, Ka0s Prototype, has no arrow glyph,
+and every bundled face has ». Smoke check CAST-13 records what the client does in combat; FOREVER-20
+records it on WoW Forever, where the API is present but its behavior is unknown.
 
 ## `CastingBarFrameTemplate` is not used
 

@@ -86,6 +86,7 @@ local PINNED = {
   ["castbar.showName"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.showShield"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.showSpark"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
+  ["castbar.showTarget"] = "castbar|bool|false|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.showTime"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.spacing"] = "castbar|number|4|0|40|1|nil|false|onChange=false|dim=false|shown={equals=free,path=castbar.anchorMode}",
   ["castbar.uninterruptibleColor"] = "castbar|color|{a=1,b=0.6,g=0.6,r=0.6}|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
@@ -218,7 +219,7 @@ test("layout: every stored path, its page, default, range, values and wiring are
     end
   end
   for path in pairs(PINNED) do assertTrue(seen[path], path .. " is still a setting") end
-  assertEqual(count, 159, "the set of settings")
+  assertEqual(count, 160, "the set of settings")
 end)
 
 -- ── the layout ───────────────────────────────────────────────────────────────────────────────
@@ -321,7 +322,7 @@ end)
 
 test("layout: Text opens with Shown text, then the font block", function()
   local L = NS.L
-  local first = { castbar = "showName,showTime", target = "showName,showPercent", pet = "showName,showPercent" }
+  local first = { castbar = "showName,showTarget,showTime", target = "showName,showPercent", pet = "showName,showPercent" }
   for page, shown in pairs(first) do
     local _, byTab = drawn(page)
     local text = byTab[L["Text"]]

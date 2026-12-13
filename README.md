@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-732%2F732_passing-green)
+![Tests](https://img.shields.io/badge/Tests-738%2F738_passing-green)
 
 ![Party Frame Enhanced: Cast bars, targets and pets for your party](https://media.forgecdn.net/attachments/2387/447/partyframeenhanced-showcase-gif.gif)
 
@@ -20,7 +20,8 @@ of the three can live in its own movable stack instead.
 
 - Cast bars change color with the kind of cast. They show a small shield when the cast can't be
   interrupted, and flash red when someone interrupts it. On Retail, an Evoker's empowered spell
-  shows a thin mark at the end of each stage.
+  shows a thin mark at the end of each stage. Turn on **Show cast target** (Cast Bars, **Text** tab)
+  to see who a spell is aimed at, as in *Flash Heal » Tank*.
 - Target frames show the target's name, health and raid marker. Players are colored by class and
   everything else by hostility. Click one to target that unit.
 - Pet frames show the pet's name, health and raid marker, and clicking one targets the pet.

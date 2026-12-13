@@ -436,6 +436,145 @@ test("castbars: the preview's Retail player row draws sample stage marks; Foreve
   for _, pip in ipairs(el.pips) do assertFalse(pip:IsShown(), "preview off: the marks go") end
 end)
 
+-- ── the cast's target (PFE#6) ─────────────────────────────────────────────────────────────────
+
+local SEP = " \194\187 "       -- " » " between the spell and its target
+local HUNTER_HEX = "ffabd473"  -- the mock's HUNTER color through classHex's r/g/b fallback
+
+-- One cast on `unit` with the client answering `target` / `class` for UnitSpellTargetName /
+-- UnitSpellTargetClass, Show cast target set to `on`, through `body(el, calls)`; `calls` counts the
+-- name reads. Cleaned up whatever `body` raised.
+local function withTarget(unit, on, target, class, body)
+  local calls = { n = 0 }
+  mocks.UnitSpellTargetName = function(u)
+    assertEqual(u, unit, "the target is read for the casting unit")
+    calls.n = calls.n + 1
+    return target
+  end
+  mocks.UnitSpellTargetClass = function() return class end
+  NS.SetByPath("castbar.showTarget", on)
+  local ok, err = pcall(function()
+    cast(unit, { kind = "cast", name = "Flash Heal" })
+    fire(unit, "UNIT_SPELLCAST_START")
+    body(bars[unit], calls)
+  end)
+  mocks.UnitSpellTargetName, mocks.UnitSpellTargetClass = nil, nil
+  NS.SetByPath("castbar.showTarget", false)
+  NS.SetByPath("castbar.showName", true)
+  clear(unit)
+  if not ok then error(err, 0) end
+end
+
+test("castbars: Show cast target is off by default, and off the target is never read", function()
+  assertEqual(NS.db.profile.castbar.showTarget, false)
+  withTarget("party1", false, "Tank", "WARRIOR", function(el, calls)
+    assertEqual(el.text.__text, "Flash Heal")
+    assertEqual(calls.n, 0, "no target read while the row is off")
+  end)
+end)
+
+test("castbars: on, the bar reads 'Spell » Target', the target in its class color", function()
+  -- red under: no target drawn, or the class color dropped when the class is plain.
+  withTarget("party1", true, "Tank", "HUNTER", function(el, calls)
+    assertEqual(el.text.__text, "Flash Heal" .. SEP .. "|c" .. HUNTER_HEX .. "Tank|r")
+    assertEqual(calls.n, 1, "read once, at the cast's start")
+    -- A new start (a cast pushed back, or the next cast) reads the target again.
+    fire("party1", "UNIT_SPELLCAST_DELAYED")
+    assertEqual(calls.n, 2, "re-read on the next start")
+  end)
+  withTarget("party2", true, "Tank", "NOT_A_CLASS", function(el)
+    assertEqual(el.text.__text, "Flash Heal" .. SEP .. "Tank", "an unknown class: uncolored")
+  end)
+  withTarget("party2", true, "Tank", nil, function(el)
+    assertEqual(el.text.__text, "Flash Heal" .. SEP .. "Tank", "no class answer: uncolored")
+  end)
+end)
+
+test("castbars: a cast with no target, or no API, draws the spell's name alone", function()
+  withTarget("party3", true, nil, nil, function(el)
+    assertEqual(el.text.__text, "Flash Heal", "nil: no separator, no target")
+  end)
+  withTarget("party3", true, "", "PRIEST", function(el)
+    assertEqual(el.text.__text, "Flash Heal", "a plain empty name is no target")
+  end)
+  -- No UnitSpellTargetName at all (a client without it): the shim answers nil.
+  NS.SetByPath("castbar.showTarget", true)
+  cast("party3", { kind = "cast", name = "Smite" })
+  fire("party3", "UNIT_SPELLCAST_START")
+  assertEqual(bars.party3.text.__text, "Smite")
+  NS.SetByPath("castbar.showTarget", false)
+  clear("party3")
+  -- A raising API is caught.
+  mocks.UnitSpellTargetName = function() error("not for this unit") end
+  NS.SetByPath("castbar.showTarget", true)
+  cast("party3", { kind = "cast", name = "Smite" })
+  fire("party3", "UNIT_SPELLCAST_START")
+  mocks.UnitSpellTargetName = nil
+  NS.SetByPath("castbar.showTarget", false)
+  assertEqual(bars.party3.state, "casting", "the cast still shows")
+  assertEqual(bars.party3.text.__text, "Smite")
+  clear("party3")
+end)
+
+test("castbars: with Show spell name off the target draws alone", function()
+  withTarget("party4", true, "Tank", "HUNTER", function(el)
+    NS.SetByPath("castbar.showName", false)
+    fire("party4", "UNIT_SPELLCAST_START")
+    assertEqual(el.text.__text, "\194\187 |c" .. HUNTER_HEX .. "Tank|r")
+  end)
+end)
+
+test("castbars: a secret target name goes straight to SetFormattedText; a secret class colors nothing", function()
+  -- red under: comparing, concatenating or truth-testing the target in Lua (the kit's secret traps
+  -- the first two, and an index of the color table by a secret class), or a dropped secret.
+  local restore = T.installSecretValue(mocks)
+  local SECRET_NAME, SECRET_CLASS = T.secret("Tank"), T.secret("HUNTER")
+  local el = bars.party1
+  local got
+  local real = rawget(el.text, "SetFormattedText")
+  rawset(el.text, "SetFormattedText", function(_, fmt, ...) got = { fmt, ... } end)
+  local ok, err = pcall(function()
+    withTarget("party1", true, SECRET_NAME, SECRET_CLASS, function()
+      assertEqual(el.state, "casting")
+      assertTrue(got ~= nil, "drawn through SetFormattedText")
+      assertEqual(got[1], "%s%s%s", "no class color from a secret class")
+      assertEqual(got[2], "Flash Heal")
+      assertEqual(got[3], SEP)
+      assertTrue(rawequal(got[4], SECRET_NAME), "the secret target reaches the widget untouched")
+    end)
+    got = nil
+    withTarget("party1", true, SECRET_NAME, "HUNTER", function()
+      assertEqual(got[1], "%s%s|c%s%s|r", "a plain class still colors a secret name")
+      assertEqual(got[4], HUNTER_HEX)
+      assertTrue(rawequal(got[5], SECRET_NAME))
+    end)
+  end)
+  rawset(el.text, "SetFormattedText", real)
+  restore()
+  if not ok then error(err, 0) end
+end)
+
+test("castbars: the preview's casts show the sample target while Show cast target is on", function()
+  prep()
+  local Sim = mocks.LibStub("LibKa0s-Sim-1.0")
+  local person = Sim.Sample()[1]
+  local who = person.surname ~= nil and person.fullName or person.name
+  NS.State.preview = true
+  NS.PublishVisibility()
+  local ok, err = pcall(function()
+    assertEqual(bars.party1.text.__text, "Preview cast", "off: the label alone")
+    NS.SetByPath("castbar.showTarget", true)
+    assertEqual(person.classFile, "HUNTER", "the mock colors the first protagonist's class")
+    assertEqual(bars.party1.text.__text, "Preview cast" .. SEP .. "|c" .. HUNTER_HEX .. who .. "|r")
+    assertEqual(bars.party2.text.__text, "Preview channel" .. SEP .. "|c" .. HUNTER_HEX .. who .. "|r")
+    assertEqual(bars.party4.text.__text, "Interrupted", "a held bar shows no target")
+  end)
+  NS.SetByPath("castbar.showTarget", false)
+  NS.State.preview = false
+  NS.PublishVisibility()
+  if not ok then error(err, 0) end
+end)
+
 test("castbars: suspended, every bar unregisters and hides; resumed, they come back", function()
   cast("party1", { kind = "cast", name = "Heal" })
   fire("party1", "UNIT_SPELLCAST_START")

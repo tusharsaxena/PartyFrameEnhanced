@@ -11,7 +11,7 @@ local _, NS = ...
 --           -- Cast state colors -- Channel · Empowered / Can't be interrupted · Interrupted
 --           -- Background --        the background swatch, its class-color and skin companions
 --           -- Border --            the canonical border block
---     Text  -- Shown text --        Show spell name · Show time left
+--     Text  -- Shown text --        Show spell name · Show cast target · Show time left
 --           -- Font --              the canonical font block
 --     Icon  Show spell icon · Icon side (dims while Show spell icon is off) / Show shield
 --
@@ -74,6 +74,11 @@ ElementRows.Append(rows, ElementRows.Border(PAGE, P, D))
 rows[#rows + 1] = row{ path = "showName", group = L["Text"], subgroup = L["Shown text"], order = 10,
                        type = "bool", label = L["Show spell name"],
                        desc = L["The spell's name on the bar."], default = D.showName }
+-- The cast's target (PFE#6) stays live while Show spell name is off: the target then draws alone.
+rows[#rows + 1] = row{ path = "showTarget", group = L["Text"], subgroup = L["Shown text"], order = 15,
+                       type = "bool", label = L["Show cast target"],
+                       desc = L["Who the spell is aimed at, after its name (Flash Heal \194\187 Tank), in their class color when the game says. Nothing shows for a spell with no target."],
+                       default = D.showTarget }
 rows[#rows + 1] = row{ path = "showTime", group = L["Text"], subgroup = L["Shown text"], order = 20,
                        type = "bool", label = L["Show time left"],
                        desc = L["Seconds left on the cast, at the bar's right end."], default = D.showTime }

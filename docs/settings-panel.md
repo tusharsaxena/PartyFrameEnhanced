@@ -145,7 +145,7 @@ instead (`disabledIf`), as their tooltips say. Every pixel row's label carries "
 
 | Subgroup | Controls → path |
 |---|---|
-| Shown text | Show spell name → `showName` · Show time left → `showTime` |
+| Shown text | Show spell name → `showName` · Show cast target → `showTarget` (off by default; draws *Spell » Target*, the target in its class color when the game answers the class plainly, and the target alone while Show spell name is off) · Show time left → `showTime` |
 | Font | Font · Font size · Font color · Use class color · Font flags (leads with *From skin*, the default) · Font shadow · Use the skin's font → `fontFromSkin` · Use the skin's color → `fontColorFromSkin` · Use the skin's shadow → `fontShadowFromSkin` |
 
 The three media *Use the skin's …* companions (skinning-§6) are on by default; while one is on, the

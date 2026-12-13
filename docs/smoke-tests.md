@@ -160,7 +160,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   over *Bar texture* · *Bar opacity* / *Normal cast color* · *Use class color* / *Use the skin's
   texture* · *Use the skin's color* · *Show spark*, then *Cast state colors* (Channel · Empowered / Can't be interrupted ·
   Interrupted), *Background* (with its own *Use the skin's color*), and *Border* last (*Show border*, unticked, then style, thickness, color, *Use the
-  skin's border*, *Use the skin's color*). Text: *Shown text* (*Show spell name* · *Show time left*) above *Font*, whose block
+  skin's border*, *Use the skin's color*). Text: *Shown text* (*Show spell name* · *Show cast target* · *Show time left*) above *Font*, whose block
   ends with *Use the skin's font*, *Use the skin's color* and *Use the skin's shadow*. In a new profile every *Use the skin's …* box is ticked and
   *Bar texture* and *Font* are grayed, while no color swatch is; *Border style* and *Border thickness* are grayed while Show border is off, and go live when it is ticked under a skin whose border is None. Icon: *Show spell icon* · *Icon side* / *Show shield*. Hover *Width (px)*
   and *Match party frame width* → each tooltip says when it is dimmed. Change one row on each tab,
@@ -436,6 +436,24 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   with three marks (at about 30%, 55% and 80% of the bar), and no other bar has marks. Untick *Show
   empower stages* → they go. `/pfe lock`, and set the anchor mode back. *Failure:* marks on a cast,
   channel or interrupt placeholder, or none on the empower. Result:
+- **CAST-13. The cast's target on the bar (PFE-6, issue #6).** Retail, in a party with a healer.
+  Cast Bars → Text → *Shown text* reads *Show spell name* · *Show cast target* · *Show time left*, with
+  *Show cast target* unticked in a new profile. Tick it. Have the healer cast a heal on the tank → the
+  bar reads *Flash Heal » Tank* (the spell, a » and the tank's name), the name in the tank's class
+  color. A cast with no target (a hearthstone, a mount) shows the spell's name
+  alone, with no ». Untick *Show spell name* → the next cast shows *» Tank* alone. Untick *Show cast
+  target* → the next cast shows the name alone again. Repeat in a dungeon, in combat, with `/pfe debug
+  on`: zero Lua errors (no `secret` or `compare` error from `CastBars.lua` or `Compat.lua`).
+  **Record which you see in combat:** the target in its class color, the target in white (the client
+  hides its class there), or no target at all (the client answers nothing for a party member; the
+  bar is right to draw the name alone). *Failure:* a target on the wrong member's bar, a box or a
+  missing glyph where the » should be, a » with nothing after it, or a Lua error. Result:
+- **CAST-14. The preview shows a sample target (PFE-6).** Solo, Cast Bars → Size and position →
+  *Anchor mode* → *Free placement*, then `/pfe unlock`, and tick Cast Bars → Text → *Show cast target* →
+  each cast and channel placeholder reads its label, a », and the same sample name (in the sample's
+  class color); the interrupted bar reads *Interrupted* alone. Untick it → the labels alone. `/pfe
+  lock`, and set the anchor mode back. *Failure:* your own name as the target, or a target on the
+  interrupted bar. Result:
 
 ## Target and pet frames
 
@@ -1193,6 +1211,12 @@ and a target dummy.
   a party member's casts and channels → no stage mark ever draws (Forever has no empowered casts), and
   zero Lua errors. *Failure:* a mark on any bar, or a Lua error naming `UnitEmpoweredStagePercentages`.
   Result:
+- **FOREVER-20. Show cast target on WoW Forever (PFE-6).** In a party, tick Cast Bars → Text → *Show
+  cast target*, and have a member cast a heal on another → **record what the bar shows:** *Spell »
+  Target* with the target class-colored, the target uncolored, or the spell's name alone (the client
+  answers no target for a party member there). Any of the three is acceptable; record which in
+  docs/forever-quirks.md. *Failure:* a Lua error naming `UnitSpellTargetName` or
+  `UnitSpellTargetClass`, or a target on the wrong bar. Result:
 
 ## Non-English client
 
@@ -1382,3 +1406,8 @@ checkbox option this addon does not pass). The stand-in party frame now draws th
 character's name (RV-PFE), so PREV-12 and FOREVER-18 are new and owed, PREV-6, SKIN-45 and FOREVER-10 say "the sample
 name" where they said "your name" (their steps are otherwise unchanged and keep their sign-off), and INSTALL-4 is
 reopened against the new tag ([revendor/2026-12-13-v1.132.0/](revendor/2026-12-13-v1.132.0/01_DELTA.md)).
+
+The 2026-12-13 issue batch's PFE-6 (issue #6) draws the cast's target after the spell's name, with a new Cast Bars →
+Text → Shown text row, *Show cast target* (off by default). CAST-13 and CAST-14 are new and owed, and FOREVER-20
+records what WoW Forever answers. PANEL-8's Text list gains that row between *Show spell name* and *Show time left*; its
+other rows are unchanged, so it keeps its sign-off and CAST-13 checks the new row.

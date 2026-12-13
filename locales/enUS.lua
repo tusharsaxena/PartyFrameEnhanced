@@ -105,6 +105,8 @@ for _, key in ipairs({
     "Can't be interrupted color", "Fill color for a cast that cannot be interrupted.",
     "Interrupted color", "Fill color while an interrupted or failed cast is held.",
     "Shown text", "Show spell name", "The spell's name on the bar.",
+    "Show cast target",
+    "Who the spell is aimed at, after its name (Flash Heal \194\187 Tank), in their class color when the game says. Nothing shows for a spell with no target.",
     "Show time left", "Seconds left on the cast, at the bar's right end.",
     "Show spell icon", "The spell's icon at one end of the bar.",
     "Icon side", "Which end of the bar the icon sits at. Needs Show spell icon.",

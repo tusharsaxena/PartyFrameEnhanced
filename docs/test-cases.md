@@ -194,7 +194,7 @@ Total.
 - profile switch: leaving preview for a profile on another skin repaints the cast bars without an error
 - profile switch: the skin step's reskin applies the NEW profile's click-to-target, never the old one's
 
-### test_castbars.lua (23)
+### test_castbars.lua (29)
 
 - castbars: each included unit's bar registers exactly the cast events, for its own unit
 - castbars: nothing in the addon registers a UNIT_SPELLCAST event globally
@@ -218,6 +218,12 @@ Total.
 - castbars: Show empower stages off hides the marks, live, and on draws them again
 - castbars: the marks paint from the owner token pf.stagePip on every restyle
 - castbars: the preview's Retail player row draws sample stage marks; Forever draws none
+- castbars: Show cast target is off by default, and off the target is never read
+- castbars: on, the bar reads 'Spell » Target', the target in its class color
+- castbars: a cast with no target, or no API, draws the spell's name alone
+- castbars: with Show spell name off the target draws alone
+- castbars: a secret target name goes straight to SetFormattedText; a secret class colors nothing
+- castbars: the preview's casts show the sample target while Show cast target is on
 - castbars: suspended, every bar unregisters and hides; resumed, they come back
 
 ### test_targetframes.lua (31)
@@ -924,7 +930,7 @@ Total.
 | test_providers.lua | 19 |
 | test_anchor.lua | 11 |
 | test_profile_switch.lua | 9 |
-| test_castbars.lua | 23 |
+| test_castbars.lua | 29 |
 | test_targetframes.lua | 31 |
 | test_petframes.lua | 14 |
 | test_securefollow.lua | 23 |
@@ -966,4 +972,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **732** |
+| **Total** | **738** |

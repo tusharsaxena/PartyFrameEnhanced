@@ -14,8 +14,8 @@ library's and are not documented here.
 
 `Compat.IsSecret` is one of them: it is routed from `LibKa0s-Compat-1.0` (see that library's own
 documentation), so it is neither counted nor documented as a shim here. So is
-`Compat.UnitCharacterName` (Compat minor 4, forever-quirks-§4): every name this addon draws or logs
-reads it, because on WoW Forever `UnitName` answers the first name and then the surname, and this
+`Compat.UnitCharacterName` (Compat minor 4, forever-quirks-§4): every real name this addon draws or logs
+reads it (the preview stand-in draws the library's sample name instead, LibKa0s#138), because on WoW Forever `UnitName` answers the first name and then the surname, and this
 answers "First Surname" there and UnitName's own name elsewhere. Without the library a two-value stub
 answers UnitName's first return and joins nothing. So is `Compat.ClientKey` (Compat minor 2,
 clients-§3): `"retail"`, `"forever"` or nil, read only to pick a row of a per-client table (the cast

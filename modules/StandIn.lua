@@ -34,6 +34,23 @@ local function testMark()
     return NS.Skin.Escape("text.muted", L["(test)"])
 end
 
+-- The name on the stand-in is the library's sample "you" (LibKa0s-Sim-1.0 minor 9, LibKa0s#138), never
+-- the player's real character name: the preview exists to be seen and captured, and a showcase
+-- capture must not carry the player's name or realm. The owner's ruling (2026-12-13): only the name
+-- and realm come from the sample; the class stays the player's, so the class color below is still
+-- read from the player. Shaped as a live party name draws it: the name alone on Retail, the first
+-- name and surname on WoW Forever (forever-quirks-§4). The frame is a plain insecure Frame and no
+-- "is this me" check reads this label, so nothing but the drawn text changes. Without the library
+-- the label is empty, never the real name (preview-mode, *Sample characters*).
+local function sampleYouLabel()
+    local Sim = LibStub and LibStub("LibKa0s-Sim-1.0", true)
+    if not (Sim and Sim.SampleYouAs) then return "" end
+    local _, classFile = UnitClass("player")
+    -- The spec is not drawn here, so none is read: SampleYouAs takes nil for it.
+    local you = Sim.SampleYouAs(nil, type(classFile) == "string" and classFile or nil, nil)
+    return you.surname ~= nil and you.fullName or you.name
+end
+
 local WHITE     = "Interface\\Buttons\\WHITE8X8"
 local RAID_FILL = "Interface\\RaidFrame\\Raid-Bar-Hp-Fill"
 local RAID_BG   = "Interface\\RaidFrame\\Raid-Bar-Hp-Bg"
@@ -258,10 +275,7 @@ function StandIn.Place(id, source, configured)
     local w, h = place(f, id, source, configured)
     local r, g, b = classColor()
     PRESETS[id](f, w, h, r, g, b)
-    -- The character name: first name and surname on WoW Forever (forever-quirks-§4). A secret is
-    -- never concatenated, so one reads as no name.
-    local name = Compat.UnitCharacterName("player")
-    if Compat.IsSecret(name) or type(name) ~= "string" then name = "" end
+    local name = sampleYouLabel()
     f.__name = name
     f.name:SetText(name .. " " .. testMark())
     return f

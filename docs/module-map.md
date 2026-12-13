@@ -80,12 +80,15 @@ What the port checked, and what it changed (W2-PF-01, 2026-11-08):
   the rank table, as the stand-in's `strataOf` already did: a secret strata is a string, so the type
   test passes it, and indexing a table with a secret raises.
 - **Names** (forever-quirks-§4). On Forever, `UnitName` answers the first name and then the surname, so a
-  one-value read shows the first name alone. The target and pet labels, the stand-in's name and the
-  target and pet debug lines read `Compat.UnitCharacterName` (LibKa0s-Compat-1.0 minor 4), which answers
+  one-value read shows the first name alone. The target and pet labels and the target and pet debug
+  lines read `Compat.UnitCharacterName` (LibKa0s-Compat-1.0 minor 4), which answers
   "First Surname" where `RegionalUniqueNamesEnabled()` is true and UnitName's own name elsewhere. A pet
   or an NPC has no surname and reads as before. The target and pet labels sit between the bar's left
   edge and the percent with word wrap off (`modules/Element.lua`), and the stand-in's name is now
   anchored across its health bar the same way, so a two-word name too long for the frame is cut with an
-  ellipsis instead of drawn past it.
+  ellipsis instead of drawn past it. The stand-in never draws the player's own name: its label is
+  LibKa0s-Sim-1.0's sample "you" (`Sim.SampleYouAs`, minor 9, LibKa0s#138), the name alone on Retail
+  and the sample's first name and surname on Forever, with the player's real class kept for its color
+  (`tests/test_standin.lua`, under the kit's `T.assertNoRealName`).
 - **The default skin** (skinning-§2): a fresh profile wears WoW Forever on Forever and Ka0s Default on
   Retail (`NS.DEFAULT_SKIN`, `core/SkinSetup.lua`, from LibKa0s v1.94.0's `Skin:DefaultSkin()`).

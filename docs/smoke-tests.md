@@ -17,7 +17,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | PANEL-1 – 12 | Settings panel | the landing page, the General tabs, the Defaults button, Size and position, every page after the descriptor names the addon, the 2026-10-24 layout of the Cast Bars, Target Frames and Pet Frames pages, the 2026-12-09 settings-rework words |
 | PROFILE-1 – 11 | Profiles | the Profiles page, the `profile` verb and its sub-verbs, Reset all settings, and its refusal in combat |
 | STATE-1 – 9 | Enable, disable and stand-down | the live surface, refusals, the total stand-down |
-| PREV-1 – 11 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states and the target reactions in the preview |
+| PREV-1 – 12 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states and the target reactions in the preview, the stand-in's sample name |
 | CAST-1 – 10 | Cast bars | placement per member, channels, interrupts, the frame-system switch, settings, a profile switch from preview, the preview's class color, a roster change repainting the text |
 | UNIT-1 – 11 | Target and pet frames | placement, health, colors, raid markers, health updates, click to target |
 | FADE-1 – 4 | Out-of-range fade | EllesmereUI, Blizzard raid-style and classic, the switch and preview |
@@ -26,7 +26,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
 | DIAG-1 – 18 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture |
 | SKIN-1 – 43 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode) |
-| FOREVER-1 – 17 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders |
+| FOREVER-1 – 18 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name |
 | LOC-1 – 4 | Non-English client | load, class colors, spell names and detection on deDE or frFR |
 
 ## Before you start
@@ -61,7 +61,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   did not load; it draws nothing and raises nothing, so nothing else will tell you (anti-pattern #82).
   Result: pass (owner-marked 2026-10-10)
 - **INSTALL-4. A clean load on the vendored LibKa0s.** With `libs/LibKa0s` at the tag `CLAUDE.md`'s provenance
-  line names (v1.131.0 today; the per-file LibStub minors are that tag's, recorded in its
+  line names (v1.132.0 today; the per-file LibStub minors are that tag's, recorded in its
   [revendor/](revendor/) bundle, so this check does not restate them), log in, then `/reload` twice → no
   Lua error, and no chat line from LibKa0s about a missing or older module. `/pfe config` → every page
   draws as it did. `/pfe status` writes its report to the debug console, and `/pfe unlock` unlocks the
@@ -83,8 +83,8 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
     so there is nothing to look at. Note it if one shows up anywhere as a blank square.
 
   *Failure:* a blank square is a name missing from the declaration: the prune removed its art, the path
-  still resolves, and no headless gate sees it. Result: pass (owner-marked 2026-12-10)
-  (History: restated for all twelve declared icons and the v1.124.1 tag, 2026-12-08, PFE-10; reopened by
+  still resolves, and no headless gate sees it. Result:
+  (History: reopened by the v1.132.0 re-vendor, RV-PFE, 2026-12-13; last passed 2026-12-10 against v1.131.0. Restated for all twelve declared icons and the v1.124.1 tag, 2026-12-08, PFE-10; reopened by
   the v1.129.0 re-vendor, RV-PartyFrameEnhanced; previously passed 2026-11-24 against five icons.)
 
 ## Slash commands
@@ -321,7 +321,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   shows. Convert to a raid → it all goes again. Result: pass (owner-marked 2026-10-10)
 - **PREV-6. Stand-in, EllesmereUI.** Solo, EllesmereUI loaded, *Frame system* Automatic, `/pfe debug
   on`: `/pfe unlock` → one stand-in party frame where EllesmereUI's first party frame sits, at its
-  size, with a flat class-colored bar and a gray *(test)* after your name. It draws beneath what
+  size, with a flat class-colored bar and a gray *(test)* after the sample name (PREV-12). It draws beneath what
   attaches to it, so the cast bar's spell icon shows whole. Party1's cast bar, target frame (skull) and
   pet frame attach to it, and the Size and position offsets move them. Drag it → they follow. The console
   logs a `[Preview]` line naming where the size came from: `settings` (your EllesmereUI party frame
@@ -356,6 +356,14 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   *Color NPCs by reaction* → every placeholder takes the bar fill in your class color, and party4 stays
   Hunter green. *Failure:* every placeholder red with reaction on, a swatch that changes nothing while
   unlocked, or a realm after party4's name. Result: pass (owner-marked 2026-12-10)
+- **PREV-12. The stand-in never shows your real name (RV-PFE, LibKa0s#138).** Retail, solo. `/pfe unlock`
+  on each *Frame system* look (EllesmereUI, Blizzard raid-style, Blizzard classic) → the stand-in party
+  frame's name line reads the collection's sample name for you (one word, no realm, the same name Ka0s
+  test modes use for "you" in every addon), then the gray *(test)* mark. The bar keeps **your own class
+  color**, and on the classic look the portrait is still your own character. Party1's cast bar, target
+  and pet frames still attach to it, and a click on the target frame still targets as before (nothing
+  secure moved). `/pfe lock` → it goes. *Failure:* your character's name or realm anywhere on the
+  stand-in, or a class color that is not yours. Result:
 
 ## Cast bars
 
@@ -1009,7 +1017,7 @@ INSTALL-4, SLASH-1, SKIN-3, SKIN-4, SKIN-6, SKIN-8, SKIN-9 and SKIN-24 belong to
   Border color swatches stay live with their companions on. *Failure:* Font shadow live while the companion
   is on, a companion row drawn twice, or a swatch dimmed. Result: passed (owner, 2026-11-24)
 - **SKIN-45. The stand-in's (test) mark follows the skin; the stand-in does not (SD-SK-PFE, owner U-24).** Solo,
-  `/pfe unlock` → the stand-in shows your name and a gray *(test)* under Ka0s Default. `/pfe skin`, pick
+  `/pfe unlock` → the stand-in shows the sample name (PREV-12) and a gray *(test)* under Ka0s Default. `/pfe skin`, pick
   **Ember**, then **High Contrast** and **WoW Midnight** with the picker up → the *(test)* mark takes each
   skin's muted text color at once, with no reload, while the stand-in's ground, edge, health bar, power bar
   and name keep the imitated frame's look; the attached cast bar, target and pet frames follow the skin.
@@ -1120,7 +1128,7 @@ and a target dummy.
 - **FOREVER-9. Pet frames.** With a Hunter or Warlock's pet out → its pet frame shows the pet's name
   and health; dismiss it → the frame hides. Result: passed (owner, 2026-11-08)
 - **FOREVER-10. The stand-in out of a group.** Solo, `/pfe unlock` → the stand-in party frame shows
-  with your **first name and surname** and the gray *(test)* mark; on the raid-style look (72 px wide)
+  with the sample's **first name and surname** (FOREVER-18) and the gray *(test)* mark; on the raid-style look (72 px wide)
   the line is cut with an ellipsis inside the frame rather than running past it. Drag it, then
   `/pfe lock` → it goes away. Result: passed (owner, 2026-11-08)
 - **FOREVER-11. Range fade.** Walk away from a party member past 40 yards → their elements fade with
@@ -1152,6 +1160,11 @@ and a target dummy.
   party4's target placeholder reads the sample hunter's **first name and surname**, cut with an ellipsis
   inside the frame rather than running past it. `/pfe lock`, and set both anchor modes back. Zero Lua
   errors. Result: pass (owner-marked 2026-12-10)
+- **FOREVER-18. The stand-in's sample name on WoW Forever (RV-PFE, LibKa0s#138).** Solo, `/pfe unlock`
+  → the stand-in's name line reads the sample's **first name and surname** (two words, the same sample
+  "you" Ka0s test modes use) and the gray *(test)* mark, never your own first name or surname; on the
+  raid-style look (72 px wide) it is cut with an ellipsis inside the frame. The bar keeps your own
+  class color. `/pfe lock` → it goes. Result:
 
 ## Non-English client
 
@@ -1327,3 +1340,12 @@ Ka0s Default on Retail, so a new profile closed with the close mark keeps that s
 block. The payload changed, so the release keeps INSTALL-4 open against the new tag, and SKIN-18's close on a fresh
 profile is worth a look on each client
 ([revendor/2026-12-10-v1.131.0/](revendor/2026-12-10-v1.131.0/01_DELTA.md)).
+
+The LibKa0s v1.132.0 re-vendor (the 2026-12-13 issue batch, kit revision 75) moves four of the majors this addon looks
+up: Options (OptionsTabs 19, a muted tab no page here sets; OptionsComposeMaster 3, whose *Lock frame* preview tooltip
+now reads "placeholder content, or your own content", which PANEL-2's paraphrase still matches), Perf (minor 19: a
+capture's context leads with a `client:` line), Sim (minor 9: the sample "you") and Skin (SkinEUI 5, an EllesmereUI
+checkbox option this addon does not pass). The stand-in party frame now draws the sample "you" in place of your
+character's name (RV-PFE), so PREV-12 and FOREVER-18 are new and owed, PREV-6, SKIN-45 and FOREVER-10 say "the sample
+name" where they said "your name" (their steps are otherwise unchanged and keep their sign-off), and INSTALL-4 is
+reopened against the new tag ([revendor/2026-12-13-v1.132.0/](revendor/2026-12-13-v1.132.0/01_DELTA.md)).

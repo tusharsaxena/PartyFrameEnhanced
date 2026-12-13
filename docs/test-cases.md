@@ -337,7 +337,7 @@ Total.
 - status: names the frame system, each unit, each feature, and anything switched off
 - preview: PLAYER_REGEN_DISABLED is held only while unlocked, and combat still re-locks
 
-### test_standin.lua (17)
+### test_standin.lua (19)
 
 - standin: Automatic imitates EllesmereUI when loaded, else raid-style or classic by Edit Mode
 - standin: a pinned Frame system wins — EllesmereUI even unloaded, Blizzard by Edit Mode
@@ -346,9 +346,11 @@ Total.
 - standin: a zero size takes the system's fallback, and no position goes to the center
 - standin: a secret size or position is never compared — fallback and center
 - standin: draws beneath what attaches to it, on the strata of the frames it imitates
-- standin: marks the player's name (test), with no corner tag for an element to cover, and drags
+- standin: marks the sample you's name (test), with no corner tag for an element to cover, and drags
 - standin: the (test) mark reads the skin's text.muted, and a skin switch repaints it
-- standin: on WoW Forever the name is the first name and surname, held to the frame's width
+- standin: on WoW Forever the name is the sample you's first name and surname, held to the frame's width
+- standin: the preview never draws the player's real name or realm (LibKa0s#138)
+- standin: the class color is still the player's own; only the label is the sample's
 - standin: imitating EllesmereUI, its configured party size beats what the hidden button measures
 - standin: fills party1 only when no real frame holds it, and clearing it restores the real map
 - standin: setting and clearing it resolve at once, each sending LAYOUT
@@ -921,7 +923,7 @@ Total.
 | test_layers.lua | 5 |
 | test_party.lua | 6 |
 | test_preview.lua | 8 |
-| test_standin.lua | 17 |
+| test_standin.lua | 19 |
 | test_preview_standin.lua | 17 |
 | test_class_color_preview.lua | 9 |
 | test_sample_names.lua | 3 |
@@ -955,4 +957,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **721** |
+| **Total** | **723** |

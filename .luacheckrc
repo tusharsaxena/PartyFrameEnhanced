@@ -23,7 +23,7 @@ read_globals = {
   "UnitHealth", "UnitHealthMax", "UnitHealthPercent",
   "UnitInRange",
   "UnitCastingInfo", "UnitChannelInfo", "UnitCastingDuration", "UnitChannelDuration",
-  "UnitEmpoweredChannelDuration", "GetRaidTargetIndex", "SetRaidTargetIconTexture",
+  "UnitEmpoweredChannelDuration", "UnitEmpoweredStagePercentages", "GetRaidTargetIndex", "SetRaidTargetIconTexture",
   "IsInRaid", "IsInGroup", "RAID_CLASS_COLORS", "issecretvalue", "C_CurveUtil",
   "Enum", "GetCVarBool", "CurveConstants",
   -- The stand-in's classic look (modules/StandIn.lua).

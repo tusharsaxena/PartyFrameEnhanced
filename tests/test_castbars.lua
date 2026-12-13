@@ -282,6 +282,160 @@ test("castbars: preview draws each cast state on its own unit", function()
   end
 end)
 
+-- ── empowered stage marks (PFE#4) ──────────────────────────────────────────────────────────
+
+-- Each mark's x offset from the bar's left edge, recorded by a spy on its SetPoint (the mock's
+-- region keeps the point name only). Shown marks only, in order.
+local function spyPips(el)
+  for _, pip in ipairs(el.pips) do
+    rawset(pip, "SetPoint", function(self, point, rel, relPoint, x)
+      self.__lastPoint, self.__lastRel, self.__relPoint, self.__x = point, rel, relPoint, x
+    end)
+  end
+end
+local function unspyPips(el)
+  for _, pip in ipairs(el.pips) do rawset(pip, "SetPoint", nil) end
+end
+local function shownMarks(el)
+  local xs = {}
+  for _, pip in ipairs(el.pips) do
+    if pip:IsShown() then xs[#xs + 1] = ("%.1f"):format(pip.__x or -1) end
+  end
+  return table.concat(xs, ",")
+end
+
+-- One empowered cast on `unit` with the client answering `shares`, through `body(el)`; cleaned up
+-- whatever `body` raised.
+local function withEmpower(unit, shares, body)
+  local el = bars[unit]
+  el.bar:__setGeom(200, 16)
+  spyPips(el)
+  mocks.UnitEmpoweredStagePercentages = function(u)
+    assertEqual(u, unit, "the stages are read for the casting unit")
+    return shares
+  end
+  local ok, err = pcall(function()
+    cast(unit, { kind = "empower", name = "Fire Breath" })
+    fire(unit, "UNIT_SPELLCAST_EMPOWER_START")
+    body(el)
+  end)
+  mocks.UnitEmpoweredStagePercentages = nil
+  clear(unit)
+  unspyPips(el)
+  el.bar.__geomLive = nil
+  if not ok then error(err, 0) end
+end
+
+test("castbars: an empowered cast draws a mark at the end of each stage, the hold's end excluded", function()
+  -- red under: no marks, or marks at the raw shares instead of their running sum.
+  withEmpower("party1", { 0.25, 0.25, 0.25, 0.25 }, function(el)
+    assertEqual(el.state, "casting")
+    assertEqual(el.kind, "empower")
+    assertEqual(shownMarks(el), "50.0,100.0,150.0", "three marks at 25, 50 and 75 percent of 200 px")
+    assertEqual(el.pips[1].__lastPoint, "CENTER")
+    assertTrue(el.pips[1].__lastRel == el.bar, "placed on the bar, not the fill texture")
+    assertEqual(el.pips[1].__relPoint, "LEFT")
+  end)
+  for _, pip in ipairs(bars.party1.pips) do assertFalse(pip:IsShown(), "the cast's end clears the marks") end
+end)
+
+test("castbars: the marks follow the bar's width when it changes", function()
+  withEmpower("party2", { 0.4, 0.3, 0.3 }, function(el)
+    assertEqual(shownMarks(el), "80.0,140.0")
+    el.bar:__setGeom(100, 16)
+    el.bar:__fire("OnSizeChanged", 100, 16)
+    assertEqual(shownMarks(el), "40.0,70.0", "re-placed on OnSizeChanged")
+  end)
+end)
+
+test("castbars: a plain cast or channel draws no stage marks", function()
+  mocks.UnitEmpoweredStagePercentages = function() return { 0.5, 0.5 } end
+  cast("party3", { kind = "channel", name = "Penance" })
+  fire("party3", "UNIT_SPELLCAST_CHANNEL_START")
+  for _, pip in ipairs(bars.party3.pips) do assertFalse(pip:IsShown(), "a channel has no stages") end
+  clear("party3")
+  mocks.UnitEmpoweredStagePercentages = nil
+end)
+
+test("castbars: a secret stage share draws no marks and does no arithmetic on it (fail closed)", function()
+  -- red under: summing or comparing the shares before checking them: the kit's secret raises on
+  -- arithmetic and comparison, which fails the cast start itself.
+  local restore = T.installSecretValue(mocks)
+  local ok, err = pcall(function()
+    withEmpower("party4", { 0.3, T.secret(0.3), 0.4 }, function(el)
+      assertEqual(el.state, "casting", "the cast still shows")
+      assertEqual(shownMarks(el), "", "no marks at all, not the plain ones before the secret")
+    end)
+    withEmpower("party4", T.secret({ 0.5, 0.5 }), function(el)
+      assertEqual(shownMarks(el), "", "a secret table: no marks")
+    end)
+  end)
+  restore()
+  if not ok then error(err, 0) end
+end)
+
+test("castbars: no stage API (WoW Forever) or no answer draws no marks", function()
+  withEmpower("party1", nil, function(el)
+    assertEqual(shownMarks(el), "")
+  end)
+end)
+
+test("castbars: Show empower stages off hides the marks, live, and on draws them again", function()
+  local ok, err = pcall(function()
+    withEmpower("party1", { 0.5, 0.5 }, function(el)
+      assertEqual(shownMarks(el), "100.0")
+      NS.SetByPath("castbar.showEmpowerStages", false)
+      assertEqual(shownMarks(el), "", "off: hidden mid-cast")
+      NS.SetByPath("castbar.showEmpowerStages", true)
+      assertEqual(shownMarks(el), "100.0", "on: back mid-cast")
+    end)
+  end)
+  NS.SetByPath("castbar.showEmpowerStages", true)
+  if not ok then error(err, 0) end
+end)
+
+test("castbars: the marks paint from the owner token pf.stagePip on every restyle", function()
+  -- red under: a literal color, which a skin switch could never move.
+  local pip = bars.party1.pips[1]
+  local got
+  rawset(pip, "SetColorTexture", function(_, r, g, b, a) got = { r, g, b, a } end)
+  NS.SetByPath("castbar.showSpark", false)
+  NS.SetByPath("castbar.showSpark", true)
+  rawset(pip, "SetColorTexture", nil)
+  local r, g, b, a = NS.Skin.Color("pf.stagePip")
+  assertTrue(got ~= nil, "the restyle painted the mark")
+  assertEqual(("%s,%s,%s,%s"):format(got[1], got[2], got[3], got[4]), ("%s,%s,%s,%s"):format(r, g, b, a))
+end)
+
+test("castbars: the preview's Retail player row draws sample stage marks; Forever draws none", function()
+  prep()
+  local el = bars.player
+  el.bar:__setGeom(200, 16)
+  spyPips(el)
+  NS.State.preview = true
+  NS.PublishVisibility()
+  local ok, err = pcall(function()
+    if CLIENT == "forever" then
+      assertEqual(shownMarks(el), "", "Forever: a plain cast, no marks")
+    else
+      assertEqual(shownMarks(el), "60.0,110.0,160.0", "Retail: the three-stage sample")
+      NS.SetByPath("castbar.showEmpowerStages", false)
+      assertEqual(shownMarks(el), "", "the preview follows Show empower stages")
+      NS.SetByPath("castbar.showEmpowerStages", true)
+    end
+    for _, unit in ipairs({ "party1", "party2", "party3", "party4" }) do
+      for _, pip in ipairs(bars[unit].pips) do assertFalse(pip:IsShown(), unit .. ": not an empower") end
+    end
+  end)
+  NS.SetByPath("castbar.showEmpowerStages", true)
+  NS.State.preview = false
+  NS.PublishVisibility()
+  unspyPips(el)
+  el.bar.__geomLive = nil
+  if not ok then error(err, 0) end
+  for _, pip in ipairs(el.pips) do assertFalse(pip:IsShown(), "preview off: the marks go") end
+end)
+
 test("castbars: suspended, every bar unregisters and hides; resumed, they come back", function()
   cast("party1", { kind = "cast", name = "Heal" })
   fire("party1", "UNIT_SPELLCAST_START")

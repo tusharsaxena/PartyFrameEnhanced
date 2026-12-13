@@ -110,6 +110,8 @@ for _, key in ipairs({
     "Icon side", "Which end of the bar the icon sits at. Needs Show spell icon.",
     "Show shield", "A small shield on a cast that cannot be interrupted.",
     "Show spark", "A bright edge riding the fill.",
+    "Show empower stages",
+    "A thin mark at the end of each stage of an empowered spell (Evoker), so you can see which stage it has reached. Retail only.",
     "Restore every Cast Bars setting on this profile to its addon default.",
     -- Fallbacks for the client's own localized INTERRUPTED / FAILED globals.
     "Interrupted", "Failed",

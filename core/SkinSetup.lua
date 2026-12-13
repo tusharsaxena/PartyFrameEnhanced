@@ -100,6 +100,9 @@ NS.SKIN_TOKENS = {
     ["pf.targetFill"] = { default = { 0.25, 0.75, 0.25, 1 }, follow = "bar.fill" },
     ["pf.petFill"]    = { default = { 0.35, 0.70, 0.35, 1 }, follow = "bar.fill" },
     ["pf.barBg"]      = { default = { 0, 0, 0, 0.6 }, follow = "bar.bg" },
+    -- The empowered cast's stage marks (PFE#4, modules/CastBars.lua): drawn over the fill and the
+    -- background alike, so they take the HUD text's color, which every skin makes readable there.
+    ["pf.stagePip"]   = { default = { 1, 1, 1, 0.85 }, follow = "hud.text" },
 }
 
 -- The Ka0s Default library tokens the DEGRADED facade answers, copied from the library and limited

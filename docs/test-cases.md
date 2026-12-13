@@ -194,7 +194,7 @@ Total.
 - profile switch: leaving preview for a profile on another skin repaints the cast bars without an error
 - profile switch: the skin step's reskin applies the NEW profile's click-to-target, never the old one's
 
-### test_castbars.lua (15)
+### test_castbars.lua (23)
 
 - castbars: each included unit's bar registers exactly the cast events, for its own unit
 - castbars: nothing in the addon registers a UNIT_SPELLCAST event globally
@@ -210,6 +210,14 @@ Total.
 - castbars: the show decision hides a casting bar for master off, Never, and a missing frame
 - castbars: preview shows every included bar with placeholder content, and clears on exit
 - castbars: preview draws each cast state on its own unit
+- castbars: an empowered cast draws a mark at the end of each stage, the hold's end excluded
+- castbars: the marks follow the bar's width when it changes
+- castbars: a plain cast or channel draws no stage marks
+- castbars: a secret stage share draws no marks and does no arithmetic on it (fail closed)
+- castbars: no stage API (WoW Forever) or no answer draws no marks
+- castbars: Show empower stages off hides the marks, live, and on draws them again
+- castbars: the marks paint from the owner token pf.stagePip on every restyle
+- castbars: the preview's Retail player row draws sample stage marks; Forever draws none
 - castbars: suspended, every bar unregisters and hides; resumed, they come back
 
 ### test_targetframes.lua (31)
@@ -601,7 +609,7 @@ Total.
 - optionssetup: in combat, the confirmation's Yes resets nothing and claims no reset
 - optionssetup: out of combat, the confirmation's Yes resets
 
-### test_settings_layout.lua (12)
+### test_settings_layout.lua (13)
 
 - layout: every stored path, its page, default, range, values and wiring are unchanged
 - layout: General has three tabs; All elements holds Party frames, then Health updates
@@ -614,6 +622,7 @@ Total.
 - layout: General's Defaults tooltip says what it resets, and what it leaves
 - layout: the Cast Bars words, and Show spark rides the Fill block
 - layout: dependants say what they need, and the marker's point names the bar
+- layout: Cast Bars Icon side dims with Show spell icon off; Show shield stays live
 - layout: every media row is a Ka0sMedia picker, font and border among them
 
 ### test_skinsetup.lua (13)
@@ -915,7 +924,7 @@ Total.
 | test_providers.lua | 19 |
 | test_anchor.lua | 11 |
 | test_profile_switch.lua | 9 |
-| test_castbars.lua | 15 |
+| test_castbars.lua | 23 |
 | test_targetframes.lua | 31 |
 | test_petframes.lua | 14 |
 | test_securefollow.lua | 23 |
@@ -937,7 +946,7 @@ Total.
 | test_launcher.lua | 31 |
 | test_launcher_skin_entry.lua | 1 |
 | test_optionssetup.lua | 15 |
-| test_settings_layout.lua | 12 |
+| test_settings_layout.lua | 13 |
 | test_skinsetup.lua | 13 |
 | test_skin_holders.lua | 5 |
 | test_skin_hud.lua | 11 |
@@ -957,4 +966,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **723** |
+| **Total** | **732** |

@@ -24,6 +24,8 @@ local ROWS = {
   -- AceDB merges every swatch's table, so a stored color that is no table never reaches a player.
   { file = "modules/Element.lua", substring = "return 1, 1, 1, 1", why = "a stored swatch that is no table: AceDB's defaults fill every one",
     category = "unreachable default" },
+  { file = "modules/CastBars.lua", substring = "PREVIEW_STAGES = { 0.3, 0.25, 0.25, 0.2 }",
+    why = "the preview's empower stage shares (fractions of the cast), not a color", category = "not a color" },
   { file = "modules/Preview.lua", substring = "REFUSED_COMBAT = \"|cff808080\"", why = CHAT, cause = "L13" },
 }
 

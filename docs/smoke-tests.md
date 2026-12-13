@@ -18,7 +18,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | PROFILE-1 – 11 | Profiles | the Profiles page, the `profile` verb and its sub-verbs, Reset all settings, and its refusal in combat |
 | STATE-1 – 9 | Enable, disable and stand-down | the live surface, refusals, the total stand-down |
 | PREV-1 – 12 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states and the target reactions in the preview, the stand-in's sample name |
-| CAST-1 – 10 | Cast bars | placement per member, channels, interrupts, the frame-system switch, settings, a profile switch from preview, the preview's class color, a roster change repainting the text |
+| CAST-1 – 12 | Cast bars | placement per member, channels, interrupts, the frame-system switch, settings, a profile switch from preview, the preview's class color, a roster change repainting the text, the empowered cast's stage marks live and in the preview |
 | UNIT-1 – 11 | Target and pet frames | placement, health, colors, raid markers, health updates, click to target |
 | FADE-1 – 4 | Out-of-range fade | EllesmereUI, Blizzard raid-style and classic, the switch and preview |
 | LAYER-1 – 4 | Frame layering | the free-placement plate under its bars, texts and marks over the border, the stand-in's strata, the strata tooltip |
@@ -26,7 +26,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
 | DIAG-1 – 18 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture |
 | SKIN-1 – 43 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode) |
-| FOREVER-1 – 18 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name |
+| FOREVER-1 – 19 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert |
 | LOC-1 – 4 | Non-English client | load, class colors, spell names and detection on deDE or frFR |
 
 ## Before you start
@@ -418,6 +418,24 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   their spell name is in their class color. Have that member leave and another class join (or two
   members swap slots) → the next cast's text is in the new member's class color, with no /reload and
   no settings change. Result:
+- **CAST-11. Empowered stage marks (PFE-4, issue #4).** Retail, an Evoker in a party (yours or a
+  member's). Cast Bars → Bar → *Fill* ends *Show spark* · *Show empower stages* (ticked in a new
+  profile). Charge Fire Breath or Dream Breath → the bar fills in the Empowered color with a thin light
+  mark at the end of each stage (three for a three-stage spell, four with Font of Magic), and no mark at
+  the bar's right end. Resize the bar (Cast Bars → Size and position → *Height (px)*, or untick *Match
+  party frame width* and change *Width (px)*) → the marks stay on the stage boundaries. Untick *Show
+  empower stages* mid-charge → the marks go at once; tick it → they come back. Repeat in a dungeon, in
+  combat, with `/pfe debug on`: zero Lua errors (no `secret` or `compare` error from `CastBars.lua`).
+  **Record which you see in combat:** the marks, or none plus one `[Cast] empower stages are secret`
+  console line (the client hides the stage shares there; the bar is right to draw nothing). Switch skin
+  (`/pfe skin`, pick Glass) → the marks redraw in the new skin's HUD text color. *Failure:* marks at the
+  wrong places (all bunched at the left: the raw shares rather than their sum), a mark at the bar's end,
+  marks left on a plain cast or channel after the empowered one ends, or a Lua error. Result:
+- **CAST-12. The preview's empowered cast shows its stages (PFE-4).** Retail, solo. Cast Bars → Size and
+  position → *Anchor mode* → *Free placement*, then `/pfe unlock` → your own bar shows *Preview empower*
+  with three marks (at about 30%, 55% and 80% of the bar), and no other bar has marks. Untick *Show
+  empower stages* → they go. `/pfe lock`, and set the anchor mode back. *Failure:* marks on a cast,
+  channel or interrupt placeholder, or none on the empower. Result:
 
 ## Target and pet frames
 
@@ -1170,6 +1188,11 @@ and a target dummy.
   "you" Ka0s test modes use) and the gray *(test)* mark, never your own first name or surname; on the
   raid-style look (72 px wide) it is cut with an ellipsis inside the frame. The bar keeps your own
   class color. `/pfe lock` → it goes. Result:
+- **FOREVER-19. Show empower stages is inert on WoW Forever (PFE-4).** Cast Bars → Bar → *Fill* shows
+  *Show empower stages* after *Show spark*. Tick and untick it with `/pfe unlock` on and off, and watch
+  a party member's casts and channels → no stage mark ever draws (Forever has no empowered casts), and
+  zero Lua errors. *Failure:* a mark on any bar, or a Lua error naming `UnitEmpoweredStagePercentages`.
+  Result:
 
 ## Non-English client
 
@@ -1345,6 +1368,11 @@ Ka0s Default on Retail, so a new profile closed with the close mark keeps that s
 block. The payload changed, so the release keeps INSTALL-4 open against the new tag, and SKIN-18's close on a fresh
 profile is worth a look on each client
 ([revendor/2026-12-10-v1.131.0/](revendor/2026-12-10-v1.131.0/01_DELTA.md)).
+
+The 2026-12-13 issue batch's PFE-4 (issue #4) draws an empowered cast's stage marks on Retail, with a new Cast Bars →
+Bar → Fill row, *Show empower stages* (on by default). CAST-11 and CAST-12 are new and owed, and FOREVER-19 checks the
+row is inert on WoW Forever. PANEL-8's Fill list gains that row after *Show spark*; its other rows are unchanged, so it
+keeps its sign-off and CAST-11 checks the new row.
 
 The LibKa0s v1.132.0 re-vendor (the 2026-12-13 issue batch, kit revision 75) moves four of the majors this addon looks
 up: Options (OptionsTabs 19, a muted tab no page here sets; OptionsComposeMaster 3, whose *Lock frame* preview tooltip

@@ -81,6 +81,7 @@ local PINNED = {
   ["castbar.offsetY"] = "castbar|number|0|-200|200|1|nil|false|onChange=false|dim=false|shown={equals=attached,path=castbar.anchorMode}",
   ["castbar.point"] = "castbar|string|TOP|nil|nil|nil|BOTTOM,BOTTOMLEFT,BOTTOMRIGHT,CENTER,LEFT,RIGHT,TOP,TOPLEFT,TOPRIGHT|false|onChange=false|dim=false|shown={equals=attached,path=castbar.anchorMode}",
   ["castbar.relativePoint"] = "castbar|string|TOP|nil|nil|nil|BOTTOM,BOTTOMLEFT,BOTTOMRIGHT,CENTER,LEFT,RIGHT,TOP,TOPLEFT,TOPRIGHT|false|onChange=false|dim=false|shown={equals=attached,path=castbar.anchorMode}",
+  ["castbar.showEmpowerStages"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.showIcon"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.showName"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.showShield"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
@@ -217,7 +218,7 @@ test("layout: every stored path, its page, default, range, values and wiring are
     end
   end
   for path in pairs(PINNED) do assertTrue(seen[path], path .. " is still a setting") end
-  assertEqual(count, 158, "the set of settings")
+  assertEqual(count, 159, "the set of settings")
 end)
 
 -- ── the layout ───────────────────────────────────────────────────────────────────────────────
@@ -393,10 +394,11 @@ test("layout: the Cast Bars words, and Show spark rides the Fill block", functio
   assertEqual(rows["castbar.channelColor"].subgroup, L["Cast state colors"])
   local _, byTab = drawn("castbar")
   assertEqual(paths(byTab[L["Bar"]], "castbar."), "barTexture,barAlpha,barColor,useClassColorBar,"
-    .. "barTextureFromSkin,barColorFromSkin,showSpark,channelColor,empowerColor,uninterruptibleColor,failedColor,bgColor,"
+    .. "barTextureFromSkin,barColorFromSkin,showSpark,showEmpowerStages,channelColor,empowerColor,uninterruptibleColor,failedColor,bgColor,"
     .. "useClassColorBg,bgColorFromSkin,borderShow,borderStyle,borderSize,borderColor,useClassColorBorder,"
     .. "borderStyleFromSkin,borderColorFromSkin")
   assertEqual(rows["castbar.showSpark"].subgroup, L["Fill"])
+  assertEqual(rows["castbar.showEmpowerStages"].subgroup, L["Fill"], "the stage marks ride the fill too")
   assertEqual(paths(byTab[L["Icon"]], "castbar."), "showIcon,iconSide,showShield")
 end)
 

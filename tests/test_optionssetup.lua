@@ -52,7 +52,8 @@ local COMPOSED = {
                         -- view being its preview.
   -- Each media group counts its `fromSkin` companion (skinning-§6; PF-03 of the 2026-10-29 rollout),
   -- and each block its color and shadow companions as extras (FS-PF-FLIP).
-  CastBarsBar    = 7,   -- settings/CastBars.lua: BarGroup (Fill) 6, plus Show spark as its other extra
+  CastBarsBar    = 8,   -- settings/CastBars.lua: BarGroup (Fill) 6, plus Show spark and Show empower
+                         --   stages as its other extras
   CastBarsBg     = 3,   --   ColorPair (Background)
   CastBarsBorder = 7,   --   BorderGroup, with Show border
   CastBarsFont   = 9,   --   FontGroup
@@ -64,7 +65,7 @@ test("optionssetup: the degraded load registers every host-declared row; the gap
   local NS2 = loadDegraded()
   local composed = 0
   for _, n in pairs(COMPOSED) do composed = composed + n end
-  assertEqual(#NS.Schema, 158, "the fully loaded schema")
+  assertEqual(#NS.Schema, 159, "the fully loaded schema")
   assertEqual(#NS2.Schema, 75, "the library-absent schema")
   assertEqual(#NS.Schema - #NS2.Schema, composed, "the gap is exactly the hollow composers' rows")
 end)

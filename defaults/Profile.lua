@@ -97,6 +97,8 @@ NS.defaults.profile = {
 
         -- Icon and marks
         showIcon = true, iconSide = "LEFT", showShield = true, showSpark = true,
+        -- Empowered casts' stage marks (PFE#4): Retail only, inert on Forever.
+        showEmpowerStages = true,
 
         -- Behavior
         fadeOut = true,

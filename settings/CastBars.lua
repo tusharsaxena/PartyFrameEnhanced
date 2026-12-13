@@ -6,7 +6,8 @@ local _, NS = ...
 --
 --     General            [Enable cast bars] (solo) / [Fade out when a cast ends]
 --     Size and position  settings/ElementRows.lua's Size and position rows
---     Bar   -- Fill --              the canonical bar block (Normal cast color), then Show spark
+--     Bar   -- Fill --              the canonical bar block (Normal cast color), then Show spark and
+--                                   Show empower stages
 --           -- Cast state colors -- Channel · Empowered / Can't be interrupted · Interrupted
 --           -- Background --        the background swatch, its class-color and skin companions
 --           -- Border --            the canonical border block
@@ -14,8 +15,8 @@ local _, NS = ...
 --           -- Font --              the canonical font block
 --     Icon  Show spell icon · Icon side (dims while Show spell icon is off) / Show shield
 --
--- Show spark rides the fill's edge, so it is the bar block's one extra (options-ui-§16), appended
--- after the composed rows.
+-- Show spark rides the fill's edge and Show empower stages marks the fill's stages (PFE#4), so they
+-- are the bar block's extras (options-ui-§16), appended after the composed rows.
 -- The cast-state colors are a PALETTE — one color per cast state — so they carry no class-color
 -- companion (options-ui-§17's one exemption).
 
@@ -51,6 +52,9 @@ ElementRows.Append(rows, ElementRows.Position(PAGE, P, D))
 ElementRows.Append(rows, ElementRows.Bar(PAGE, P, D, { barColor = L["Normal cast color"] }, {
     { path = P .. "showSpark", type = "bool", label = L["Show spark"],
       desc = L["A bright edge riding the fill."], default = D.showSpark },
+    { path = P .. "showEmpowerStages", type = "bool", label = L["Show empower stages"],
+      desc = L["A thin mark at the end of each stage of an empowered spell (Evoker), so you can see which stage it has reached. Retail only."],
+      default = D.showEmpowerStages },
 }))
 for i, spec in ipairs({
     { "channelColor", L["Channel color"], L["Fill color while channeling."] },

@@ -64,7 +64,7 @@ castbar.borderColor = {0, 0, 0, 1}  castbar.useClassColorBorder = false  borderC
 castbar.font = "Ka0s Prototype"  fontFromSkin = true  fontSize = 11  fontColor = {1, 1, 1, 1}  fontColorFromSkin = true
 castbar.useClassColorFont = false  fontFlags = "@skin"  fontShadow = false  fontShadowFromSkin = true
 castbar.showName = true  showTime = true  showIcon = true  iconSide = "LEFT"
-castbar.showShield = true  showSpark = true
+castbar.showShield = true  showSpark = true  showEmpowerStages = true
 ```
 
 ```text

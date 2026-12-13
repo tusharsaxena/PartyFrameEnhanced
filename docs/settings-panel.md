@@ -162,7 +162,7 @@ Skin tab's Font outline, and a picked flag wins.
 
 | Subgroup | Controls → path |
 |---|---|
-| — | Show spell icon → `showIcon` · Icon side → `iconSide` (its tooltip ends *Needs Show spell icon.*) · Show shield → `showShield` |
+| — | Show spell icon → `showIcon` · Icon side → `iconSide` (dimmed while Show spell icon is off, `disabledIf`; its tooltip ends *Needs Show spell icon.*) · Show shield → `showShield` |
 
 ## Target Frames
 

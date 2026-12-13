@@ -12,7 +12,7 @@ local _, NS = ...
 --           -- Border --            the canonical border block
 --     Text  -- Shown text --        Show spell name · Show time left
 --           -- Font --              the canonical font block
---     Icon  Show spell icon · Icon side / Show shield
+--     Icon  Show spell icon · Icon side (dims while Show spell icon is off) / Show shield
 --
 -- Show spark rides the fill's edge, so it is the bar block's one extra (options-ui-§16), appended
 -- after the composed rows.
@@ -30,6 +30,10 @@ local function row(t)
     t.path = P .. t.path
     return t
 end
+
+-- Icon side has nothing to place while the icon is off, so the row dims (the Marker-row pattern of
+-- settings/TargetFrames.lua). Show shield stays live: the shield does not depend on the icon.
+local function iconOff() return NS.GetSetting(P .. "showIcon") ~= true end
 
 local rows = {
     row{ path = "enabled", group = L["General"], order = 10, type = "bool", solo = true,
@@ -74,12 +78,12 @@ ElementRows.Append(rows, ElementRows.Font(PAGE, P, D))
 for i, spec in ipairs({
     { "showIcon", "bool", L["Show spell icon"], L["The spell's icon at one end of the bar."] },
     { "iconSide", "string", L["Icon side"], L["Which end of the bar the icon sits at. Needs Show spell icon."],
-      { LEFT = L["Left"], RIGHT = L["Right"] }, { "LEFT", "RIGHT" } },
+      { LEFT = L["Left"], RIGHT = L["Right"] }, { "LEFT", "RIGHT" }, iconOff },
     { "showShield", "bool", L["Show shield"], L["A small shield on a cast that cannot be interrupted."] },
 }) do
     rows[#rows + 1] = row{ path = spec[1], group = L["Icon"], order = i * 10, type = spec[2],
                            label = spec[3], desc = spec[4], default = D[spec[1]],
-                           values = spec[5], sorting = spec[6] }
+                           values = spec[5], sorting = spec[6], disabledIf = spec[7] }
 end
 
 NS.RegisterSchemaRows(rows)

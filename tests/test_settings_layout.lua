@@ -75,7 +75,7 @@ local PINNED = {
   ["castbar.fontSize"] = "castbar|number|11|6|32|1|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.growth"] = "castbar|string|DOWN|nil|nil|nil|DOWN,LEFT,RIGHT,UP|false|onChange=false|dim=false|shown={equals=free,path=castbar.anchorMode}",
   ["castbar.height"] = "castbar|number|16|8|60|1|nil|false|onChange=false|dim=false|shown=nil",
-  ["castbar.iconSide"] = "castbar|string|LEFT|nil|nil|nil|LEFT,RIGHT|false|onChange=false|dim=false|shown=nil",
+  ["castbar.iconSide"] = "castbar|string|LEFT|nil|nil|nil|LEFT,RIGHT|false|onChange=false|dim=true|shown=nil",
   ["castbar.matchWidth"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=true|shown=nil",
   ["castbar.offsetX"] = "castbar|number|0|-200|200|1|nil|false|onChange=false|dim=false|shown={equals=attached,path=castbar.anchorMode}",
   ["castbar.offsetY"] = "castbar|number|0|-200|200|1|nil|false|onChange=false|dim=false|shown={equals=attached,path=castbar.anchorMode}",
@@ -418,6 +418,20 @@ test("layout: dependants say what they need, and the marker's point names the ba
   for _, key in ipairs({ "hostileColor", "neutralColor", "friendlyColor" }) do
     assertTrue(endsWith(tip(rows["target." .. key]), "Needs Color NPCs by reaction."), key)
   end
+end)
+
+-- PFE-16: Icon side dims while Show spell icon is off, like the Marker rows; Show shield never dims,
+-- because the shield does not depend on the icon.
+test("layout: Cast Bars Icon side dims with Show spell icon off; Show shield stays live", function()
+  local rows = byPath("castbar")
+  local side, shield = rows["castbar.iconSide"], rows["castbar.showShield"]
+  assertTrue(type(side.disabledIf) == "function", "iconSide carries disabledIf")
+  assertEqual(shield.disabledIf, nil, "showShield stays live")
+  NS.SetByPath("castbar.showIcon", false)
+  assertTrue(side.disabledIf(), "dim while the icon is off")
+  NS.SetByPath("castbar.showIcon", true)
+  assertTrue(not side.disabledIf(), "live while the icon is on")
+  NS.SetByPath("castbar.showIcon", NS.defaults.profile.castbar.showIcon)
 end)
 
 test("layout: every media row is a Ka0sMedia picker, font and border among them", function()

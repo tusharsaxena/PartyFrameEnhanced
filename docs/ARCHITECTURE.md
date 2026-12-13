@@ -333,8 +333,9 @@ companions, the schema steps onto the skin, the picker, and what stays unskinned
   drew before skins (the HUD the player's own picks, the holders their fixed plate and gold caption),
   from `core/SkinSetup.lua`'s degraded facade. The `skin.*` rows are still stored and read.
 
-Every deferred item is a GitHub issue (#1–#14 and #16; #13 and #16 still `state:untriaged`; #14, the
-`LibKa0s-Schema-1.0` adoption, has landed). #15, a Forever checkbox report from before the port, is fixed
+Every deferred item is a GitHub issue (#1–#14 and #16; #13 still `state:untriaged`; #14, the
+`LibKa0s-Schema-1.0` adoption, has landed; #16, the Cast Bars *Icon side* dimming, is built by PFE-16 of the
+2026-12-13 issue batch and closes when that batch merges). #15, a Forever checkbox report from before the port, is fixed
 by the vendored Ace3 (CheckBox v27); smoke check FOREVER-4 is the client's word on it.
 
 ## Documentation map

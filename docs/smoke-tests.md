@@ -195,6 +195,11 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   General → All elements → *Target health refresh (seconds)* → *Needs Update health.*; each Marker
   row under *Show raid marker* → *Needs Show raid marker.* *Failure:* a bare *Width* or *X offset*,
   a *Placement* heading, or a label cut off by its slider. Result: pass (owner-marked 2026-12-10)
+- **PANEL-13. Icon side dims with Show spell icon (PFE-16, issue #16).** Cast Bars → **Icon** → untick
+  *Show spell icon* → *Icon side* grays out at once and cannot be changed, while *Show shield* stays
+  live. Tick it again → *Icon side* is live again and keeps the side it had. Hover the grayed *Icon side*
+  → its tooltip still ends *Needs Show spell icon.* Run it on Retail and on WoW Forever. *Failure:* *Icon
+  side* live while the icon is off, *Show shield* grayed, or the side reset by the toggle. Result:
 
 ## Profiles
 

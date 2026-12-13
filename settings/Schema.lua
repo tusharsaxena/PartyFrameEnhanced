@@ -272,6 +272,10 @@ local function publishConfig(section)
     if NS.bus then NS.bus:SendMessage(NS.MSG.CONFIG, section) end
 end
 
+--- CONFIG for `section` with no row written: a unit's own style dropped (PFE#5, "Same as others" and
+--- the page's Defaults in settings/ElementRows.lua) changes what every element of the section draws.
+NS.AnnounceSection = publishConfig
+
 -- What a profile reset can reach: not the global minimap row, and not a Profiles page row.
 local function profilePred(row)
     return not NS.IsGlobalSetting(row.path) and row.page ~= "profiles"
@@ -279,7 +283,16 @@ end
 
 local inst = SchemaLib:New({
     rows        = NS.Schema,
-    resolveRoot = function() return NS.db and NS.db.profile, 1 end,
+    -- An instance id is a unit whose per-unit style override this write is (PFE#5,
+    -- core/UnitStyle.lua): a per-unit row's `<section>.<key>` lands in `<section>.units.<unit>.<key>`.
+    -- Only the panel passes one (settings/OptionsSetup.lua); every other write stores the base.
+    resolveRoot = function(parts, id)
+        local profile = NS.db and NS.db.profile
+        if id ~= nil and profile and #parts == 2 and NS.UnitStyle.SECTIONS[parts[1]] then
+            return NS.UnitStyle.WriteRoot(parts[1], id), 2
+        end
+        return profile, 1
+    end,
     -- A session row stores nothing an element renders from, and a written-through path (below) is
     -- a composed row that is not there to carry a reaction: neither is announced.
     announce    = function(row)
@@ -314,8 +327,14 @@ NS.ResolvePath = SchemaLib.Read
 NS.SetPath     = SchemaLib.Write
 
 --- Read a setting: the row's own get, else the profile, else the shipped default (which is also
---- the answer before the db opens).
-function NS.GetSetting(path)
+--- the answer before the db opens). With `unit` (the panel editing one unit, PFE#5), that unit's
+--- stored override comes first, and the base answers a key it does not override.
+function NS.GetSetting(path, unit)
+    if unit ~= nil then
+        local section, key = path:match("^(%a+)%.([^%.]+)$")
+        local o = section and NS.UnitStyle.Read(section, unit, key)
+        if o ~= nil then return o end
+    end
     local v = inst.Get(path)
     if v ~= nil then return v end
     return SchemaLib.Read(NS.defaults and NS.defaults.profile, path)
@@ -335,10 +354,12 @@ NS.ConsumeResetCount = inst.ConsumeResetCount
 
 --- Rows for one page, grouped in first-registration order and ordered by `order` within a group.
 --- Sorting on `order` alone would interleave groups and break the tab partition (options-ui-§13).
-function NS.SchemaForPage(pageKey)
+--- `unit` is the page filter (the library passes the page's `ctx.unit`): a feature page editing one
+--- unit's style (PFE#5) draws only its per-unit rows. A reset passes none and reaches every row.
+function NS.SchemaForPage(pageKey, unit)
     local out, groupIndex = {}, {}
     for _, row in ipairs(NS.Schema) do
-        if row.page == pageKey then
+        if row.page == pageKey and (unit == nil or row.perUnit) then
             out[#out + 1] = row
             local g = row.group or ""
             if groupIndex[g] == nil then groupIndex[g] = #out end

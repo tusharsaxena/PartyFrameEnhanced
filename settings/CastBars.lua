@@ -34,7 +34,7 @@ end
 
 -- Icon side has nothing to place while the icon is off, so the row dims (the Marker-row pattern of
 -- settings/TargetFrames.lua). Show shield stays live: the shield does not depend on the icon.
-local function iconOff() return NS.GetSetting(P .. "showIcon") ~= true end
+local function iconOff() return ElementRows.PanelGet(P .. "showIcon") ~= true end
 
 local rows = {
     row{ path = "enabled", group = L["General"], order = 10, type = "bool", solo = true,
@@ -95,10 +95,10 @@ for i, spec in ipairs({
                            values = spec[5], sorting = spec[6], disabledIf = spec[7] }
 end
 
-NS.RegisterSchemaRows(rows)
+NS.RegisterSchemaRows(ElementRows.Finish(PAGE, rows))
 
 if NS.RegisterOptionsPage then
     NS.RegisterOptionsPage(PAGE, "Cast Bars", ElementRows.BuildPage(PAGE,
         "PartyFrameEnhancedCastBarsPanel", "Cast Bars",
-        L["Restore every Cast Bars setting on this profile to its addon default."]))
+        L["Restore every Cast Bars setting on this profile to its addon default, each unit's own style included."]))
 end

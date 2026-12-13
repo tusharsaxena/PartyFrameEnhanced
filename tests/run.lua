@@ -109,6 +109,8 @@ Kit.run{
     "test_castbars",
     "test_targetframes",
     "test_petframes",
+    -- Per-unit style overrides (PFE#5).
+    "test_unitstyle",
     "test_securefollow",
     "test_rangefade",
     "test_layers",

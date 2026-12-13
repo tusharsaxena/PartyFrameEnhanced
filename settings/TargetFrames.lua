@@ -34,9 +34,9 @@ local function row(t)
 end
 
 local function healthOff() return NS.GetSetting("general.updateHealth") ~= true end
-local function markerOff() return NS.GetSetting(P .. "showMarker") ~= true end
-local function aurasOff() return NS.GetSetting(P .. "showAuras") ~= true end
-local function totOff() return NS.GetSetting(P .. "showToT") ~= true end
+local function markerOff() return ElementRows.PanelGet(P .. "showMarker") ~= true end
+local function aurasOff() return ElementRows.PanelGet(P .. "showAuras") ~= true end
+local function totOff() return ElementRows.PanelGet(P .. "showToT") ~= true end
 
 local AURA_SIDES = { RIGHT = L["Right of the bar"], LEFT = L["Left of the bar"],
                      TOP = L["Above the bar"], BOTTOM = L["Below the bar"] }
@@ -131,10 +131,10 @@ rows[#rows + 1] = row{ path = "auraPoint", group = L["Auras"], order = 50, type 
                        default = D.auraPoint, values = AURA_SIDES, sorting = { "RIGHT", "LEFT", "TOP", "BOTTOM" },
                        disabledIf = aurasOff }
 
-NS.RegisterSchemaRows(rows)
+NS.RegisterSchemaRows(ElementRows.Finish(PAGE, rows))
 
 if NS.RegisterOptionsPage then
     NS.RegisterOptionsPage(PAGE, "Target Frames", ElementRows.BuildPage(PAGE,
         "PartyFrameEnhancedTargetFramesPanel", "Target Frames",
-        L["Restore every Target Frames setting on this profile to its addon default."]))
+        L["Restore every Target Frames setting on this profile to its addon default, each unit's own style included."]))
 end

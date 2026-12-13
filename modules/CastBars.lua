@@ -99,6 +99,13 @@ local function rebind()
     return cfg
 end
 
+-- The style one bar draws with (PFE#5, core/UnitStyle.lua): the section itself, or its unit's
+-- read-through view when the unit has a style of its own. Every style key a bar paints is read
+-- through this; the switches and the layout (enabled, fadeOut, anchorMode) stay on `cfg`.
+local function style(el)
+    return NS.UnitStyle.For("castbar", el.unit)
+end
+
 -- ── the show decision (design spec §6.7) ─────────────────────────────────────────────────────────────
 
 local function shouldShow(el)
@@ -145,22 +152,23 @@ end
 -- plain cast's follows the skin (Element.FillColor); the cast states are meaning colors and do not.
 -- Every channel is computed from plain inputs first (a secret cannot be multiplied), then chosen.
 local function applyFill(el)
+    local st = style(el)
     local r, g, b, a
     if el.kind == "channel" then
-        local c = cfg.channelColor
+        local c = st.channelColor
         r, g, b, a = c.r, c.g, c.b, c.a or 1
     elseif el.kind == "empower" then
-        local c = cfg.empowerColor
+        local c = st.empowerColor
         r, g, b, a = c.r, c.g, c.b, c.a or 1
     else
-        r, g, b, a = Element.FillColor(cfg, Element.UnitResolver(el, el.unit), "pf.castFill")
+        r, g, b, a = Element.FillColor(st, Element.UnitResolver(el, el.unit), "pf.castFill")
     end
-    local u, fill = cfg.uninterruptibleColor, cfg.barAlpha or 1
+    local u, fill = st.uninterruptibleColor, st.barAlpha or 1
     local flag = el.notInterruptible
     el.bar:SetStatusBarColor(
         Compat.BoolValue(flag, u.r, r), Compat.BoolValue(flag, u.g, g),
         Compat.BoolValue(flag, u.b, b), Compat.BoolValue(flag, (u.a or 1) * fill, (a or 1) * fill))
-    if cfg.showShield then
+    if st.showShield then
         Compat.AlphaFromBool(el.shield, flag, 1, 0)
     else
         el.shield:SetAlpha(0)
@@ -251,7 +259,7 @@ end
 --- The marks for what the bar shows now: an empowered cast with Show empower stages on draws its
 --- stages (the preview's sample while previewing); anything else draws none.
 local function applyStages(el)
-    if el.kind ~= "empower" or el.state ~= "casting" or not cfg.showEmpowerStages then
+    if el.kind ~= "empower" or el.state ~= "casting" or not style(el).showEmpowerStages then
         clearPips(el)
     elseif el.__previewing then
         setStages(el, PREVIEW_STAGES)
@@ -270,7 +278,7 @@ local classHex = Element.ClassHex
 --- so neither is ever truth-tested, compared with anything but nil, concatenated or measured in Lua:
 --- both go straight to SetText / SetFormattedText, which render a secret. `hex` is plain or nil.
 local function paintLabel(el, name, target, hex)
-    local showSpell = cfg.showName and name ~= nil
+    local showSpell = style(el).showName and name ~= nil
     if target == nil then
         if showSpell then el.text:SetText(name) else el.text:SetText("") end
         return
@@ -337,12 +345,13 @@ local function start(el, hint)
     -- Compared with nil, never truth-tested: the name may be secret (docs/midnight-quirks.md §2).
     -- An `x and name or ""` would truth-test it in the `or`. The target is read at each start (a
     -- re-target mid-cast is a new cast to the client), and only while Show cast target is on.
+    local st = style(el)
     local target, classToken
-    if cfg.showTarget then target, classToken = Compat.SpellTarget(el.unit) end
+    if st.showTarget then target, classToken = Compat.SpellTarget(el.unit) end
     paintLabel(el, name, target, classHex(classToken))
     el.text2:SetText("")
     if el.icon then el.icon:SetTexture(texture == nil and FALLBACK_ICON or texture) end
-    if cfg.showSpark then el.spark:Show() else el.spark:Hide() end
+    if st.showSpark then el.spark:Show() else el.spark:Hide() end
     applyFill(el)
     applyStages(el)
     el:SetAlpha(el.__alpha or 1)
@@ -354,13 +363,14 @@ end
 --- own localized word. Shared by stop() and the preview's held placeholder, which counts and logs
 --- nothing (a preview writes nothing, preview-mode).
 local function paintHeld(el, reason)
-    local c = cfg.failedColor
+    local st = style(el)
+    local c = st.failedColor
     clearPips(el)
     el.spark:Hide()
     el.shield:SetAlpha(0)
     el.bar:SetMinMaxValues(0, 1)
     el.bar:SetValue(1)
-    el.bar:SetStatusBarColor(c.r, c.g, c.b, (c.a or 1) * (cfg.barAlpha or 1))
+    el.bar:SetStatusBarColor(c.r, c.g, c.b, (c.a or 1) * (st.barAlpha or 1))
     el.text:SetText(reason == "failed" and (FAILED or L["Failed"]) or (INTERRUPTED or L["Interrupted"]))
     el.text2:SetText("")
 end
@@ -402,7 +412,7 @@ local function tickCasting(el, elapsed)
     -- A stop the client never sent (CC, a zone change): nil-ness is never secret.
     if UnitCastingInfo(el.unit) == nil and UnitChannelInfo(el.unit) == nil then
         stop(el, nil)
-    elseif cfg.showTime and d then
+    elseif d and style(el).showTime then
         el.text2:SetFormattedText("%.1f", d:GetRemainingDuration())
     end
 end
@@ -491,11 +501,12 @@ local function renderPreview(el)
         el.kind, el.state, el.notInterruptible = spec.kind, "casting", spec.notInterruptible == true
         el.bar:SetMinMaxValues(0, 1)
         el.bar:SetValue(1)
+        local st = style(el)
         local target, hex
-        if cfg.showTarget then target, hex = previewTarget() end
+        if st.showTarget then target, hex = previewTarget() end
         paintLabel(el, spec.label, target, hex)
-        el.text2:SetText(cfg.showTime and "1.2" or "")
-        if cfg.showSpark then el.spark:Show() else el.spark:Hide() end
+        el.text2:SetText(st.showTime and "1.2" or "")
+        if st.showSpark then el.spark:Show() else el.spark:Hide() end
         applyFill(el)
         applyStages(el)
     end
@@ -525,10 +536,11 @@ local function reskinAll()
     local t0 = Perf.on and debugprofilestop()
     for _, unit in ipairs(Units.LIST) do
         local el = bars[unit]
-        Element.Reskin(el, cfg, cfg)
+        local st = style(el)
+        Element.Reskin(el, st, st)
         paintPips(el)
         -- A party member's own class is never secret, so the library resolver is safe here.
-        Element.ApplyColors(el, cfg, Element.UnitResolver(el, unit))
+        Element.ApplyColors(el, st, Element.UnitResolver(el, unit))
         if el.state == "casting" then
             applyFill(el)
             applyStages(el)
@@ -544,7 +556,7 @@ end
 local function recolorAll()
     for _, unit in ipairs(Units.LIST) do
         local el = bars[unit]
-        if el then Element.ApplyColors(el, cfg, Element.UnitResolver(el, unit)) end
+        if el then Element.ApplyColors(el, style(el), Element.UnitResolver(el, unit)) end
     end
 end
 

@@ -121,7 +121,7 @@ for _, key in ipairs({
     "Show spark", "A bright edge riding the fill.",
     "Show empower stages",
     "A thin mark at the end of each stage of an empowered spell (Evoker), so you can see which stage it has reached. Retail only.",
-    "Restore every Cast Bars setting on this profile to its addon default.",
+    "Restore every Cast Bars setting on this profile to its addon default, each unit's own style included.",
     -- Fallbacks for the client's own localized INTERRUPTED / FAILED globals.
     "Interrupted", "Failed",
     "Preview cast", "Preview channel", "Preview empower",
@@ -141,11 +141,11 @@ for _, key in ipairs({
     "Show health percent",
     "The unit's health as a percentage, at the right end. Needs Update health (the General page > All elements).",
     "Marker", "Show raid marker", "The target's raid marker, when it has one.",
-    "Restore every Target Frames setting on this profile to its addon default.",
+    "Restore every Target Frames setting on this profile to its addon default, each unit's own style included.",
     "Enable pet frames", "Show each party member's pet, beside their party frame.",
     "Left-click a pet frame to target that pet. Applied out of combat.",
     "The pet's raid marker, when it has one.",
-    "Restore every Pet Frames setting on this profile to its addon default.",
+    "Restore every Pet Frames setting on this profile to its addon default, each unit's own style included.",
     "Preview target", "Preview pet",
     -- PFE#7: the Auras tab and the target of target line.
     "Auras", "Show harmful auras",
@@ -228,6 +228,13 @@ for _, key in ipairs({
     "Slash Commands",
     "Player", "Party 1", "Party 2", "Party 3", "Party 4",
 }) do L[key] = key end
+
+-- Per-unit style overrides: the feature pages' banner (settings/ElementRows.lua, PFE#5)
+for _, s in ipairs({
+    "Style for", "All units", "(own style)", "Same as others",
+    "Drop this unit's own style, so it draws with the style All units sets again.",
+    "Which unit the Bar, Text and other style tabs edit. All units sets the style every unit draws; pick one unit to give it a style of its own. While one unit is picked only the style tabs show: General and Size and position always apply to every unit.",
+}) do L[s] = s end
 
 -- Reset confirmation (options-ui-§12, verbatim)
 L["Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded \226\128\148 your other profiles are not affected."] =

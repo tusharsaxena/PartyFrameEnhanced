@@ -38,34 +38,44 @@ local function rebind()
     return cfg
 end
 
+-- The style one button draws with (PFE#5, core/UnitStyle.lua): the section itself, or its unit's
+-- read-through view when the unit has a style of its own. Every style key a button paints is read
+-- through this; the switches and the layout (enabled, clickToTarget, anchorMode) stay on `cfg`.
+local function style(btn)
+    return NS.UnitStyle.For("pet", btn.unit)
+end
+
 local HEALTH_EVENTS = { UNIT_HEALTH = true, UNIT_MAXHEALTH = true }
 local PREVIEW_MARKER = 8   -- skull
 
 local function paintColors(btn)
     local resolve = Element.UnitResolver(btn, btn.unit)
-    local r, g, b, a = Element.FillColor(cfg, resolve, "pf.petFill")
-    btn.bar:SetStatusBarColor(r, g, b, (a or 1) * (cfg.barAlpha or 1))
-    Element.ApplyColors(btn, cfg, resolve)
+    local st = style(btn)
+    local r, g, b, a = Element.FillColor(st, resolve, "pf.petFill")
+    btn.bar:SetStatusBarColor(r, g, b, (a or 1) * (st.barAlpha or 1))
+    Element.ApplyColors(btn, st, resolve)
 end
 
 local function paintAll(btn)
+    local st = style(btn)
     UnitButtons.Invalidate(btn)
-    UnitButtons.RenderName(btn, btn.token, cfg.showName)
+    UnitButtons.RenderName(btn, btn.token, st.showName)
     if gen.updateHealth then
-        UnitButtons.RenderHealth(btn, btn.token, cfg.showPercent)
+        UnitButtons.RenderHealth(btn, btn.token, st.showPercent)
     else
         UnitButtons.RenderFull(btn)
     end
     paintColors(btn)
-    if cfg.showMarker then Compat.RaidMarker(btn.marker, btn.token) else btn.marker:Hide() end
+    if st.showMarker then Compat.RaidMarker(btn.marker, btn.token) else btn.marker:Hide() end
 end
 
 local function paintPreview(btn)
     local health = gen.updateHealth
-    UnitButtons.RenderPreview(btn, L["Preview pet"], health and 80 or 100, cfg.showName,
-        health and cfg.showPercent)
+    local st = style(btn)
+    UnitButtons.RenderPreview(btn, L["Preview pet"], health and 80 or 100, st.showName,
+        health and st.showPercent)
     paintColors(btn)
-    if cfg.showMarker and SetRaidTargetIconTexture then
+    if st.showMarker and SetRaidTargetIconTexture then
         SetRaidTargetIconTexture(btn.marker, PREVIEW_MARKER)
         btn.marker:Show()
     else
@@ -109,9 +119,9 @@ local function onEvent(btn, event)
     if not btn.__allowed or NS.State.preview then return end
     local t0 = Perf.on and debugprofilestop()
     if HEALTH_EVENTS[event] then
-        UnitButtons.RenderHealth(btn, btn.token, cfg.showPercent)
+        UnitButtons.RenderHealth(btn, btn.token, style(btn).showPercent)
     elseif event == "UNIT_NAME_UPDATE" then
-        UnitButtons.RenderName(btn, btn.token, cfg.showName)
+        UnitButtons.RenderName(btn, btn.token, style(btn).showName)
     else
         paintAll(btn)   -- UNIT_PET: a different pet (or none) behind the token
         logPet(btn)
@@ -177,7 +187,8 @@ local function reskinAll()
         local t0 = Perf.on and debugprofilestop()
         for _, unit in ipairs(Units.LIST) do
             -- S.HudFont puts a font object on the text, so its color goes back on after.
-            if Element.Reskin(buttons[unit], cfg, nil) then recolor(buttons[unit]) end
+            local btn = buttons[unit]
+            if Element.Reskin(btn, style(btn), nil) then recolor(btn) end
         end
         if t0 then Perf.Note("reskin", debugprofilestop() - t0) end
     end)
@@ -263,9 +274,9 @@ end)
 -- Markers change for every unit at once; one repaint pass over the allowed buttons. Held by
 -- syncModuleEvents above, only while the feature is on and in a party.
 onRaidTarget = whenReady(function()
-    if NS.State.preview or not cfg.showMarker then return end
+    if NS.State.preview then return end
     for _, unit in ipairs(Units.LIST) do
         local btn = buttons[unit]
-        if btn.__allowed then Compat.RaidMarker(btn.marker, btn.token) end
+        if btn.__allowed and style(btn).showMarker then Compat.RaidMarker(btn.marker, btn.token) end
     end
 end)

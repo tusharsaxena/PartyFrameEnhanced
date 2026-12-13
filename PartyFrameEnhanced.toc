@@ -69,6 +69,7 @@ core\DebugLogSetup.lua
 # time. Register itself is called from addon:OnEnable, once NS.db.global.minimap exists.
 core\LauncherSetup.lua
 core\Units.lua
+core\UnitStyle.lua
 core\Database.lua
 core\PartyFrameEnhanced.lua
 

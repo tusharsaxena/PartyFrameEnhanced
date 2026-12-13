@@ -27,7 +27,7 @@ local function row(t)
 end
 
 local function healthOff() return NS.GetSetting("general.updateHealth") ~= true end
-local function markerOff() return NS.GetSetting(P .. "showMarker") ~= true end
+local function markerOff() return ElementRows.PanelGet(P .. "showMarker") ~= true end
 
 local rows = {
     row{ path = "enabled", group = L["General"], order = 10, type = "bool", solo = true,
@@ -69,10 +69,10 @@ rows[#rows + 1] = row{ path = "markerOffsetY", group = L["Marker"], order = 40, 
                        default = D.markerOffsetY, min = -100, max = 100, step = 1,
                        disabledIf = markerOff }
 
-NS.RegisterSchemaRows(rows)
+NS.RegisterSchemaRows(ElementRows.Finish(PAGE, rows))
 
 if NS.RegisterOptionsPage then
     NS.RegisterOptionsPage(PAGE, "Pet Frames", ElementRows.BuildPage(PAGE,
         "PartyFrameEnhancedPetFramesPanel", "Pet Frames",
-        L["Restore every Pet Frames setting on this profile to its addon default."]))
+        L["Restore every Pet Frames setting on this profile to its addon default, each unit's own style included."]))
 end

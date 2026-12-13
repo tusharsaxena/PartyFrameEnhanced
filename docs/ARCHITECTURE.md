@@ -93,6 +93,12 @@ the Master controls composer is hollow; the host stub (`HostSchemaStub`) takes t
   `skin.font`, `skin.texture`, `skin.outline` and `skin.pickerSeen`, General's Skin tab (key `Appearance`). They
   are schema rows like any other, written only through `NS.SetByPath`, but `skipRender`: the
   library's tab draws them ([§ Skins](#skins)).
+- **Per-unit style overrides** (PFE#5): `<section>.units.<unit>`, a sparse table of the style keys one
+  unit overrides on Cast Bars, Target Frames or Pet Frames. Every style row is `perUnit`; while a
+  feature page's banner edits one unit, the descriptor passes it as the schema instance id and
+  `resolveRoot` stores the write under that unit. Every paint path reads a unit's style through the one
+  resolver, `NS.UnitStyle.For` (`core/UnitStyle.lua`). Detail:
+  [schema.md](schema.md#per-unit-style-overrides-pfe5).
 - **Structural registries:** none. The player creates and deletes nothing.
 - **Named non-setting state:** `castbar.position`, `target.position` and `pet.position` — each
   feature's free-placement anchor, written only by a drag. Owner: `modules/Anchor.lua`; writers: its
@@ -124,7 +130,7 @@ untracked-target stub (Known Limitations).
 | Message | Sender | Payload | Consumers |
 |---|---|---|---|
 | `Ka0s_PartyFrameEnhanced_LayoutChanged` | `modules/Providers.lua` | none | Anchor (re-places every feature), CastBars, TargetFrames, PetFrames (re-decide visibility), RangeFade (re-hooks and re-seeds each unit's fade), SecureFollow (wraps the active re-sorting provider's new frames, re-syncs its header) |
-| `Ka0s_PartyFrameEnhanced_ConfigChanged` | `settings/Schema.lua` (the write seam) | section: `master` / `general` / `castbar` / `target` / `pet` / `skin` (the Skin tab's rows; only SecureFollow's every-section re-sync hears it, and it changes nothing there: a skin change repaints through `NS.Skin.OnLooksChanged`, not the bus) | CastBars, TargetFrames, PetFrames (their own section, `master`, `general`); Anchor (a feature's section, `master`, `general`); Providers, RangeFade (`general`, `master`); Preview (`general`: re-dresses the stand-in while previewing); SecureFollow (every section: re-syncs its header's attributes, writing only what changed) |
+| `Ka0s_PartyFrameEnhanced_ConfigChanged` | `settings/Schema.lua` (the write seam; `NS.AnnounceSection` when a unit's own style is dropped) | section: `master` / `general` / `castbar` / `target` / `pet` / `skin` (the Skin tab's rows; only SecureFollow's every-section re-sync hears it, and it changes nothing there: a skin change repaints through `NS.Skin.OnLooksChanged`, not the bus) | CastBars, TargetFrames, PetFrames (their own section, `master`, `general`); Anchor (a feature's section, `master`, `general`); Providers, RangeFade (`general`, `master`); Preview (`general`: re-dresses the stand-in while previewing); SecureFollow (every section: re-syncs its header's attributes, writing only what changed) |
 | `Ka0s_PartyFrameEnhanced_VisibilityChanged` | `core/PartyFrameEnhanced.lua` (`NS.PublishVisibility`) | none | CastBars, TargetFrames, PetFrames, RangeFade, SecureFollow |
 | `Ka0s_PartyFrameEnhanced_ProfileChanged` | `core/PartyFrameEnhanced.lua` | none | CastBars, TargetFrames, PetFrames, Providers, Anchor, RangeFade, Preview (applies the new profile's lock state; in combat it relocks a profile stored unlocked instead, with the combat re-lock line), SecureFollow |
 
@@ -310,6 +316,8 @@ companions, the schema steps onto the skin, the picker, and what stays unskinned
 
 - **Retail and WoW Forever** (Interface 120107, 16001), one codebase and no client branching: every
   feature serves both clients ([Per-client features](#per-client-features)). No Classic flavor.
+- A unit's own style (PFE#5) is set from the settings panel only: `/pfe set` and `/pfe get` address
+  the shared style every unit draws ([schema.md](schema.md#per-unit-style-overrides-pfe5)).
 - Party only, by design: solo or in a raid of any size nothing shows (`/pfe unlock` previews it). Arena
   frames are not attached to (#11).
 - Blizzard (both layouts) and EllesmereUI are the only frame systems detected; others use free

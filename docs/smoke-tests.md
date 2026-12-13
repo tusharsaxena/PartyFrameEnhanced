@@ -14,7 +14,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 |---|---|---|
 | INSTALL-1 – 4 | Install and load | fresh install, `/reload`, the AddOn-list logo, a clean load on the vendored LibKa0s |
 | SLASH-1 – 7 | Slash commands | help, the long alias, unknown verbs, version, list, set and reset, `/pfe skin` |
-| PANEL-1 – 12 | Settings panel | the landing page, the General tabs, the Defaults button, Size and position, every page after the descriptor names the addon, the 2026-10-24 layout of the Cast Bars, Target Frames and Pet Frames pages, the 2026-12-09 settings-rework words |
+| PANEL-1 – 16 | Settings panel | the landing page, the General tabs, the Defaults button, Size and position, every page after the descriptor names the addon, the 2026-10-24 layout of the Cast Bars, Target Frames and Pet Frames pages, the 2026-12-09 settings-rework words, Icon side's dimming, the per-unit style banner, one member's own style, Same as others and the resets |
 | PROFILE-1 – 11 | Profiles | the Profiles page, the `profile` verb and its sub-verbs, Reset all settings, and its refusal in combat |
 | STATE-1 – 9 | Enable, disable and stand-down | the live surface, refusals, the total stand-down |
 | PREV-1 – 12 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states and the target reactions in the preview, the stand-in's sample name |
@@ -26,7 +26,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
 | DIAG-1 – 18 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture |
 | SKIN-1 – 43 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode) |
-| FOREVER-1 – 23 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames, Own range check by spell rank, target auras and target of target |
+| FOREVER-1 – 24 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames, Own range check by spell rank, target auras and target of target, per-unit style |
 | LOC-1 – 4 | Non-English client | load, class colors, spell names and detection on deDE or frFR |
 
 ## Before you start
@@ -206,6 +206,30 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   live. Tick it again → *Icon side* is live again and keeps the side it had. Hover the grayed *Icon side*
   → its tooltip still ends *Needs Show spell icon.* Run it on Retail and on WoW Forever. *Failure:* *Icon
   side* live while the icon is off, *Show shield* grayed, or the side reset by the toggle. Result:
+- **PANEL-14. The Style for banner (PFE-5, issue #5).** Open Cast Bars, Target Frames and Pet Frames in
+  turn → each draws a *Style for* picker above its tabs, reading *All units*, with every tab as before
+  and no button beside it. Open the picker → *All units*, *Player*, *Party 1* to *Party 4*. Pick *Party 2*
+  → only the style tabs show (Cast Bars: Bar, Text, Icon; Target Frames: Bar, Text, Marker, Auras; Pet
+  Frames: Bar, Text, Marker), General and Size and position are gone, and *Same as others* sits beside
+  the picker. Pick *All units* → every tab is back. *Failure:* the banner missing on a page, General or
+  Size and position drawn while a unit is picked, or a Lua error. Result:
+- **PANEL-15. One member's own style (PFE-5).** In a party (or solo with `/pfe unlock` and free
+  placement, where every placeholder shows), Cast Bars → *Style for* → *Party 2* → Bar → untick *Use the
+  skin's color* and pick a bright fill, and Text → *Font size* → 16 → only Party 2's cast bar changes;
+  the picker now lists *Party 2 (own style)*. Pick *All units* → the rows show the shared values, and
+  changing the shared font size moves every bar but Party 2's; a shared row Party 2 never changed (Show
+  time left, say) still moves Party 2 too. Repeat on Target Frames (Marker → untick *Show raid marker*
+  for *Party 1*) and Pet Frames (Text → untick *Show name* for *Player*). `/reload` → every own style
+  is still there, and each page is back on *All units*. *Failure:* a change on one unit reaching
+  another, a shared change not reaching a unit that never overrode that row, or an own style lost on
+  reload. Result:
+- **PANEL-16. Same as others, Defaults and a profile reset (PFE-5).** With PANEL-15's own styles in
+  place: Cast Bars → *Style for* → *Party 2* → *Same as others* → Party 2's bar draws the shared style
+  at once and the picker drops *(own style)*. Target Frames → *Defaults* → every row is back at its
+  default and Party 1's marker shows again (no unit is marked *(own style)*). Pet Frames → Profiles →
+  *Reset Profile* → Player's pet name shows again. In combat, click *Same as others* → refused with the
+  gray notice, nothing changes. *Failure:* an own style that survives its clear, a stale *(own style)*
+  mark, or a change in combat. Result:
 
 ## Profiles
 
@@ -1317,6 +1341,9 @@ and a target dummy.
   of combat, whether they hide in combat (or the aura read answers there), and whether the target of
   target follows. *Failure:* a Lua error naming `C_UnitAuras`, `UnitAura`, `TargetAuras.lua` or
   `Compat.lua`. Result:
+- **FOREVER-24. Per-unit style on WoW Forever (PFE-5).** Run PANEL-14 and PANEL-15 on a live WoW
+  Forever client (Cast Bars and Target Frames are enough). *Failure:* the banner missing, a change on
+  one unit reaching another, or a Lua error. Result:
 
 ## Non-English client
 
@@ -1527,3 +1554,8 @@ The 2026-12-13 issue batch's PFE-7 (issue #7) adds a Target Frames → Auras tab
 dispellable by me*) and a target-of-target line (Text → Shown text), both off by default. UNIT-13 to UNIT-17 and
 FOREVER-23 are new and owed. PANEL-9 (the page's tabs) is rewritten and reopened; PANEL-10 now names its five tabs
 itself rather than as Target Frames', with no change in the game, and keeps its sign-off.
+
+The 2026-12-13 issue batch's PFE-5 (issue #5) adds a *Style for* banner to Cast Bars, Target Frames and Pet Frames:
+one member can carry its own style, stored sparsely per unit, with *Same as others* to drop it. PANEL-14 to PANEL-16
+and FOREVER-24 are new and owed. Every feature page's *Defaults* tooltip now ends *each unit's own style included.*,
+and PANEL-16 checks what that Defaults drops.

@@ -122,6 +122,41 @@ second switch for the same state was the finding (anti-pattern #80). `state.test
 `NS.State.test` are both gone; the three refusals that row carried (combat, disabled, suspended) are
 now the `locked` row's validate.
 
+## Per-unit style overrides (PFE#5)
+
+Each feature section (`castbar`, `target`, `pet`) holds one style, the base every unit draws. A unit
+may override any **style row** of it, stored sparsely under the section's `units` table:
+
+```text
+castbar.units = nil                               -- absent until a unit has a style of its own
+castbar.units.party2 = { fontSize = 14, barColor = { r =, g =, b =, a = } }
+target.units.player  = { showName = false }
+pet.units.party1     = { ... }
+```
+
+- **Keys**: a unit token (`player`, `party1` … `party4`), then the base key the row names. Only the keys
+  the player changed for that unit are stored; every other key reads through to the base, so a later
+  change to the base still reaches the unit.
+- **Which rows**: every row of the Bar, Text, Icon, Marker and Auras tabs (`row.perUnit`, stamped by
+  `settings/ElementRows.lua`'s `Finish`). The General tab's switches (`enabled`, `fadeOut`,
+  `clickToTarget`) and the Size and position tab stay one setting per feature: the free stack is one
+  layout and `position` is one holder.
+- **No migration and no schema bump**: the base keys did not move, and a profile with no `units` table
+  draws exactly as before. `units` has no default, so AceDB never strips an override that happens to
+  equal a default.
+- **Reader**: `NS.UnitStyle.For(section, unit)` (`core/UnitStyle.lua`), the one resolver every paint
+  path in `modules/CastBars.lua`, `modules/TargetFrames.lua` and `modules/PetFrames.lua` reads a unit's
+  style through: the section table itself when the unit overrides nothing, else a read-only view
+  (override, then base), kept until the stored tables are replaced.
+- **Writers**: the settings panel only. A feature page's banner (*Style for*) picks All units or one
+  unit; while a unit is picked the descriptor hands it to `NS.SetByPath` as the schema instance id, and
+  `settings/Schema.lua`'s `resolveRoot` stores the write under `<section>.units.<unit>`. *Same as
+  others* (`UnitStyle.Clear`) removes the unit's table, the page's **Defaults** removes every unit's
+  (`UnitStyle.ClearAll`), and a profile reset removes them with the profile. Each clear announces
+  `CONFIG` for the section through `NS.AnnounceSection`, the schema's own sender.
+- **CLI**: `/pfe set` and `/pfe get` pass no instance id, so they address the base. An override is
+  set from the panel.
+
 ## Named non-setting state (architecture-§5)
 
 - `castbar.position`, `target.position`, `pet.position` — each feature's free-placement anchor
@@ -191,6 +226,9 @@ over `NS.Schema` and binds `NS.SetByPath`, `NS.GetSetting`, `NS.FindSchemaRow`, 
   unlock`) and `modules/Preview.lua`'s combat re-lock still write them. Both the instance and the
   host's degradation stub store a listed row-less path raw, with no row `onChange`, and refuse every
   other row-less path. With the library present the composed row always takes the write.
+- **A per-unit write** (PFE#5) carries the edited unit as the instance id; `resolveRoot` answers the
+  unit's table under `<section>.units` with the key as its one segment, so the base is untouched.
+  `NS.GetSetting(path, unit)` reads the unit's override first and the base for a key it does not set.
 - The two rows whose value is not in the profile, `state.debugConsole` (session only) and
   `global.minimap.shown` (global, stored as `hide`), carry their own `get`/`set`, stamped on by
   `settings/General.lua`.

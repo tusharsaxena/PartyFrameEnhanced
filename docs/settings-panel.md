@@ -43,7 +43,7 @@ The two reset rows above, and each page's **Defaults** header button.
 - **Defaults** (header button, per page): that page's rows only, one `[Set] reset <page>: N rows` line.
   Each tooltip says what it resets. General's reads *Restore Master controls, All elements and the
   Skin tab on this profile to their addon defaults. Minimap button is not changed.* (options-ui-§13);
-  each feature page's reads *Restore every <page> setting on this profile to its addon default.*
+  each feature page's reads *Restore every <page> setting on this profile to its addon default, each unit's own style included.*
 - **Reset all settings** / `/pfe resetall`: a **profile reset** of the active profile — the same act as
   Profiles → Reset Profile. The popup text is the collection's one wording, verbatim. The button's press and
   the popup's **Yes** each refuse in combat through the library's `O.RefuseInCombat("defaults", "all")`
@@ -114,6 +114,24 @@ so General's **Defaults**, *Reset all settings* and `/pfe set` all reach them.
 ([schema.md](schema.md)). The picker's gear opens this tab, and since LibKa0s v1.83.0 the picker
 carries this tab's Font, Texture, Font outline and Scope rows too. The Font and Texture rows here and
 there are the library's `Ka0sMedia_*` pickers: each entry draws in its own face or beside its swatch.
+
+## Per-unit style (the feature pages' banner, PFE#5)
+
+Cast Bars, Target Frames and Pet Frames each draw a banner above their tab strip (options-ui-§14):
+**Style for**, a picker of *All units*, *Player* and *Party 1* to *Party 4*. A unit with a style of its
+own is listed with *(own style)* after its name.
+
+- **All units** (the default): every tab, as below; the Bar, Text, Icon, Marker and Auras rows set the
+  style every unit draws.
+- **One unit**: only the style tabs (Bar, Text, Icon, Marker, Auras) are drawn, and every row on them
+  reads and writes that unit's own value, stored sparsely under `<section>.units.<unit>`
+  ([schema.md](schema.md#per-unit-style-overrides-pfe5)). A row the unit never changed shows the
+  shared value and keeps following it. General and Size and position are not drawn: they always apply
+  to every unit.
+- **Same as others** (beside the picker while one unit is picked): drops the unit's own style, so it
+  draws with All units' again. Refused in combat by the library, as every banner act is.
+- The page's **Defaults** drops every unit's own style along with the rows.
+- The picked unit is session state, per page; it is not stored and a reload returns to All units.
 
 ## Cast Bars
 

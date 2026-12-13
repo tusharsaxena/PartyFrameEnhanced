@@ -77,6 +77,9 @@ setting things up goes the same on each.
   Untick a **Use the skin's** box there to use your own pick instead. Cast bars get a
   color for each kind of cast, target frames can color NPCs by how they feel about you, and target
   and pet frames have a **Marker** tab for the raid marker.
+- Give one member a look of their own. **Style for**, above the tabs on each page, picks **All
+  units** or one member. Pick one and the style tabs change that member alone, and the list marks
+  them **(own style)**. **Same as others** puts them back on the shared look.
 
 When someone wanders out of range, their cast bar, target frame and pet frame dim with their party
 frame. **Out-of-range fade** on the **General** page changes that: **Own range check** measures the

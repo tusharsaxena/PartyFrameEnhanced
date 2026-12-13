@@ -16,12 +16,15 @@ read_globals = {
   "Settings", "C_Timer", "C_AddOns", "IsAddOnLoaded", "DEFAULT_CHAT_FRAME",
   "StaticPopup_Show", "hooksecurefunc", "InCombatLockdown", "UnitAffectingCombat",
   -- Units and their data. Several return secret values in combat; see spec §7 and core/Compat.lua.
-  -- UnitExists is read in one place: NS.ClassColor (core/CoreSetup.lua) pcalls it on a party token,
-  -- never a compound one, to resolve the preview's stand-in (FB-PFE-01). A raw UnitExists(compound
+  -- UnitExists is read in two places, each on a party token, never a compound one: NS.ClassColor
+  -- (core/CoreSetup.lua) pcalls it to resolve the preview's stand-in (FB-PFE-01), and Own range check
+  -- (modules/RangeFade.lua, PFE#13) skips a member who is not there. A raw UnitExists(compound
   -- token) stays the secret-value hazard core/Compat.lua documents (the "No UnitExists shim" note).
   "UnitClass", "UnitExists", "UnitName", "UnitIsPlayer", "UnitReaction",
   "UnitHealth", "UnitHealthMax", "UnitHealthPercent",
-  "UnitInRange",
+  "UnitInRange", "UnitIsDeadOrGhost",
+  -- Own range check's spells (core/Compat.lua KnownSpell / SpellInRange, PFE#13).
+  "C_Spell", "C_SpellBook",
   "UnitCastingInfo", "UnitChannelInfo", "UnitCastingDuration", "UnitChannelDuration",
   "UnitEmpoweredChannelDuration", "UnitEmpoweredStagePercentages", "UnitSpellTargetName", "UnitSpellTargetClass",
   "GetRaidTargetIndex", "SetRaidTargetIconTexture",

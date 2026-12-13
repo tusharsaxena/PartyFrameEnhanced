@@ -62,7 +62,7 @@ The two reset rows above, and each page's **Defaults** header button.
 
 ### All elements
 
-Two subsections on one tab, both on the General page, so General's **Defaults** resets them.
+Three subsections on one tab, all on the General page, so General's **Defaults** resets them.
 
 #### Party frames
 
@@ -70,8 +70,19 @@ Two subsections on one tab, both on the General page, so General's **Defaults** 
 |---|---|---|
 | Frame system | `general.provider` | Automatic / Blizzard / EllesmereUI; Providers re-resolves (CONFIG "general") |
 | Include my own row | `general.includePlayer` | the player's elements, wherever the frame system shows the player (on Blizzard classic, which shows no player among its members, beside `PlayerFrame`, #8) and always in free placement |
-| Fade with party frames | `general.rangeFade` | each unit's cast bar, target frame and pet frame fade with its party frame when the member is out of range: copied from EllesmereUI's and Blizzard raid-style's own fade, or on Blizzard classic (which does not fade) a ~40-yard `UnitInRange` check at 0.5. Off: every fade frame at full alpha (`modules/RangeFade.lua`) |
 | Frame strata | `general.strata` | the layer every element draws on, set on each unit's fade frame. *Match party frames* (default) copies the unit's party frame's strata and sits one level above the highest frame in it, so an attached cast bar draws over the party frame and windows that cover the party frames cover the elements too; with no party frame, any member frame of the active system, else LOW; a party frame that cannot be read (forbidden, or a refused read) lands on LOW, 50 levels over UIParent. Forbidden children (Blizzard's aura buttons), and any child whose level read is refused, are skipped in the level walk with everything under them. Background / Low / Medium / High / Dialog fix the strata. The free-placement holders follow, at their stack's lowest fade level. Written through `NS.RunSecure("fade:strata")`: the fade frames parent secure buttons. The tooltip ends with the library's strata tooltip (`O.StrataTooltip`), which says what Dialog covers |
+
+#### Out-of-range fade
+
+PFE#13. The mode, then one opacity per feature, which only Own range check reads, so the three dim
+on the other two modes (`modules/RangeFade.lua`).
+
+| Control | Schema path | Behavior |
+|---|---|---|
+| Out-of-range fade (solo) | `general.rangeFadeMode` | **Copy party frame** (default): each unit's cast bar, target frame and pet frame take its party frame's own out-of-range alpha, copied from EllesmereUI's and Blizzard raid-style's own fade, or on Blizzard classic (which does not fade) a ~40-yard `UnitInRange` check at 0.5. **Own range check**: the addon measures the range itself with the class's friendly spell (a heal; Living Flame, Shadowstep) or, for a dead member, its resurrect, through `C_Spell.IsSpellInRange`, falling back to `UnitInRange`, and fades each feature to its opacity below. **Off**: every fade frame at full alpha. v7 moved the old *Fade with party frames* off here as Off |
+| Cast bar opacity | `general.rangeAlphaCast` | 0-1, step 0.05, default 0.5: a cast bar's opacity while its member is out of range. Dims off Own range check |
+| Target frame opacity | `general.rangeAlphaTarget` | the same for target frames; the range is to the party member, not to their target (the owner's ruling) |
+| Pet frame opacity | `general.rangeAlphaPet` | the same for pet frames |
 
 #### Health updates
 

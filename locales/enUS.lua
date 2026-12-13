@@ -34,9 +34,6 @@ L["EllesmereUI"] = "EllesmereUI"
 L["Include my own row"] = "Include my own row"
 L["Show a cast bar, target frame and pet frame for yourself too, wherever your party frames show you (and always in free placement)."] =
     "Show a cast bar, target frame and pet frame for yourself too, wherever your party frames show you (and always in free placement)."
-L["Fade with party frames"] = "Fade with party frames"
-L["Fade each party member's cast bar, target frame and pet frame along with their party frame when they are out of range. Blizzard's classic party frames don't fade, so there they fade to half opacity past about 40 yards."] =
-    "Fade each party member's cast bar, target frame and pet frame along with their party frame when they are out of range. Blizzard's classic party frames don't fade, so there they fade to half opacity past about 40 yards."
 L["Frame strata"] = "Frame strata"
 L["Which layer the cast bars, target frames and pet frames draw on. Match party frames puts them on your party frames' layer, just above them, so windows that cover your party frames cover these too. Pick a higher layer if something hides them."] =
     "Which layer the cast bars, target frames and pet frames draw on. Match party frames puts them on your party frames' layer, just above them, so windows that cover your party frames cover these too. Pick a higher layer if something hides them."
@@ -45,6 +42,16 @@ L["Low"] = "Low"
 L["Medium"] = "Medium"
 L["High"] = "High"
 L["Dialog"] = "Dialog"
+
+-- The Out-of-range fade subsection (settings/General.lua, PFE#13)
+for _, str in ipairs({
+    "Out-of-range fade", "Off", "Copy party frame", "Own range check",
+    "Cast bar opacity", "Target frame opacity", "Pet frame opacity",
+    "How each party member's cast bar, target frame and pet frame fade when the member is out of range. Copy party frame draws them as faded as their party frame; Blizzard's classic party frames don't fade, so there they fade to half opacity past about 40 yards. Own range check measures the range with one of your own spells (a heal, or a resurrect for a dead member) and fades each kind of element to its own opacity. Off never fades them.",
+    "How opaque a party member's cast bar is while they are out of your range. Needs Out-of-range fade set to Own range check.",
+    "How opaque a party member's target frame is while the party member is out of your range (the range to the member, not to their target). Needs Out-of-range fade set to Own range check.",
+    "How opaque a party member's pet frame is while the party member is out of your range. Needs Out-of-range fade set to Own range check.",
+}) do L[str] = str end
 
 -- The Skin tab's rows (settings/General.lua) and the skin seam (core/SkinSetup.lua). The tab's own
 -- words are the library's (LibKa0s OptionsAppearance's APPEARANCE_STRINGS).
@@ -194,6 +201,7 @@ for _, key in ipairs({
     "off", "on, free placement", "on, attached", "addon disabled", "visibility %s", "unlocked",
     "suspended by a perf run", "Frame system: %s",
     "Range fade: %s", "copied from %s", "own range check (classic frames)", "waiting for party frames",
+    "own range check (your spells)",
     "not in a party \226\128\148 nothing shows until you join one (try /pfe unlock)", "none found", "frame", "Note: %s",
     "Events the client refused: %s",
     "List all profiles", "Show current profile name", "Switch to profile",

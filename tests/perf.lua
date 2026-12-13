@@ -322,6 +322,30 @@ assert_(type(stackedLevel) == "number" and stackedLevel > 24,
   ("restack measured %s at level %s; the subtree walk did not reach the aura buttons"):format(
     tostring(stackedStrata), tostring(stackedLevel)))
 
+-- 10. Own range check's ticker (modules/RangeFade.lua, PFE#13): every 0.5 s while it is on, in a
+--     party, with a spell to ask, one IsSpellInRange per member. Unchanged: every answer as last
+--     time, so nothing is written. Moving: every member crosses the range each tick, so all twelve
+--     feature fade frames (four members, three features) are written. The mock spellbook answers from fields set here, once.
+local ownRange = { party1 = true, party2 = true, party3 = true, party4 = true }
+mocks.__context.classToken = "PRIEST"
+mocks.C_SpellBook = { IsSpellKnown = function(id) return id == 2061 end }
+mocks.C_Spell = {
+  GetSpellInfo = function() return nil end,
+  IsSpellInRange = function(_, unit) return ownRange[unit] end,
+}
+for _, unit in ipairs({ "party1", "party2", "party3", "party4" }) do mocks.__units[unit] = mocks.__units[unit] or {} end
+NS.RangeFade.ResolveSpells()
+NS.SetByPath("general.rangeFadeMode", "own")
+assert_(NS.RangeFade.Ticking(), "Own range check's ticker is not running; the tick scenarios measure nothing")
+NS.RangeFade.__tick()
+local ownTickUnchanged = measure("ownTickUnchanged", N, NS.RangeFade.__tick)
+local ownTickMoving = measure("ownTickMoving", N, function(i)
+  local v = i % 2 == 0
+  ownRange.party1, ownRange.party2, ownRange.party3, ownRange.party4 = v, v, v, v
+  NS.RangeFade.__tick()
+end)
+NS.SetByPath("general.rangeFadeMode", "copy")
+
 -- ── ceilings ────────────────────────────────────────────────────────────────────────────────
 --
 -- Set on 2026-09-15, after the perf pass (docs/performance.md records the before/after), and
@@ -351,6 +375,8 @@ local CEILINGS = {
   targetTickMoving     = 24,
   probeOverheadOff     = 24,
   restackUnchanged     = 24,   -- 0.1 + 24 (2026-12-08); read 4588.5 before the walk stopped packing children
+  ownTickUnchanged     = 24,   -- set 2026-12-14 (PFE#13)
+  ownTickMoving        = 24,   -- set 2026-12-14 (PFE#13)
 }
 for _, r in ipairs(results) do
   local ceiling = CEILINGS[r.name]
@@ -387,7 +413,7 @@ if #failures > 0 then
 end
 
 -- Keep the unused locals honest: these are reported, not asserted beyond the table above.
-local _ = castBurst and castTick and tickMoving and drag and restack
+local _ = castBurst and castTick and tickMoving and drag and restack and ownTickUnchanged and ownTickMoving
 
 if opts.out then
   local buckets = {}

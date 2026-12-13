@@ -98,7 +98,10 @@ local PINNED = {
   ["enabled"] = "general|bool|true|nil|nil|nil|nil|false|onChange=true|dim=false|shown=nil",
   ["general.includePlayer"] = "general|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["general.provider"] = "general|string|auto|nil|nil|nil|auto,blizzard,ellesmere|false|onChange=false|dim=false|shown=nil",
-  ["general.rangeFade"] = "general|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
+  ["general.rangeAlphaCast"] = "general|number|0.5|0|1|0.05|nil|false|onChange=false|dim=true|shown=nil",
+  ["general.rangeAlphaPet"] = "general|number|0.5|0|1|0.05|nil|false|onChange=false|dim=true|shown=nil",
+  ["general.rangeAlphaTarget"] = "general|number|0.5|0|1|0.05|nil|false|onChange=false|dim=true|shown=nil",
+  ["general.rangeFadeMode"] = "general|string|copy|nil|nil|nil|copy,off,own|false|onChange=false|dim=false|shown=nil",
   ["general.strata"] = "general|string|auto|nil|nil|nil|auto,background,dialog,high,low,medium|false|onChange=false|dim=false|shown=nil",
   ["general.tickInterval"] = "general|number|0.2|0.1|1|0.05|nil|false|onChange=false|dim=true|shown=nil",
   ["general.updateHealth"] = "general|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
@@ -219,7 +222,7 @@ test("layout: every stored path, its page, default, range, values and wiring are
     end
   end
   for path in pairs(PINNED) do assertTrue(seen[path], path .. " is still a setting") end
-  assertEqual(count, 160, "the set of settings")
+  assertEqual(count, 163, "the set of settings")
 end)
 
 -- ── the layout ───────────────────────────────────────────────────────────────────────────────
@@ -274,16 +277,17 @@ local function byPath(page)
   return out
 end
 
-test("layout: General has three tabs; All elements holds Party frames, then Health updates", function()
+test("layout: General has three tabs; All elements holds Party frames, Out-of-range fade, then Health updates", function()
   local L = NS.L
   local tabs, byTab = drawn("general")
   -- red under: the old Party frames and Health updates tabs still standing on their own. The third
   -- is the skin rows' group, "Appearance", the key of the library's Skin tab (skinning-§3), last.
   assertEqual(table.concat(tabs, ","), NS.Helpers.MASTER_GROUP .. "," .. L["All elements"] .. ",Appearance")
   local tab = byTab[L["All elements"]]
-  assertEqual(paths(tab, ""), "general.provider,general.includePlayer,general.rangeFade,general.strata,"
+  assertEqual(paths(tab, ""), "general.provider,general.includePlayer,general.strata,"
+    .. "general.rangeFadeMode,general.rangeAlphaCast,general.rangeAlphaTarget,general.rangeAlphaPet,"
     .. "general.updateHealth,general.tickInterval")
-  assertEqual(headings(tab), L["Party frames"] .. "," .. L["Health updates"])
+  assertEqual(headings(tab), L["Party frames"] .. "," .. L["Out-of-range fade"] .. "," .. L["Health updates"])
   local rows = byPath("general")
   assertEqual(rows["general.tickInterval"].label, L["Target health refresh (seconds)"])
 end)

@@ -20,7 +20,7 @@ test("database: InitDB stamps NS.SCHEMA_VERSION over a default of 0", function()
   -- current-version default would never persist (savedvariables-§1, WS-03).
   assertEqual(NS.defaults.global.schemaVersion, 0)
   assertEqual(NS.db.global.schemaVersion, NS.SCHEMA_VERSION)
-  assertEqual(NS.SCHEMA_VERSION, 6, "v6: a stored Ka0s Friz Quadrata TT moves to Ka0s Ubuntu (R3-FRIZ)")
+  assertEqual(NS.SCHEMA_VERSION, 7, "v7: the out-of-range fade's switch became a mode (PFE#13)")
   assertEqual(NS.GetSetting("general.provider"), "auto")
   assertEqual(NS.GetSetting("locked"), true, "a first login starts locked, out of preview mode")
 end)
@@ -123,10 +123,34 @@ test("database: v6 moves a stored Ka0s Friz Quadrata TT to Ka0s Ubuntu in every 
   local version, second, third, mine = g.schemaVersion, stored.Second, stored.Third, active.castbar.font
   stored.Second, stored.Third, g.schemaVersion, active.castbar.font = nil, nil, stamp, savedFont
   if not ok then error(err, 0) end
-  assertEqual(version, 6)
+  assertEqual(version, NS.SCHEMA_VERSION, "the ladder ran to its top")
   assertEqual(mine, "Ka0s Ubuntu", "the active profile's pick")
   assertEqual(second.castbar.font, "Ka0s Ubuntu", "a stored, inactive profile's pick")
   assertEqual(second.skin.font, "Ka0s Ubuntu", "the skin override")
   assertEqual(third.castbar.font, "Friz Quadrata TT", "Blizzard's own Friz stays")
   assertEqual(NS.RetireFonts(second), 0, "a second pass moves nothing")
+end)
+
+-- PFE#13: v7 turns the out-of-range fade's switch into a mode. red under: no v7 step, one that drops
+-- a stored off (the default would turn the fade back on), one that overwrites a stored mode, or one
+-- that leaves the retired key behind.
+test("database: v7 moves a stored Fade with party frames off to Out-of-range fade Off, in every profile", function()
+  local g, stored = NS.db.global, NS.db.sv.profiles
+  local stamp = g.schemaVersion
+  stored.Second = { general = { rangeFade = false } }
+  stored.Third = { general = { rangeFade = true } }
+  stored.Fourth = { general = { rangeFade = false, rangeFadeMode = "own" } }
+  stored.Fifth = { castbar = { enabled = false } }
+  g.schemaVersion = 6
+  local ok, err = pcall(function() NS:RunMigrations() end)
+  local version, second, third, fourth, fifth = g.schemaVersion, stored.Second, stored.Third, stored.Fourth, stored.Fifth
+  stored.Second, stored.Third, stored.Fourth, stored.Fifth, g.schemaVersion = nil, nil, nil, nil, stamp
+  if not ok then error(err, 0) end
+  assertEqual(version, 7)
+  assertEqual(second.general.rangeFadeMode, "off", "a switch the player turned off stays off")
+  assertEqual(second.general.rangeFade, nil, "and the retired key is gone")
+  assertEqual(third.general.rangeFadeMode, nil, "a stored on reads the default, Copy party frame")
+  assertEqual(third.general.rangeFade, nil)
+  assertEqual(fourth.general.rangeFadeMode, "own", "a stored mode is kept")
+  assertEqual(fifth.general, nil, "a profile with no general section gains none")
 end)

@@ -97,11 +97,11 @@ test("diagnostics: the always-print rows print at their defaults, other defaults
                           "general.includePlayer" }) do
     assertTrue(has(lines, "[Set] " .. path .. " = "), path .. " prints whatever its value")
   end
-  assertFalse(has(lines, "[Set] general.rangeFade = "), "a row at its default does not print")
-  NS.SetByPath("general.rangeFade", false)
+  assertFalse(has(lines, "[Set] general.rangeFadeMode = "), "a row at its default does not print")
+  NS.SetByPath("general.rangeFadeMode", "off")
   local changed = report()
-  NS.SetByPath("general.rangeFade", true)
-  assertTrue(has(changed, "[Set] general.rangeFade = false (true)"),
+  NS.SetByPath("general.rangeFadeMode", "copy")
+  assertTrue(has(changed, "[Set] general.rangeFadeMode = off (copy)"),
     "a row off its default prints as `path = value (default)`")
 end)
 

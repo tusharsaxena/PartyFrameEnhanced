@@ -10,8 +10,9 @@ The resume point is this document and the repo's GitHub issues: the v0.1.0 build
 Party Frame Enhanced adds a **cast bar**, a **target frame** and a **pet frame** for the player and
 party1–party4. Each feature either attaches its five elements to the party frame currently showing
 each unit — Blizzard classic, Blizzard raid-style or EllesmereUI, detected by a provider layer — or
-stacks them in one movable free-placement group. Every element fades with its party member's frame
-when that member is out of range (`modules/RangeFade.lua`). What it deliberately leaves out is
+stacks them in one movable free-placement group. Every element fades when its party member is out of
+range, copying the member's party frame by default or by the addon's own spell-range check at a
+per-feature opacity (`modules/RangeFade.lua`). What it deliberately leaves out is
 [scope.md](scope.md).
 
 It runs on Retail Midnight and WoW Forever from one codebase (Interface 120107, 16001); see
@@ -176,7 +177,8 @@ There is deliberately **no** setting that disables the broker object or reassign
 | `GROUP_ROSTER_UPDATE` (AceEvent, the module's own target) | `modules/CastBars.lua` | repaint the class-following colors (`recolorAll`): a member joining, leaving or swapping slots publishes no VISIBILITY (FB-PFE-01); in a party only (PFE-11) |
 | `UNIT_TARGET` (per owner, `RegisterUnitEvent`); `PLAYER_TARGET_CHANGED` and `RAID_TARGET_UPDATE` (AceEvent, the module's own target) -- all held only while the feature is on and in a party (`syncEvents`) | `modules/TargetFrames.lua` | target frames. `UNIT_TARGET` never fires for the player's own target, hence `PLAYER_TARGET_CHANGED`; the client does not dispatch unit events (such as `UNIT_NAME_UPDATE`) for compound tokens, so the repeating timer also repaints whole any shown button whose unit was unresolved (nil name) when it was painted -- e.g. a new member's target. Health comes from the same gated repeating timer |
 | `UNIT_PET` (owner), `UNIT_HEALTH` / `UNIT_MAXHEALTH` / `UNIT_NAME_UPDATE` (pet token), all `RegisterUnitEvent`; `RAID_TARGET_UPDATE` (AceEvent, the module's own target) -- all held only while the feature is on and in a party (`syncEvents`) | `modules/PetFrames.lua` | pet frames |
-| `UNIT_IN_RANGE_UPDATE` (AceEvent, the module's own target; registered only while the fade is on, in a party, on Blizzard's classic frames) | `modules/RangeFade.lua` | the classic frames' own range check: `PartyMemberFrame` never fades for range, so there is nothing to copy. On EllesmereUI and raid-style frames the fade comes from post-hooks on each member frame's `SetAlpha` / `SetAlphaFromBoolean` instead, and no event is registered |
+| `UNIT_IN_RANGE_UPDATE` (AceEvent, the module's own target; registered only while the fade is on, in a party, on Blizzard's classic frames or on Own range check) | `modules/RangeFade.lua` | the classic frames' own range check under Copy party frame: `PartyMemberFrame` never fades for range, so there is nothing to copy. On EllesmereUI and raid-style frames Copy party frame comes from post-hooks on each member frame's `SetAlpha` / `SetAlphaFromBoolean` instead. Under Own range check it re-measures a member whose UnitInRange answer changed |
+| `SPELLS_CHANGED` (AceEvent, the module's own target; only while Own range check is on) and a 0.5 s AceTimer repeating timer (only on Own range check, in a party, with a friendly or resurrect spell resolved) | `modules/RangeFade.lua` | Own range check (PFE#13): the event re-resolves the class's spells to the highest rank known; the timer re-asks `C_Spell.IsSpellInRange`, which has no event. A plain answer that has not changed writes nothing |
 | `PLAYER_REGEN_DISABLED` and `GROUP_ROSTER_UPDATE`, both only while preview is on (`listen(on)`) | `modules/Preview.lua` (AceEvent, own target) | re-lock before lockdown, so nothing clickable survives into the fight; switch between the stand-in and the real party frames |
 | `PLAYER_REGEN_ENABLED` (armed only while a secure write is queued) | `core/PartyFrameEnhanced.lua` (AceEvent, its own target: not the addon object, not the bus) | finish a secure write the stand-down could not make under lockdown. **The one registration a disabled addon keeps** (slash-commands-§7), and it is released the moment it fires |
 
@@ -233,18 +235,22 @@ evidence: [data-flow.md](data-flow.md#the-disabled-state-is-total).
   the owner's smoke checks COMBAT-6, COMBAT-9 and COMBAT-10 passed in the client on 2026-10-02.
 - **Secure buttons are created at `OnEnable`**, out of combat, never later: the ten
   `SecureUnitButtonTemplate` target and pet buttons (`modules/UnitButtons.lua`). Their parent is
-  their unit's fade frame (`modules/RangeFade.lua`), set at creation and never changed. The fade
-  frame is plain and never moved; its alpha changes freely, and alpha is not protected. It is hidden
+  their unit's feature fade frame, a child of the unit's fade frame (`modules/RangeFade.lua`), set at
+  creation and never changed. The fade frames are plain and never moved; their alpha changes freely,
+  and alpha is not protected. They are hidden
   on stand-down and shown on stand-up, before `NS.PublishVisibility`, through
   `NS.RunSecure("fade:shown")`, so a stand-down in combat waits for `PLAYER_REGEN_ENABLED`. The
   free-placement holders (`modules/Anchor.lua`), which secure buttons anchor to, do the same under
   `holder:shown`. Their strata and level (General → *Frame strata*: by default the party frame's
   strata, a level above its highest child), and the holders' (their stack's lowest fade frame's),
   are written the same way, under `fade:strata`.
-- **The out-of-range fade copies, it never calls in.** `modules/RangeFade.lua` post-hooks each member
-  frame's `SetAlpha` and `SetAlphaFromBoolean` with `hooksecurefunc` and replays the call on its own
-  fade frame. A secret flag goes to `SetAlphaFromBoolean` untouched; a secret number is tried on
-  `SetAlpha` under `pcall`, falling back to a raid-style frame's own `outOfRange` flag.
+- **The out-of-range fade copies, it never calls in.** On Copy party frame `modules/RangeFade.lua`
+  post-hooks each member frame's `SetAlpha` and `SetAlphaFromBoolean` with `hooksecurefunc` and
+  replays the call on the unit's fade frame. A secret flag goes to `SetAlphaFromBoolean` untouched; a
+  secret number is tried on `SetAlpha` under `pcall`, falling back to a raid-style frame's own
+  `outOfRange` flag. On Own range check (PFE#13) the hooks copy nothing and the module asks
+  `C_Spell.IsSpellInRange` and `UnitInRange` itself, writing each feature's fade frame; a secret
+  answer goes to `SetAlphaFromBoolean` the same way and is never compared.
 - **Their visibility is a state driver**, not Lua: `[@party1target,exists] show; hide`, with General
   visibility folded in as `[combat]`/`[nocombat]`. Lua re-issues a driver only when a setting, preview
   or frame presence changes, through `NS.RunSecure`.
@@ -274,10 +280,11 @@ relative to a base frame. The tiers, bottom up:
 - **Fade frame** (one per unit, `modules/RangeFade.lua`): the stacking root. Host-matched by default
   (the party frame's strata, one level over its highest readable descendant), or the player's fixed
   *Frame strata*. Its strata row's tooltip is the library's `O.StrataTooltip`, which says what Dialog
-  covers.
+  covers. Under it, one **feature fade frame** per feature (cast bar, target frame, pet frame), which
+  inherits its strata and level and carries Own range check's per-feature opacity.
 - **Free-placement holder** (`modules/Anchor.lua`): the drag backplate, on its stack's lowest fade
   frame's strata and level, so its plate draws under every element.
-- **Elements** (cast bar, target frame, pet frame): children of the fade frame. Inside each, an
+- **Elements** (cast bar, target frame, pet frame): children of their feature fade frame. Inside each, an
   inherited ladder: root regions < status bar < border frame < a mouse-off overlay frame carrying both
   texts, the spark, the shield and the raid marker (`modules/Element.lua`).
 - **Stand-in** (`modules/StandIn.lua`, preview out of a party): the imitated frame system's strata,
@@ -320,10 +327,15 @@ companions, the schema steps onto the skin, the picker, and what stays unskinned
   old placement until regen. Smoke checks COMBAT-6 and COMBAT-9 to COMBAT-12 passed in the client on
   2026-10-02 (#3).
 - English only (#9).
-- The out-of-range fade copies the party frame. On Blizzard's classic layout, which does not fade,
-  it is the fixed ~40-yard `UnitInRange` check at 0.5. Spell-based ranges and a per-feature opacity
-  are #13. Whether the client takes a **secret number** on `SetAlpha` is unverified, so the
-  raid-style copy has a fallback through the frame's `outOfRange` flag (smoke check FADE-2).
+- The out-of-range fade copies the party frame by default. On Blizzard's classic layout, which does
+  not fade, Copy party frame is the fixed ~40-yard `UnitInRange` check at 0.5; Own range check
+  (#13, PFE-13) measures by the player's own spells at a per-feature opacity on every layout. Whether
+  the client takes a **secret number** on `SetAlpha` is unverified, so the raid-style copy has a
+  fallback through the frame's `outOfRange` flag (smoke check FADE-2). Own range check's spell table
+  (`FRIENDLY_SPELLS`, `REZ_SPELLS`) is lifted from EllesmereUI's and resolved per rank on WoW Forever;
+  whether `C_Spell.IsSpellInRange` answers a secret in combat, and whether a superseded Forever rank
+  still answers, is unmeasured (FADE-7 to FADE-9, FOREVER-22). Target frames measure the range to the party
+  member, not to the member's target.
 - On a load without LibKa0s the bus has no stand-down record: `core/Bus.lua` falls back to the
   untracked-target stub `LibKa0s-Bus-1.0`'s document prescribes, so each receiver still gets its own
   target, but a disable leaves the bus registrations live. The modules' own `Suspend` hooks and the

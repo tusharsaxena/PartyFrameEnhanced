@@ -159,12 +159,23 @@ function NS.RetireFonts(t)
     return n
 end
 
+--- v6 -> v7 (PFE#13): the out-of-range fade's switch became a mode. A stored `general.rangeFade =
+--- false` (the switch off; AceDB strips the default true) becomes `rangeFadeMode = "off"`; the old
+--- key is removed either way, and a mode the profile already stores is kept. Idempotent.
+local function fadeSwitchToMode(p)
+    local g = p.general
+    if type(g) ~= "table" then return end
+    if g.rangeFade == false and g.rangeFadeMode == nil then g.rangeFadeMode = "off" end
+    g.rangeFade = nil
+end
+
 local SCHEMA_STEPS = {
     { to = 2, scope = "profile", apply = hudFollowsSkin },
     { to = 3, scope = "profile", apply = flagsFromSkin },
     { to = 4, scope = "profile", apply = function(p) NS.ResetProfileToSkin(p) end },
     { to = 5, scope = "profile", apply = spentStep },
     { to = 6, scope = "profile", apply = function(p) NS.RetireFonts(p) end },
+    { to = 7, scope = "profile", apply = fadeSwitchToMode },
 }
 NS.__schemaSteps = SCHEMA_STEPS   -- test seam only (tests/test_database.lua injects a step)
 

@@ -36,9 +36,14 @@ NS.defaults.profile = {
     general = {
         provider      = "auto",   -- "auto" | "blizzard" | "ellesmere"
         includePlayer = true,
-        -- Fade each unit's elements with its party frame when the member is out of range
-        -- (modules/RangeFade.lua).
-        rangeFade     = true,
+        -- The out-of-range fade (modules/RangeFade.lua, PFE#13): "off" | "copy" (Copy party frame:
+        -- each unit's elements take its party frame's alpha) | "own" (Own range check: this addon's
+        -- spell check, each feature at its own opacity below). v7 (core/Database.lua) moved the old
+        -- `rangeFade = false` here as "off".
+        rangeFadeMode    = "copy",
+        rangeAlphaCast   = 0.5,
+        rangeAlphaTarget = 0.5,
+        rangeAlphaPet    = 0.5,
         -- Where the elements stack (modules/RangeFade.lua). "auto" copies each unit's party frame's
         -- strata and sits just above it; otherwise "background" | "low" | "medium" | "high" | "dialog".
         strata        = "auto",

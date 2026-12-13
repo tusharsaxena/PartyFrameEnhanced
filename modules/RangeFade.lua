@@ -1,16 +1,31 @@
 local _, NS = ...
 
--- modules/RangeFade.lua — every element fades with its party member's frame when that member is out
--- of range (General > All elements > "Fade with party frames").
+-- modules/RangeFade.lua — every element fades when its party member is out of range (General >
+-- All elements > Out-of-range fade > "Out-of-range fade"): Off, Copy party frame (the default: the
+-- alpha the member's party frame is drawn at) or Own range check (this module's spell check, at a
+-- per-feature opacity; PFE#13).
 --
--- ONE FADE FRAME PER UNIT. Each unit's cast bar, target frame and pet frame are parented to a plain
--- frame of this module's, and only that frame's alpha changes here. The client multiplies a parent's
--- alpha into its children's, so the elements keep every alpha of their own -- the Master alpha, the
--- mid-combat reshuffle fade (modules/Anchor.lua), the cast bar's fade-out -- untouched. That split is
--- not a nicety: the alpha copied below can be SECRET, and a secret cannot be multiplied in Lua.
--- The fade frames are plain and never moved; they are shown whenever the addon is up and hidden on
--- stand-down. The secure target and pet buttons are parented to them at creation (OnEnable, out of
--- combat), so the hide and the show go through the secure queue; alpha is not a protected property.
+-- TWO FADE FRAMES DEEP. Each unit has one plain fade frame of this module's, and under it one plain
+-- FEATURE fade frame per feature (castbar, target, pet); each element is parented to its unit's
+-- feature fade frame. Copy party frame writes only the unit's fade frame, Own range check only the
+-- feature fade frames, so the two never fight. The client multiplies a parent's alpha into its
+-- children's, so the elements keep every alpha of their own -- the Master alpha, the mid-combat
+-- reshuffle fade (modules/Anchor.lua), the cast bar's fade-out -- untouched. That split is not a
+-- nicety: the alpha copied below can be SECRET, and a secret cannot be multiplied in Lua.
+-- The fade frames are plain and never moved; the unit fade frames are shown whenever the addon is up
+-- and hidden on stand-down, the feature fade frames with them. The secure target
+-- and pet buttons are parented to the feature fade frames at creation (OnEnable, out of combat), so
+-- the hide and the show go through the secure queue; alpha is not a protected property.
+--
+-- OWN RANGE CHECK (Own range check). A friendly spell per class, best first, and a resurrect for a
+-- dead member, asked through C_Spell.IsSpellInRange; UnitInRange (~40 yards) where the class has no
+-- such spell or the spell cannot answer (nil). EllesmereUI's UpdateButtonRange is the model. A
+-- secret answer only ever reaches a frame through SetAlphaFromBoolean (Compat.AlphaFromBool) and is
+-- never compared. Every spell is resolved at OnEnable and on SPELLS_CHANGED to the highest rank the
+-- player knows (WoW Forever gives every rank its own spell id, docs/forever-quirks.md). Spell range
+-- has no event, so while a spell is in use a 0.5 s ticker re-asks; UNIT_IN_RANGE_UPDATE covers the
+-- UnitInRange path. Target frames use the range to the party member, not to the member's target
+-- (the owner's ruling, 2026-12-13).
 --
 -- HOW EACH FRAME SYSTEM FADES, and so what this copies (Blizzard 12.1.0 source, EllesmereUI as
 -- installed):
@@ -64,12 +79,44 @@ local LEVEL = LAYERS.LEVEL
 local RANK = LAYERS.STRATA_RANK
 
 local CLASSIC_OUT_OF_RANGE = 0.5   -- what Blizzard's raid-style frames fade to
+local OWN_TICK = 0.5               -- seconds between spell-range checks (EllesmereUI's refiner pace)
+
+-- The features, each with its feature fade frame and its Own range check opacity row.
+local FEATURES = { "castbar", "target", "pet" }
+local ALPHA_PATH = {
+    castbar = "general.rangeAlphaCast", target = "general.rangeAlphaTarget", pet = "general.rangeAlphaPet",
+}
+
+-- Own range check's spells per class, best first. Every id is checked against the spellbook, so one
+-- list serves both clients: an id the player does not know is skipped. Retail ids from EllesmereUI's
+-- tables (FRIENDLY_SPELL_BY_CLASS, RANGE_HEAL, REZ_SPELL_BY_CLASS), Forever's from its
+-- FOREVER_HEAL_SPELLS; each resolves to the highest rank known (resolve below).
+local FRIENDLY_SPELLS = {
+    PRIEST  = { 2061, 2050 },     -- Flash Heal, Lesser Heal
+    PALADIN = { 19750, 635 },     -- Flash of Light, Holy Light
+    SHAMAN  = { 8004, 331 },      -- Healing Surge (Forever: Lesser Healing Wave), Healing Wave
+    DRUID   = { 8936, 5185 },     -- Regrowth, Healing Touch
+    MONK    = { 116670 },         -- Vivify
+    EVOKER  = { 361469 },         -- Living Flame (~25 yards, 30 talented)
+    ROGUE   = { 36554 },          -- Shadowstep (25 yards)
+}
+local REZ_SPELLS = {
+    PRIEST      = { 2006 },            -- Resurrection
+    PALADIN     = { 461622, 7328 },    -- Intercession (Retail), Redemption (Forever)
+    SHAMAN      = { 2008 },            -- Ancestral Spirit
+    DRUID       = { 20484 },           -- Rebirth
+    MONK        = { 115178 },          -- Resuscitate
+    DEATHKNIGHT = { 61999 },           -- Raise Ally
+    WARLOCK     = { 20707 },           -- Soulstone
+    EVOKER      = { 361227 },          -- Return
+}
 -- No party frame to copy: Blizzard's unit frames' strata.
 local FALLBACK_STRATA = LAYERS.STRATA.HOST_FALLBACK
 -- general.strata's choices, lowercase for the CLI, as the client spells them.
 local STRATA = LAYERS.PLAYER_STRATA
 
 local fades = {}                                         -- unit → fade frame
+local featureFades = {}                                  -- unit → feature → feature fade frame
 local unitOf = {}                                        -- party frame → the unit it shows now
 local hooked = setmetatable({}, { __mode = "k" })        -- party frames already post-hooked
 local suspended = false
@@ -77,9 +124,13 @@ local listening = false
 local ready = false                                      -- OnEnable has run (the DB exists)
 local stacked = {}                                       -- unit → "STRATA:level" last applied
 local holderStacked = setmetatable({}, { __mode = "k" }) -- holder → "STRATA:level" last applied
+local friendlySpell, rezSpell                            -- Own range check's resolved spell ids
+local ownLast = {}                                       -- unit → the plain flag last applied (own)
+local alphas = {}                                        -- feature → its Own range check opacity
+local ticking = false                                    -- the Own range check ticker's handle
+local spellsListening = false
 
---- The frame `unit`'s elements are parented to. Created on first ask, by the features' OnEnable.
-function RangeFade.Parent(unit)
+local function unitFade(unit)
     local f = fades[unit]
     if not f then
         f = CreateFrame("Frame", "PartyFrameEnhanced_Fade_" .. unit, UIParent)
@@ -88,9 +139,40 @@ function RangeFade.Parent(unit)
     return f
 end
 
+--- The frame `unit`'s `feature` element ("castbar", "target", "pet") is parented to: that feature's
+--- fade frame, a child of the unit's fade frame. With no feature, the unit's fade frame itself (the
+--- stacking root). Created on first ask, by this module's and the features' OnEnable.
+function RangeFade.Parent(unit, feature)
+    local f = unitFade(unit)
+    if not feature then return f end
+    local byFeature = featureFades[unit]
+    if not byFeature then
+        byFeature = {}
+        featureFades[unit] = byFeature
+    end
+    local ff = byFeature[feature]
+    if not ff then
+        ff = CreateFrame("Frame", "PartyFrameEnhanced_Fade_" .. unit .. "_" .. feature, f)
+        byFeature[feature] = ff
+    end
+    return ff
+end
+
+--- The stored fade mode: "off", "copy" (Copy party frame) or "own" (Own range check). Anything
+--- else reads as the default, "copy".
+function RangeFade.Setting()
+    local m = NS.GetSetting("general.rangeFadeMode")
+    if m == "off" or m == "own" then return m end
+    return "copy"
+end
+
 local function active()
-    return not suspended and NS.GetSetting("general.rangeFade") == true
+    return not suspended and RangeFade.Setting() ~= "off"
         and NS.GetSetting("enabled") == true and not NS.State.preview
+end
+
+local function own()
+    return RangeFade.Setting() == "own"
 end
 
 local function classic()
@@ -116,7 +198,7 @@ end
 -- The unit whose fade a hooked frame's call should move, or nil when it moves none.
 local function hookTarget(frame)
     local unit = unitOf[frame]
-    if not unit or not active() or classic() then return nil end
+    if not unit or not active() or own() or classic() then return nil end
     return fades[unit]
 end
 
@@ -151,12 +233,98 @@ local function classicAlpha(fade, unit)
     end
 end
 
+-- ── Own range check ───────────────────────────────────────────────────────────────────────────
+
+local function pick(list)
+    if not list then return nil end
+    for _, id in ipairs(list) do
+        local spell = Compat.KnownSpell(id)
+        if spell then return spell end
+    end
+    return nil
+end
+
+--- Resolve Own range check's two spells for the player's class: the friendly spell and the
+--- resurrect, each the highest rank known, or nil. Runs at OnEnable and on SPELLS_CHANGED.
+function RangeFade.ResolveSpells()
+    local _, class = UnitClass("player")
+    friendlySpell, rezSpell = pick(FRIENDLY_SPELLS[class]), pick(REZ_SPELLS[class])
+    for k in pairs(ownLast) do ownLast[k] = nil end
+    return friendlySpell, rezSpell
+end
+
+--- The resolved spells (friendly, resurrect), each an id or nil: the diagnostics report.
+function RangeFade.Spells()
+    return friendlySpell, rezSpell
+end
+
+--- Whether `unit` is in the player's range by Own range check: true, false, or a SECRET boolean
+--- (never compared; it goes to SetAlphaFromBoolean). The player and a unit that does not exist are
+--- in range. A dead member is measured by the resurrect, a living one by the friendly spell, and
+--- either falls back to UnitInRange where the spell is missing or answers nil.
+function RangeFade.InRange(unit)
+    if unit == "player" or not UnitExists(unit) then return true end
+    local dead = UnitIsDeadOrGhost(unit)
+    local r
+    if not Compat.IsSecret(dead) and dead then
+        r = rezSpell and Compat.SpellInRange(rezSpell, unit)
+    else
+        r = friendlySpell and Compat.SpellInRange(friendlySpell, unit)
+    end
+    -- The secret test comes first, so the nil test never touches a secret.
+    if Compat.IsSecret(r) then return r end
+    if r == true or r == false then return r end
+    local inRange, checked = UnitInRange(unit)
+    if Compat.IsSecret(inRange) then return inRange end
+    if Compat.IsSecret(checked) then return true end
+    return not (checked and not inRange)
+end
+
+local SECRET_MARK = {}   -- ownLast's value after a secret flag: never equal to a plain one
+
+local function featuresFull(unit)
+    ownLast[unit] = nil
+    local byFeature = featureFades[unit]
+    if not byFeature then return end
+    for _, ff in pairs(byFeature) do ff:SetAlpha(1) end
+end
+
+-- One unit's feature fade frames by Own range check. A plain flag that has not changed since the
+-- last write writes nothing, so a steady party costs one range read per unit per tick.
+local function ownAlpha(unit)
+    local byFeature = featureFades[unit]
+    if not byFeature then return end
+    local flag = RangeFade.InRange(unit)
+    local secret = Compat.IsSecret(flag)
+    if not secret and ownLast[unit] == flag then return end
+    ownLast[unit] = secret and SECRET_MARK or flag
+    for feature, ff in pairs(byFeature) do
+        Compat.AlphaFromBool(ff, flag, 1, alphas[feature] or CLASSIC_OUT_OF_RANGE)
+    end
+end
+
+-- The three opacities, read once per update rather than on every tick.
+local function readAlphas()
+    for _, feature in ipairs(FEATURES) do
+        local a = NS.GetSetting(ALPHA_PATH[feature])
+        alphas[feature] = (type(a) == "number" and a >= 0 and a <= 1) and a or CLASSIC_OUT_OF_RANGE
+    end
+end
+
 -- ── applying ──────────────────────────────────────────────────────────────────────────────────
 
 local function apply(unit)
     local fade = fades[unit]
     if not fade then return end
     local frame = Providers.FrameFor(unit)
+    if active() and own() then
+        -- Own range check asks the game, not the party frame: a member with no frame on screen is
+        -- still measured.
+        fade:SetAlpha(1)
+        ownAlpha(unit)
+        return
+    end
+    featuresFull(unit)
     if not active() or not frame then
         fade:SetAlpha(1)
     elseif classic() then
@@ -174,7 +342,7 @@ local function refresh()
         local frame = Providers.FrameFor(unit)
         if frame then
             unitOf[frame] = unit
-            if active() and not classic() then hookFrame(frame) end
+            if active() and not own() and not classic() then hookFrame(frame) end
         end
         apply(unit)
     end
@@ -184,20 +352,66 @@ local ev = NS.NewBusTarget()
 RangeFade.__ev = ev
 
 local function onRange(_, unit)
-    if fades[unit] and Units.INDEX[unit] and active() and classic() and Providers.FrameFor(unit) then
+    if not (fades[unit] and Units.INDEX[unit] and active()) then return end
+    if own() then
+        ownAlpha(unit)
+    elseif classic() and Providers.FrameFor(unit) then
         classicAlpha(fades[unit], unit)
     end
 end
 
--- UNIT_IN_RANGE_UPDATE only while it can matter: the fade on, in a party, on the classic frames.
-local function syncEvents()
-    local want = active() and Units.InParty() and classic()
-    if want == listening then return end
-    listening = want
-    if want then
-        NS.SafeRegisterEvent(ev, "UNIT_IN_RANGE_UPDATE", onRange, NS.RejectedEvents)
-    else
-        ev:UnregisterEvent("UNIT_IN_RANGE_UPDATE")
+-- The Own range check ticker: spell range has no event.
+local function tickOwn()
+    if not (active() and own()) then return end
+    for _, unit in ipairs(Units.LIST) do ownAlpha(unit) end
+end
+
+RangeFade.__tick = tickOwn   -- test seam only (tests/test_rangefade.lua drives the ticker by hand)
+
+local function stopTicker()
+    if ticking then
+        NS.addon:CancelTimer(ticking)
+        ticking = false
+    end
+end
+
+local syncEvents
+
+local function onSpellsChanged()
+    RangeFade.ResolveSpells()
+    syncEvents()
+    if active() and own() then
+        for _, unit in ipairs(Units.LIST) do ownAlpha(unit) end
+    end
+end
+
+-- UNIT_IN_RANGE_UPDATE only while it can matter: the fade on, in a party, on the classic frames or
+-- on Own range check. Own range check adds SPELLS_CHANGED (a new rank or spec re-resolves its
+-- spells) and, while it has a spell to ask, the ticker.
+syncEvents = function()
+    local ownOn = active() and own()
+    local want = active() and Units.InParty() and (own() or classic())
+    if want ~= listening then
+        listening = want
+        if want then
+            NS.SafeRegisterEvent(ev, "UNIT_IN_RANGE_UPDATE", onRange, NS.RejectedEvents)
+        else
+            ev:UnregisterEvent("UNIT_IN_RANGE_UPDATE")
+        end
+    end
+    if ownOn ~= spellsListening then
+        spellsListening = ownOn
+        if ownOn then
+            NS.SafeRegisterEvent(ev, "SPELLS_CHANGED", onSpellsChanged, NS.RejectedEvents)
+        else
+            ev:UnregisterEvent("SPELLS_CHANGED")
+        end
+    end
+    local tick = want and own() and (friendlySpell ~= nil or rezSpell ~= nil)
+    if tick and not ticking then
+        ticking = NS.addon:ScheduleRepeatingTimer(tickOwn, OWN_TICK)
+    elseif not tick then
+        stopTicker()
     end
 end
 
@@ -212,6 +426,9 @@ end
 
 local function update()
     if not ready then return end
+    readAlphas()
+    -- A new opacity or mode re-writes every feature fade frame, not only the changed ones.
+    for k in pairs(ownLast) do ownLast[k] = nil end
     syncEvents()
     refresh()
     logMode()
@@ -362,7 +579,10 @@ RangeFade.SyncStrata = syncStrata
 -- ── lifecycle ─────────────────────────────────────────────────────────────────────────────────
 
 function RangeFade:OnEnable()
-    for _, unit in ipairs(Units.LIST) do RangeFade.Parent(unit) end
+    for _, unit in ipairs(Units.LIST) do
+        for _, feature in ipairs(FEATURES) do RangeFade.Parent(unit, feature) end
+    end
+    RangeFade.ResolveSpells()
     ready = true
     update()
     syncStrata()
@@ -375,13 +595,20 @@ local function showFades(on)
         for _, f in pairs(fades) do
             if on then f:Show() else f:Hide() end
         end
+        for _, byFeature in pairs(featureFades) do
+            for _, f in pairs(byFeature) do
+                if on then f:Show() else f:Hide() end
+            end
+        end
     end)
 end
 
 function RangeFade:Suspend()
     suspended = true
     ev:UnregisterEvent("UNIT_IN_RANGE_UPDATE")
-    listening = false
+    ev:UnregisterEvent("SPELLS_CHANGED")
+    listening, spellsListening = false, false
+    stopTicker()
     refresh()
     showFades(false)
     logMode()
@@ -393,9 +620,14 @@ function RangeFade:Resume()
     update()
 end
 
---- Whether the classic frames' range event is registered.
+--- Whether the range event is registered (the classic frames, or Own range check).
 function RangeFade.Listening()
     return listening
+end
+
+--- Whether Own range check's spell-range ticker is running.
+function RangeFade.Ticking()
+    return ticking ~= false
 end
 
 --- The unit -> party frame map the hooks read, as a copy keyed by unit (the diagnostics report).
@@ -413,11 +645,13 @@ function RangeFade.HookedCount()
     return n
 end
 
---- What the fade is doing, for `/pfe status`: "off" (the setting, a suspend or preview), "idle" (no
---- frame system on screen), "range" (classic frames: this module's own UnitInRange check) or
---- "copy" (copied from the party frames).
+--- What the fade is doing, for `/pfe status`: "off" (the setting, a suspend or preview), "own" (Own
+--- range check), "idle" (no frame system on screen), "range" (Copy party frame on the classic
+--- frames, which do not fade: this module's own UnitInRange check) or "copy" (copied from the party
+--- frames).
 function RangeFade.Mode()
     if not ready or not active() then return "off" end
+    if own() then return "own" end
     local id = Providers.ActiveId()
     if not id then return "idle" end
     return id == "blizzard-party" and "range" or "copy"

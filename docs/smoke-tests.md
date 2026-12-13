@@ -20,13 +20,13 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | PREV-1 – 12 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states and the target reactions in the preview, the stand-in's sample name |
 | CAST-1 – 14 | Cast bars | placement per member, channels, interrupts, the frame-system switch, settings, a profile switch from preview, the preview's class color, a roster change repainting the text, the empowered cast's stage marks live and in the preview, the cast's target live and in the preview |
 | UNIT-1 – 12 | Target and pet frames | placement, health, colors, raid markers, health updates, click to target, your own row on the classic party frames |
-| FADE-1 – 4 | Out-of-range fade | EllesmereUI, Blizzard raid-style and classic, the switch and preview |
+| FADE-1 – 10 | Out-of-range fade | EllesmereUI, Blizzard raid-style and classic, the mode and preview, frame strata, Own range check: the mode row and its migration, per-feature opacity, short reach, a dead member and combat, a class with no spell |
 | LAYER-1 – 4 | Frame layering | the free-placement plate under its bars, texts and marks over the border, the stand-in's strata, the strata tooltip |
 | LAUNCH-1 – 8 | Minimap button and broker | the logo, the tooltip, both clicks, the broker object, the account-wide row |
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
 | DIAG-1 – 18 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture |
 | SKIN-1 – 43 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode) |
-| FOREVER-1 – 21 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames |
+| FOREVER-1 – 22 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames, Own range check by spell rank |
 | LOC-1 – 4 | Non-English client | load, class colors, spell names and detection on deDE or frFR |
 
 ## Before you start
@@ -131,12 +131,14 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   (options-ui-§15 exempts this addon; anti-pattern #80). (Amended by PF-05 of the 2026-10-29 skinning
   rollout: the third tab, **Skin**.) Result: pass (owner-marked 2026-10-30)
 - **PANEL-3. General → All elements.** The **All elements** tab → a *Party frames* heading over
-  *Frame system* (Automatic / Blizzard / EllesmereUI) · *Include my own row* / *Fade with party frames*
-  · *Frame strata*, then a *Health updates* heading over *Update health* · *Target health refresh
+  *Frame system* (Automatic / Blizzard / EllesmereUI) · *Include my own row* / *Frame strata*, then an
+  *Out-of-range fade* heading over *Out-of-range fade* (alone on its line) then *Cast bar opacity* ·
+  *Target frame opacity* / *Pet frame opacity*, then a *Health updates* heading over *Update health* · *Target health refresh
   (seconds)*. Note every value, `/reload`, reopen → every value is as it was, and `/pfe list` shows the
-  same `general.*` paths as before the layout change. *Failure:* a tab other than Master controls,
+  same `general.*` paths as before the layout change, except `general.rangeFadeMode` and the three
+  `general.rangeAlpha*` paths in place of `general.rangeFade` (PFE-13). *Failure:* a tab other than Master controls,
   All elements and Skin, a row missing, or a value that moved. (Amended by PF-05 of the 2026-10-29
-  skinning rollout: Skin is the third tab.) Result: pass (owner-marked 2026-10-30)
+  skinning rollout: Skin is the third tab.) Result:
 - **PANEL-4. The Defaults button.** It renders in the dark/gold options style, not as a red stone
   button (it is built on first show, after any UI skin loaded). Result: pass (owner-marked 2026-10-10)
 - **PANEL-5. Page Defaults.** `/pfe debug on`. Change *Master scale* and *Frame system*, then press
@@ -526,16 +528,50 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 - **FADE-3. Blizzard classic.** Raid-style off: the classic frames themselves never dim, but a member
   past about 40 yards has their elements at half opacity. `/pfe status` → *Range fade: own range check
   (classic frames)*. Result: pass (owner-marked 2026-10-10)
-- **FADE-4. The switch, and preview.** General → All elements: untick *Fade with party frames* → every
-  element at full opacity at once, out of range or not. Tick it back → the far member dims again.
-  `/pfe unlock` in a party with someone out of range → every placeholder at full opacity; lock → the
-  fade returns. Result: pass (owner-marked 2026-10-10)
+- **FADE-4. The mode, and preview.** General → All elements → *Out-of-range fade*: pick *Off* → every
+  element at full opacity at once, out of range or not. Pick *Copy party frame* back → the far member
+  dims again. `/pfe unlock` in a party with someone out of range → every placeholder at full opacity;
+  lock → the fade returns. (Rewritten by PFE-13: the *Fade with party frames* checkbox became this
+  dropdown.) Result:
 - **FADE-5. Frame strata.** General → All elements → *Frame strata* on *Match party frames*: open a
   window that overlaps the party frames (the Group Finder, another addon's panel) → it covers the
   cast bars, target and pet frames just as it covers the party frames. A cast on an attached cast bar
   still draws over the party frame, not behind it. Pick *High* → the elements draw over that window.
   `/pfe set general.strata dialog` in combat → no error; the change lands as combat ends. *Failure:*
   elements over a window that covers the party frames, or a cast bar hidden behind its party frame. Result: pass (owner, 2026-10-23)
+- **FADE-6. The mode row, its opacities and the old switch (PFE-13, issue #13).** Before updating,
+  on a second profile untick *Fade with party frames*; update and `/reload`. That profile → General →
+  All elements → *Out-of-range fade* reads *Off*; a profile that never unticked it reads *Copy party
+  frame*, as a new profile does. The three rows under it, *Cast bar opacity*, *Target frame opacity*
+  and *Pet frame opacity* (0.5 each), are dimmed on *Off* and *Copy party frame* and live on *Own range
+  check*, and each tooltip ends *Needs Out-of-range fade set to Own range check.* `/pfe get
+  general.rangeFade` → refused (not found). *Failure:* the unticked profile fading again, or a slider
+  live on the other two modes. Result:
+- **FADE-7. Own range check, per-feature opacity (PFE-13).** Retail, on a healer (Priest, Paladin,
+  Shaman, Druid or Monk), in a party. *Out-of-range fade* → *Own range check*; *Cast bar opacity* 0.3,
+  *Target frame opacity* 0.6, *Pet frame opacity* 0.2. Walk away from a member (who has a pet and a
+  target) until your heal is out of range → their cast bar, target frame and pet frame dim to three
+  different opacities within about half a second; walk back → all three return. The party frame's own
+  fade is not copied: dim the party frames' own out-of-range alpha (EllesmereUI) and ours does not
+  follow. `/pfe status` → *Range fade: own range check (your spells)*. `/pfe diagnostics` → a
+  `fade own:` line with `setting=own`, your heal's spell id after `friendly=`, your resurrect's after
+  `rez=`, and `ticking=true`. *Failure:* all three at one opacity, a delay of seconds, or no dimming.
+  Result:
+- **FADE-8. Own range check, short reach (PFE-13).** An Evoker (Living Flame, ~25 yards; 30
+  talented) or a Rogue with Shadowstep, in a party, on *Own range check*: stand at about 35 yards
+  from a member → their elements are dimmed although the party frame (which fades at ~40 yards) is
+  not. *Failure:* the elements stay bright until 40 yards. Result:
+- **FADE-9. Own range check, a dead member and combat (PFE-13).** On a class with a resurrect,
+  *Own range check*: a dead member's elements dim by your resurrect's range (stand near the corpse
+  while their ghost runs off → the elements stay bright). Then in a dungeon, in combat, with `/pfe
+  debug on`: members going in and out of range dim and return, and there is zero Lua error (no
+  `secret` or `compare` error from `RangeFade.lua` or `Compat.lua`). **Record** whether the elements
+  still dim in combat (if they stop, the client answers a secret the fallback cannot read). *Failure:*
+  a Lua error, or a dead member measured by the ghost's position. Result:
+- **FADE-10. Own range check, a class with no spell (PFE-13).** A Warrior, Hunter, Mage or Demon
+  Hunter, *Own range check*: a member past about 40 yards has their elements at the three opacities;
+  `/pfe diagnostics` → `friendly=nil` and `ticking=false` (the range event alone drives it). Classic
+  party frames (raid-style off) behave the same. *Failure:* no dimming, or `ticking=true`. Result:
 
 ## Frame layering
 
@@ -1237,6 +1273,13 @@ and a target dummy.
   frame attach beside your own player frame, as UNIT-12 on Retail, and follow it through an Edit Mode
   move. Untick *Include my own row* → they go. **Record** whether they cover Blizzard's target frame.
   *Failure:* your elements in free placement while included, or a Lua error. Result:
+- **FOREVER-22. Own range check by spell rank (PFE-13).** On a Priest, Paladin, Shaman or Druid, in a
+  party, *Out-of-range fade* → *Own range check*: walk out of heal range → the member's cast bar,
+  target frame and pet frame dim to their three opacities; walk back → they return. `/pfe diagnostics`
+  → `friendly=` names a spell id you know (on a low-level Priest, Lesser Heal's highest rank you have
+  trained). Train a new rank of that heal → `/pfe diagnostics` names the new rank's id without a
+  `/reload`. **Record** in docs/forever-quirks.md whether the dimming kept working across the rank
+  change. *Failure:* `friendly=nil` on a class that knows a heal, no dimming, or a Lua error. Result:
 
 ## Non-English client
 
@@ -1436,3 +1479,9 @@ The 2026-12-13 issue batch's PFE-8 (issue #8) attaches the player's row to the p
 Blizzard's classic party layout while *Include my own row* is on; it adds no setting. UNIT-12 and FOREVER-21 are new
 and owed. FOREVER-6's expectation for the player's own elements changes with it; its party-member steps are unchanged,
 so it keeps its sign-off and FOREVER-21 checks the player's row.
+
+The 2026-12-13 issue batch's PFE-13 (issue #13) turns General → All elements' *Fade with party frames* checkbox into an
+*Out-of-range fade* dropdown (Off / Copy party frame / Own range check) with a cast bar, target frame and pet frame
+opacity each, under a new *Out-of-range fade* heading. FADE-6 to FADE-10 and FOREVER-22 are new and owed. PANEL-3 (the
+tab's layout) and FADE-4 (the switch, now the dropdown) are rewritten and reopened. FADE-1 to FADE-3 and FADE-5 test
+Copy party frame, which is unchanged, and keep their sign-off.

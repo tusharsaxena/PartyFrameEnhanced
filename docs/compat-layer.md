@@ -5,7 +5,8 @@ secret-value guards around them (compat, spec §7). Feature modules call `NS.Com
 never changed shape are called directly from the feature modules rather than wrapped here, for example
 `UnitHealth` / `UnitHealthMax` (`modules/UnitButtons.lua`), `UnitName` for the unresolved-target test
 alone (`modules/TargetFrames.lua`), `UnitClass` / `UnitPowerType` (`modules/StandIn.lua`), `UnitCastingInfo` /
-`UnitChannelInfo` (the cast-bar ticker's missed-stop check) and `UnitInRange` (`modules/RangeFade.lua`).
+`UnitChannelInfo` (the cast-bar ticker's missed-stop check), and `UnitInRange`, `UnitIsDeadOrGhost` and
+`UnitExists` on a party token (`modules/RangeFade.lua`'s Own range check).
 A query about another unit may answer a secret, so its result is only tested for presence, handed
 straight to a C setter or the debug formatter, or passed through `Compat.IsSecret` before any
 comparison; the stand-in's `"player"` queries read the player's own class and power type. Every global is read at **call time**: 12.0 and 12.1 differ in which members exist, and a
@@ -33,6 +34,8 @@ the table's both-clients row is drawn.
 | `CastDuration(unit, kind)` | `UnitCastingDuration` / `UnitChannelDuration` / `UnitEmpoweredChannelDuration` | the duration object, or nil | 12.0 API; opaque, passed only to C methods |
 | `ApplyTimer(bar, duration, kind)` | `StatusBar:SetTimerDuration` + `Enum.StatusBarTimerDirection` | true when the engine animates the bar | casts fill, channels drain; false sends the caller to the manual fill |
 | `BoolValue(flag, a, b)` | `C_CurveUtil.EvaluateColorValueFromBoolean` | `a` or `b` (possibly secret) | picks a value by a secret boolean without an `if` |
+| `KnownSpell(id)` | `C_Spell.GetSpellInfo` (by id, then by name), `C_SpellBook.IsSpellKnown` | the highest known rank's spell id, the id itself, or nil when not known | PFE#13's Own range check: WoW Forever gives every rank its own id (forever-quirks), so a seed id is resolved through the spellbook by name; every read pcall'd; no spellbook API counts every id known |
+| `SpellInRange(spell, unit)` | `C_Spell.IsSpellInRange` | true, false, a **secret** boolean untouched, or nil (no API, a raise, the client cannot say) | PFE#13's Own range check; the caller tests `IsSecret` before nil and hands a secret only to `AlphaFromBool` |
 | `AlphaFromBool(region, flag, a, b)` | `Region:SetAlphaFromBoolean` | — | the one alpha setter that takes a secret boolean |
 | `HealthPercent(token)` | `UnitHealthPercent(token, true, CurveConstants.ScaleTo100)` | 0–100, possibly secret, or nil | the client scales it, so no Lua arithmetic; rendered only through `SetFormattedText` |
 | `ClassToken(token)` | `UnitClass`'s second return | the class token, or nil when secret or absent | a secret token must never index `RAID_CLASS_COLORS`; the localized name is never used (localization-§4) |

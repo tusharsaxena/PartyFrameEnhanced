@@ -19,7 +19,10 @@ alpha      = 1.0           addon-wide multiplier on every element's alpha
 locked     = true          false = unlocked, which is preview mode
 general.provider      = "auto"   "auto" | "blizzard" | "ellesmere"
 general.includePlayer = true     the player's own row
-general.rangeFade     = true     fade each unit's elements with its party frame when out of range
+general.rangeFadeMode = "copy"   the out-of-range fade: "off" | "copy" (Copy party frame) | "own" (Own range check, PFE#13); v7 moved a stored rangeFade = false here as "off"
+general.rangeAlphaCast   = 0.5   Own range check: a cast bar's opacity while its member is out of range (0-1)
+general.rangeAlphaTarget = 0.5   Own range check: a target frame's opacity (the range to the member, not their target)
+general.rangeAlphaPet    = 0.5   Own range check: a pet frame's opacity
 general.strata        = "auto"   "auto" (each unit's party frame's strata, a level above it) | "background" | "low" | "medium" | "high" | "dialog"
 general.updateHealth  = true     health updates on target AND pet frames (General > All elements > Health updates)
 general.tickInterval  = 0.2      the target health ticker's pace, seconds (pets use their own events)

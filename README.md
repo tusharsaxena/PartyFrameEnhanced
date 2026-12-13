@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-742%2F742_passing-green)
+![Tests](https://img.shields.io/badge/Tests-750%2F750_passing-green)
 
 ![Party Frame Enhanced: Cast bars, targets and pets for your party](https://media.forgecdn.net/attachments/2387/447/partyframeenhanced-showcase-gif.gif)
 
@@ -76,7 +76,9 @@ setting things up goes the same on each.
   and pet frames have a **Marker** tab for the raid marker.
 
 When someone wanders out of range, their cast bar, target frame and pet frame dim with their party
-frame (untick **Fade with party frames** if you'd rather they didn't). The minimap button opens the
+frame. **Out-of-range fade** on the **General** page changes that: **Own range check** measures the
+range with one of your own spells (a heal, or a resurrect when they are dead), and gives cast bars,
+target frames and pet frames an opacity each; **Off** never dims them. The minimap button opens the
 settings on a left click. A right click gives you **Enabled** and **Locked** switches, then **Open
 settings** and **Open skin selector**. You can hide the button on the **General** page.
 

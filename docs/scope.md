@@ -44,9 +44,9 @@ feature serves both clients. English only.
   party (a recorded `library-stack-§6` deviation in `docs/ARCHITECTURE.md`).
 - **Auras, power, target-of-target, focus.** The target frame is a compact "who is my party member
   hitting or healing" readout, not a second unit frame.
-- **Its own range check.** The out-of-range fade copies the party frame's (on Blizzard classic,
-  which does not fade, it is a fixed ~40-yard check at half opacity). Spell-based ranges and a
-  per-feature opacity slider are #13.
+- **Range to a member's target.** Own range check (PFE#13) measures the range to the party member;
+  a target frame never fades by the range to the member's target, a compound token outside
+  `UnitInRange`'s group-member domain (the owner's ruling, 2026-12-13).
 - **Per-unit styling.** Every element of one feature shares one style; only position differs.
 - **Decide anything from a secret value.** "Hide the target frame when the target is me" is not
   offered: comparing a compound unit token is always secret in Midnight, so it cannot be decided in

@@ -197,7 +197,7 @@ return function()
   end
 
   -- Units a suite can describe by token: M.__units[token] = { exists, name, health, healthMax,
-  -- pct, isPlayer, class, reaction, marker, inRange }. A token without an entry falls back to the base mock.
+  -- pct, isPlayer, class, reaction, marker, inRange, dead }. A token without an entry falls back to the base mock.
   M.__units = {}
   local baseUnitExists, baseUnitName = M.UnitExists, M.UnitName
   M.UnitExists = function(u)
@@ -221,6 +221,7 @@ return function()
     if d and d.inRange ~= nil then return d.inRange, true end
     return true, true
   end
+  M.UnitIsDeadOrGhost = function(u) local d = M.__units[u]; return d and d.dead or false end
   M.UnitReaction = function(u) local d = M.__units[u]; return d and d.reaction end
   M.GetRaidTargetIndex = function(u) local d = M.__units[u]; return d and d.marker end
   M.SetRaidTargetIconTexture = function(tex, index) tex.__marker = index end

@@ -53,7 +53,7 @@ Total.
 - schema: without the library, /pfe unlock and /pfe lock still write the stored path
 - schema: without the library, a row-less path outside writeThrough is refused and not stored
 
-### test_database.lua (7)
+### test_database.lua (8)
 
 - database: InitDB stamps NS.SCHEMA_VERSION over a default of 0
 - database: RunMigrations is idempotent
@@ -62,6 +62,7 @@ Total.
 - database: a counted profile reset restores defaults and publishes PROFILE once
 - database: a profile switch publishes PROFILE and VISIBILITY
 - database: v6 moves a stored Ka0s Friz Quadrata TT to Ka0s Ubuntu in every profile, Blizzard's Friz kept
+- database: v7 moves a stored Fade with party frames off to Out-of-range fade Off, in every profile
 
 ### test_coresetup.lua (4)
 
@@ -124,7 +125,7 @@ Total.
 - bus: without the library nothing is recorded, so a stand-down leaves the receivers live (a stated limitation)
 - bus: without the library NS.MSG declares the same four names
 
-### test_compat.lua (19)
+### test_compat.lua (21)
 
 - compat: IsSecret answers false without the client's issecretvalue
 - compat: FrameUnit prefers displayedUnit, then unit, then unitToken, then the attribute
@@ -145,6 +146,8 @@ Total.
 - compat: FrameUnit's guard rejects a secret string the type test would let through
 - compat: ClassToken's guard rejects a secret class token the type test would let through
 - compat: Reaction's guard rejects a secret reaction the type test would let through
+- compat: KnownSpell resolves the highest rank by name and skips a spell the player does not know
+- compat: SpellInRange answers the client's flag, a secret untouched, nil when it cannot say
 
 ### test_providers.lua (23)
 
@@ -307,15 +310,20 @@ Total.
 - securefollow: the degraded build (LibKa0s absent) loads the module
 - securefollow: teardown — the placement the earlier suites left is put back
 
-### test_rangefade.lua (17)
+### test_rangefade.lua (22)
 
-- rangefade: every cast bar, target frame and pet frame sits under its unit's fade frame
+- rangefade: every cast bar, target frame and pet frame sits under its unit's feature fade frame
 - rangefade: Blizzard raid-style — the member frame's SetAlpha is copied to its unit
 - rangefade: EllesmereUI — a secret range flag is replayed through SetAlphaFromBoolean
 - rangefade: a secret alpha the client refuses falls back to the frame's own outOfRange
 - rangefade: Blizzard classic has no fade to copy — UnitInRange drives it instead
 - rangefade: off, in preview, or with no party frame, every fade is full alpha
 - rangefade: status names which way the fade is running
+- rangefade: Own range check fades each feature to its own opacity, the party frame ignored
+- rangefade: Own range check resolves the highest rank known, skips unknown spells, re-resolves on SPELLS_CHANGED
+- rangefade: Own range check measures a dead member by the resurrect, and falls back to UnitInRange
+- rangefade: Own range check hands a secret answer to SetAlphaFromBoolean, never compares it
+- rangefade: Own range check ticks only in a party with a spell to ask, and a suspend stops it
 - rangefade: a perf run's suspend drops the range event and restores full alpha
 - rangefade: UnitMap and HookedCount report the frame map and the hooks, read-only
 - rangefade: Match party frames copies the party frame's strata, a level over its children
@@ -622,7 +630,7 @@ Total.
 ### test_settings_layout.lua (13)
 
 - layout: every stored path, its page, default, range, values and wiring are unchanged
-- layout: General has three tabs; All elements holds Party frames, then Health updates
+- layout: General has three tabs; All elements holds Party frames, Out-of-range fade, then Health updates
 - layout: Lock frame says it is the preview switch, in the library's words and a combat note
 - layout: every feature page's tabs, with Border merged into Bar
 - layout: Text opens with Shown text, then the font block
@@ -922,7 +930,7 @@ Total.
 |-------|------:|
 | test_loadorder.lua | 18 |
 | test_schema.lua | 21 |
-| test_database.lua | 7 |
+| test_database.lua | 8 |
 | test_coresetup.lua | 4 |
 | test_envsetup.lua | 3 |
 | test_mediasetup.lua | 4 |
@@ -930,15 +938,15 @@ Total.
 | test_perfsetup.lua | 5 |
 | test_lifecycle.lua | 7 |
 | test_bus.lua | 13 |
-| test_compat.lua | 19 |
-| test_providers.lua | 19 |
+| test_compat.lua | 21 |
+| test_providers.lua | 23 |
 | test_anchor.lua | 11 |
 | test_profile_switch.lua | 9 |
 | test_castbars.lua | 29 |
 | test_targetframes.lua | 31 |
 | test_petframes.lua | 14 |
 | test_securefollow.lua | 23 |
-| test_rangefade.lua | 17 |
+| test_rangefade.lua | 22 |
 | test_layers.lua | 5 |
 | test_party.lua | 6 |
 | test_preview.lua | 8 |
@@ -976,4 +984,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **738** |
+| **Total** | **750** |

@@ -206,6 +206,7 @@ local function rangeFadeState()
     local mode = NS.RangeFade.Mode()
     if mode == "copy" then return L["copied from %s"]:format(NS.Providers.ActiveLabel() or "?") end
     if mode == "range" then return L["own range check (classic frames)"] end
+    if mode == "own" then return L["own range check (your spells)"] end
     if mode == "idle" then return L["waiting for party frames"] end
     return L["off"]
 end

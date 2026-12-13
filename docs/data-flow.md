@@ -70,14 +70,22 @@ Pet frame     UNIT_PET (owner) + UNIT_HEALTH / UNIT_MAXHEALTH / UNIT_NAME_UPDATE
 ## 4. How faded it is
 
 ```
-Each unit's elements are children of that unit's fade frame (modules/RangeFade.lua).
-EllesmereUI / Blizzard raid-style:
+Each element is a child of its unit's feature fade frame, itself a child of the unit's fade frame
+(modules/RangeFade.lua). Copy party frame writes the unit's fade frame; Own range check the feature's.
+Copy party frame, EllesmereUI / Blizzard raid-style:
   member frame:SetAlpha(a)                     ─ hooksecurefunc ─►  fade:SetAlpha(a)
   member frame:SetAlphaFromBoolean(flag, t, f) ─ hooksecurefunc ─►  fade:SetAlphaFromBoolean(flag, t, f)
   (seeded from GetAlpha on LAYOUT; a secret number SetAlpha refuses → the frame's outOfRange flag)
-Blizzard classic (no range fade of its own):
+Copy party frame, Blizzard classic (no range fade of its own):
   UNIT_IN_RANGE_UPDATE → UnitInRange(unit) → fade at 0.5 when out of range
-Off / preview / suspended / no party frame → fade 1
+Own range check (PFE#13), any frame system:
+  0.5 s ticker (while a spell is resolved) / UNIT_IN_RANGE_UPDATE
+    → dead: C_Spell.IsSpellInRange(resurrect) · alive: C_Spell.IsSpellInRange(friendly spell)
+    → nil answer or no spell: UnitInRange(unit)
+    → each feature fade: AlphaFromBool(flag, 1, general.rangeAlphaCast / Target / Pet)
+       (a secret flag → SetAlphaFromBoolean; an unchanged plain flag writes nothing)
+  SPELLS_CHANGED → re-resolve the class's spells to the highest rank known
+Off / preview / suspended / no party frame (Copy party frame) → every fade 1
 ```
 
 The client multiplies the fade frame's alpha into the element's own, so the element's alpha stays its

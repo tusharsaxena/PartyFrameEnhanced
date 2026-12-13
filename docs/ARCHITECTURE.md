@@ -34,8 +34,9 @@ Launcher (`core/LauncherSetup.lua`), Schema (`settings/Schema.lua`), Slash (`set
 and Options (`settings/OptionsSetup.lua`). **Sim is read for its data only**: `modules/TargetFrames.lua`
 takes the first sample protagonist from `Sim.Sample()` for party4's preview target (preview-mode,
 *Sample characters*; nil without the library, and the frame draws an NPC placeholder), but secure unit
-frames cannot show made-up units, so there is no simulator (LibKa0s#54). **Pool, Item, Widgets and
-Glow are vendored, not wired**: no element churns, no item is handled, and nothing is reordered or glows.
+frames cannot show made-up units, so there is no simulator (LibKa0s#54). **Every other major (Pool,
+Item, Widgets, Glow and the rest) is vendored, not wired**: no element churns, no item is handled,
+and nothing is reordered or glows.
 
 Release history is the README's [Version History](../README.md#version-history); the release gate
 runs are under [automated-tests/](automated-tests/), and what each LibKa0s re-vendor brought and what

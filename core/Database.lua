@@ -169,6 +169,31 @@ local function fadeSwitchToMode(p)
     g.rangeFade = nil
 end
 
+-- v8 (PFE-7b): the target frames' harmful auras, which PFE-7 added, were removed by the owner's
+-- ruling of 2026-12-14. No release carried them (the last, 2.0.0, predates PFE-7), but the feature
+-- branch ran in a live client and stored what a player changed, on the section and on each unit's
+-- override table (PFE#5). The target of target's keys (showToT, totPoint) stay.
+local RETIRED_TARGET_KEYS = { "showAuras", "auraDispellable", "auraCount", "auraSize", "auraPoint" }
+
+local function dropKeys(t)
+    for _, key in ipairs(RETIRED_TARGET_KEYS) do t[key] = nil end
+end
+
+--- v7 -> v8: delete the retired aura keys from the target section and from every unit's override
+--- table, and drop a unit table the deletion left empty (it overrides nothing). Idempotent.
+local function dropTargetAuras(p)
+    local sec = p.target
+    if type(sec) ~= "table" then return end
+    dropKeys(sec)
+    if type(sec.units) ~= "table" then return end
+    for unit, ov in pairs(sec.units) do
+        if type(ov) == "table" then
+            dropKeys(ov)
+            if next(ov) == nil then sec.units[unit] = nil end
+        end
+    end
+end
+
 local SCHEMA_STEPS = {
     { to = 2, scope = "profile", apply = hudFollowsSkin },
     { to = 3, scope = "profile", apply = flagsFromSkin },
@@ -176,6 +201,7 @@ local SCHEMA_STEPS = {
     { to = 5, scope = "profile", apply = spentStep },
     { to = 6, scope = "profile", apply = function(p) NS.RetireFonts(p) end },
     { to = 7, scope = "profile", apply = fadeSwitchToMode },
+    { to = 8, scope = "profile", apply = dropTargetAuras },
 }
 NS.__schemaSteps = SCHEMA_STEPS   -- test seam only (tests/test_database.lua injects a step)
 

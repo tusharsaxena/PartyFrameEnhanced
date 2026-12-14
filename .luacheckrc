@@ -28,8 +28,6 @@ read_globals = {
   "UnitCastingInfo", "UnitChannelInfo", "UnitCastingDuration", "UnitChannelDuration",
   "UnitEmpoweredChannelDuration", "UnitEmpoweredStagePercentages", "UnitSpellTargetName", "UnitSpellTargetClass",
   "GetRaidTargetIndex", "SetRaidTargetIconTexture",
-  -- The target frames' auras (core/Compat.lua AurasSecret / AuraAt, PFE#7).
-  "C_Secrets", "C_UnitAuras", "UnitAura",
   "IsInRaid", "IsInGroup", "RAID_CLASS_COLORS", "issecretvalue", "C_CurveUtil",
   "Enum", "GetCVarBool", "CurveConstants",
   -- The stand-in's classic look (modules/StandIn.lua).

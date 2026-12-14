@@ -65,8 +65,8 @@ test("optionssetup: the degraded load registers every host-declared row; the gap
   local NS2 = loadDegraded()
   local composed = 0
   for _, n in pairs(COMPOSED) do composed = composed + n end
-  assertEqual(#NS.Schema, 170, "the fully loaded schema")
-  assertEqual(#NS2.Schema, 86, "the library-absent schema")
+  assertEqual(#NS.Schema, 165, "the fully loaded schema")
+  assertEqual(#NS2.Schema, 81, "the library-absent schema")
   assertEqual(#NS.Schema - #NS2.Schema, composed, "the gap is exactly the hollow composers' rows")
 end)
 

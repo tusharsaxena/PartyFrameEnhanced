@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-770%2F770_passing-green)
+![Tests](https://img.shields.io/badge/Tests-769%2F769_passing-green)
 
 ![Party Frame Enhanced: Cast bars, targets and pets for your party](https://media.forgecdn.net/attachments/2387/447/partyframeenhanced-showcase-gif.gif)
 
@@ -24,9 +24,7 @@ of the three can live in its own movable stack instead.
   to see who a spell is aimed at, as in *Flash Heal » Tank*.
 - Target frames show the target's name, health and raid marker. Players are colored by class and
   everything else by hostility. Click one to target that unit. Turn on **Show target of target**
-  (Target Frames, **Text** tab) for a line saying who the target is targeting, and the **Auras** tab
-  for up to four of its harmful auras, or only the ones you can dispel. The game hides auras from
-  addons in combat, so the icons show out of combat only.
+  (Target Frames, **Text** tab) for a line saying who the target is targeting.
 - Pet frames show the pet's name, health and raid marker, and clicking one targets the pet.
 - Nine skins change the look of every bar, frame and line of text in one pick.
 

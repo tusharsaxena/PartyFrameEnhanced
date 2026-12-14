@@ -179,7 +179,7 @@ end
 -- The tabs whose rows a unit may override: every style row. The General tab's switches and the Size
 -- and position tab stay one setting per feature (the free stack is one layout).
 local PER_UNIT_GROUPS = {
-    [L["Bar"]] = true, [L["Text"]] = true, [L["Icon"]] = true, [L["Marker"]] = true, [L["Auras"]] = true,
+    [L["Bar"]] = true, [L["Text"]] = true, [L["Icon"]] = true, [L["Marker"]] = true,
 }
 ElementRows.PER_UNIT_GROUPS = PER_UNIT_GROUPS
 

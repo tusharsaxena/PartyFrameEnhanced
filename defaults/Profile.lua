@@ -141,10 +141,8 @@ NS.defaults.profile = {
         -- scale). TOP, 0, 0 puts it half over the bar's top edge, centered, clear of the name.
         showMarker = true, markerPoint = "TOP", markerOffsetX = 0, markerOffsetY = 0,
 
-        -- PFE#7, both off by default. Up to four harmful auras on the target, beside the bar (only the
-        -- ones you can dispel, HARMFUL|RAID, while auraDispellable is on); the target's own target as
-        -- a text line below or above the bar.
-        showAuras = false, auraDispellable = false, auraCount = 4, auraSize = 18, auraPoint = "RIGHT",
+        -- PFE#7, off by default: the target's own target as a text line below or above the bar. (PFE-7's
+        -- harmful auras were removed, PFE-7b; the v8 migration step deletes their stored keys.)
         showToT = false, totPoint = "BOTTOM",
     },
 

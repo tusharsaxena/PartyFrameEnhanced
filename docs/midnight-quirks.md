@@ -343,8 +343,7 @@ What this addon meets, and on which units:
 |---|---|---|
 | `UnitCastingInfo` / `UnitChannelInfo` name, texture, times, `notInterruptible`, spellID, castID | any unit but the player and their pet, under restrictions | `core/Compat.lua` `CastInfo`; `modules/CastBars.lua` |
 | `UnitSpellTargetName` / `UnitSpellTargetClass` (the cast's target, PFE-6) | **unmeasured**: assumed secret like the cast name | `core/Compat.lua` `SpellTarget`; `modules/CastBars.lua` `paintLabel` (see *Cast target* below) |
-| `C_UnitAuras.GetAuraDataByIndex` on a party member's target (the target frame's auras, PFE-7) | the read **raises** while `C_Secrets.ShouldAurasBeSecret` answers true, every combat context (the catalog's §2 entry above) | `core/Compat.lua` `AurasSecret` (asked first) and `AuraAt` (pcall'd; a raise or a secret struct is "secret now"); `modules/TargetAuras.lua` hides the icons while secret, never a stale list; UNIT-14 records it |
-| `UnitName` on `partyNtargettarget` (the target of target, PFE-7) | **unmeasured**: assumed secret like any compound token's name | `modules/TargetAuras.lua` `PaintToT`: compared with nil only, handed straight to `SetFormattedText`; the class color only from a plain `Compat.ClassToken` |
+| `UnitName` on `partyNtargettarget` (the target of target, PFE-7) | **unmeasured**: assumed secret like any compound token's name | `modules/TargetOfTarget.lua` `Paint`: compared with nil only, handed straight to `SetFormattedText`; the class color only from a plain `Compat.ClassToken` |
 | duration-object getters (`GetRemainingDuration` …) | in combat | passed straight to `SetTimerDuration` / `SetFormattedText`, never bound to a local |
 | `UnitIsUnit` on a compound token (`party1target`) | **always** | `Compat.UnitIsUnit` answers nil (unknown); no feature branches on it |
 | a SecureGroupHeader child's `unit` attribute, `IsVisible` on other addons' frames | can be | `Compat.FrameUnit` rejects a secret; `Compat.FrameVisible` fails open |

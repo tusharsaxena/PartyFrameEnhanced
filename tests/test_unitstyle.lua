@@ -79,7 +79,7 @@ test("unitstyle: only style rows are per-unit; the General and Size and position
       assertTrue(row ~= nil and not row.perUnit, path .. " is one setting per feature")
     end
     for _, path in ipairs({ "castbar.barColor", "castbar.showIcon", "castbar.fontSize", "castbar.borderShow",
-                            "castbar.channelColor", "target.showMarker", "target.auraCount",
+                            "castbar.channelColor", "target.showMarker", "target.totPoint",
                             "target.hostileColor", "pet.bgColor", "pet.fontColorFromSkin" }) do
       local row = NS.FindSchemaRow(path)
       assertTrue(row ~= nil and row.perUnit == true, path .. " is per-unit")

@@ -19,7 +19,7 @@ local _, NS = ...
 -- or reset), so a warm paint allocates nothing.
 --
 -- WHAT IS OVERRIDABLE is the row's own `perUnit` flag (settings/ElementRows.lua stamps it on every row
--- of the Bar, Text, Icon, Marker and Auras tabs). The General tab's switches and the Size and position
+-- of the Bar, Text, Icon and Marker tabs). The General tab's switches and the Size and position
 -- tab stay one setting per feature: the free-placement stack and its slot size are one layout.
 --
 -- THE PANEL'S SUBJECT. Each feature page edits "All units" (the base) or one unit, picked on the page

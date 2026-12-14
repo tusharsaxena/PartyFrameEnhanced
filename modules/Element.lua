@@ -49,7 +49,7 @@ function Element.FontStyle(cfg)
 end
 
 --- Dress an icon texture as the cast bar's spell icon is: its art zoomed past its own edge, and the
---- skin's HUD icon border (ICON_EDGE). The target frames' aura icons wear the same (PFE#7).
+--- skin's HUD icon border (ICON_EDGE).
 function Element.DressIcon(tex)
     tex:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     NS.Skin.IconBorder(tex, ICON_EDGE)

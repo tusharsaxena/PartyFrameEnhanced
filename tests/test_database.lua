@@ -20,7 +20,7 @@ test("database: InitDB stamps NS.SCHEMA_VERSION over a default of 0", function()
   -- current-version default would never persist (savedvariables-§1, WS-03).
   assertEqual(NS.defaults.global.schemaVersion, 0)
   assertEqual(NS.db.global.schemaVersion, NS.SCHEMA_VERSION)
-  assertEqual(NS.SCHEMA_VERSION, 7, "v7: the out-of-range fade's switch became a mode (PFE#13)")
+  assertEqual(NS.SCHEMA_VERSION, 8, "v8: the target frames' aura keys removed (PFE-7b)")
   assertEqual(NS.GetSetting("general.provider"), "auto")
   assertEqual(NS.GetSetting("locked"), true, "a first login starts locked, out of preview mode")
 end)
@@ -146,11 +146,39 @@ test("database: v7 moves a stored Fade with party frames off to Out-of-range fad
   local version, second, third, fourth, fifth = g.schemaVersion, stored.Second, stored.Third, stored.Fourth, stored.Fifth
   stored.Second, stored.Third, stored.Fourth, stored.Fifth, g.schemaVersion = nil, nil, nil, nil, stamp
   if not ok then error(err, 0) end
-  assertEqual(version, 7)
+  assertEqual(version, NS.SCHEMA_VERSION)
   assertEqual(second.general.rangeFadeMode, "off", "a switch the player turned off stays off")
   assertEqual(second.general.rangeFade, nil, "and the retired key is gone")
   assertEqual(third.general.rangeFadeMode, nil, "a stored on reads the default, Copy party frame")
   assertEqual(third.general.rangeFade, nil)
   assertEqual(fourth.general.rangeFadeMode, "own", "a stored mode is kept")
   assertEqual(fifth.general, nil, "a profile with no general section gains none")
+end)
+
+-- PFE-7b: the owner removed the target frames' auras (ruling 2026-12-14). No release carried them, but
+-- the branch build ran in the owner's client, so v8 deletes the five keys from every stored profile,
+-- the per-unit overrides (PFE#5) included. red under: no v8 step, one that reaches only the base
+-- section, or one that touches the target of target's keys.
+test("database: v8 removes the target frames' aura keys from every stored profile and unit override", function()
+  local g, stored = NS.db.global, NS.db.sv.profiles
+  local stamp = g.schemaVersion
+  stored.Second = { target = { showAuras = true, auraDispellable = true, auraCount = 2, auraSize = 24,
+                               auraPoint = "LEFT", showToT = true, totPoint = "TOP",
+                               units = { party2 = { auraCount = 3, fontSize = 14 }, party3 = { auraSize = 30 } } } }
+  stored.Third = { castbar = { enabled = false } }
+  g.schemaVersion = 7
+  local ok, err = pcall(function() NS:RunMigrations() end)
+  local version, second, third = g.schemaVersion, stored.Second, stored.Third
+  stored.Second, stored.Third, g.schemaVersion = nil, nil, stamp
+  if not ok then error(err, 0) end
+  assertEqual(version, 8)
+  for _, key in ipairs({ "showAuras", "auraDispellable", "auraCount", "auraSize", "auraPoint" }) do
+    assertEqual(second.target[key], nil, key .. " is gone")
+  end
+  assertEqual(second.target.showToT, true, "the target of target is kept")
+  assertEqual(second.target.totPoint, "TOP")
+  assertEqual(second.target.units.party2.auraCount, nil, "a unit's override is gone too")
+  assertEqual(second.target.units.party2.fontSize, 14, "and its other overrides kept")
+  assertEqual(second.target.units.party3, nil, "a unit left with nothing overrides nothing")
+  assertEqual(third.target, nil, "a profile with no target section gains none")
 end)

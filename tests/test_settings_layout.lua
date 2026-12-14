@@ -160,11 +160,6 @@ local PINNED = {
   ["skin.source"] = "general|string|ka0s|nil|nil|nil|eui,ka0s|false|onChange=true|dim=false|shown=nil",
   ["skin.texture"] = "general|string||nil|nil|nil|nil|false|onChange=true|dim=false|shown=nil",
   ["state.debugConsole"] = "general|bool|nil|nil|nil|nil|nil|true|onChange=true|dim=false|shown=nil",
-  ["target.showAuras"] = "target|bool|false|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
-  ["target.auraDispellable"] = "target|bool|false|nil|nil|nil|nil|false|onChange=false|dim=true|shown=nil",
-  ["target.auraCount"] = "target|number|4|1|4|1|nil|false|onChange=false|dim=true|shown=nil",
-  ["target.auraSize"] = "target|number|18|8|40|1|nil|false|onChange=false|dim=true|shown=nil",
-  ["target.auraPoint"] = "target|string|RIGHT|nil|nil|nil|BOTTOM,LEFT,RIGHT,TOP|false|onChange=false|dim=true|shown=nil",
   ["target.showToT"] = "target|bool|false|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["target.totPoint"] = "target|string|BOTTOM|nil|nil|nil|BOTTOM,TOP|false|onChange=false|dim=true|shown=nil",
   ["target.anchorMode"] = "target|string|attached|nil|nil|nil|attached,free|false|onChange=false|dim=false|shown=nil",
@@ -229,7 +224,7 @@ test("layout: every stored path, its page, default, range, values and wiring are
     end
   end
   for path in pairs(PINNED) do assertTrue(seen[path], path .. " is still a setting") end
-  assertEqual(count, 170, "the set of settings")
+  assertEqual(count, 165, "the set of settings")
 end)
 
 -- ── the layout ───────────────────────────────────────────────────────────────────────────────
@@ -311,7 +306,7 @@ test("layout: every feature page's tabs, with Border merged into Bar", function(
   local L = NS.L
   local expect = {
     castbar = { L["General"], L["Size and position"], L["Bar"], L["Text"], L["Icon"] },
-    target  = { L["General"], L["Size and position"], L["Bar"], L["Text"], L["Marker"], L["Auras"] },
+    target  = { L["General"], L["Size and position"], L["Bar"], L["Text"], L["Marker"] },
     pet     = { L["General"], L["Size and position"], L["Bar"], L["Text"], L["Marker"] },
   }
   local barHeadings = {

@@ -1,0 +1,5 @@
+M6 review (RV133-PFE f2c89f7): PASS, no defects, no fix commits.
+Payload: libs/LibKa0s equals git archive v1.133.0 (07813e50) except the declared prune (media/icons kept 14 declared + CREDITS + license; media/sounds dropped, no 'LibKa0s sounds:' line, as before); tests/_kit identical. Only lib file changed: DebugLogWindow minor 5->6 (LK-139).
+Rulings: no titled window in PFE (HUDs without title band, D7 carve-out); D9 delivered by the library; no doc lists PFE windows against standalone-windows, so no carve-out line owed. No test pins on console offsets/minor, so no re-pin.
+Icons: expand + minimise declared (both Open Iconic; README credit updated). tests/prose_waivers.lua waives 'minimis' in CLAUDE.md only, same shape as DropWatcher. Docs (debug.md, testing.md) and smoke rows (DIAG-19 new/owed, INSTALL-4 reopened, index DIAG 1-19) match the library source (tips Minimize/Expand window, session-only fold, no secure children). None marked passed. Files CRLF (i/lf w/crlf).
+Gate re-run by reviewer: Retail 769 passed/0 failed/1 skipped (770); Forever 769/0/1 (770); luacheck 0/0 in 98 files; largest authored Lua 909 lines (tests/test_skin_flip.lua); tree clean.

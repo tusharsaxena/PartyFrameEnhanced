@@ -335,7 +335,7 @@ Total.
 - securefollow: the degraded build (LibKa0s absent) loads the module
 - securefollow: teardown — the placement the earlier suites left is put back
 
-### test_rangefade.lua (22)
+### test_rangefade.lua (23)
 
 - rangefade: every cast bar, target frame and pet frame sits under its unit's feature fade frame
 - rangefade: Blizzard raid-style — the member frame's SetAlpha is copied to its unit
@@ -348,6 +348,7 @@ Total.
 - rangefade: Own range check resolves the highest rank known, skips unknown spells, re-resolves on SPELLS_CHANGED
 - rangefade: Own range check measures a dead member by the resurrect, and falls back to UnitInRange
 - rangefade: Own range check hands a secret answer to SetAlphaFromBoolean, never compares it
+- rangefade: under Own range check the preview draws party4 out of range at each feature's opacity
 - rangefade: Own range check ticks only in a party with a spell to ask, and a suspend stops it
 - rangefade: a perf run's suspend drops the range event and restores full alpha
 - rangefade: UnitMap and HookedCount report the frame map and the hooks, read-only
@@ -972,7 +973,7 @@ Total.
 | test_petframes.lua | 14 |
 | test_unitstyle.lua | 10 |
 | test_securefollow.lua | 23 |
-| test_rangefade.lua | 22 |
+| test_rangefade.lua | 23 |
 | test_layers.lua | 5 |
 | test_party.lua | 6 |
 | test_preview.lua | 8 |
@@ -1010,4 +1011,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **772** |
+| **Total** | **773** |

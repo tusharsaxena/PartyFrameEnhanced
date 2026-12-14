@@ -46,7 +46,10 @@ local _, NS = ...
 -- alpha for the frame's next call. GetAlpha is never read back from a fade frame.
 --
 -- Full alpha whenever the fade does not apply: the setting off, the addon or a perf run suspending
--- it, preview mode, or a unit with no party frame.
+-- it, preview mode, or a unit with no party frame. One exception in preview mode: under Own range
+-- check, party4's placeholder is the member out of range, each of its feature fade frames at that
+-- feature's opacity (preview-mode's *Exception*: a placeholder may carry its own state), so the three
+-- opacities can be judged while unlocked. No range is read and no ticker runs while previewing.
 --
 -- STRATA. The fade frames also set where the elements stack (General > All elements > "Frame
 -- strata"). Automatic copies the unit's party frame's strata and sits one level above the highest
@@ -173,6 +176,14 @@ end
 
 local function own()
     return RangeFade.Setting() == "own"
+end
+
+-- The preview's out-of-range placeholder under Own range check (TS-1, docs/test-sim/2026-12-14/):
+-- party4, already the preview's odd one out (the interrupted cast, the player target).
+local PREVIEW_OUT = "party4"
+
+local function previewOwn()
+    return NS.State.preview and not suspended and own() and NS.GetSetting("enabled") == true
 end
 
 local function classic()
@@ -311,11 +322,28 @@ local function readAlphas()
     end
 end
 
+-- One unit's feature fade frames in the preview under Own range check: PREVIEW_OUT at each feature's
+-- opacity, every other unit full, through the same write a live plain flag takes. No range is read.
+local function previewAlpha(unit)
+    ownLast[unit] = nil
+    local byFeature = featureFades[unit]
+    if not byFeature then return end
+    local inRange = unit ~= PREVIEW_OUT
+    for feature, ff in pairs(byFeature) do
+        Compat.AlphaFromBool(ff, inRange, 1, alphas[feature] or CLASSIC_OUT_OF_RANGE)
+    end
+end
+
 -- ── applying ──────────────────────────────────────────────────────────────────────────────────
 
 local function apply(unit)
     local fade = fades[unit]
     if not fade then return end
+    if previewOwn() then
+        fade:SetAlpha(1)
+        previewAlpha(unit)
+        return
+    end
     local frame = Providers.FrameFor(unit)
     if active() and own() then
         -- Own range check asks the game, not the party frame: a member with no frame on screen is

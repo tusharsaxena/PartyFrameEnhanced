@@ -365,6 +365,54 @@ case("rangefade: Own range check hands a secret answer to SetAlphaFromBoolean, n
   if not ok then error(err, 0) end
 end)
 
+case("rangefade: under Own range check the preview draws party4 out of range at each feature's opacity", function()
+  -- red under: active() answering false in preview, so party4 draws at full alpha (TS-1 of
+  -- docs/test-sim/2026-12-14/). preview-mode's *Exception* lets a placeholder carry its own state:
+  -- party4 is the member out of range, every other unit and every other fade mode full alpha, and no
+  -- range is read and no ticker runs while previewing.
+  local uirCalls, realUIR = 0, mocks.UnitInRange
+  mocks.UnitInRange = function(...)
+    uirCalls = uirCalls + 1
+    if realUIR then return realUIR(...) end
+    return true, false
+  end
+  local ok, err = pcall(function()
+    NS.SetByPath("general.rangeAlphaCast", 0.3)
+    NS.SetByPath("general.rangeAlphaTarget", 0.6)
+    NS.SetByPath("general.rangeAlphaPet", 0.2)
+    NS.State.preview = true
+    NS.PublishVisibility()
+    local book = ownOn("PRIEST", { known = { [2061] = true } })
+    assertEqual(ffade("party4", "castbar").__alphaSet, 0.3, "party4's cast bar at the cast bar opacity")
+    assertEqual(ffade("party4", "target").__alphaSet, 0.6, "its target frame at the target frame opacity")
+    assertEqual(ffade("party4", "pet").__alphaSet, 0.2, "its pet frame at the pet frame opacity")
+    assertEqual(fade("party4").__alphaSet, 1, "the unit fade frame stays full: Own range check writes features only")
+    for _, unit in ipairs({ "player", "party1", "party2", "party3" }) do
+      for _, feature in ipairs({ "castbar", "target", "pet" }) do
+        assertEqual(ffade(unit, feature).__alphaSet, 1, unit .. "'s " .. feature .. " is in range")
+      end
+    end
+    assertEqual(#book.asked, 0, "no spell range asked while previewing")
+    assertEqual(uirCalls, 0, "and no UnitInRange")
+    assertFalse(RangeFade.Ticking(), "no ticker while previewing")
+    NS.SetByPath("general.rangeAlphaCast", 0.8)
+    assertEqual(ffade("party4", "castbar").__alphaSet, 0.8, "a slider moves party4 at once")
+    for _, mode in ipairs({ "copy", "off" }) do
+      NS.SetByPath("general.rangeFadeMode", mode)
+      for _, feature in ipairs({ "castbar", "target", "pet" }) do
+        assertEqual(ffade("party4", feature).__alphaSet, 1, mode .. ": party4's " .. feature .. " is full")
+      end
+    end
+    NS.SetByPath("general.rangeFadeMode", "own")
+    assertEqual(ffade("party4", "pet").__alphaSet, 0.2, "back on Own range check, dimmed again")
+    NS.State.preview = false
+    NS.PublishVisibility()
+    assertEqual(ffade("party4", "pet").__alphaSet, 1, "locked, the live path: no party4, in range")
+  end)
+  mocks.UnitInRange = realUIR
+  if not ok then error(err, 0) end
+end)
+
 case("rangefade: Own range check ticks only in a party with a spell to ask, and a suspend stops it", function()
   -- red under: polling on Copy party frame, or a ticker a perf run's suspend leaves running.
   installClassic({ "party1" })

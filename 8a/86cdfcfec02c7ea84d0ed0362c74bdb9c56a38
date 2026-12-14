@@ -1,0 +1,9 @@
+TS review (feat/2026-12-14-test-sim, PartyFrameEnhanced): PASS
+- Gate re-run: lua tests/run.lua 774/0/1 skipped under Retail and KA0S_KIT_CLIENT=forever; ka0s-bounded luacheck 0/0 in 98 files; eol and 1500-line cap cases green (largest module RangeFade.lua 698).
+- TS-1 reaches the render path: party4's feature fade frames (parents of CastBars/UnitButtons elements via RangeFade.Parent) take Compat.AlphaFromBool with a plain false; no range read, no ticker; lock returns to live. Mutation (previewOwn branch off) turns its case red.
+- TS-2 reaches the render path: fillStandIn maps player to PlayerFrame via BLIZZARD_PARTY.SelfFrame/collectSelf only with no provider + classic stand-in look; mutation (collectSelf dropped) turns its case red.
+- TS-3/TS-4 verified red under MAX_PIPS=3 and a literal person in both preview fallbacks.
+- Sample names from Sim.Sample only; no new game ids; stage marks remain Retail-only (pre-existing gate); no edits under libs/ or tests/_kit/.
+- Smoke rows FADE-11, PREV-13, FOREVER-25 have blank Results; index ranges and test-case count (774, README badge) match.
+- Nit (not fixed, owner call): per-unit style on party2-4 solo attached (Y3/TS-8) stays Deferred as an older-feature gap; free placement documented as the solo route.
+- Nit (pre-existing, left): modules/StandIn.lua:18 header still says 'test mode'.

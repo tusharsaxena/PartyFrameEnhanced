@@ -36,7 +36,7 @@ addon half from `PartyFrameEnhanced.toc` — the lifecycle kick (`NS:InitDB()`, 
 `NS.addon:OnEnable()`, which enables every module and registers the settings panel) and the suite list.
 The secret-value simulator reaches the suites through `Kit.expose` itself (kit revision 73):
 `T.secret`, `T.reveal`, `T.installSecretValue` and `T.installSecretType`. The cast, target and pet
-combat-path cases run on it through `T.installSecretValue(mocks)`, which sets the mock the loader's
+combat-path cases, and Own range check's secret range answer, run on it through `T.installSecretValue(mocks)`, which sets the mock the loader's
 environment reads first as well as the global, and whose restore puts both back. `tests/test_compat.lua`
 adds `T.installSecretType(mocks)` for the guards that test `IsSecret` and then `type()`. In the client a
 secret string's type is `"string"`, and the shadow answers the same for a kit wrapper, so only the
@@ -49,7 +49,11 @@ the right-click options menu.
 
 The suites test what is **this addon's**: each setup file's descriptor and degradation stub, the
 schema and its write seam, the slash table, the lifecycle and the secure-write queue, the providers,
-the anchor engine, the three features, preview mode, the diagnostics report's sections
+the anchor engine, the three features, preview mode (with the 2026-12-13 batch's preview data, pinned by
+[test-sim/2026-12-14/](test-sim/2026-12-14/04_PLAN.md): party4 out of range under Own range check in
+`tests/test_rangefade.lua`, your row on PlayerFrame solo in `tests/test_preview_standin.lua`, four stage marks
+and the library-absent sample fallbacks in `tests/test_castbars.lua` and `tests/test_targetframes.lua`), the
+diagnostics report's sections
 (`tests/test_diagnostics.lua`), perf-bucket coverage, and the skin seam: the owner and its rows
 (`tests/test_skinsetup.lua`), the holders' paint (`tests/test_skin_holders.lua`), the HUD's media
 and the v2 reset (`tests/test_skin_hud.lua`), the HUD's Font flags and sizes under LibKa0s v1.82.0 and

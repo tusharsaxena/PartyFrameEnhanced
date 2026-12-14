@@ -1,6 +1,7 @@
 -- tests/test_preview_standin.lua — preview end to end, with the LOCK as its only switch
 -- (options-ui-§15): the two shapes preview takes, the live switch between them, the refusals, every
--- exit, the secure anchoring, and status.
+-- exit, the secure anchoring, status, and your row on PlayerFrame solo on the classic look (TS-2,
+-- docs/test-sim/2026-12-14/).
 --
 -- This suite is tests/test_testmode.lua rehomed. That file drove `/pfe test`; the verb and the
 -- Master controls Test mode row are gone, because §15 exempts an addon whose unlocked view already

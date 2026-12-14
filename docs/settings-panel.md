@@ -132,6 +132,9 @@ own is listed with *(own style)* after its name.
   draws with All units' again. Refused in combat by the library, as every banner act is.
 - The page's **Defaults** drops every unit's own style along with the rows.
 - The picked unit is session state, per page; it is not stored and a reload returns to All units.
+- To see one unit's own style unlocked while solo, use free placement: solo in attached mode the
+  preview draws only Party 1's placeholders on the stand-in (and your own row on the classic look, with
+  *Include my own row* on), so a style picked for Party 2 to Party 4 has nothing to show there.
 
 ## Cast Bars
 

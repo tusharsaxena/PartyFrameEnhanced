@@ -1,7 +1,8 @@
 -- tests/test_rangefade.lua — modules/RangeFade.lua: every element under its unit's fade frame; the
 -- fade copied from EllesmereUI's and Blizzard raid-style's own alpha calls, secret flags included;
 -- Blizzard classic's own UnitInRange check; Own range check's spells, per-feature opacities, secret
--- answers and ticker (PFE#13); and full alpha whenever the fade does not apply.
+-- answers and ticker (PFE#13); full alpha whenever the fade does not apply; and the unlock preview's
+-- out-of-range party4 under Own range check (TS-1, docs/test-sim/2026-12-14/).
 
 local T = _G.PFE_TEST
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse

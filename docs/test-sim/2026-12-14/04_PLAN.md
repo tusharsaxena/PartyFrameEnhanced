@@ -1,0 +1,51 @@
+# Test and sim mode re-look, 2026-12-14: Phase 2b plan
+
+Phase 2b of `/dev-copilot:wow-test-sim-mode-data`, executing [03_FIX_LIST.md](03_FIX_LIST.md) on
+`feat/2026-12-14-test-sim`. Files 01 to 03 are frozen from the approval on; only the ledger below moves.
+
+## Approval
+
+The owner's instruction (2026-12-14), recorded in 03_FIX_LIST.md's *Owner approval*: *"add test mode/sim
+mode data for all the new features you added"*. Under it, **TS-1 to TS-7 are approved** and TS-8 (an older
+feature) is Deferred. PartyFrameEnhanced has no simulator (a MAY, LibKa0s#54) and its test mode is the
+unlock preview (preview-mode's *Exception*), so the approved fixes are unlock-preview data, cases, smoke
+rows and docs. There are no held state words (the lock verbs take no state) and no scenarios.
+
+Baseline before any change (2026-12-14, at 471f748): `lua tests/run.lua` 769 passed, 0 failed, 1 skipped
+under both kit profiles (`retail+forever`); `ka0s-bounded luacheck .` 0 warnings / 0 errors.
+
+## Claude's calls
+
+The fix list's own calls stand (party4 as the out-of-range sample, Own range check only, no held state
+words, no scenarios, no new locale keys, `/pfe status` unchanged while previewing, smoke IDs FADE-11,
+PREV-13, FOREVER-25). Calls made during execution:
+
+- **TS-3 and TS-4 land in one commit.** Both are suite-only, both touch `tests/test_castbars.lua`, and the
+  inventory and badge regenerate once for the pair.
+- **TS-4: the mock colors the second protagonist's class.** `tests/wow_mock.lua`'s `RAID_CLASS_COLORS`
+  carried no PALADIN, so the target of target's sample drew uncolored in the suite while it is colored in
+  game. PALADIN joins the mock's table (tests only); no addon code changed.
+- **TS-5's mutation is an index on the flag.** The old `__eq` sentinel already raised on arithmetic and
+  concatenation (a plain table does), so the mutation that shows what the kit adds is indexing the flag
+  in `ownAlpha`: green on the sentinel, red on `T.secret`. The moved case also re-ticks and checks the
+  secret is written again, never cached as an unchanged plain answer.
+- **Commits.** TS-3 + TS-4, TS-5, TS-1, TS-2, then TS-6 with TS-7, per the fix list's order. Each commit
+  updates this ledger; a row's commit is filled in by the next commit.
+
+## Rows left for later
+
+| ID | Why |
+|---|---|
+| TS-8 | Deferred by the owner's approval (an older feature: stand-ins for party2 to party4 and the player, solo attached). Free placement stays the solo route; TS-7 documents it. The GitHub issue owed since 2026-12-09 is still unfiled (no GitHub writes in this run). |
+
+## Ledger
+
+| ID | Fix | Status | Commit |
+|---|---|---|---|
+| TS-3 | Four stage marks and the MAX_PIPS cap | done: `castbars: a five-share empower draws four marks, and shares past MAX_PIPS draw none` pins existing behavior; verified red with `MAX_PIPS = 3` | (this commit) |
+| TS-4 | The preview's library-absent fallbacks and the target of target's preview look | done: two cases; red under a literal person in `previewTarget`'s fallback (`Preview cast » Tank`) and under the class hex dropped from `TargetOfTarget.PaintPreview`; the mock's PALADIN color added | (this commit) |
+| TS-5 | Own range check's secret case on the kit's simulator | pending | |
+| TS-1 | party4 out of range at each feature's opacity in the preview | pending | |
+| TS-2 | Your row on PlayerFrame solo on the classic look | pending | |
+| TS-6 | Smoke rows FADE-11, PREV-13, FOREVER-25; CAST-14 and UNIT-17 name Retail | pending | |
+| TS-7 | Docs for the batch's preview data | pending | |

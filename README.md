@@ -160,7 +160,7 @@ rather than in comments. That list is the addon's whole backlog, so anything you
 
 ## Credits
 
-The close, copy and clear marks on the debug console and the perf panel, the skin picker's settings
+The close, copy, clear, minimize and expand marks on the debug console, the perf panel's close mark, the skin picker's settings
 and preview marks, and the small marks beside skinned controls, come from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury,
 under the MIT license. Only the icons the addon draws are shipped, with the set's license text
 beside them.

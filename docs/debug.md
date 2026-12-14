@@ -42,6 +42,10 @@ What Party Frame Enhanced supplies, all in `core/DebugLogSetup.lua`:
 
 The console's title bar carries an orange **Diagnostics** text link beside the Debug On/Off label.
 It is the library's: a click runs the report exactly as `/pfe diagnostics` does.
+Since LibKa0s v1.133.0 (DebugLogWindow minor 6) its right end reads Copy, Clear, a minimize mark, the gear
+and close: the mark folds the console to its title bar and expands it back at the height it had. The
+folded state lasts the session (a hide and a show keep it; every `/reload` opens expanded), and nothing
+is saved. It is the library's, like the rest of the window; this addon passes nothing for it.
 
 On an install without LibKa0s the flag still works and `on` / `off` still confirm. The window is gone,
 and the stub says so once.

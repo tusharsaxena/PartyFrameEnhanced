@@ -24,7 +24,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | LAYER-1 – 4 | Frame layering | the free-placement plate under its bars, texts and marks over the border, the stand-in's strata, the strata tooltip |
 | LAUNCH-1 – 8 | Minimap button and broker | the logo, the tooltip, both clicks, the broker object, the account-wide row |
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
-| DIAG-1 – 18 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture |
+| DIAG-1 – 19 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture, the console's fold |
 | SKIN-1 – 43 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode) |
 | FOREVER-1 – 24 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames, Own range check by spell rank, target of target, per-unit style |
 | LOC-1 – 4 | Non-English client | load, class colors, spell names and detection on deDE or frFR |
@@ -61,15 +61,17 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   did not load; it draws nothing and raises nothing, so nothing else will tell you (anti-pattern #82).
   Result: pass (owner-marked 2026-10-10)
 - **INSTALL-4. A clean load on the vendored LibKa0s.** With `libs/LibKa0s` at the tag `CLAUDE.md`'s provenance
-  line names (v1.132.0 today; the per-file LibStub minors are that tag's, recorded in its
+  line names (v1.133.0 today; the per-file LibStub minors are that tag's, recorded in its
   [revendor/](revendor/) bundle, so this check does not restate them), log in, then `/reload` twice → no
   Lua error, and no chat line from LibKa0s about a missing or older module. `/pfe config` → every page
   draws as it did. `/pfe status` writes its report to the debug console, and `/pfe unlock` unlocks the
   frames. *Failure:* a page that comes up empty, or an error naming `PartyFrameEnhanced\libs\LibKa0s\…`.
-  Then the twelve icons the `LibKa0s icons:` line declares, each where it draws:
+  Then the fourteen icons the `LibKa0s icons:` line declares, each where it draws:
   - **clear, copy, close**: `/pfe debug on`, open the console → its Clear and Copy controls and its
     close x draw as icons, not blank squares or text; **Copy** → the copy window's close x draws too;
     `/pfe perf` → the step panel's close x draws as an icon, matching the console's.
+  - **the minimize and expand marks**: on the open console, its minimize mark (between Clear and the gear) draws as
+    a dash-like minimize icon; click it → the console folds and the mark draws as the expand icon (DIAG-19).
   - **eye, settings, chevron-down, reset**: `/pfe skin` → the skin picker's preview eye and its header
     gear draw as icons, and its skin dropdown's arrow is a chevron; pick a font or texture override in
     the picker → the reset mark beside that row draws as an icon.
@@ -84,7 +86,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 
   *Failure:* a blank square is a name missing from the declaration: the prune removed its art, the path
   still resolves, and no headless gate sees it. Result:
-  (History: reopened by the v1.132.0 re-vendor, RV-PFE, 2026-12-13; last passed 2026-12-10 against v1.131.0. Restated for all twelve declared icons and the v1.124.1 tag, 2026-12-08, PFE-10; reopened by
+  (History: reopened by the v1.133.0 re-vendor, RV133-PFE, 2026-12-14, with the minimize mark's two icons declared; reopened by the v1.132.0 re-vendor, RV-PFE, 2026-12-13; last passed 2026-12-10 against v1.131.0. Restated for all twelve declared icons and the v1.124.1 tag, 2026-12-08, PFE-10; reopened by
   the v1.129.0 re-vendor, RV-PartyFrameEnhanced; previously passed 2026-11-24 against five icons.)
 
 ## Slash commands
@@ -873,6 +875,15 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   the box stays ticked. `/pfe version` still answers. Then `/pfe disable` while the capture still
   holds → `/pfe unlock` prints the disabled line instead. Finish the walk and `/pfe enable`.
   *Failure:* the gray *cannot unlock* wording, a second line, or an unlock during the arm. Result:
+- **DIAG-19. The console folds to its title bar (LibKa0s v1.133.0, DebugLogWindow minor 6).** `/pfe debug`
+  → the console's title bar reads, left to right, Copy, Clear, the minimize mark, the gear and the close
+  x. Hover the mark → the tip says minimize; click it → the log, the scrollbar, the footer and the resize
+  grip hide and the window shrinks to its title bar, which stays where it was; the mark turns to expand.
+  Click again → the window comes back at the height it had, the width never changed. Resize the console
+  with its grip, fold and expand → the grip's height comes back. Fold it, `/pfe debug` twice (close and
+  reopen) → still folded; `/reload` → it opens expanded. In combat the fold works too (no secure
+  children). The Copy window and the `/pfe perf` step panel carry no minimize mark. *Failure:* a blank
+  square for the mark, the title bar jumping on the first click, or a lost height. Result:
 
 ## Skins
 
@@ -1526,6 +1537,14 @@ checkbox option this addon does not pass). The stand-in party frame now draws th
 character's name (RV-PFE), so PREV-12 and FOREVER-18 are new and owed, PREV-6, SKIN-45 and FOREVER-10 say "the sample
 name" where they said "your name" (their steps are otherwise unchanged and keep their sign-off), and INSTALL-4 is
 reopened against the new tag ([revendor/2026-12-13-v1.132.0/](revendor/2026-12-13-v1.132.0/01_DELTA.md)).
+
+The LibKa0s v1.133.0 re-vendor (the 2026-12-13 issue batch's M6 minimize rollout, RV133-PFE) moves one file,
+DebugLogWindow (minor 6, LK-139): the debug console's title bar gains the stock minimize mark, inward of the
+gear, and folds the console to its title bar for the session. This addon builds no titled window of its own, so
+it adopts nothing (its frames are HUDs with no title band). The mark's two icons (its minimize and `expand` art) join the
+`LibKa0s icons:` line. DIAG-19 is new and owed, DIAG-1's mark list still holds (it names no position), and
+INSTALL-4 is reopened against the new tag with fourteen icons
+([revendor/2026-12-14-v1.133.0/](revendor/2026-12-14-v1.133.0/01_DELTA.md)).
 
 The 2026-12-13 issue batch's PFE-6 (issue #6) draws the cast's target after the spell's name, with a new Cast Bars →
 Text → Shown text row, *Show cast target* (off by default). CAST-13 and CAST-14 are new and owed, and FOREVER-20

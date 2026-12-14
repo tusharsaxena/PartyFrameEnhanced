@@ -93,7 +93,9 @@ and assert nothing armed survives; red under a `C_Timer.After` armed before the 
 wired as `{ name = "test_prose", dir = "tests/_kit/" }`: it copies the standard's published
 `BRITISH` and `ALLOWED` lists **whole** and scans every authored file the repo tracks, skipping only
 `libs/`, `tests/_kit/` and the frozen evidence bundles. A British form
-the lists miss is added upstream in the standard first, never locally.
+the lists miss is added upstream in the standard first, never locally. `tests/prose_waivers.lua` waives
+one word stem in one file, `CLAUDE.md`, whose `LibKa0s icons:` line must name the console's
+minimize mark by the library's British-spelled catalog name (LibKa0s v1.133.0).
 
 The **degraded path** is proven by a real load with the library absent — `tests/degraded_env.lua`
 loads the whole TOC without `libs/LibKa0s` — never by hand-stubbing the member under test.

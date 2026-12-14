@@ -70,6 +70,47 @@ test("preview: solo, unlocking raises the stand-in in party1's place; locking en
   off()
 end)
 
+test("preview: solo on the classic look with Include my own row, your row's placeholders pin to PlayerFrame", function()
+  -- red under: the asleep resolve skipping SelfFrame (TS-2 of docs/test-sim/2026-12-14/). Solo the
+  -- provider sleeps, so PFE-8's PlayerFrame pin was seen only in a party, though PlayerFrame is on
+  -- screen the whole time. The stand-in dressed as the classic layout now maps the player through
+  -- the classic provider's own SelfFrame; the raid-style look draws no player frame solo.
+  prep()
+  world(false, false)
+  local pf = mocks.CreateFrame("Button", "PlayerFrame")
+  rawset(pf, "unit", "player")
+  pf:Show()
+  mocks.PlayerFrame = pf
+  local ok, err = pcall(function()
+    assertEqual((Providers.StandInSource()), "blizzard-party", "no raid-style, no EllesmereUI: the classic look")
+    slash("unlock")
+    assertTrue(StandIn.IsShown(), "solo: the stand-in")
+    assertEqual(Providers.FrameFor("player"), pf, "your row pins to PlayerFrame")
+    local bar = NS.CastBars.__bars.player
+    assertEqual(bar.__aTarget, pf, "your cast bar is anchored beside it")
+    assertTrue(bar:IsShown(), "and shows its placeholder")
+    NS.SetByPath("general.includePlayer", false)
+    Providers.Resolve()
+    assertNil(Providers.FrameFor("player"), "Include my own row off: no row")
+    NS.SetByPath("general.includePlayer", true)
+    Providers.Resolve()
+    assertEqual(Providers.FrameFor("player"), pf)
+    mocks.EditModeManagerFrame = { UseRaidStylePartyFrames = function() return true end }
+    Providers.Resolve()
+    assertNil(Providers.FrameFor("player"), "the raid-style look: no player frame solo")
+    mocks.EditModeManagerFrame = nil
+    Providers.Resolve()
+    assertEqual(Providers.FrameFor("player"), pf)
+    slash("lock")
+    assertNil(Providers.FrameFor("player"), "locked: the provider sleeps again")
+  end)
+  mocks.EditModeManagerFrame = nil
+  mocks.PlayerFrame = nil
+  NS.db.profile.general.includePlayer = true
+  off()
+  if not ok then error(err, 0) end
+end)
+
 test("preview: in a party, unlocking is placeholders on the real frames and no stand-in", function()
   prep()
   world(true, false)

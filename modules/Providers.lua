@@ -250,6 +250,20 @@ local function resolveChanged(p)
     return false
 end
 
+-- Test mode's stand-in fills party1 when no real frame does, asleep or not: a real frame wins.
+-- With no provider (solo, asleep) the stand-in dressed as the classic layout also pins the player's
+-- row to PlayerFrame, through that provider's own SelfFrame (the same Include my own row gate,
+-- visibility check and hook), so PFE-8's placement can be seen and arranged solo (TS-2,
+-- docs/test-sim/2026-12-14/). The raid-style and EllesmereUI looks draw no player frame solo. Lifted
+-- out of Providers.Resolve to keep it under the complexity gate, like resolveChanged.
+local function fillStandIn(p)
+    if not standIn then return end
+    if scratch.party1 == nil then scratch.party1 = standIn end
+    if p == nil and Providers.StandInSource() == BLIZZARD_PARTY.id then
+        collectSelf(BLIZZARD_PARTY.SelfFrame())
+    end
+end
+
 --- Rebuild the unit → frame map now. Sends LAYOUT only when the provider or any unit's frame
 --- changed, so a resolve that finds what it already had costs its consumers nothing.
 function Providers.Resolve()
@@ -265,8 +279,7 @@ function Providers.Resolve()
             if p.SelfFrame then collectSelf(p.SelfFrame()) end
         end
     end
-    -- Test mode's stand-in fills party1 when no real frame does, asleep or not: a real frame wins.
-    if standIn and scratch.party1 == nil then scratch.party1 = standIn end
+    fillStandIn(p)
     local changed = resolveChanged(p)
     active = p
     if changed then map, scratch = scratch, map end

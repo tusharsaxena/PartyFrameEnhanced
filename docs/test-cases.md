@@ -411,9 +411,10 @@ Total.
 - standin: still builds on a client without SetDontSavePosition
 - standin: is on a host strata from the moment it is built, before it is first placed
 
-### test_preview_standin.lua (17)
+### test_preview_standin.lua (18)
 
 - preview: solo, unlocking raises the stand-in in party1's place; locking ends it
+- preview: solo on the classic look with Include my own row, your row's placeholders pin to PlayerFrame
 - preview: in a party, unlocking is placeholders on the real frames and no stand-in
 - preview: in a raid it is the stand-in too
 - preview: it switches live — joining hides the stand-in, leaving brings it back, it stays on
@@ -978,7 +979,7 @@ Total.
 | test_party.lua | 6 |
 | test_preview.lua | 8 |
 | test_standin.lua | 19 |
-| test_preview_standin.lua | 17 |
+| test_preview_standin.lua | 18 |
 | test_class_color_preview.lua | 9 |
 | test_sample_names.lua | 3 |
 | test_debug_coverage.lua | 13 |
@@ -1011,4 +1012,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **773** |
+| **Total** | **774** |

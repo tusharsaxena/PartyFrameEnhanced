@@ -186,6 +186,9 @@ local function rangeFade(out)
         return
     end
     out:add("Fade", "fade: mode=%s listening=%s hooked=%s", RF.Mode(), RF.Listening(), RF.HookedCount())
+    local friendly, rez = RF.Spells()
+    out:add("Fade", "fade own: setting=%s friendly=%s rez=%s ticking=%s", RF.Setting(),
+        out:str(friendly), out:str(rez), RF.Ticking())
     local map, parts = RF.UnitMap(), {}
     for _, unit in ipairs(NS.Units.LIST) do
         parts[#parts + 1] = unit .. "=" .. out:str(frameName(map[unit]))

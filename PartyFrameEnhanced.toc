@@ -69,6 +69,7 @@ core\DebugLogSetup.lua
 # time. Register itself is called from addon:OnEnable, once NS.db.global.minimap exists.
 core\LauncherSetup.lua
 core\Units.lua
+core\UnitStyle.lua
 core\Database.lua
 core\PartyFrameEnhanced.lua
 
@@ -88,6 +89,9 @@ modules\Element.lua
 modules\CastBars.lua
 # Before TargetFrames and PetFrames: publishes NS.UnitButtons, which both capture at file scope.
 modules\UnitButtons.lua
+# Before TargetFrames: publishes NS.TargetOfTarget (the target frame's target of target line), which
+# it captures at file scope; after Element, whose ClassHex it reads at call time.
+modules\TargetOfTarget.lua
 modules\TargetFrames.lua
 modules\PetFrames.lua
 # LOAD-BEARING: after Providers (reads NS.Providers.__list at load for the re-sorting providers'

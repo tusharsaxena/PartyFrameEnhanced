@@ -619,3 +619,150 @@ test("targetframes: the debug line's UnitName is not evaluated with debug off", 
   mocks.__units.party1target = nil
   drain()
 end)
+
+-- ── PFE#7: the target of target (modules/TargetOfTarget.lua) ──────────────────────────────────────
+--
+-- PFE-7 also drew harmful auras beside the bar; the owner removed them (ruling 2026-12-14, PFE-7b):
+-- "i dont want auras to show at all". The target of target stays.
+
+local TOT_LEAD = "\194\187 "
+
+-- Runs `body` and puts the target of target's settings and units back after it.
+local function withToT(body)
+  local ok, err = pcall(body)
+  for _, key in ipairs({ "showToT", "totPoint" }) do
+    NS.SetByPath("target." .. key, NS.defaults.profile.target[key])
+  end
+  mocks.__units.party1target, mocks.__units.party1targettarget = nil, nil
+  drain()
+  if not ok then error(err, 0) end
+end
+
+test("targetframes: no auras at all (PFE-7b): no setting, no icon, no aura read", function()
+  -- red under: PFE-7's aura row still built, its defaults, rows or Compat readers still there, or a
+  -- stored Show harmful auras still reading the client's auras.
+  local D = NS.defaults.profile.target
+  for _, key in ipairs({ "showAuras", "auraDispellable", "auraCount", "auraSize", "auraPoint" }) do
+    assertEqual(D[key], nil, key .. " has no default")
+    assertEqual(NS.FindSchemaRow("target." .. key), nil, key .. " has no settings row")
+  end
+  assertEqual(NS.TargetAuras, nil, "no aura module")
+  assertEqual(NS.Compat.AurasSecret, nil, "no aura secrecy probe")
+  assertEqual(NS.Compat.AuraAt, nil, "no aura reader")
+  for _, unit in ipairs(NS.Units.LIST) do
+    assertEqual(buttons[unit].auras, nil, unit .. " carries no aura icons")
+    assertEqual(buttons[unit].auraHolder, nil, unit .. " carries no aura holder")
+  end
+  prep()
+  local reads = 0
+  mocks.C_UnitAuras = { GetAuraDataByIndex = function() reads = reads + 1 return { icon = "a" } end }
+  mocks.C_Secrets = { ShouldAurasBeSecret = function() reads = reads + 1 return false end }
+  rawset(NS.db.profile.target, "showAuras", true)   -- a key a branch build stored
+  local ok, err = pcall(function()
+    target("party1", { name = "Boar", reaction = 2 })
+    mocks.__fireTimers()
+  end)
+  rawset(NS.db.profile.target, "showAuras", nil)
+  mocks.C_UnitAuras, mocks.C_Secrets = nil, nil
+  mocks.__units.party1target = nil
+  drain()
+  if not ok then error(err, 0) end
+  assertEqual(reads, 0, "nothing asks the client for auras")
+end)
+
+test("targetframes: the target of target is off by default", function()
+  assertEqual(NS.defaults.profile.target.showToT, false)
+  assertEqual(NS.defaults.profile.target.totPoint, "BOTTOM")
+  prep()
+  withToT(function()
+    mocks.__units.party1targettarget = { name = "Tank", isPlayer = true, class = "HUNTER" }
+    target("party1", { name = "Boar", reaction = 2 })
+    assertEqual(buttons.party1.text3.__text, "")
+  end)
+end)
+
+test("targetframes: the ticker runs for the target of target on the compound token", function()
+  -- red under: tickerWanted ignoring it with Update health off (no name event for partyNtargettarget).
+  prep()
+  drain()
+  NS.SetByPath("general.updateHealth", false)
+  local ok, err = pcall(withToT, function()
+    target("party1", { name = "Boar", reaction = 2 })
+    assertFalse(TargetFrames.TickerRunning(), "nothing to refresh")
+    NS.SetByPath("target.showToT", true)
+    assertTrue(TargetFrames.TickerRunning(), "the target of target keeps it running")
+    mocks.__units.party1targettarget = { name = "Boar" }
+    mocks.__fireTimers()
+    assertEqual(buttons.party1.text3.__text, TOT_LEAD .. "Boar", "picked up by the tick")
+  end)
+  NS.SetByPath("general.updateHealth", true)
+  if not ok then error(err, 0) end
+end)
+
+test("targetframes: the target of target is a line of its own, in its class color when plain", function()
+  prep()
+  withToT(function()
+    NS.SetByPath("target.showToT", true)
+    mocks.__units.party1targettarget = { name = "Tank", isPlayer = true, class = "HUNTER" }
+    target("party1", { name = "Boar", reaction = 2 })
+    assertEqual(buttons.party1.totToken, "party1targettarget")
+    assertEqual(buttons.player.totToken, "targettarget")
+    assertEqual(buttons.party1.text3.__text, TOT_LEAD .. "|cffabd473Tank|r")
+    mocks.__units.party1targettarget = { name = "Boar" }
+    mocks.__fireTimers()
+    assertEqual(buttons.party1.text3.__text, TOT_LEAD .. "Boar", "an NPC: uncolored, and refreshed by the tick")
+    mocks.__units.party1targettarget = { exists = false }
+    mocks.__fireTimers()
+    assertEqual(buttons.party1.text3.__text, "", "no one")
+    NS.SetByPath("target.showToT", false)
+    assertEqual(buttons.party1.text3.__text, "")
+  end)
+end)
+
+test("targetframes: a secret target-of-target name goes straight to SetFormattedText", function()
+  -- red under: concatenating or comparing the name in Lua (the kit's secret traps both).
+  prep()
+  local restore = T.installSecretValue(mocks)
+  local SECRET = T.secret("Tank")
+  local line = buttons.party1.text3
+  local got
+  local real = rawget(line, "SetFormattedText")
+  rawset(line, "SetFormattedText", function(_, fmt, ...) got = { fmt, ... } end)
+  local ok, err = pcall(withToT, function()
+    NS.SetByPath("target.showToT", true)
+    mocks.__units.party1targettarget = { name = SECRET }
+    target("party1", { name = "Boar", reaction = 2 })
+    assertEqual(got[1], "%s%s")
+    assertTrue(rawequal(got[3], SECRET), "untouched")
+  end)
+  rawset(line, "SetFormattedText", real)
+  restore()
+  if not ok then error(err, 0) end
+end)
+
+test("targetframes: the target of target is laid out from the settings", function()
+  prep()
+  local btn = buttons.party1
+  withToT(function()
+    NS.SetByPath("target.totPoint", "TOP")
+    assertEqual(btn.text3.__lastPoint, "BOTTOMRIGHT", "above the bar")
+    NS.SetByPath("target.totPoint", "BOTTOM")
+    assertEqual(btn.text3.__lastPoint, "TOPRIGHT", "below the bar")
+  end)
+end)
+
+test("targetframes: preview draws a sample target of target", function()
+  prep()
+  local Sim = mocks.LibStub("LibKa0s-Sim-1.0")
+  local person = Sim.Sample()[2]
+  local who = person.surname ~= nil and person.fullName or person.name
+  local ok, err = pcall(withToT, function()
+    NS.SetByPath("target.showToT", true)
+    NS.State.preview = true
+    NS.PublishVisibility()
+    assertTrue(buttons.party1.text3.__text:find(who, 1, true) ~= nil, "the sample's name")
+  end)
+  NS.State.preview = false
+  NS.PublishVisibility()
+  if not ok then error(err, 0) end
+end)

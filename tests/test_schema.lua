@@ -210,12 +210,12 @@ test("schema: a bracket that raises still closes, says so, and re-raises the sam
   -- writable, so the case must not lean on the probe outliving its own registration.
   withProbe({}, function(trace)
     local boom = {}
-    local before = NS.GetSetting("general.rangeFade")
+    local before = NS.GetSetting("general.includePlayer")
     local ok, err = pcall(NS.Bulk.Run, "reset", "probe", function()
-      NS.SetByPath("general.rangeFade", not before)
+      NS.SetByPath("general.includePlayer", not before)
       error(boom)
     end)
-    NS.SetByPath("general.rangeFade", before)
+    NS.SetByPath("general.includePlayer", before)
     assertFalse(ok)
     assertTrue(err == boom, "the error came back by identity")
     local lines = {}

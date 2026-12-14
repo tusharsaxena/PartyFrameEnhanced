@@ -8,8 +8,8 @@ local NS, mocks = T.NS, T.mocks
 local Providers, StandIn = NS.Providers, NS.StandIn
 
 -- Sample characters (preview-mode's convention, LibKa0s#87, AD-87-PFE): every made-up person in these
--- cases is a row of Sim.Sample(client), never a real-looking name or a real realm.
-local Sample = mocks.LibStub("LibKa0s-Sim-1.0").Sample
+-- cases comes from LibKa0s-Sim-1.0 (the stand-in's own label is its sample "you", LibKa0s#138), never
+-- a real-looking name or a real realm.
 
 -- A hidden member frame answering the four getters the stand-in reads.
 local function source(w, h, left, top, scale)
@@ -148,9 +148,16 @@ test("standin: draws beneath what attaches to it, on the strata of the frames it
   assertEqual(strata, "LOW", "a secret answer is never used")
 end)
 
-test("standin: marks the player's name (test), with no corner tag for an element to cover, and drags", function()
+-- The label the stand-in draws for the player: the library's sample "you" (Sim minor 9, LibKa0s#138),
+-- in the shape a live party name has on the active client.
+local function youLabel()
+  local you = mocks.LibStub("LibKa0s-Sim-1.0").SampleYou()
+  return you.surname ~= nil and you.fullName or you.name
+end
+
+test("standin: marks the sample you's name (test), with no corner tag for an element to cover, and drags", function()
   local f = StandIn.Place("ellesmere", nil)
-  assertTrue(f.name.__text:find("Testchar", 1, true) ~= nil)
+  assertTrue(f.name.__text:find(youLabel(), 1, true) == 1, f.name.__text)
   assertTrue(f.name.__text:find("(test)", 1, true) ~= nil)
   assertNil(rawget(f, "tag"), "a top-right tag sat under the cast bar's time text")
   assertTrue(f:GetScript("OnDragStart") ~= nil and f:GetScript("OnDragStop") ~= nil)
@@ -180,7 +187,7 @@ test("standin: the (test) mark reads the skin's text.muted, and a skin switch re
     settle()
     assertTrue(hex() ~= home:match("|cff%x%x%x%x%x%x"), "Ember's text.muted is another color")
     assertTrue(f.name.__text:find(hex() .. "(test)|r", 1, true) ~= nil, "the switch repaints the mark")
-    assertTrue(f.name.__text:find("Testchar", 1, true) ~= nil, "the name is kept")
+    assertTrue(f.name.__text:find(youLabel(), 1, true) == 1, "the name is kept")
   end)
   Skin:SetChoice("PartyFrameEnhanced", "ka0s", "ka0s")
   settle()
@@ -188,29 +195,70 @@ test("standin: the (test) mark reads the skin's text.muted, and a skin switch re
   if not ok then error(err, 0) end
 end)
 
-test("standin: on WoW Forever the name is the first name and surname, held to the frame's width", function()
-  -- red under: a one-value UnitName read (the first name alone on Forever, forever-quirks-§4), or a
-  -- name anchored at one end only, which ran past a 72 px raid-style frame.
-  local hunter = Sample("forever")[1]
-  local base = mocks.UnitName
-  mocks.UnitName = function(u)
-    if u == "player" then return hunter.name, hunter.surname end
-    return base(u)
-  end
-  mocks.RegionalUniqueNamesEnabled = function() return true end
+test("standin: on WoW Forever the name is the sample you's first name and surname, held to the frame's width", function()
+  -- red under: the name alone on Forever (forever-quirks-§4), or a name anchored at one end only,
+  -- which ran past a 72 px raid-style frame. The client is the one Sim asks at call time (Compat's
+  -- ClientKey), switched here so one run covers both shapes.
+  local Sim, CompatLib = mocks.LibStub("LibKa0s-Sim-1.0"), mocks.LibStub("LibKa0s-Compat-1.0")
+  local you = Sim.SampleYou("forever")
+  local base = rawget(CompatLib, "ClientKey")
+  CompatLib.ClientKey = function() return "forever" end
   local ok, err = pcall(function()
     for _, id in ipairs({ "ellesmere", "blizzard-raid", "blizzard-party" }) do
       local f = StandIn.Place(id, nil)
-      assertTrue(f.name.__text:find(hunter.fullName, 1, true) == 1, id .. ": " .. tostring(f.name.__text))
+      assertTrue(f.name.__text:find(you.fullName, 1, true) == 1, id .. ": " .. tostring(f.name.__text))
       assertEqual(f.name.__wordWrap, false, id .. ": one line")
       assertEqual(f.name.__nPoints, 2, id .. ": anchored at both ends, so a long name is cut")
     end
-    mocks.RegionalUniqueNamesEnabled = nil
+    CompatLib.ClientKey = function() return "retail" end
     local retail = StandIn.Place("ellesmere", nil).name.__text
-    assertTrue(retail:find(hunter.name .. " ", 1, true) == 1 and not retail:find(hunter.surname, 1, true),
-      "on Retail the second return is the realm, and it is never drawn: " .. retail)
+    local rYou = Sim.SampleYou("retail")
+    assertTrue(retail:find(rYou.name .. " ", 1, true) == 1 and not retail:find(rYou.realm, 1, true),
+      "on Retail the name alone, and the realm is never drawn: " .. retail)
   end)
-  mocks.UnitName, mocks.RegionalUniqueNamesEnabled = base, nil
+  CompatLib.ClientKey = base
+  if not ok then error(err, 0) end
+end)
+
+test("standin: the preview never draws the player's real name or realm (LibKa0s#138)", function()
+  -- red under: the label read from Compat.UnitCharacterName("player"), which drew the real name
+  -- before the sample you (the kit's sentinel identity reaches the stand-in's name line).
+  local f = StandIn.Frame()
+  T.assertNoRealName(mocks, function(guard)
+    guard:watch(f)
+    guard:watch(f.name)
+    for _, id in ipairs({ "ellesmere", "blizzard-raid", "blizzard-party" }) do
+      StandIn.Place(id, nil)
+      guard:note("stand-in name", f.name.__text)
+    end
+    StandIn.Show()
+    guard:note("stand-in name", f.name.__text)
+  end)
+  StandIn.Hide()
+end)
+
+test("standin: the class color is still the player's own; only the label is the sample's", function()
+  -- The owner's ruling of 2026-12-13 (LK-138): the class stays the player's real one.
+  local base, colors = mocks.UnitClass, mocks.RAID_CLASS_COLORS
+  mocks.UnitClass = function(u)
+    if u == "player" then return "Priest", "PRIEST" end
+    return base(u)
+  end
+  mocks.RAID_CLASS_COLORS = { PRIEST = { r = 0.25, g = 0.5, b = 0.75 } }
+  local health = StandIn.Frame().health
+  local own = rawget(health, "SetStatusBarColor")
+  local got
+  rawset(health, "SetStatusBarColor", function(self, r, g, b, a)
+    got = { r, g, b }
+    if own then return own(self, r, g, b, a) end
+  end)
+  local ok, err = pcall(function()
+    local f = StandIn.Place("ellesmere", nil)
+    assertEqual(table.concat(got, ","), "0.25,0.5,0.75", "the player's class color")
+    assertTrue(f.name.__text:find(youLabel(), 1, true) == 1, f.name.__text)
+  end)
+  rawset(health, "SetStatusBarColor", own)
+  mocks.UnitClass, mocks.RAID_CLASS_COLORS = base, colors
   if not ok then error(err, 0) end
 end)
 

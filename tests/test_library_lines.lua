@@ -60,8 +60,8 @@ test("library lines: the disabled gate writes one [Cmd] refusal, and the chat li
 end)
 
 test("library lines: a `set` the parser refuses writes one [Cmd] line naming the path", function()
-  local lines = logged(function() slash("set general.rangeFade notabool") end)
-  assertEqual(count(lines, "[Cmd] refused set general.rangeFade: parse"), 1, table.concat(lines, " | "))
+  local lines = logged(function() slash("set general.includePlayer notabool") end)
+  assertEqual(count(lines, "[Cmd] refused set general.includePlayer: parse"), 1, table.concat(lines, " | "))
 end)
 
 test("library lines: a refusal this addon decides stays its own line, with no [Cmd] copy", function()

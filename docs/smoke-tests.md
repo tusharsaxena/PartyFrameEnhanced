@@ -14,19 +14,19 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 |---|---|---|
 | INSTALL-1 – 4 | Install and load | fresh install, `/reload`, the AddOn-list logo, a clean load on the vendored LibKa0s |
 | SLASH-1 – 7 | Slash commands | help, the long alias, unknown verbs, version, list, set and reset, `/pfe skin` |
-| PANEL-1 – 12 | Settings panel | the landing page, the General tabs, the Defaults button, Size and position, every page after the descriptor names the addon, the 2026-10-24 layout of the Cast Bars, Target Frames and Pet Frames pages, the 2026-12-09 settings-rework words |
+| PANEL-1 – 16 | Settings panel | the landing page, the General tabs, the Defaults button, Size and position, every page after the descriptor names the addon, the 2026-10-24 layout of the Cast Bars, Target Frames and Pet Frames pages, the 2026-12-09 settings-rework words, Icon side's dimming, the per-unit style banner, one member's own style, Same as others and the resets |
 | PROFILE-1 – 11 | Profiles | the Profiles page, the `profile` verb and its sub-verbs, Reset all settings, and its refusal in combat |
 | STATE-1 – 9 | Enable, disable and stand-down | the live surface, refusals, the total stand-down |
-| PREV-1 – 11 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states and the target reactions in the preview |
-| CAST-1 – 10 | Cast bars | placement per member, channels, interrupts, the frame-system switch, settings, a profile switch from preview, the preview's class color, a roster change repainting the text |
-| UNIT-1 – 11 | Target and pet frames | placement, health, colors, raid markers, health updates, click to target |
-| FADE-1 – 4 | Out-of-range fade | EllesmereUI, Blizzard raid-style and classic, the switch and preview |
+| PREV-1 – 12 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states and the target reactions in the preview, the stand-in's sample name |
+| CAST-1 – 14 | Cast bars | placement per member, channels, interrupts, the frame-system switch, settings, a profile switch from preview, the preview's class color, a roster change repainting the text, the empowered cast's stage marks live and in the preview, the cast's target live and in the preview |
+| UNIT-1 – 18 | Target and pet frames | placement, health, colors, raid markers, health updates, click to target, your own row on the classic party frames, the target of target and in the preview, the target auras gone (PFE-7b; UNIT-13 – 15 retired) |
+| FADE-1 – 10 | Out-of-range fade | EllesmereUI, Blizzard raid-style and classic, the mode and preview, frame strata, Own range check: the mode row and its migration, per-feature opacity, short reach, a dead member and combat, a class with no spell |
 | LAYER-1 – 4 | Frame layering | the free-placement plate under its bars, texts and marks over the border, the stand-in's strata, the strata tooltip |
 | LAUNCH-1 – 8 | Minimap button and broker | the logo, the tooltip, both clicks, the broker object, the account-wide row |
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
-| DIAG-1 – 18 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture |
+| DIAG-1 – 19 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture, the console's fold |
 | SKIN-1 – 43 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode) |
-| FOREVER-1 – 17 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders |
+| FOREVER-1 – 24 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames, Own range check by spell rank, target of target, per-unit style |
 | LOC-1 – 4 | Non-English client | load, class colors, spell names and detection on deDE or frFR |
 
 ## Before you start
@@ -61,15 +61,17 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   did not load; it draws nothing and raises nothing, so nothing else will tell you (anti-pattern #82).
   Result: pass (owner-marked 2026-10-10)
 - **INSTALL-4. A clean load on the vendored LibKa0s.** With `libs/LibKa0s` at the tag `CLAUDE.md`'s provenance
-  line names (v1.131.0 today; the per-file LibStub minors are that tag's, recorded in its
+  line names (v1.133.0 today; the per-file LibStub minors are that tag's, recorded in its
   [revendor/](revendor/) bundle, so this check does not restate them), log in, then `/reload` twice → no
   Lua error, and no chat line from LibKa0s about a missing or older module. `/pfe config` → every page
   draws as it did. `/pfe status` writes its report to the debug console, and `/pfe unlock` unlocks the
   frames. *Failure:* a page that comes up empty, or an error naming `PartyFrameEnhanced\libs\LibKa0s\…`.
-  Then the twelve icons the `LibKa0s icons:` line declares, each where it draws:
+  Then the fourteen icons the `LibKa0s icons:` line declares, each where it draws:
   - **clear, copy, close**: `/pfe debug on`, open the console → its Clear and Copy controls and its
     close x draw as icons, not blank squares or text; **Copy** → the copy window's close x draws too;
     `/pfe perf` → the step panel's close x draws as an icon, matching the console's.
+  - **the minimize and expand marks**: on the open console, its minimize mark (between Clear and the gear) draws as
+    a dash-like minimize icon; click it → the console folds and the mark draws as the expand icon (DIAG-19).
   - **eye, settings, chevron-down, reset**: `/pfe skin` → the skin picker's preview eye and its header
     gear draw as icons, and its skin dropdown's arrow is a chevron; pick a font or texture override in
     the picker → the reset mark beside that row draws as an icon.
@@ -83,8 +85,8 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
     so there is nothing to look at. Note it if one shows up anywhere as a blank square.
 
   *Failure:* a blank square is a name missing from the declaration: the prune removed its art, the path
-  still resolves, and no headless gate sees it. Result: pass (owner-marked 2026-12-10)
-  (History: restated for all twelve declared icons and the v1.124.1 tag, 2026-12-08, PFE-10; reopened by
+  still resolves, and no headless gate sees it. Result:
+  (History: reopened by the v1.133.0 re-vendor, RV133-PFE, 2026-12-14, with the minimize mark's two icons declared; reopened by the v1.132.0 re-vendor, RV-PFE, 2026-12-13; last passed 2026-12-10 against v1.131.0. Restated for all twelve declared icons and the v1.124.1 tag, 2026-12-08, PFE-10; reopened by
   the v1.129.0 re-vendor, RV-PartyFrameEnhanced; previously passed 2026-11-24 against five icons.)
 
 ## Slash commands
@@ -131,12 +133,14 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   (options-ui-§15 exempts this addon; anti-pattern #80). (Amended by PF-05 of the 2026-10-29 skinning
   rollout: the third tab, **Skin**.) Result: pass (owner-marked 2026-10-30)
 - **PANEL-3. General → All elements.** The **All elements** tab → a *Party frames* heading over
-  *Frame system* (Automatic / Blizzard / EllesmereUI) · *Include my own row* / *Fade with party frames*
-  · *Frame strata*, then a *Health updates* heading over *Update health* · *Target health refresh
+  *Frame system* (Automatic / Blizzard / EllesmereUI) · *Include my own row* / *Frame strata*, then an
+  *Out-of-range fade* heading over *Out-of-range fade* (alone on its line) then *Cast bar opacity* ·
+  *Target frame opacity* / *Pet frame opacity*, then a *Health updates* heading over *Update health* · *Target health refresh
   (seconds)*. Note every value, `/reload`, reopen → every value is as it was, and `/pfe list` shows the
-  same `general.*` paths as before the layout change. *Failure:* a tab other than Master controls,
+  same `general.*` paths as before the layout change, except `general.rangeFadeMode` and the three
+  `general.rangeAlpha*` paths in place of `general.rangeFade` (PFE-13). *Failure:* a tab other than Master controls,
   All elements and Skin, a row missing, or a value that moved. (Amended by PF-05 of the 2026-10-29
-  skinning rollout: Skin is the third tab.) Result: pass (owner-marked 2026-10-30)
+  skinning rollout: Skin is the third tab.) Result:
 - **PANEL-4. The Defaults button.** It renders in the dark/gold options style, not as a red stone
   button (it is built on first show, after any UI skin loaded). Result: pass (owner-marked 2026-10-10)
 - **PANEL-5. Page Defaults.** `/pfe debug on`. Change *Master scale* and *Frame system*, then press
@@ -160,7 +164,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   over *Bar texture* · *Bar opacity* / *Normal cast color* · *Use class color* / *Use the skin's
   texture* · *Use the skin's color* · *Show spark*, then *Cast state colors* (Channel · Empowered / Can't be interrupted ·
   Interrupted), *Background* (with its own *Use the skin's color*), and *Border* last (*Show border*, unticked, then style, thickness, color, *Use the
-  skin's border*, *Use the skin's color*). Text: *Shown text* (*Show spell name* · *Show time left*) above *Font*, whose block
+  skin's border*, *Use the skin's color*). Text: *Shown text* (*Show spell name* · *Show cast target* · *Show time left*) above *Font*, whose block
   ends with *Use the skin's font*, *Use the skin's color* and *Use the skin's shadow*. In a new profile every *Use the skin's …* box is ticked and
   *Bar texture* and *Font* are grayed, while no color swatch is; *Border style* and *Border thickness* are grayed while Show border is off, and go live when it is ticked under a skin whose border is None. Icon: *Show spell icon* · *Icon side* / *Show shield*. Hover *Width (px)*
   and *Match party frame width* → each tooltip says when it is dimmed. Change one row on each tab,
@@ -169,13 +173,16 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   the three *Use the skin's …* companions, PF-03; by FS-PF-FLIP: the color and shadow companions; and by FS-PF-GATE: Show border off by default, the None rows live.) Result: Passed (owner, 2026-11-02)
 - **PANEL-9. Target Frames layout.** Target Frames → five tabs: General, Size and position, Bar, Text,
   Marker. Bar: *Fill*, *Reaction colors*, *Background*, *Border*; hover *Hostile color* → the tooltip
-  ends *Needs Color NPCs by reaction.* Text: *Shown text* (*Show name* · *Show health percent*) above
-  *Font*; hover *Show health percent* → it ends *Needs Update health (the General page > All
-  elements).* Fill, Border and Font each carry their *Use the skin's …* box, as on Cast Bars (PANEL-8).
-  Marker: *Show raid marker* / *Bar anchor point* / *X offset (px)* · *Y offset (px)*. Change one row
-  on each tab, `/reload` → every value kept. *Failure:* a row missing, or a value that moved.
-  (Amended by PF-05 of the 2026-10-29 skinning rollout: the companions.) Result: pass (owner-marked 2026-10-30)
-- **PANEL-10. Pet Frames layout.** Pet Frames → the same five tabs as Target Frames. Bar: *Fill*,
+  ends *Needs Color NPCs by reaction.* Text: *Shown text* (*Show name* · *Show health percent* · *Show
+  target of target* · *Target of target position*) above *Font*; hover *Show health percent* → it ends
+  *Needs Update health (the General page > All elements).* Fill, Border and Font each carry their *Use
+  the skin's …* box, as on Cast Bars (PANEL-8). Marker: *Show raid marker* / *Bar anchor point* / *X
+  offset (px)* · *Y offset (px)*. Hover *Target of target position* with the line off → its tooltip
+  ends *Needs Show target of target.* Change one row on each tab, `/reload` → every value kept. *Failure:* a row missing, or a value that
+  moved. (Amended by PF-05 of the 2026-10-29 skinning rollout: the companions; by PFE-7 of the
+  2026-12-13 issue batch: the two target-of-target rows; by PFE-7b: the Auras tab removed.) Result:
+- **PANEL-10. Pet Frames layout.** Pet Frames → five tabs: General, Size and position, Bar, Text,
+  Marker. Bar: *Fill*,
   *Background*, *Border*. Text and Marker as on Target Frames, with the same *Show health percent*
   tooltip and *Bar anchor point*, and the three *Use the skin's …* boxes. Change one row on each tab,
   `/reload` → every value kept. *Failure:* a row missing, or a value that moved. (Amended by PF-05 of
@@ -195,6 +202,35 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   General → All elements → *Target health refresh (seconds)* → *Needs Update health.*; each Marker
   row under *Show raid marker* → *Needs Show raid marker.* *Failure:* a bare *Width* or *X offset*,
   a *Placement* heading, or a label cut off by its slider. Result: pass (owner-marked 2026-12-10)
+- **PANEL-13. Icon side dims with Show spell icon (PFE-16, issue #16).** Cast Bars → **Icon** → untick
+  *Show spell icon* → *Icon side* grays out at once and cannot be changed, while *Show shield* stays
+  live. Tick it again → *Icon side* is live again and keeps the side it had. Hover the grayed *Icon side*
+  → its tooltip still ends *Needs Show spell icon.* Run it on Retail and on WoW Forever. *Failure:* *Icon
+  side* live while the icon is off, *Show shield* grayed, or the side reset by the toggle. Result:
+- **PANEL-14. The Style for banner (PFE-5, issue #5).** Open Cast Bars, Target Frames and Pet Frames in
+  turn → each draws a *Style for* picker above its tabs, reading *All units*, with every tab as before
+  and no button beside it. Open the picker → *All units*, *Player*, *Party 1* to *Party 4*. Pick *Party 2*
+  → only the style tabs show (Cast Bars: Bar, Text, Icon; Target Frames: Bar, Text, Marker; Pet
+  Frames: Bar, Text, Marker), General and Size and position are gone, and *Same as others* sits beside
+  the picker. Pick *All units* → every tab is back. *Failure:* the banner missing on a page, General or
+  Size and position drawn while a unit is picked, or a Lua error. Result:
+- **PANEL-15. One member's own style (PFE-5).** In a party (or solo with `/pfe unlock` and free
+  placement, where every placeholder shows), Cast Bars → *Style for* → *Party 2* → Bar → untick *Use the
+  skin's color* and pick a bright fill, and Text → *Font size* → 16 → only Party 2's cast bar changes;
+  the picker now lists *Party 2 (own style)*. Pick *All units* → the rows show the shared values, and
+  changing the shared font size moves every bar but Party 2's; a shared row Party 2 never changed (Show
+  time left, say) still moves Party 2 too. Repeat on Target Frames (Marker → untick *Show raid marker*
+  for *Party 1*) and Pet Frames (Text → untick *Show name* for *Player*). `/reload` → every own style
+  is still there, and each page is back on *All units*. *Failure:* a change on one unit reaching
+  another, a shared change not reaching a unit that never overrode that row, or an own style lost on
+  reload. Result:
+- **PANEL-16. Same as others, Defaults and a profile reset (PFE-5).** With PANEL-15's own styles in
+  place: Cast Bars → *Style for* → *Party 2* → *Same as others* → Party 2's bar draws the shared style
+  at once and the picker drops *(own style)*. Target Frames → *Defaults* → every row is back at its
+  default and Party 1's marker shows again (no unit is marked *(own style)*). Pet Frames → Profiles →
+  *Reset Profile* → Player's pet name shows again. In combat, click *Same as others* → refused with the
+  gray notice, nothing changes. *Failure:* an own style that survives its clear, a stale *(own style)*
+  mark, or a change in combat. Result:
 
 ## Profiles
 
@@ -321,7 +357,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   shows. Convert to a raid → it all goes again. Result: pass (owner-marked 2026-10-10)
 - **PREV-6. Stand-in, EllesmereUI.** Solo, EllesmereUI loaded, *Frame system* Automatic, `/pfe debug
   on`: `/pfe unlock` → one stand-in party frame where EllesmereUI's first party frame sits, at its
-  size, with a flat class-colored bar and a gray *(test)* after your name. It draws beneath what
+  size, with a flat class-colored bar and a gray *(test)* after the sample name (PREV-12). It draws beneath what
   attaches to it, so the cast bar's spell icon shows whole. Party1's cast bar, target frame (skull) and
   pet frame attach to it, and the Size and position offsets move them. Drag it → they follow. The console
   logs a `[Preview]` line naming where the size came from: `settings` (your EllesmereUI party frame
@@ -356,6 +392,14 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   *Color NPCs by reaction* → every placeholder takes the bar fill in your class color, and party4 stays
   Hunter green. *Failure:* every placeholder red with reaction on, a swatch that changes nothing while
   unlocked, or a realm after party4's name. Result: pass (owner-marked 2026-12-10)
+- **PREV-12. The stand-in never shows your real name (RV-PFE, LibKa0s#138).** Retail, solo. `/pfe unlock`
+  on each *Frame system* look (EllesmereUI, Blizzard raid-style, Blizzard classic) → the stand-in party
+  frame's name line reads the collection's sample name for you (one word, no realm, the same name Ka0s
+  test modes use for "you" in every addon), then the gray *(test)* mark. The bar keeps **your own class
+  color**, and on the classic look the portrait is still your own character. Party1's cast bar, target
+  and pet frames still attach to it, and a click on the target frame still targets as before (nothing
+  secure moved). `/pfe lock` → it goes. *Failure:* your character's name or realm anywhere on the
+  stand-in, or a class color that is not yours. Result:
 
 ## Cast bars
 
@@ -405,6 +449,42 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   their spell name is in their class color. Have that member leave and another class join (or two
   members swap slots) → the next cast's text is in the new member's class color, with no /reload and
   no settings change. Result:
+- **CAST-11. Empowered stage marks (PFE-4, issue #4).** Retail, an Evoker in a party (yours or a
+  member's). Cast Bars → Bar → *Fill* ends *Show spark* · *Show empower stages* (ticked in a new
+  profile). Charge Fire Breath or Dream Breath → the bar fills in the Empowered color with a thin light
+  mark at the end of each stage (three for a three-stage spell, four with Font of Magic), and no mark at
+  the bar's right end. Resize the bar (Cast Bars → Size and position → *Height (px)*, or untick *Match
+  party frame width* and change *Width (px)*) → the marks stay on the stage boundaries. Untick *Show
+  empower stages* mid-charge → the marks go at once; tick it → they come back. Repeat in a dungeon, in
+  combat, with `/pfe debug on`: zero Lua errors (no `secret` or `compare` error from `CastBars.lua`).
+  **Record which you see in combat:** the marks, or none plus one `[Cast] empower stages are secret`
+  console line (the client hides the stage shares there; the bar is right to draw nothing). Switch skin
+  (`/pfe skin`, pick Glass) → the marks redraw in the new skin's HUD text color. *Failure:* marks at the
+  wrong places (all bunched at the left: the raw shares rather than their sum), a mark at the bar's end,
+  marks left on a plain cast or channel after the empowered one ends, or a Lua error. Result:
+- **CAST-12. The preview's empowered cast shows its stages (PFE-4).** Retail, solo. Cast Bars → Size and
+  position → *Anchor mode* → *Free placement*, then `/pfe unlock` → your own bar shows *Preview empower*
+  with three marks (at about 30%, 55% and 80% of the bar), and no other bar has marks. Untick *Show
+  empower stages* → they go. `/pfe lock`, and set the anchor mode back. *Failure:* marks on a cast,
+  channel or interrupt placeholder, or none on the empower. Result:
+- **CAST-13. The cast's target on the bar (PFE-6, issue #6).** Retail, in a party with a healer.
+  Cast Bars → Text → *Shown text* reads *Show spell name* · *Show cast target* · *Show time left*, with
+  *Show cast target* unticked in a new profile. Tick it. Have the healer cast a heal on the tank → the
+  bar reads *Flash Heal » Tank* (the spell, a » and the tank's name), the name in the tank's class
+  color. A cast with no target (a hearthstone, a mount) shows the spell's name
+  alone, with no ». Untick *Show spell name* → the next cast shows *» Tank* alone. Untick *Show cast
+  target* → the next cast shows the name alone again. Repeat in a dungeon, in combat, with `/pfe debug
+  on`: zero Lua errors (no `secret` or `compare` error from `CastBars.lua` or `Compat.lua`).
+  **Record which you see in combat:** the target in its class color, the target in white (the client
+  hides its class there), or no target at all (the client answers nothing for a party member; the
+  bar is right to draw the name alone). *Failure:* a target on the wrong member's bar, a box or a
+  missing glyph where the » should be, a » with nothing after it, or a Lua error. Result:
+- **CAST-14. The preview shows a sample target (PFE-6).** Solo, Cast Bars → Size and position →
+  *Anchor mode* → *Free placement*, then `/pfe unlock`, and tick Cast Bars → Text → *Show cast target* →
+  each cast and channel placeholder reads its label, a », and the same sample name (in the sample's
+  class color); the interrupted bar reads *Interrupted* alone. Untick it → the labels alone. `/pfe
+  lock`, and set the anchor mode back. *Failure:* your own name as the target, or a target on the
+  interrupted bar. Result:
 
 ## Target and pet frames
 
@@ -448,6 +528,42 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   frame → you target the pet. Out of combat, untick *Click to target* on Target Frames → clicks pass
   through; tick it back → clicks target again (toggling it in combat, through `/pfe set`, is
   COMBAT-7). Result: pass (owner-marked 2026-10-10)
+- **UNIT-12. Your own row on Blizzard's classic party frames (PFE-8, issue #8).** Retail, in a party,
+  Edit Mode's *Use Raid-Style Party Frames* off, General → All elements → *Include my own row* ticked,
+  and every feature's *Anchor mode* on *Attached*. Target a mob, cast a spell with a cast time and, on a
+  pet class, have your pet out → your cast bar, target frame and pet frame sit beside your own player
+  frame (top left by default), as each member's sit beside their party frame, and draw over the player
+  frame's art, not under it. **Record** whether your target frame or pet frame covers Blizzard's own
+  target frame (to the right of the player frame), and if so the side and offsets that clear it. Click
+  your target frame → you target the mob. Open Edit Mode, move the player frame and close it → your
+  elements move with it at once. Untick *Include my own row* → your elements go; tick it → they come
+  back. If a vehicle is at hand, get in → they stay on the player frame. Turn *Use Raid-Style Party
+  Frames* on → they move to your raid-style frame. *Failure:* your elements in free placement or missing
+  while included, elements under the player frame, elements left where the player frame was before the
+  move, an `ADDON_ACTION_BLOCKED` naming PartyFrameEnhanced, or a Lua error. Result:
+- **UNIT-13. Retired (PFE-7b).** Harmful auras on a target frame, out of combat. The owner removed the
+  target frames' auras (ruling 2026-12-14); UNIT-18 checks that they are gone. Not run.
+- **UNIT-14. Retired (PFE-7b).** Auras in combat. Removed with the auras. Not run.
+- **UNIT-15. Retired (PFE-7b).** Only dispellable by me. Removed with the auras. Not run.
+- **UNIT-16. Target of target.** Target Frames → Text: tick *Show target of target*. A member targets a
+  mob that is attacking someone → a line *» Name* appears under that member's target frame, in the
+  victim's class color when it is a player, and follows the mob's target as it changes, in combat
+  too. *Target of target position* → *Above the bar* → the line moves above. **Record** whether the
+  line under the bar is covered by an attached pet frame (pet frames sit under the target frames by
+  default). Untick → the line goes. *Failure:* a stale name, a name on the wrong frame, or a Lua error.
+  Result:
+- **UNIT-17. Target of target in the preview.** `/pfe unlock` with *Show target of target* ticked →
+  every target placeholder shows a *» Name* line with a sample character's name, and no aura icon
+  beside it. Untick → the line goes. `/pfe lock`. (Rewritten by PFE-7b: the sample auras are gone.)
+  Result:
+- **UNIT-18. No target auras after the branch build (PFE-7b).** On the client that ran the 2026-12-13
+  issue batch with *Show harmful auras* ticked (Target Frames → Auras), load this build → no aura icon
+  beside any target frame, in or out of combat, and Target Frames has five tabs, no Auras (PANEL-9);
+  pick *Party 2* under *Style for* → Bar, Text, Marker only. `/pfe set target.showAuras true` → the
+  setting is not found. *Show target of target* still draws its line (UNIT-16). **Record** whether
+  `PartyFrameEnhancedDB` still holds any `showAuras`, `auraDispellable`, `auraCount`, `auraSize` or
+  `auraPoint` key after a `/reload` (the v8 migration deletes them; it should hold none). *Failure:* an
+  aura icon, an Auras tab, a stored aura key, or a Lua error. Result:
 
 ## Out-of-range fade
 
@@ -464,16 +580,50 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 - **FADE-3. Blizzard classic.** Raid-style off: the classic frames themselves never dim, but a member
   past about 40 yards has their elements at half opacity. `/pfe status` → *Range fade: own range check
   (classic frames)*. Result: pass (owner-marked 2026-10-10)
-- **FADE-4. The switch, and preview.** General → All elements: untick *Fade with party frames* → every
-  element at full opacity at once, out of range or not. Tick it back → the far member dims again.
-  `/pfe unlock` in a party with someone out of range → every placeholder at full opacity; lock → the
-  fade returns. Result: pass (owner-marked 2026-10-10)
+- **FADE-4. The mode, and preview.** General → All elements → *Out-of-range fade*: pick *Off* → every
+  element at full opacity at once, out of range or not. Pick *Copy party frame* back → the far member
+  dims again. `/pfe unlock` in a party with someone out of range → every placeholder at full opacity;
+  lock → the fade returns. (Rewritten by PFE-13: the *Fade with party frames* checkbox became this
+  dropdown.) Result:
 - **FADE-5. Frame strata.** General → All elements → *Frame strata* on *Match party frames*: open a
   window that overlaps the party frames (the Group Finder, another addon's panel) → it covers the
   cast bars, target and pet frames just as it covers the party frames. A cast on an attached cast bar
   still draws over the party frame, not behind it. Pick *High* → the elements draw over that window.
   `/pfe set general.strata dialog` in combat → no error; the change lands as combat ends. *Failure:*
   elements over a window that covers the party frames, or a cast bar hidden behind its party frame. Result: pass (owner, 2026-10-23)
+- **FADE-6. The mode row, its opacities and the old switch (PFE-13, issue #13).** Before updating,
+  on a second profile untick *Fade with party frames*; update and `/reload`. That profile → General →
+  All elements → *Out-of-range fade* reads *Off*; a profile that never unticked it reads *Copy party
+  frame*, as a new profile does. The three rows under it, *Cast bar opacity*, *Target frame opacity*
+  and *Pet frame opacity* (0.5 each), are dimmed on *Off* and *Copy party frame* and live on *Own range
+  check*, and each tooltip ends *Needs Out-of-range fade set to Own range check.* `/pfe get
+  general.rangeFade` → refused (not found). *Failure:* the unticked profile fading again, or a slider
+  live on the other two modes. Result:
+- **FADE-7. Own range check, per-feature opacity (PFE-13).** Retail, on a healer (Priest, Paladin,
+  Shaman, Druid or Monk), in a party. *Out-of-range fade* → *Own range check*; *Cast bar opacity* 0.3,
+  *Target frame opacity* 0.6, *Pet frame opacity* 0.2. Walk away from a member (who has a pet and a
+  target) until your heal is out of range → their cast bar, target frame and pet frame dim to three
+  different opacities within about half a second; walk back → all three return. The party frame's own
+  fade is not copied: dim the party frames' own out-of-range alpha (EllesmereUI) and ours does not
+  follow. `/pfe status` → *Range fade: own range check (your spells)*. `/pfe diagnostics` → a
+  `fade own:` line with `setting=own`, your heal's spell id after `friendly=`, your resurrect's after
+  `rez=`, and `ticking=true`. *Failure:* all three at one opacity, a delay of seconds, or no dimming.
+  Result:
+- **FADE-8. Own range check, short reach (PFE-13).** An Evoker (Living Flame, ~25 yards; 30
+  talented) or a Rogue with Shadowstep, in a party, on *Own range check*: stand at about 35 yards
+  from a member → their elements are dimmed although the party frame (which fades at ~40 yards) is
+  not. *Failure:* the elements stay bright until 40 yards. Result:
+- **FADE-9. Own range check, a dead member and combat (PFE-13).** On a class with a resurrect,
+  *Own range check*: a dead member's elements dim by your resurrect's range (stand near the corpse
+  while their ghost runs off → the elements stay bright). Then in a dungeon, in combat, with `/pfe
+  debug on`: members going in and out of range dim and return, and there is zero Lua error (no
+  `secret` or `compare` error from `RangeFade.lua` or `Compat.lua`). **Record** whether the elements
+  still dim in combat (if they stop, the client answers a secret the fallback cannot read). *Failure:*
+  a Lua error, or a dead member measured by the ghost's position. Result:
+- **FADE-10. Own range check, a class with no spell (PFE-13).** A Warrior, Hunter, Mage or Demon
+  Hunter, *Own range check*: a member past about 40 yards has their elements at the three opacities;
+  `/pfe diagnostics` → `friendly=nil` and `ticking=false` (the range event alone drives it). Classic
+  party frames (raid-style off) behave the same. *Failure:* no dimming, or `ticking=true`. Result:
 
 ## Frame layering
 
@@ -725,6 +875,15 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   the box stays ticked. `/pfe version` still answers. Then `/pfe disable` while the capture still
   holds → `/pfe unlock` prints the disabled line instead. Finish the walk and `/pfe enable`.
   *Failure:* the gray *cannot unlock* wording, a second line, or an unlock during the arm. Result:
+- **DIAG-19. The console folds to its title bar (LibKa0s v1.133.0, DebugLogWindow minor 6).** `/pfe debug`
+  → the console's title bar reads, left to right, Copy, Clear, the minimize mark, the gear and the close
+  x. Hover the mark → the tip says minimize; click it → the log, the scrollbar, the footer and the resize
+  grip hide and the window shrinks to its title bar, which stays where it was; the mark turns to expand.
+  Click again → the window comes back at the height it had, the width never changed. Resize the console
+  with its grip, fold and expand → the grip's height comes back. Fold it, `/pfe debug` twice (close and
+  reopen) → still folded; `/reload` → it opens expanded. In combat the fold works too (no secure
+  children). The Copy window and the `/pfe perf` step panel carry no minimize mark. *Failure:* a blank
+  square for the mark, the title bar jumping on the first click, or a lost height. Result:
 
 ## Skins
 
@@ -1009,7 +1168,7 @@ INSTALL-4, SLASH-1, SKIN-3, SKIN-4, SKIN-6, SKIN-8, SKIN-9 and SKIN-24 belong to
   Border color swatches stay live with their companions on. *Failure:* Font shadow live while the companion
   is on, a companion row drawn twice, or a swatch dimmed. Result: passed (owner, 2026-11-24)
 - **SKIN-45. The stand-in's (test) mark follows the skin; the stand-in does not (SD-SK-PFE, owner U-24).** Solo,
-  `/pfe unlock` → the stand-in shows your name and a gray *(test)* under Ka0s Default. `/pfe skin`, pick
+  `/pfe unlock` → the stand-in shows the sample name (PREV-12) and a gray *(test)* under Ka0s Default. `/pfe skin`, pick
   **Ember**, then **High Contrast** and **WoW Midnight** with the picker up → the *(test)* mark takes each
   skin's muted text color at once, with no reload, while the stand-in's ground, edge, health bar, power bar
   and name keep the imitated frame's look; the attached cast bar, target and pet frames follow the skin.
@@ -1108,7 +1267,9 @@ and a target dummy.
   Blizzard raid-style. Result: passed (owner, 2026-11-08)
 - **FOREVER-6. Classic party frames.** The same setting off, `/reload` if the frames do not swap → the
   elements attach to each party member's classic frame; the player's own have no frame there and sit in
-  free placement, as on Retail (#8). Result: passed (owner, 2026-11-08)
+  free placement, as on Retail (#8). (Amended by PFE-8 of the 2026-12-13 issue batch: the player's own now
+  attach to the player frame while *Include my own row* is on; FOREVER-21 checks that, and this row keeps
+  its sign-off for the party members.) Result: passed (owner, 2026-11-08)
 - **FOREVER-7. Edit Mode re-anchors.** Open Edit Mode, move the party frames, and close it → on exit
   every element moves to its member's new position at once, with no error, on both layouts.
   Result: passed (owner, 2026-11-08)
@@ -1120,7 +1281,7 @@ and a target dummy.
 - **FOREVER-9. Pet frames.** With a Hunter or Warlock's pet out → its pet frame shows the pet's name
   and health; dismiss it → the frame hides. Result: passed (owner, 2026-11-08)
 - **FOREVER-10. The stand-in out of a group.** Solo, `/pfe unlock` → the stand-in party frame shows
-  with your **first name and surname** and the gray *(test)* mark; on the raid-style look (72 px wide)
+  with the sample's **first name and surname** (FOREVER-18) and the gray *(test)* mark; on the raid-style look (72 px wide)
   the line is cut with an ellipsis inside the frame rather than running past it. Drag it, then
   `/pfe lock` → it goes away. Result: passed (owner, 2026-11-08)
 - **FOREVER-11. Range fade.** Walk away from a party member past 40 yards → their elements fade with
@@ -1152,6 +1313,41 @@ and a target dummy.
   party4's target placeholder reads the sample hunter's **first name and surname**, cut with an ellipsis
   inside the frame rather than running past it. `/pfe lock`, and set both anchor modes back. Zero Lua
   errors. Result: pass (owner-marked 2026-12-10)
+- **FOREVER-18. The stand-in's sample name on WoW Forever (RV-PFE, LibKa0s#138).** Solo, `/pfe unlock`
+  → the stand-in's name line reads the sample's **first name and surname** (two words, the same sample
+  "you" Ka0s test modes use) and the gray *(test)* mark, never your own first name or surname; on the
+  raid-style look (72 px wide) it is cut with an ellipsis inside the frame. The bar keeps your own
+  class color. `/pfe lock` → it goes. Result:
+- **FOREVER-19. Show empower stages is inert on WoW Forever (PFE-4).** Cast Bars → Bar → *Fill* shows
+  *Show empower stages* after *Show spark*. Tick and untick it with `/pfe unlock` on and off, and watch
+  a party member's casts and channels → no stage mark ever draws (Forever has no empowered casts), and
+  zero Lua errors. *Failure:* a mark on any bar, or a Lua error naming `UnitEmpoweredStagePercentages`.
+  Result:
+- **FOREVER-20. Show cast target on WoW Forever (PFE-6).** In a party, tick Cast Bars → Text → *Show
+  cast target*, and have a member cast a heal on another → **record what the bar shows:** *Spell »
+  Target* with the target class-colored, the target uncolored, or the spell's name alone (the client
+  answers no target for a party member there). Any of the three is acceptable; record which in
+  docs/forever-quirks.md. *Failure:* a Lua error naming `UnitSpellTargetName` or
+  `UnitSpellTargetClass`, or a target on the wrong bar. Result:
+- **FOREVER-21. Your own row on the classic party frames (PFE-8).** In a party, Edit Mode's *Use
+  Raid-Style Party Frames* off and *Include my own row* ticked → your cast bar, target frame and pet
+  frame attach beside your own player frame, as UNIT-12 on Retail, and follow it through an Edit Mode
+  move. Untick *Include my own row* → they go. **Record** whether they cover Blizzard's target frame.
+  *Failure:* your elements in free placement while included, or a Lua error. Result:
+- **FOREVER-22. Own range check by spell rank (PFE-13).** On a Priest, Paladin, Shaman or Druid, in a
+  party, *Out-of-range fade* → *Own range check*: walk out of heal range → the member's cast bar,
+  target frame and pet frame dim to their three opacities; walk back → they return. `/pfe diagnostics`
+  → `friendly=` names a spell id you know (on a low-level Priest, Lesser Heal's highest rank you have
+  trained). Train a new rank of that heal → `/pfe diagnostics` names the new rank's id without a
+  `/reload`. **Record** in docs/forever-quirks.md whether the dimming kept working across the rank
+  change. *Failure:* `friendly=nil` on a class that knows a heal, no dimming, or a Lua error. Result:
+- **FOREVER-23. Target of target on WoW Forever (PFE-7).** Run UNIT-16 and UNIT-18 on a live WoW
+  Forever client. **Record** in docs/forever-quirks.md whether the target of target's name reads on
+  `partyNtargettarget` and follows the target's target. *Failure:* no line, a stale name, or a Lua error
+  naming `TargetOfTarget.lua`. (Rewritten by PFE-7b: the auras are gone.) Result:
+- **FOREVER-24. Per-unit style on WoW Forever (PFE-5).** Run PANEL-14 and PANEL-15 on a live WoW
+  Forever client (Cast Bars and Target Frames are enough). *Failure:* the banner missing, a change on
+  one unit reaching another, or a Lua error. Result:
 
 ## Non-English client
 
@@ -1327,3 +1523,56 @@ Ka0s Default on Retail, so a new profile closed with the close mark keeps that s
 block. The payload changed, so the release keeps INSTALL-4 open against the new tag, and SKIN-18's close on a fresh
 profile is worth a look on each client
 ([revendor/2026-12-10-v1.131.0/](revendor/2026-12-10-v1.131.0/01_DELTA.md)).
+
+The 2026-12-13 issue batch's PFE-4 (issue #4) draws an empowered cast's stage marks on Retail, with a new Cast Bars →
+Bar → Fill row, *Show empower stages* (on by default). CAST-11 and CAST-12 are new and owed, and FOREVER-19 checks the
+row is inert on WoW Forever. PANEL-8's Fill list gains that row after *Show spark*; its other rows are unchanged, so it
+keeps its sign-off and CAST-11 checks the new row.
+
+The LibKa0s v1.132.0 re-vendor (the 2026-12-13 issue batch, kit revision 75) moves four of the majors this addon looks
+up: Options (OptionsTabs 19, a muted tab no page here sets; OptionsComposeMaster 3, whose *Lock frame* preview tooltip
+now reads "placeholder content, or your own content", which PANEL-2's paraphrase still matches), Perf (minor 19: a
+capture's context leads with a `client:` line), Sim (minor 9: the sample "you") and Skin (SkinEUI 5, an EllesmereUI
+checkbox option this addon does not pass). The stand-in party frame now draws the sample "you" in place of your
+character's name (RV-PFE), so PREV-12 and FOREVER-18 are new and owed, PREV-6, SKIN-45 and FOREVER-10 say "the sample
+name" where they said "your name" (their steps are otherwise unchanged and keep their sign-off), and INSTALL-4 is
+reopened against the new tag ([revendor/2026-12-13-v1.132.0/](revendor/2026-12-13-v1.132.0/01_DELTA.md)).
+
+The LibKa0s v1.133.0 re-vendor (the 2026-12-13 issue batch's M6 minimize rollout, RV133-PFE) moves one file,
+DebugLogWindow (minor 6, LK-139): the debug console's title bar gains the stock minimize mark, inward of the
+gear, and folds the console to its title bar for the session. This addon builds no titled window of its own, so
+it adopts nothing (its frames are HUDs with no title band). The mark's two icons (its minimize and `expand` art) join the
+`LibKa0s icons:` line. DIAG-19 is new and owed, DIAG-1's mark list still holds (it names no position), and
+INSTALL-4 is reopened against the new tag with fourteen icons
+([revendor/2026-12-14-v1.133.0/](revendor/2026-12-14-v1.133.0/01_DELTA.md)).
+
+The 2026-12-13 issue batch's PFE-6 (issue #6) draws the cast's target after the spell's name, with a new Cast Bars →
+Text → Shown text row, *Show cast target* (off by default). CAST-13 and CAST-14 are new and owed, and FOREVER-20
+records what WoW Forever answers. PANEL-8's Text list gains that row between *Show spell name* and *Show time left*; its
+other rows are unchanged, so it keeps its sign-off and CAST-13 checks the new row.
+
+The 2026-12-13 issue batch's PFE-8 (issue #8) attaches the player's row to the player's own frame, `PlayerFrame`, on
+Blizzard's classic party layout while *Include my own row* is on; it adds no setting. UNIT-12 and FOREVER-21 are new
+and owed. FOREVER-6's expectation for the player's own elements changes with it; its party-member steps are unchanged,
+so it keeps its sign-off and FOREVER-21 checks the player's row.
+
+The 2026-12-13 issue batch's PFE-13 (issue #13) turns General → All elements' *Fade with party frames* checkbox into an
+*Out-of-range fade* dropdown (Off / Copy party frame / Own range check) with a cast bar, target frame and pet frame
+opacity each, under a new *Out-of-range fade* heading. FADE-6 to FADE-10 and FOREVER-22 are new and owed. PANEL-3 (the
+tab's layout) and FADE-4 (the switch, now the dropdown) are rewritten and reopened. FADE-1 to FADE-3 and FADE-5 test
+Copy party frame, which is unchanged, and keep their sign-off.
+
+The 2026-12-13 issue batch's PFE-7 (issue #7) adds a Target Frames → Auras tab (up to four harmful auras, *Only
+dispellable by me*) and a target-of-target line (Text → Shown text), both off by default. UNIT-13 to UNIT-17 and
+FOREVER-23 are new and owed. PANEL-9 (the page's tabs) is rewritten and reopened; PANEL-10 now names its five tabs
+itself rather than as Target Frames', with no change in the game, and keeps its sign-off.
+
+The 2026-12-13 issue batch's PFE-5 (issue #5) adds a *Style for* banner to Cast Bars, Target Frames and Pet Frames:
+one member can carry its own style, stored sparsely per unit, with *Same as others* to drop it. PANEL-14 to PANEL-16
+and FOREVER-24 are new and owed. Every feature page's *Defaults* tooltip now ends *each unit's own style included.*,
+and PANEL-16 checks what that Defaults drops.
+
+The owner's ruling of 2026-12-14 on PFE-7 removed the target frames' harmful auras (PFE-7b); the target of target
+stays. UNIT-13 to UNIT-15 are retired and their numbers not reused. UNIT-17 and FOREVER-23 are rewritten to the
+target of target alone, PANEL-9 and PANEL-14 lose the Auras tab, and UNIT-18 (the auras gone, and their stored keys
+deleted by the v8 migration, on the client that ran the branch build) is new. All are owed.

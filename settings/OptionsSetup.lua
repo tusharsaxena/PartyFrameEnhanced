@@ -47,9 +47,11 @@ local descriptor = {
     print = function(line) print(line) end,
     debug = function(tag, fmt, ...) NS.Debug(tag, fmt, ...) end,
 
-    -- The single write seam, so a panel change takes exactly the path `/pfe set` takes.
-    get          = function(path) return NS.GetSetting(path) end,
-    set          = function(path, value) NS.SetByPath(path, value) end,
+    -- The single write seam, so a panel change takes exactly the path `/pfe set` takes. A feature
+    -- page editing one unit (its banner, PFE#5) hands that unit as the instance id for a per-unit
+    -- row, so the read shows the unit's style and the write stores its override (core/UnitStyle.lua).
+    get          = function(path) return NS.GetSetting(path, NS.UnitStyle.EditingFor(path)) end,
+    set          = function(path, value) NS.SetByPath(path, value, NS.UnitStyle.EditingFor(path)) end,
     -- Forwarded at call time (tests/test_optionssetup.lua observes the Reset All veto through
     -- NS.ApplyDefault). THE MINIMAP EXEMPTION BITES INSIDE IT: `skipRestoreAll` is read by ONE
     -- reset, while the page-scoped *Defaults* button vetoes nothing and hands every row on the page
@@ -59,7 +61,8 @@ local descriptor = {
     -- is a player naming one row on purpose rather than a sweep that happened to reach it.
     applyDefault = function(row) NS.ApplyDefault(row) end,
     allRows      = function() return NS.Schema end,
-    rowsForPage  = function(pageKey) return NS.SchemaForPage(pageKey) end,
+    -- `filter` is the page's ctx.unit: the unit a feature page's banner is editing (PFE#5).
+    rowsForPage  = function(pageKey, filter) return NS.SchemaForPage(pageKey, filter) end,
 
     skipRestoreAll = vetoedFromResetAll,
 

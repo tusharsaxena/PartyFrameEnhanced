@@ -174,16 +174,108 @@ function ElementRows.Append(rows, block)
     return rows
 end
 
---- A feature page's builder: a tabbed page over `page`'s rows, with a page-scoped Defaults button.
+-- ── per-unit style overrides (PFE#5, core/UnitStyle.lua) ─────────────────────────────────────
+
+-- The tabs whose rows a unit may override: every style row. The General tab's switches and the Size
+-- and position tab stay one setting per feature (the free stack is one layout).
+local PER_UNIT_GROUPS = {
+    [L["Bar"]] = true, [L["Text"]] = true, [L["Icon"]] = true, [L["Marker"]] = true,
+}
+ElementRows.PER_UNIT_GROUPS = PER_UNIT_GROUPS
+
+--- Read `path` as the panel shows it: the edited unit's style while the page edits one unit. A
+--- page's own `disabledIf` reads through this, so a dimmed row follows the unit on screen.
+function ElementRows.PanelGet(path)
+    return NS.GetSetting(path, NS.UnitStyle.EditingFor(path))
+end
+
+--- Stamp a feature page's rows before they register: every style row is `perUnit`. While the page
+--- edits one unit it draws those rows alone (NS.SchemaForPage's filter, the page's `ctx.unit`), so
+--- the General and Size and position tabs, which always apply to every unit, are not on screen.
+function ElementRows.Finish(_, rows)
+    for _, r in ipairs(rows) do
+        if PER_UNIT_GROUPS[r.group] then r.perUnit = true end
+    end
+    return rows
+end
+
+--- Tell every element of `section` its style moved, as a row's write does. A clear writes no row,
+--- so it announces through the schema's own CONFIG sender (settings/Schema.lua).
+local function announce(section)
+    NS.AnnounceSection(section)
+end
+
+--- "Same as others": drop the unit's overrides, so it draws the base style again.
+function ElementRows.SameAsOthers(page, unit)
+    if NS.UnitStyle.Clear(page, unit) then
+        NS.Debug("Set", "%s: %s back to the shared style", page, unit)
+        announce(page)
+    end
+    H.RefreshAllPanels()
+end
+
+--- The banner's list: All units, then each unit, marked when it has a style of its own.
+local function bannerList(page)
+    local list, order = { all = L["All units"] }, { "all" }
+    for _, unit in ipairs(NS.Units.LIST) do
+        local label = NS.Units.LABEL[unit]
+        if NS.UnitStyle.HasOverrides(page, unit) then label = label .. " " .. L["(own style)"] end
+        list[unit] = label
+        order[#order + 1] = unit
+    end
+    return list, order
+end
+
+--- The page banner: which unit's style the page edits (options-ui-§14), and, while one unit is
+--- picked, "Same as others" beside it.
+function ElementRows.Banner(ctx, page)
+    if not H.PageBanner then return end
+    local unit = NS.UnitStyle.Editing(page)
+    local list, order = bannerList(page)
+    local acts
+    if unit then
+        acts = { {
+            text = L["Same as others"],
+            tooltip = L["Drop this unit's own style, so it draws with the style All units sets again."],
+            onClick = function() ElementRows.SameAsOthers(page, unit) end,
+        } }
+    end
+    H.PageBanner(ctx, {
+        label = L["Style for"],
+        tooltip = L["Which unit the Bar, Text and other style tabs edit. All units sets the style every unit draws; pick one unit to give it a style of its own. While one unit is picked only the style tabs show: General and Size and position always apply to every unit."],
+        list = list, order = order, value = unit or "all", acts = acts,
+        onSelect = function(key)
+            NS.UnitStyle.SetEditing(page, key)
+            H.RefreshAllPanels()
+        end,
+    })
+end
+
+--- The page's Defaults: every row back to its default, and every unit's own style dropped.
+function ElementRows.RestoreDefaults(page, ctx)
+    -- The library refuses its own reset in combat; asked first, so no own style is dropped either.
+    if H.RefuseInCombat and H.RefuseInCombat("defaults", page) then return end
+    local cleared = NS.UnitStyle.ClearAll(page) > 0
+    if cleared then announce(page) end
+    H.RestoreDefaults(page, ctx)
+    -- The banner marks the units with a style of their own: redraw it once they have none.
+    if cleared then H.RefreshAllPanels() end
+end
+
+--- A feature page's builder: a tabbed page over `page`'s rows, with a page-scoped Defaults button and
+--- the per-unit style banner above the strip.
 function ElementRows.BuildPage(page, frameName, title, defaultsTooltip)
     return function(mainCategory)
         if not (Settings and Settings.RegisterCanvasLayoutSubcategory) then return nil end
         local ctx = H.CreatePanel(frameName, title, {
             pageKey = page, defaultsButton = true, defaultsTooltip = defaultsTooltip,
         })
-        ctx.panel.defaultsOnClick = function() H.RestoreDefaults(page, ctx) end
+        ctx.panel.defaultsOnClick = function() ElementRows.RestoreDefaults(page, ctx) end
         H.SetRenderer(ctx, function(c)
             H.ClearScroll(c)
+            -- The page filter the library hands NS.SchemaForPage: the unit being edited, or nil.
+            c.unit = NS.UnitStyle.Editing(page)
+            ElementRows.Banner(c, page)
             H.RenderTabbedSchema(c, page)
         end)
         return Settings.RegisterCanvasLayoutSubcategory(mainCategory, ctx.panel, title)

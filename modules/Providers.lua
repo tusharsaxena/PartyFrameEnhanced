@@ -170,6 +170,15 @@ local BLIZZARD_PARTY = {
             if f then cb(f) end
         end
     end,
+    -- The layout never shows the player among its members, so the player's row pins to the
+    -- player's own unit frame, PlayerFrame, while the General page's "Include my own row" is on
+    -- (#8). Mapped by name rather than by the frame's unit field, which reads "vehicle" in a
+    -- vehicle. Kept out of ForEachFrame: PlayerFrame is not a party member frame, so the active
+    -- system's member walk (SecureFollow, RangeFade's any-frame fallback) never sees it.
+    SelfFrame = function()
+        if NS.GetSetting("general.includePlayer") ~= true then return nil end
+        return PlayerFrame
+    end,
     InstallHooks = function()
         hookMethod("PartyFrame.UpdatePartyFrames", PartyFrame, "UpdatePartyFrames")
     end,
@@ -188,6 +197,14 @@ local function collect(frame)
     -- party-only rule excludes.
     local unit = Compat.FrameUnit(frame)
     if unit and Units.INDEX[unit] and scratch[unit] == nil then scratch[unit] = frame end
+end
+
+-- A provider's own frame for the player (Blizzard classic's PlayerFrame), hooked like a member frame
+-- so a show or hide re-resolves. A member frame that already shows the player wins.
+local function collectSelf(frame)
+    if frame == nil then return end
+    hookFrame(frame)
+    if scratch.player == nil and Compat.FrameVisible(frame) then scratch.player = frame end
 end
 
 local function pick()
@@ -245,6 +262,7 @@ function Providers.Resolve()
         if p then
             p.InstallHooks()
             p.ForEachFrame(collect)
+            if p.SelfFrame then collectSelf(p.SelfFrame()) end
         end
     end
     -- Test mode's stand-in fills party1 when no real frame does, asleep or not: a real frame wins.

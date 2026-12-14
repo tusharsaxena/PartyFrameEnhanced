@@ -322,3 +322,11 @@ is its own spell id"; two repos, with RangeMaster `docs/forever-quirks.md` (harv
 ## PartyFrameEnhanced-specific quirks
 
 None recorded yet. A Forever behavior this addon meets is written here, with its build.
+
+Open: whether `UnitSpellTargetName` and `UnitSpellTargetClass` answer for a party member's cast on
+Forever (*Show cast target*, PFE-6). Both are in the client's global list; smoke check FOREVER-20 is
+the probe, and its result is recorded here.
+
+Open: whether the target of target's name (PFE-7) reads on `partyNtargettarget` on Forever is
+unmeasured; smoke check FOREVER-23 is the probe, and its result is recorded here. (PFE-7's target
+auras were removed by PFE-7b, so this addon reads no aura.)

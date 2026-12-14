@@ -62,7 +62,7 @@ is typed outside `tests/` (`tests/test_sample_names.lua`, FB2-PFE-01, LibKa0s#10
 `tests/skin_facts.lua`. The library's own
 internals are tested in the LibKa0s repo and not again here (testing-§8).
 
-Nine suites arrive with the vendored kit (revision 74, unchanged in v1.131.1) and are wired by the pair
+Nine suites arrive with the vendored kit (revision 75, from v1.132.0) and are wired by the pair
 form testing-§9 prescribes, `{ name = "<suite>", dir = "tests/_kit/" }`: `test_prose` (below),
 `test_skin_values` and `test_skin_switch` (the two skin gates, whose facts are `tests/skin_facts.lua`),
 `test_client_globals` (no call of a global function a client lacks, checked against both clients' API
@@ -93,7 +93,9 @@ and assert nothing armed survives; red under a `C_Timer.After` armed before the 
 wired as `{ name = "test_prose", dir = "tests/_kit/" }`: it copies the standard's published
 `BRITISH` and `ALLOWED` lists **whole** and scans every authored file the repo tracks, skipping only
 `libs/`, `tests/_kit/` and the frozen evidence bundles. A British form
-the lists miss is added upstream in the standard first, never locally.
+the lists miss is added upstream in the standard first, never locally. `tests/prose_waivers.lua` waives
+one word stem in one file, `CLAUDE.md`, whose `LibKa0s icons:` line must name the console's
+minimize mark by the library's British-spelled catalog name (LibKa0s v1.133.0).
 
 The **degraded path** is proven by a real load with the library absent — `tests/degraded_env.lua`
 loads the whole TOC without `libs/LibKa0s` — never by hand-stubbing the member under test.

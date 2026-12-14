@@ -315,3 +315,48 @@ test("compat: Reaction's guard rejects a secret reaction the type test would let
   mocks.UnitReaction = saved
   if not ok then error(err, 0) end
 end)
+
+-- PFE#13, Own range check: the spell to ask is the highest known rank (WoW Forever gives every rank
+-- its own id), and the range answer reaches the caller untouched, nil for anything the client
+-- cannot say. red under: a seed id used as is, or a raise out of a refused read.
+test("compat: KnownSpell resolves the highest rank by name and skips a spell the player does not know", function()
+  local known = { [10917] = true, [2050] = true }
+  mocks.C_SpellBook = { IsSpellKnown = function(id) return known[id] == true end }
+  mocks.C_Spell = {
+    GetSpellInfo = function(v)
+      if v == "Flash Heal" then return { name = v, spellID = 10917 } end
+      if v == 2061 then return { name = "Flash Heal", spellID = 2061 } end
+      if v == 2050 then return { name = "Lesser Heal", spellID = 2050 } end
+      return nil
+    end,
+  }
+  local ok, err = pcall(function()
+    assertEqual(Compat.KnownSpell(2061), 10917, "the highest known rank, by name")
+    assertEqual(Compat.KnownSpell(2050), 2050, "a name that does not resolve: the id itself, known")
+    assertNil(Compat.KnownSpell(9999), "an unknown spell")
+    mocks.C_Spell.GetSpellInfo = function() error("refused") end
+    assertEqual(Compat.KnownSpell(2050), 2050, "a refused read costs only the rank lookup")
+    mocks.C_SpellBook = nil
+    assertEqual(Compat.KnownSpell(9999), 9999, "no spellbook API: every id counts as known")
+  end)
+  mocks.C_Spell, mocks.C_SpellBook = nil, nil
+  if not ok then error(err, 0) end
+end)
+
+test("compat: SpellInRange answers the client's flag, a secret untouched, nil when it cannot say", function()
+  withSecrets(function()
+    local answer
+    mocks.C_Spell = { IsSpellInRange = function() return answer end }
+    answer = false
+    assertEqual(Compat.SpellInRange(2061, "party1"), false)
+    answer = SECRET
+    assertTrue(rawequal(Compat.SpellInRange(2061, "party1"), SECRET), "a secret is handed back as is")
+    answer = nil
+    assertNil(Compat.SpellInRange(2061, "party1"))
+    assertNil(Compat.SpellInRange(nil, "party1"), "no spell")
+    mocks.C_Spell = { IsSpellInRange = function() error("refused") end }
+    assertNil(Compat.SpellInRange(2061, "party1"), "a raise")
+    mocks.C_Spell = nil
+    assertNil(Compat.SpellInRange(2061, "party1"), "no API")
+  end)
+end)

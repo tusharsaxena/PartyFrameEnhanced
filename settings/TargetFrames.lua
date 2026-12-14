@@ -12,6 +12,7 @@ local _, NS = ...
 --                      -- Background --       the background swatch, its class-color and skin companions
 --                      -- Border --           the canonical border block
 --     Text             -- Shown text --  Show name · Show health percent
+--                                        Show target of target · Target of target position (PFE#7)
 --                      -- Font --        the canonical font block
 --     Marker           Show raid marker (solo) / Bar anchor point (solo) / X offset · Y offset
 --
@@ -31,7 +32,10 @@ local function row(t)
 end
 
 local function healthOff() return NS.GetSetting("general.updateHealth") ~= true end
-local function markerOff() return NS.GetSetting(P .. "showMarker") ~= true end
+local function markerOff() return ElementRows.PanelGet(P .. "showMarker") ~= true end
+local function totOff() return ElementRows.PanelGet(P .. "showToT") ~= true end
+
+local TOT_SIDES = { BOTTOM = L["Below the bar"], TOP = L["Above the bar"] }
 
 local rows = {
     row{ path = "enabled", group = L["General"], order = 10, type = "bool", solo = true,
@@ -71,6 +75,15 @@ rows[#rows + 1] = row{ path = "showPercent", group = L["Text"], subgroup = L["Sh
                        type = "bool", label = L["Show health percent"],
                        desc = L["The unit's health as a percentage, at the right end. Needs Update health (the General page > All elements)."],
                        default = D.showPercent, disabledIf = healthOff }
+rows[#rows + 1] = row{ path = "showToT", group = L["Text"], subgroup = L["Shown text"], order = 24,
+                       type = "bool", label = L["Show target of target"],
+                       desc = L["Who the target is targeting, on a line of its own, in their class color when the game says."],
+                       default = D.showToT }
+rows[#rows + 1] = row{ path = "totPoint", group = L["Text"], subgroup = L["Shown text"], order = 26,
+                       type = "string", label = L["Target of target position"],
+                       desc = L["Whether the line sits below or above the bar. Needs Show target of target."],
+                       default = D.totPoint, values = TOT_SIDES, sorting = { "BOTTOM", "TOP" },
+                       disabledIf = totOff }
 ElementRows.Append(rows, ElementRows.Font(PAGE, P, D))
 
 rows[#rows + 1] = row{ path = "showMarker", group = L["Marker"], order = 10, type = "bool", solo = true,
@@ -90,10 +103,10 @@ rows[#rows + 1] = row{ path = "markerOffsetY", group = L["Marker"], order = 40, 
                        default = D.markerOffsetY, min = -100, max = 100, step = 1,
                        disabledIf = markerOff }
 
-NS.RegisterSchemaRows(rows)
+NS.RegisterSchemaRows(ElementRows.Finish(PAGE, rows))
 
 if NS.RegisterOptionsPage then
     NS.RegisterOptionsPage(PAGE, "Target Frames", ElementRows.BuildPage(PAGE,
         "PartyFrameEnhancedTargetFramesPanel", "Target Frames",
-        L["Restore every Target Frames setting on this profile to its addon default."]))
+        L["Restore every Target Frames setting on this profile to its addon default, each unit's own style included."]))
 end

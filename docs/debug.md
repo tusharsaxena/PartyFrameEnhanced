@@ -42,6 +42,10 @@ What Party Frame Enhanced supplies, all in `core/DebugLogSetup.lua`:
 
 The console's title bar carries an orange **Diagnostics** text link beside the Debug On/Off label.
 It is the library's: a click runs the report exactly as `/pfe diagnostics` does.
+Since LibKa0s v1.133.0 (DebugLogWindow minor 6) its right end reads Copy, Clear, a minimize mark, the gear
+and close: the mark folds the console to its title bar and expands it back at the height it had. The
+folded state lasts the session (a hide and a show keep it; every `/reload` opens expanded), and nothing
+is saved. It is the library's, like the rest of the window; this addon passes nothing for it.
 
 On an install without LibKa0s the flag still works and `on` / `off` still confirm. The window is gone,
 and the stub says so once.
@@ -76,7 +80,7 @@ writes no copy of any of them, and `tests/test_library_lines.lua` pins each land
 | `Provider` | `modules/Providers.lua` | A resolve that changed the frame system or any unit's frame (change-gated by the resolve itself); EllesmereUI or its raid frames loading after this addon; the Edit Mode exit callback refused, once per distinct error |
 | `Anchor` | `modules/Anchor.lua` | A placement pass that moved, faded or followed something (`moved N, no frame N, faded N, followed N`; a pass that changed nothing is silent). `followed` counts the secure elements an in-combat pass left to `modules/SecureFollow.lua`'s snippet instead of fading; a free-placement stack dropped after a drag, with its stored position; every stack reset to default |
 | `Follow` | `modules/SecureFollow.lua` | The in-combat follow (#3): how many member frames a pass wrapped and for which provider (`wrapped N ellesmere frame(s) …`, silent when it wrapped none); a wrap the client refused, **once per distinct error**; how many wraps a stand-down left attached and gated off because another addon's wrap is outermost; at enable, that the client has no `SecureHandlerWrapScript` and the fade stays |
-| `Fade` | `modules/RangeFade.lua` | The out-of-range fade's mode (`off`, `idle`, `range`, `copy`), whether it listens and how many frames it hooked, **change-gated**; and per unit, the strata and level its elements stack at (`party1 stacks at LOW 13`), written only when they change |
+| `Fade` | `modules/RangeFade.lua` | The out-of-range fade's mode (`off`, `idle`, `range`, `copy`, `own`), whether it listens and how many frames it hooked, **change-gated**; and per unit, the strata and level its elements stack at (`party1 stacks at LOW 13`), written only when they change |
 | `Cast` | `modules/CastBars.lua` | A cast bar hidden while its unit casts, **change-gated** per unit (once per reason, re-armed when the bar shows); an interrupted or failed cast; how many units it listens for, when that changes |
 | `Target` | `modules/TargetFrames.lua` | Who each member targets, **change-gated** per button; the health ticker starting and stopping |
 | `Pet` | `modules/PetFrames.lua` | A member's pet appearing or going, **change-gated** per button |

@@ -53,7 +53,7 @@ Total.
 - schema: without the library, /pfe unlock and /pfe lock still write the stored path
 - schema: without the library, a row-less path outside writeThrough is refused and not stored
 
-### test_database.lua (7)
+### test_database.lua (9)
 
 - database: InitDB stamps NS.SCHEMA_VERSION over a default of 0
 - database: RunMigrations is idempotent
@@ -62,6 +62,8 @@ Total.
 - database: a counted profile reset restores defaults and publishes PROFILE once
 - database: a profile switch publishes PROFILE and VISIBILITY
 - database: v6 moves a stored Ka0s Friz Quadrata TT to Ka0s Ubuntu in every profile, Blizzard's Friz kept
+- database: v7 moves a stored Fade with party frames off to Out-of-range fade Off, in every profile
+- database: v8 removes the target frames' aura keys from every stored profile and unit override
 
 ### test_coresetup.lua (4)
 
@@ -124,7 +126,7 @@ Total.
 - bus: without the library nothing is recorded, so a stand-down leaves the receivers live (a stated limitation)
 - bus: without the library NS.MSG declares the same four names
 
-### test_compat.lua (19)
+### test_compat.lua (21)
 
 - compat: IsSecret answers false without the client's issecretvalue
 - compat: FrameUnit prefers displayedUnit, then unit, then unitToken, then the attribute
@@ -145,10 +147,16 @@ Total.
 - compat: FrameUnit's guard rejects a secret string the type test would let through
 - compat: ClassToken's guard rejects a secret class token the type test would let through
 - compat: Reaction's guard rejects a secret reaction the type test would let through
+- compat: KnownSpell resolves the highest rank by name and skips a spell the player does not know
+- compat: SpellInRange answers the client's flag, a secret untouched, nil when it cannot say
 
-### test_providers.lua (19)
+### test_providers.lua (23)
 
-- providers: Blizzard classic maps party1..4 by unitToken and never the player
+- providers: Blizzard classic maps party1..4 by unitToken, and no player without PlayerFrame
+- providers: Blizzard classic pins the player's row to PlayerFrame (#8)
+- providers: classic's PlayerFrame follows Include my own row, and a toggle re-sends LAYOUT
+- providers: classic's PlayerFrame maps by name, in a vehicle too, and drops while hidden
+- providers: PlayerFrame is classic-only: raid-style keeps its own player frame
 - providers: Blizzard raid-style maps the player too, and follows a re-sort
 - providers: EllesmereUI outranks Blizzard in Automatic, and reads the secure unit attribute
 - providers: the General page can pin Blizzard even with EllesmereUI on screen
@@ -194,7 +202,7 @@ Total.
 - profile switch: leaving preview for a profile on another skin repaints the cast bars without an error
 - profile switch: the skin step's reskin applies the NEW profile's click-to-target, never the old one's
 
-### test_castbars.lua (15)
+### test_castbars.lua (30)
 
 - castbars: each included unit's bar registers exactly the cast events, for its own unit
 - castbars: nothing in the addon registers a UNIT_SPELLCAST event globally
@@ -210,9 +218,24 @@ Total.
 - castbars: the show decision hides a casting bar for master off, Never, and a missing frame
 - castbars: preview shows every included bar with placeholder content, and clears on exit
 - castbars: preview draws each cast state on its own unit
+- castbars: an empowered cast draws a mark at the end of each stage, the hold's end excluded
+- castbars: the marks follow the bar's width when it changes
+- castbars: a plain cast or channel draws no stage marks
+- castbars: a secret stage share draws no marks and does no arithmetic on it (fail closed)
+- castbars: a bar whose width reads secret draws no marks and does no arithmetic on it
+- castbars: no stage API (WoW Forever) or no answer draws no marks
+- castbars: Show empower stages off hides the marks, live, and on draws them again
+- castbars: the marks paint from the owner token pf.stagePip on every restyle
+- castbars: the preview's Retail player row draws sample stage marks; Forever draws none
+- castbars: Show cast target is off by default, and off the target is never read
+- castbars: on, the bar reads 'Spell » Target', the target in its class color
+- castbars: a cast with no target, or no API, draws the spell's name alone
+- castbars: with Show spell name off the target draws alone
+- castbars: a secret target name goes straight to SetFormattedText; a secret class colors nothing
+- castbars: the preview's casts show the sample target while Show cast target is on
 - castbars: suspended, every bar unregisters and hides; resumed, they come back
 
-### test_targetframes.lua (31)
+### test_targetframes.lua (38)
 
 - targetframes: every button is a secure unit button acting on its owner's target
 - targetframes: the state driver folds General visibility in, and hides what is not allowed
@@ -245,6 +268,13 @@ Total.
 - targetframes: the marker draws above the border
 - targetframes: the module's own events are held only while the feature is on and in a party
 - targetframes: the debug line's UnitName is not evaluated with debug off
+- targetframes: no auras at all (PFE-7b): no setting, no icon, no aura read
+- targetframes: the target of target is off by default
+- targetframes: the ticker runs for the target of target on the compound token
+- targetframes: the target of target is a line of its own, in its class color when plain
+- targetframes: a secret target-of-target name goes straight to SetFormattedText
+- targetframes: the target of target is laid out from the settings
+- targetframes: preview draws a sample target of target
 
 ### test_petframes.lua (14)
 
@@ -262,6 +292,19 @@ Total.
 - petframes: preview shows every allowed button with placeholder content
 - preview: the pet placeholders carry the skull, and none with Show raid marker off
 - petframes: a secret pet name and health go to the widgets untouched
+
+### test_unitstyle.lua (10)
+
+- unitstyle: a unit with no style of its own draws the section itself
+- unitstyle: a unit's override wins, every other key reads through to the base
+- unitstyle: the panel reads the edited unit's value, the CLI path reads the base
+- unitstyle: only style rows are per-unit; the General and Size and position rows edit the base
+- unitstyle: a page editing one unit draws its per-unit rows alone; a reset reaches every row
+- unitstyle: Same as others drops the unit's style and repaints its bar
+- unitstyle: a target frame and a pet frame paint each unit with its own style
+- unitstyle: the page's Defaults drops every unit's own style with the base rows
+- unitstyle: the banner lists All units and each unit, marking a unit with its own style
+- unitstyle: a profile reset drops every unit's own style
 
 ### test_securefollow.lua (23)
 
@@ -289,15 +332,20 @@ Total.
 - securefollow: the degraded build (LibKa0s absent) loads the module
 - securefollow: teardown — the placement the earlier suites left is put back
 
-### test_rangefade.lua (17)
+### test_rangefade.lua (22)
 
-- rangefade: every cast bar, target frame and pet frame sits under its unit's fade frame
+- rangefade: every cast bar, target frame and pet frame sits under its unit's feature fade frame
 - rangefade: Blizzard raid-style — the member frame's SetAlpha is copied to its unit
 - rangefade: EllesmereUI — a secret range flag is replayed through SetAlphaFromBoolean
 - rangefade: a secret alpha the client refuses falls back to the frame's own outOfRange
 - rangefade: Blizzard classic has no fade to copy — UnitInRange drives it instead
 - rangefade: off, in preview, or with no party frame, every fade is full alpha
 - rangefade: status names which way the fade is running
+- rangefade: Own range check fades each feature to its own opacity, the party frame ignored
+- rangefade: Own range check resolves the highest rank known, skips unknown spells, re-resolves on SPELLS_CHANGED
+- rangefade: Own range check measures a dead member by the resurrect, and falls back to UnitInRange
+- rangefade: Own range check hands a secret answer to SetAlphaFromBoolean, never compares it
+- rangefade: Own range check ticks only in a party with a spell to ask, and a suspend stops it
 - rangefade: a perf run's suspend drops the range event and restores full alpha
 - rangefade: UnitMap and HookedCount report the frame map and the hooks, read-only
 - rangefade: Match party frames copies the party frame's strata, a level over its children
@@ -337,7 +385,7 @@ Total.
 - status: names the frame system, each unit, each feature, and anything switched off
 - preview: PLAYER_REGEN_DISABLED is held only while unlocked, and combat still re-locks
 
-### test_standin.lua (17)
+### test_standin.lua (19)
 
 - standin: Automatic imitates EllesmereUI when loaded, else raid-style or classic by Edit Mode
 - standin: a pinned Frame system wins — EllesmereUI even unloaded, Blizzard by Edit Mode
@@ -346,9 +394,11 @@ Total.
 - standin: a zero size takes the system's fallback, and no position goes to the center
 - standin: a secret size or position is never compared — fallback and center
 - standin: draws beneath what attaches to it, on the strata of the frames it imitates
-- standin: marks the player's name (test), with no corner tag for an element to cover, and drags
+- standin: marks the sample you's name (test), with no corner tag for an element to cover, and drags
 - standin: the (test) mark reads the skin's text.muted, and a skin switch repaints it
-- standin: on WoW Forever the name is the first name and surname, held to the frame's width
+- standin: on WoW Forever the name is the sample you's first name and surname, held to the frame's width
+- standin: the preview never draws the player's real name or realm (LibKa0s#138)
+- standin: the class color is still the player's own; only the label is the sample's
 - standin: imitating EllesmereUI, its configured party size beats what the hidden button measures
 - standin: fills party1 only when no real frame holds it, and clearing it restores the real map
 - standin: setting and clearing it resolve at once, each sending LAYOUT
@@ -599,10 +649,10 @@ Total.
 - optionssetup: in combat, the confirmation's Yes resets nothing and claims no reset
 - optionssetup: out of combat, the confirmation's Yes resets
 
-### test_settings_layout.lua (12)
+### test_settings_layout.lua (13)
 
 - layout: every stored path, its page, default, range, values and wiring are unchanged
-- layout: General has three tabs; All elements holds Party frames, then Health updates
+- layout: General has three tabs; All elements holds Party frames, Out-of-range fade, then Health updates
 - layout: Lock frame says it is the preview switch, in the library's words and a combat note
 - layout: every feature page's tabs, with Border merged into Bar
 - layout: Text opens with Shown text, then the font block
@@ -612,6 +662,7 @@ Total.
 - layout: General's Defaults tooltip says what it resets, and what it leaves
 - layout: the Cast Bars words, and Show spark rides the Fill block
 - layout: dependants say what they need, and the marker's point names the bar
+- layout: Cast Bars Icon side dims with Show spell icon off; Show shield stays live
 - layout: every media row is a Ka0sMedia picker, font and border among them
 
 ### test_skinsetup.lua (13)
@@ -901,7 +952,7 @@ Total.
 |-------|------:|
 | test_loadorder.lua | 18 |
 | test_schema.lua | 21 |
-| test_database.lua | 7 |
+| test_database.lua | 9 |
 | test_coresetup.lua | 4 |
 | test_envsetup.lua | 3 |
 | test_mediasetup.lua | 4 |
@@ -909,19 +960,20 @@ Total.
 | test_perfsetup.lua | 5 |
 | test_lifecycle.lua | 7 |
 | test_bus.lua | 13 |
-| test_compat.lua | 19 |
-| test_providers.lua | 19 |
+| test_compat.lua | 21 |
+| test_providers.lua | 23 |
 | test_anchor.lua | 11 |
 | test_profile_switch.lua | 9 |
-| test_castbars.lua | 15 |
-| test_targetframes.lua | 31 |
+| test_castbars.lua | 30 |
+| test_targetframes.lua | 38 |
 | test_petframes.lua | 14 |
+| test_unitstyle.lua | 10 |
 | test_securefollow.lua | 23 |
-| test_rangefade.lua | 17 |
+| test_rangefade.lua | 22 |
 | test_layers.lua | 5 |
 | test_party.lua | 6 |
 | test_preview.lua | 8 |
-| test_standin.lua | 17 |
+| test_standin.lua | 19 |
 | test_preview_standin.lua | 17 |
 | test_class_color_preview.lua | 9 |
 | test_sample_names.lua | 3 |
@@ -935,7 +987,7 @@ Total.
 | test_launcher.lua | 31 |
 | test_launcher_skin_entry.lua | 1 |
 | test_optionssetup.lua | 15 |
-| test_settings_layout.lua | 12 |
+| test_settings_layout.lua | 13 |
 | test_skinsetup.lua | 13 |
 | test_skin_holders.lua | 5 |
 | test_skin_hud.lua | 11 |
@@ -955,4 +1007,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **721** |
+| **Total** | **769** |

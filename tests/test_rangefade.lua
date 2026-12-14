@@ -1,6 +1,7 @@
 -- tests/test_rangefade.lua — modules/RangeFade.lua: every element under its unit's fade frame; the
 -- fade copied from EllesmereUI's and Blizzard raid-style's own alpha calls, secret flags included;
--- Blizzard classic's own UnitInRange check; and full alpha whenever the fade does not apply.
+-- Blizzard classic's own UnitInRange check; Own range check's spells, per-feature opacities, secret
+-- answers and ticker (PFE#13); and full alpha whenever the fade does not apply.
 
 local T = _G.PFE_TEST
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -8,6 +9,8 @@ local NS, mocks = T.NS, T.mocks
 local Providers, RangeFade = NS.Providers, NS.RangeFade
 
 local function fade(unit) return RangeFade.Parent(unit) end
+local function ffade(unit, feature) return RangeFade.Parent(unit, feature) end
+local CLASS_TOKEN = mocks.__context.classToken
 
 -- A post-hook that behaves like the client's: the original runs, then the hook with the same
 -- arguments. The kit's hooksecurefunc is a no-op, so without this no hook would ever fire.
@@ -80,10 +83,13 @@ local function reset()
   mocks.ERFPartyHeader, mocks.ERFPartySelfButton = nil, nil
   mocks.CompactPartyFrame, mocks.PartyFrame, mocks.EditModeManagerFrame = nil, nil, nil
   mocks.C_AddOns = nil
+  mocks.C_Spell, mocks.C_SpellBook = nil, nil
+  mocks.__context.classToken = CLASS_TOKEN
   for _, unit in ipairs(NS.Units.LIST) do mocks.__units[unit] = nil end
-  NS.db.profile.general.provider = "auto"
-  NS.db.profile.general.rangeFade = true
-  NS.db.profile.general.strata = "auto"
+  local g = NS.db.profile.general
+  g.provider, g.rangeFadeMode, g.strata = "auto", "copy", "auto"
+  g.rangeAlphaCast, g.rangeAlphaTarget, g.rangeAlphaPet = 0.5, 0.5, 0.5
+  RangeFade.ResolveSpells()
   Providers.Resolve()
 end
 
@@ -98,14 +104,20 @@ local function case(name, fn)
   end)
 end
 
-test("rangefade: every cast bar, target frame and pet frame sits under its unit's fade frame", function()
+test("rangefade: every cast bar, target frame and pet frame sits under its unit's feature fade frame", function()
+  -- red under: one fade frame per unit, which cannot fade a cast bar and a pet frame to two
+  -- different opacities (PFE#13).
   for _, unit in ipairs(NS.Units.LIST) do
     local f = fade(unit)
-    assertTrue(NS.CastBars.__bars[unit].__parent == f, unit .. "'s cast bar")
-    assertTrue(NS.TargetFrames.__buttons[unit].__parent == f, unit .. "'s target frame")
-    assertTrue(NS.PetFrames.__buttons[unit].__parent == f, unit .. "'s pet frame")
+    assertTrue(NS.CastBars.__bars[unit].__parent == ffade(unit, "castbar"), unit .. "'s cast bar")
+    assertTrue(NS.TargetFrames.__buttons[unit].__parent == ffade(unit, "target"), unit .. "'s target frame")
+    assertTrue(NS.PetFrames.__buttons[unit].__parent == ffade(unit, "pet"), unit .. "'s pet frame")
+    for _, feature in ipairs({ "castbar", "target", "pet" }) do
+      assertTrue(ffade(unit, feature).__parent == f, unit .. "'s " .. feature .. " fade frame rides the unit's")
+    end
   end
   assertTrue(fade("party1") ~= fade("party2"), "one fade frame per unit")
+  assertTrue(ffade("party1", "castbar") ~= ffade("party1", "pet"), "and one per feature under it")
 end)
 
 case("rangefade: Blizzard raid-style — the member frame's SetAlpha is copied to its unit", function()
@@ -177,11 +189,11 @@ case("rangefade: off, in preview, or with no party frame, every fade is full alp
   frames.party1:SetAlpha(0.5)
   assertEqual(fade("party1").__alphaSet, 0.5)
 
-  NS.SetByPath("general.rangeFade", false)
+  NS.SetByPath("general.rangeFadeMode", "off")
   assertEqual(fade("party1").__alphaSet, 1, "the setting off restores full alpha")
   frames.party1:SetAlpha(0.5)
   assertEqual(fade("party1").__alphaSet, 1, "and the hook no longer copies")
-  NS.SetByPath("general.rangeFade", true)
+  NS.SetByPath("general.rangeFadeMode", "copy")
   assertEqual(fade("party1").__alphaSet, 0.5, "back on, it re-reads the frame's alpha")
 
   NS.State.preview = true
@@ -212,9 +224,164 @@ case("rangefade: status names which way the fade is running", function()
   Providers.Resolve()
   assertEqual(RangeFade.Mode(), "range")
   assertTrue(status():find("Range fade: own range check (classic frames)", 1, true) ~= nil)
-  NS.SetByPath("general.rangeFade", false)
+  NS.SetByPath("general.rangeFadeMode", "own")
+  assertEqual(RangeFade.Mode(), "own")
+  assertTrue(status():find("Range fade: own range check (your spells)", 1, true) ~= nil)
+  NS.SetByPath("general.rangeFadeMode", "off")
   assertEqual(RangeFade.Mode(), "off")
   assertTrue(status():find("Range fade: off", 1, true) ~= nil)
+end)
+
+-- ── Own range check (PFE#13) ─────────────────────────────────────────────────────────────────
+
+-- A spellbook: `known` is the set of ids the player knows; GetSpellInfo answers by id and, by name,
+-- the highest known rank (`ranks` maps a name to it); IsSpellInRange reads `range[unit]`.
+local function spellbook(t)
+  t.range = t.range or {}
+  t.asked = {}
+  mocks.C_SpellBook = { IsSpellKnown = function(id) return t.known[id] == true end }
+  mocks.C_Spell = {
+    GetSpellInfo = function(idOrName)
+      if type(idOrName) == "string" then
+        local best = t.ranks and t.ranks[idOrName]
+        return best and { name = idOrName, spellID = best } or nil
+      end
+      local name = t.names and t.names[idOrName]
+      return { name = name or ("spell" .. idOrName), spellID = idOrName }
+    end,
+    IsSpellInRange = function(spell, unit)
+      t.asked[#t.asked + 1] = spell .. "@" .. unit
+      return t.range[unit]
+    end,
+  }
+  return t
+end
+
+local function ownOn(classToken, book)
+  mocks.__context.classToken = classToken
+  local t = spellbook(book)
+  RangeFade.ResolveSpells()
+  NS.SetByPath("general.rangeFadeMode", "own")
+  return t
+end
+
+case("rangefade: Own range check fades each feature to its own opacity, the party frame ignored", function()
+  -- red under: the per-feature sliders not read (every element at one alpha), or the copy hook still
+  -- writing the unit's fade frame on Own range check.
+  realHooks()
+  local frames = installRaidStyle({ "player", "party1", "party2" })
+  Providers.Resolve()
+  NS.SetByPath("general.rangeAlphaCast", 0.3)
+  NS.SetByPath("general.rangeAlphaTarget", 0.6)
+  NS.SetByPath("general.rangeAlphaPet", 0.2)
+  mocks.__units.party1, mocks.__units.party2 = {}, {}
+  ownOn("PRIEST", { known = { [2061] = true }, range = { party1 = false, party2 = true } })
+  assertEqual(select(1, RangeFade.Spells()), 2061, "Flash Heal, the Priest's friendly spell")
+  assertEqual(ffade("party1", "castbar").__alphaSet, 0.3, "party1's cast bar at the cast bar opacity")
+  assertEqual(ffade("party1", "target").__alphaSet, 0.6, "its target frame at the target frame opacity")
+  assertEqual(ffade("party1", "pet").__alphaSet, 0.2, "its pet frame at the pet frame opacity")
+  assertEqual(ffade("party2", "castbar").__alphaSet, 1, "party2 is in range")
+  assertEqual(ffade("player", "castbar").__alphaSet, 1, "the player is never out of their own range")
+  frames.party2:SetAlpha(0.4)
+  assertEqual(fade("party2").__alphaSet, 1, "the party frame's own fade is not copied")
+  NS.SetByPath("general.rangeFadeMode", "copy")
+  assertEqual(ffade("party1", "castbar").__alphaSet, 1, "back on Copy party frame the features are full")
+end)
+
+case("rangefade: Own range check resolves the highest rank known, skips unknown spells, re-resolves on SPELLS_CHANGED", function()
+  -- red under: a seed id used as is on WoW Forever, where every rank has its own id and a
+  -- superseded rank may stop answering; or spells resolved once and never again.
+  installClassic({ "party1" })
+  Providers.Resolve()
+  local book = ownOn("PRIEST", {
+    known = { [2050] = true, [10917] = true },
+    names = { [2061] = "Flash Heal", [2050] = "Lesser Heal" },
+    ranks = { ["Lesser Heal"] = 2053 },
+    range = { party1 = true },
+  })
+  assertEqual(select(1, RangeFade.Spells()), 2050,
+    "Flash Heal unknown; Lesser Heal's best rank (2053) is not known either, so the seed id")
+  book.known[2053] = true
+  mocks.__fireEvent("SPELLS_CHANGED")
+  assertEqual(select(1, RangeFade.Spells()), 2053, "a newly learned rank is picked up")
+  book.known[2061] = true
+  book.ranks["Flash Heal"] = 10917
+  mocks.__fireEvent("SPELLS_CHANGED")
+  assertEqual(select(1, RangeFade.Spells()), 10917, "and the better spell, at its highest rank")
+  assertEqual(select(2, RangeFade.Spells()), nil, "Resurrection is not known")
+end)
+
+case("rangefade: Own range check measures a dead member by the resurrect, and falls back to UnitInRange", function()
+  installClassic({ "party1", "party2", "party3" })
+  Providers.Resolve()
+  mocks.__units.party1 = { dead = true, inRange = true }
+  mocks.__units.party2 = { inRange = false }
+  local book = ownOn("PRIEST", { known = { [2061] = true, [2006] = true }, range = { party1 = false } })
+  assertTrue(book.asked[1] ~= nil, "the spells were asked")
+  local askedRez = false
+  for _, a in ipairs(book.asked) do if a == "2006@party1" then askedRez = true end end
+  assertTrue(askedRez, "the dead member was measured by Resurrection")
+  assertEqual(ffade("party1", "castbar").__alphaSet, 0.5, "out of resurrect range")
+  -- party2: IsSpellInRange answers nil (the client cannot say), so UnitInRange decides.
+  assertEqual(ffade("party2", "castbar").__alphaSet, 0.5, "UnitInRange says out of range")
+  assertEqual(ffade("party3", "castbar").__alphaSet, 1, "and in range by default")
+  -- A class with no spell at all: UnitInRange alone, and no ticker.
+  NS.SetByPath("general.rangeFadeMode", "copy")
+  ownOn("WARRIOR", { known = {} })
+  assertEqual(RangeFade.Spells(), nil, "no friendly spell")
+  assertFalse(RangeFade.Ticking(), "nothing to poll: UNIT_IN_RANGE_UPDATE alone")
+  assertTrue(RangeFade.Listening(), "which is registered")
+  assertEqual(ffade("party2", "pet").__alphaSet, 0.5)
+  mocks.__units.party2 = { inRange = true }
+  mocks.__fireEvent("UNIT_IN_RANGE_UPDATE", "party2")
+  assertEqual(ffade("party2", "pet").__alphaSet, 1, "the range event brought it back")
+end)
+
+case("rangefade: Own range check hands a secret answer to SetAlphaFromBoolean, never compares it", function()
+  -- red under: branching on the flag (a raise in combat) or caching a secret as a plain answer.
+  local SECRET = setmetatable({}, { __eq = function() error("a secret was compared") end })
+  mocks.issecretvalue = function(v) return v == SECRET end
+  installClassic({ "party1" })
+  Providers.Resolve()
+  NS.SetByPath("general.rangeAlphaTarget", 0.25)
+  mocks.__units.party1 = {}
+  ownOn("PRIEST", { known = { [2061] = true }, range = { party1 = SECRET } })
+  local call = ffade("party1", "target").__alphaFromBool
+  assertTrue(call ~= nil and rawequal(call[1], SECRET), "the secret flag went to the C method untouched")
+  assertEqual(call[2], 1)
+  assertEqual(call[3], 0.25, "the target frame's own opacity")
+  mocks.issecretvalue = nil
+end)
+
+case("rangefade: Own range check ticks only in a party with a spell to ask, and a suspend stops it", function()
+  -- red under: polling on Copy party frame, or a ticker a perf run's suspend leaves running.
+  installClassic({ "party1" })
+  Providers.Resolve()
+  assertFalse(RangeFade.Ticking(), "Copy party frame never polls")
+  mocks.__units.party1 = {}
+  local book = ownOn("EVOKER", { known = { [361469] = true }, range = { party1 = true } })
+  assertTrue(RangeFade.Ticking(), "Living Flame has no event: poll it")
+  assertEqual(ffade("party1", "castbar").__alphaSet, 1)
+  book.range.party1 = false
+  local before = #book.asked
+  RangeFade.__tick()
+  assertTrue(#book.asked > before, "the tick asks again")
+  assertEqual(ffade("party1", "castbar").__alphaSet, 0.5, "and the member left Living Flame's range")
+  local writes = 0
+  local ff = ffade("party1", "castbar")
+  local orig = ff.SetAlpha
+  rawset(ff, "SetAlpha", function(self, a) writes = writes + 1; return orig(self, a) end)
+  RangeFade.__tick()
+  rawset(ff, "SetAlpha", orig)
+  assertEqual(writes, 0, "an unchanged answer writes nothing")
+  NS.lifecycle:Hold("perf")
+  local ticking = RangeFade.Ticking()
+  NS.lifecycle:Release("perf")
+  assertFalse(ticking, "suspended, the ticker stops")
+  assertTrue(RangeFade.Ticking(), "and resumes with the addon")
+  NS.SetByPath("general.rangeFadeMode", "off")
+  assertFalse(RangeFade.Ticking(), "Off stops it")
+  assertEqual(ffade("party1", "castbar").__alphaSet, 1, "and every feature is full again")
 end)
 
 case("rangefade: a perf run's suspend drops the range event and restores full alpha", function()

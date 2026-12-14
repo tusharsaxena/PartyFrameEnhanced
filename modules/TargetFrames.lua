@@ -23,6 +23,11 @@ local _, NS = ...
 -- owner to change target, and unit events such as UNIT_NAME_UPDATE are not dispatched for compound
 -- tokens -- so such a button is marked pending and the ticker repaints it whole until it resolves.
 --
+-- THE TARGET OF TARGET (PFE#7): modules/TargetOfTarget.lua. Its token gets no event of its own, so
+-- while the line is on the ticker below runs for it too and repaints it on every shown button; every
+-- whole repaint paints it as well. (PFE-7's harmful auras were removed by the owner's ruling,
+-- 2026-12-14, PFE-7b.)
+--
 -- COLOR: a player target in its class color when "Use class color" is on; an NPC by its reaction
 -- when "Color NPCs by reaction" is on; the bar color as it draws otherwise (Element.FillColor). The
 -- target's class, player-ness and reaction can each be secret: an unknown class falls through to that
@@ -33,6 +38,7 @@ local Compat      = NS.Compat
 local Units       = NS.Units
 local Element     = NS.Element
 local UnitButtons = NS.UnitButtons
+local TargetOfTarget = NS.TargetOfTarget
 local L           = NS.L
 
 local TargetFrames = NS.RegisterModule({ name = "TargetFrames" })
@@ -54,32 +60,40 @@ local function rebind()
 end
 local ticker, tickerInterval
 
+-- The style one button draws with (PFE#5, core/UnitStyle.lua): the section itself, or its unit's
+-- read-through view when the unit has a style of its own. Every style key a button paints is read
+-- through this; the switches and the layout (enabled, clickToTarget, anchorMode) stay on `cfg`.
+local function style(btn)
+    return NS.UnitStyle.For("target", btn.unit)
+end
+
 local PREVIEW_MARKER = 8   -- skull
 local FILL_TOKEN = "pf.targetFill"   -- core/SkinSetup.lua
 
 -- ── color ─────────────────────────────────────────────────────────────────────────────────────
 
-local function reactionColor(reaction)
-    if reaction and reaction >= 5 then return cfg.friendlyColor end
-    if reaction == 4 then return cfg.neutralColor end
-    return cfg.hostileColor
+local function reactionColor(st, reaction)
+    if reaction and reaction >= 5 then return st.friendlyColor end
+    if reaction == 4 then return st.neutralColor end
+    return st.hostileColor
 end
 
 local function paintColors(btn, token)
     local classToken = Compat.ClassToken(token)
     local isPlayer = Compat.IsPlayer(token)
     local resolve = Element.ClassResolver(isPlayer and classToken or nil)
+    local st = style(btn)
     local r, g, b, a
-    if isPlayer == false and cfg.colorReaction then
-        r, g, b, a = Element.Stored(reactionColor(Compat.Reaction(token)))
-    elseif isPlayer == nil and cfg.colorReaction then
+    if isPlayer == false and st.colorReaction then
+        r, g, b, a = Element.Stored(reactionColor(st, Compat.Reaction(token)))
+    elseif isPlayer == nil and st.colorReaction then
         -- Player-ness itself unknown: reaction if it is plain, else the hostile swatch.
-        r, g, b, a = Element.Stored(reactionColor(Compat.Reaction(token)))
+        r, g, b, a = Element.Stored(reactionColor(st, Compat.Reaction(token)))
     else
-        r, g, b, a = Element.FillColor(cfg, resolve, FILL_TOKEN)
+        r, g, b, a = Element.FillColor(st, resolve, FILL_TOKEN)
     end
-    btn.bar:SetStatusBarColor(r, g, b, (a or 1) * (cfg.barAlpha or 1))
-    Element.ApplyColors(btn, cfg, resolve)
+    btn.bar:SetStatusBarColor(r, g, b, (a or 1) * (st.barAlpha or 1))
+    Element.ApplyColors(btn, st, resolve)
 end
 
 -- ── painting ──────────────────────────────────────────────────────────────────────────────────
@@ -91,15 +105,17 @@ local function paintAll(btn)
     -- secret name IS resolved (the secret test comes first: a secret is never compared).
     local name = UnitName(token)
     btn.__pending = not Compat.IsSecret(name) and name == nil
+    local st = style(btn)
     UnitButtons.Invalidate(btn)
-    UnitButtons.RenderName(btn, token, cfg.showName)
+    UnitButtons.RenderName(btn, token, st.showName)
     if gen.updateHealth then
-        UnitButtons.RenderHealth(btn, token, cfg.showPercent)
+        UnitButtons.RenderHealth(btn, token, st.showPercent)
     else
         UnitButtons.RenderFull(btn)
     end
     paintColors(btn, token)
-    if cfg.showMarker then Compat.RaidMarker(btn.marker, token) else btn.marker:Hide() end
+    if st.showMarker then Compat.RaidMarker(btn.marker, token) else btn.marker:Hide() end
+    TargetOfTarget.Paint(btn, st)
 end
 
 -- The preview's targets, one per unit, so every reaction swatch shows while unlocked (TS-2 of
@@ -132,30 +148,33 @@ local function previewColors(btn, reaction, classToken)
         classToken = type(playerClass) == "string" and playerClass or nil
     end
     local resolve = Element.ClassResolver(classToken)
+    local st = style(btn)
     local r, g, b, a
-    if reaction ~= nil and cfg.colorReaction then
-        r, g, b, a = Element.Stored(reactionColor(reaction))
+    if reaction ~= nil and st.colorReaction then
+        r, g, b, a = Element.Stored(reactionColor(st, reaction))
     else
-        r, g, b, a = Element.FillColor(cfg, resolve, FILL_TOKEN)
+        r, g, b, a = Element.FillColor(st, resolve, FILL_TOKEN)
     end
-    btn.bar:SetStatusBarColor(r, g, b, (a or 1) * (cfg.barAlpha or 1))
-    Element.ApplyColors(btn, cfg, resolve)
+    btn.bar:SetStatusBarColor(r, g, b, (a or 1) * (st.barAlpha or 1))
+    Element.ApplyColors(btn, st, resolve)
 end
 
 local function paintPreview(btn)
     local health = gen.updateHealth
+    local st = style(btn)
     local reaction = PREVIEW_REACTION[btn.unit]
     local person = reaction == nil and previewPlayerTarget() or nil
     UnitButtons.RenderPreview(btn, person and previewName(person) or L["Preview target"],
-        health and 65 or 100, cfg.showName, health and cfg.showPercent)
+        health and 65 or 100, st.showName, health and st.showPercent)
     -- Without the library party4 has no person, and draws an NPC placeholder in the hostile color.
     previewColors(btn, person == nil and (reaction or 2) or nil, person and person.classFile)
-    if cfg.showMarker and SetRaidTargetIconTexture then
+    if st.showMarker and SetRaidTargetIconTexture then
         SetRaidTargetIconTexture(btn.marker, PREVIEW_MARKER)
         btn.marker:Show()
     else
         btn.marker:Hide()
     end
+    TargetOfTarget.PaintPreview(btn, st)
 end
 
 -- ── the health ticker ─────────────────────────────────────────────────────────────────────────
@@ -164,17 +183,27 @@ local function featureOn()
     return not suspended and cfg.enabled and Element.MasterShows()
 end
 
--- One shown button's share of a tick: a pending one repainted whole, otherwise its health. Answers
--- whether it is still pending.
+-- One shown button's share of a tick: a pending one repainted whole, otherwise its health and the
+-- target of target when it is on. Answers whether it is still pending.
 local function tickButton(btn)
     local t1 = Perf.on and debugprofilestop()
     if btn.__pending then
         paintAll(btn)
-    elseif gen.updateHealth then
-        UnitButtons.RenderHealth(btn, btn.token, cfg.showPercent)
+    else
+        local st = style(btn)
+        if gen.updateHealth then UnitButtons.RenderHealth(btn, btn.token, st.showPercent) end
+        if TargetOfTarget.Wanted(st) then TargetOfTarget.Paint(btn, st) end
     end
     if t1 then Perf.Note("targetRender", debugprofilestop() - t1, "targetTick") end
     return btn.__pending
+end
+
+-- Whether any button's style wants the target of target: each unit may have its own.
+local function totWanted()
+    for _, unit in ipairs(Units.LIST) do
+        if TargetOfTarget.Wanted(style(buttons[unit])) then return true end
+    end
+    return false
 end
 
 local function tick()
@@ -189,17 +218,23 @@ local function tick()
     end
     NS.CombatStats.targetTicks = (NS.CombatStats.targetTicks or 0) + 1
     if t0 then Perf.Note("targetTick", debugprofilestop() - t0) end
-    if not any or (not pending and not gen.updateHealth) then TargetFrames.UpdateTicker() end
+    if not any or (not pending and not gen.updateHealth and not totWanted()) then
+        TargetFrames.UpdateTicker()
+    end
 end
 
 -- Whether the ticker has something to do: the feature on, not previewing, and at least one allowed
--- button shown by its state driver that needs it -- for its health, or because its unit had not
--- resolved when it was painted (see paintAll).
+-- button shown by its state driver that needs it -- for its health, for the target of target, or
+-- because its unit had not resolved when it was painted (see paintAll).
 local function tickerWanted()
     if not (featureOn() and not NS.State.preview) then return false end
+    local always = gen.updateHealth
     for _, unit in ipairs(Units.LIST) do
         local btn = buttons[unit]
-        if btn.__allowed and btn:IsVisible() and (gen.updateHealth or btn.__pending) then return true end
+        if btn.__allowed and btn:IsVisible()
+            and (always or btn.__pending or TargetOfTarget.Wanted(style(btn))) then
+            return true
+        end
     end
     return false
 end
@@ -333,8 +368,11 @@ local function reskinAll()
     NS.RunSecure("target:reskin", function()
         local t0 = Perf.on and debugprofilestop()
         for _, unit in ipairs(Units.LIST) do
+            local btn = buttons[unit]
+            local st = style(btn)
             -- S.HudFont puts a font object on the text, so its color goes back on after.
-            if Element.Reskin(buttons[unit], cfg, nil) then recolor(buttons[unit]) end
+            if Element.Reskin(btn, st, nil) then recolor(btn) end
+            TargetOfTarget.Layout(btn, st)
         end
         if t0 then Perf.Note("reskin", debugprofilestop() - t0) end
     end)
@@ -358,6 +396,7 @@ function TargetFrames:OnEnable()
     cfg, gen = NS.db.profile.target, NS.db.profile.general
     for _, unit in ipairs(Units.LIST) do
         local btn = UnitButtons.Create("Target", unit, Units.TARGET[unit])
+        TargetOfTarget.Build(btn, Units.TARGET[unit] .. "target")
         btn:SetScript("OnEvent", onEvent)
         btn:HookScript("OnShow", onVisibility)
         btn:HookScript("OnHide", onVisibility)
@@ -446,10 +485,10 @@ moduleEvents = {
     end),
     -- Markers change for every unit at once; one repaint pass over the shown frames.
     RAID_TARGET_UPDATE = whenReady(function()
-        if NS.State.preview or not cfg.showMarker then return end
+        if NS.State.preview then return end
         for _, unit in ipairs(Units.LIST) do
             local btn = buttons[unit]
-            if btn.__allowed then Compat.RaidMarker(btn.marker, btn.token) end
+            if btn.__allowed and style(btn).showMarker then Compat.RaidMarker(btn.marker, btn.token) end
         end
     end),
 }

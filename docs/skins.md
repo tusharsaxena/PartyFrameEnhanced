@@ -10,9 +10,11 @@ collection's first adopter; only the paths, the brand and the preview are this a
 - **The seam.** `core/SkinSetup.lua` registers the owner `"PartyFrameEnhanced"` (the folder name) at
   file load, labeled *Ka0s Party Frame Enhanced*, with its read and write seams (`NS.SkinChoice`,
   `NS.WriteSkinChoice`, both through the one write seam `NS.SetByPath`), the debug console as the
-  EllesmereUI provider's log, and this addon's one **owner token**, `pf.mover` (the free-placement
+  EllesmereUI provider's log, and this addon's **owner tokens** (`NS.SKIN_TOKENS`): `pf.mover` (the free-placement
   plate's wash: Ka0s Default's exact `0, 0.6, 1, 0.25`, every other skin its `list.sel`, except High Contrast, whose `list.sel` is opaque black, so
-  its plate is its yellow focus color at 0.25; gap PF-G1).
+  its plate is its yellow focus color at 0.25; gap PF-G1), the HUD fills and background below, and
+  `pf.stagePip` (an empowered cast's stage marks, PFE-4: Ka0s Default's `1, 1, 1, 0.85`, every other skin
+  its `hud.text`, because the marks sit over the fill and the background alike, as the text does).
   It publishes `NS.Skin`, the owner's facade, which every surface this addon draws reads, and
   `NS.ApplySkinChoice`, `NS.ApplySkinIgnore`, `NS.ApplySkinOverride`, `NS.ApplySkinOutline`,
   `NS.SkinPaintAceTree`, the picker's four functions and `NS.RunSkinVerb`

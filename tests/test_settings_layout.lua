@@ -75,16 +75,18 @@ local PINNED = {
   ["castbar.fontSize"] = "castbar|number|11|6|32|1|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.growth"] = "castbar|string|DOWN|nil|nil|nil|DOWN,LEFT,RIGHT,UP|false|onChange=false|dim=false|shown={equals=free,path=castbar.anchorMode}",
   ["castbar.height"] = "castbar|number|16|8|60|1|nil|false|onChange=false|dim=false|shown=nil",
-  ["castbar.iconSide"] = "castbar|string|LEFT|nil|nil|nil|LEFT,RIGHT|false|onChange=false|dim=false|shown=nil",
+  ["castbar.iconSide"] = "castbar|string|LEFT|nil|nil|nil|LEFT,RIGHT|false|onChange=false|dim=true|shown=nil",
   ["castbar.matchWidth"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=true|shown=nil",
   ["castbar.offsetX"] = "castbar|number|0|-200|200|1|nil|false|onChange=false|dim=false|shown={equals=attached,path=castbar.anchorMode}",
   ["castbar.offsetY"] = "castbar|number|0|-200|200|1|nil|false|onChange=false|dim=false|shown={equals=attached,path=castbar.anchorMode}",
   ["castbar.point"] = "castbar|string|TOP|nil|nil|nil|BOTTOM,BOTTOMLEFT,BOTTOMRIGHT,CENTER,LEFT,RIGHT,TOP,TOPLEFT,TOPRIGHT|false|onChange=false|dim=false|shown={equals=attached,path=castbar.anchorMode}",
   ["castbar.relativePoint"] = "castbar|string|TOP|nil|nil|nil|BOTTOM,BOTTOMLEFT,BOTTOMRIGHT,CENTER,LEFT,RIGHT,TOP,TOPLEFT,TOPRIGHT|false|onChange=false|dim=false|shown={equals=attached,path=castbar.anchorMode}",
+  ["castbar.showEmpowerStages"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.showIcon"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.showName"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.showShield"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.showSpark"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
+  ["castbar.showTarget"] = "castbar|bool|false|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.showTime"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.spacing"] = "castbar|number|4|0|40|1|nil|false|onChange=false|dim=false|shown={equals=free,path=castbar.anchorMode}",
   ["castbar.uninterruptibleColor"] = "castbar|color|{a=1,b=0.6,g=0.6,r=0.6}|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
@@ -96,7 +98,10 @@ local PINNED = {
   ["enabled"] = "general|bool|true|nil|nil|nil|nil|false|onChange=true|dim=false|shown=nil",
   ["general.includePlayer"] = "general|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["general.provider"] = "general|string|auto|nil|nil|nil|auto,blizzard,ellesmere|false|onChange=false|dim=false|shown=nil",
-  ["general.rangeFade"] = "general|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
+  ["general.rangeAlphaCast"] = "general|number|0.5|0|1|0.05|nil|false|onChange=false|dim=true|shown=nil",
+  ["general.rangeAlphaPet"] = "general|number|0.5|0|1|0.05|nil|false|onChange=false|dim=true|shown=nil",
+  ["general.rangeAlphaTarget"] = "general|number|0.5|0|1|0.05|nil|false|onChange=false|dim=true|shown=nil",
+  ["general.rangeFadeMode"] = "general|string|copy|nil|nil|nil|copy,off,own|false|onChange=false|dim=false|shown=nil",
   ["general.strata"] = "general|string|auto|nil|nil|nil|auto,background,dialog,high,low,medium|false|onChange=false|dim=false|shown=nil",
   ["general.tickInterval"] = "general|number|0.2|0.1|1|0.05|nil|false|onChange=false|dim=true|shown=nil",
   ["general.updateHealth"] = "general|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
@@ -155,6 +160,8 @@ local PINNED = {
   ["skin.source"] = "general|string|ka0s|nil|nil|nil|eui,ka0s|false|onChange=true|dim=false|shown=nil",
   ["skin.texture"] = "general|string||nil|nil|nil|nil|false|onChange=true|dim=false|shown=nil",
   ["state.debugConsole"] = "general|bool|nil|nil|nil|nil|nil|true|onChange=true|dim=false|shown=nil",
+  ["target.showToT"] = "target|bool|false|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
+  ["target.totPoint"] = "target|string|BOTTOM|nil|nil|nil|BOTTOM,TOP|false|onChange=false|dim=true|shown=nil",
   ["target.anchorMode"] = "target|string|attached|nil|nil|nil|attached,free|false|onChange=false|dim=false|shown=nil",
   ["target.barAlpha"] = "target|number|1|0|1|0.05|nil|false|onChange=false|dim=false|shown=nil",
   ["target.barColor"] = "target|color|{a=1,b=0.25,g=0.75,r=0.25}|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
@@ -217,7 +224,7 @@ test("layout: every stored path, its page, default, range, values and wiring are
     end
   end
   for path in pairs(PINNED) do assertTrue(seen[path], path .. " is still a setting") end
-  assertEqual(count, 158, "the set of settings")
+  assertEqual(count, 165, "the set of settings")
 end)
 
 -- ── the layout ───────────────────────────────────────────────────────────────────────────────
@@ -272,16 +279,17 @@ local function byPath(page)
   return out
 end
 
-test("layout: General has three tabs; All elements holds Party frames, then Health updates", function()
+test("layout: General has three tabs; All elements holds Party frames, Out-of-range fade, then Health updates", function()
   local L = NS.L
   local tabs, byTab = drawn("general")
   -- red under: the old Party frames and Health updates tabs still standing on their own. The third
   -- is the skin rows' group, "Appearance", the key of the library's Skin tab (skinning-§3), last.
   assertEqual(table.concat(tabs, ","), NS.Helpers.MASTER_GROUP .. "," .. L["All elements"] .. ",Appearance")
   local tab = byTab[L["All elements"]]
-  assertEqual(paths(tab, ""), "general.provider,general.includePlayer,general.rangeFade,general.strata,"
+  assertEqual(paths(tab, ""), "general.provider,general.includePlayer,general.strata,"
+    .. "general.rangeFadeMode,general.rangeAlphaCast,general.rangeAlphaTarget,general.rangeAlphaPet,"
     .. "general.updateHealth,general.tickInterval")
-  assertEqual(headings(tab), L["Party frames"] .. "," .. L["Health updates"])
+  assertEqual(headings(tab), L["Party frames"] .. "," .. L["Out-of-range fade"] .. "," .. L["Health updates"])
   local rows = byPath("general")
   assertEqual(rows["general.tickInterval"].label, L["Target health refresh (seconds)"])
 end)
@@ -320,7 +328,7 @@ end)
 
 test("layout: Text opens with Shown text, then the font block", function()
   local L = NS.L
-  local first = { castbar = "showName,showTime", target = "showName,showPercent", pet = "showName,showPercent" }
+  local first = { castbar = "showName,showTarget,showTime", target = "showName,showPercent,showToT,totPoint", pet = "showName,showPercent" }
   for page, shown in pairs(first) do
     local _, byTab = drawn(page)
     local text = byTab[L["Text"]]
@@ -393,10 +401,11 @@ test("layout: the Cast Bars words, and Show spark rides the Fill block", functio
   assertEqual(rows["castbar.channelColor"].subgroup, L["Cast state colors"])
   local _, byTab = drawn("castbar")
   assertEqual(paths(byTab[L["Bar"]], "castbar."), "barTexture,barAlpha,barColor,useClassColorBar,"
-    .. "barTextureFromSkin,barColorFromSkin,showSpark,channelColor,empowerColor,uninterruptibleColor,failedColor,bgColor,"
+    .. "barTextureFromSkin,barColorFromSkin,showSpark,showEmpowerStages,channelColor,empowerColor,uninterruptibleColor,failedColor,bgColor,"
     .. "useClassColorBg,bgColorFromSkin,borderShow,borderStyle,borderSize,borderColor,useClassColorBorder,"
     .. "borderStyleFromSkin,borderColorFromSkin")
   assertEqual(rows["castbar.showSpark"].subgroup, L["Fill"])
+  assertEqual(rows["castbar.showEmpowerStages"].subgroup, L["Fill"], "the stage marks ride the fill too")
   assertEqual(paths(byTab[L["Icon"]], "castbar."), "showIcon,iconSide,showShield")
 end)
 
@@ -418,6 +427,20 @@ test("layout: dependants say what they need, and the marker's point names the ba
   for _, key in ipairs({ "hostileColor", "neutralColor", "friendlyColor" }) do
     assertTrue(endsWith(tip(rows["target." .. key]), "Needs Color NPCs by reaction."), key)
   end
+end)
+
+-- PFE-16: Icon side dims while Show spell icon is off, like the Marker rows; Show shield never dims,
+-- because the shield does not depend on the icon.
+test("layout: Cast Bars Icon side dims with Show spell icon off; Show shield stays live", function()
+  local rows = byPath("castbar")
+  local side, shield = rows["castbar.iconSide"], rows["castbar.showShield"]
+  assertTrue(type(side.disabledIf) == "function", "iconSide carries disabledIf")
+  assertEqual(shield.disabledIf, nil, "showShield stays live")
+  NS.SetByPath("castbar.showIcon", false)
+  assertTrue(side.disabledIf(), "dim while the icon is off")
+  NS.SetByPath("castbar.showIcon", true)
+  assertTrue(not side.disabledIf(), "live while the icon is on")
+  NS.SetByPath("castbar.showIcon", NS.defaults.profile.castbar.showIcon)
 end)
 
 test("layout: every media row is a Ka0sMedia picker, font and border among them", function()

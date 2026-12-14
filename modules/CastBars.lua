@@ -67,6 +67,22 @@ local PREVIEW = {
 -- and a load without the library draw PREVIEW.player's plain cast.
 local PREVIEW_PLAYER = { retail = { kind = "empower", label = L["Preview empower"] } }
 
+-- Empowered-cast stage pips (PFE#4): one thin mark at the end of each stage, up to MAX_PIPS. The
+-- client's UnitEmpoweredStagePercentages answers each stage's share of the cast (the last entry is
+-- the hold at full charge, so its end, the bar's own end, draws no mark). Retail only: Forever has
+-- no empowered casts and no such API (forever-quirks-§2), so this stays inert there. The preview
+-- draws PREVIEW_STAGES, a three-stage empower, on the player's Retail row.
+local MAX_PIPS = 4
+local PIP_WIDTH = 2
+local PIP_END = 0.999    -- a cumulative share at or past this is the bar's end: no mark
+local PREVIEW_STAGES = { 0.3, 0.25, 0.25, 0.2 }
+
+-- The cast's target (PFE#6), drawn after the spell's name as "Flash Heal » Tank" while Show cast
+-- target is on. The separator is U+00BB, not an arrow (U+2192): the default HUD face (Ka0s Prototype)
+-- and most bundled faces have no arrow glyph, and every one has ». With Show spell name off the target
+-- draws alone behind TARGET_LEAD.
+local TARGET_SEP, TARGET_LEAD = " \194\187 ", "\194\187 "
+
 local bars = {}          -- unit → element
 CastBars.__bars = bars
 local cfg                -- NS.db.profile.castbar, re-bound by rebind() (below)
@@ -81,6 +97,13 @@ local suspended = false
 local function rebind()
     if cfg then cfg = NS.db.profile.castbar end
     return cfg
+end
+
+-- The style one bar draws with (PFE#5, core/UnitStyle.lua): the section itself, or its unit's
+-- read-through view when the unit has a style of its own. Every style key a bar paints is read
+-- through this; the switches and the layout (enabled, fadeOut, anchorMode) stay on `cfg`.
+local function style(el)
+    return NS.UnitStyle.For("castbar", el.unit)
 end
 
 -- ── the show decision (design spec §6.7) ─────────────────────────────────────────────────────────────
@@ -129,26 +152,163 @@ end
 -- plain cast's follows the skin (Element.FillColor); the cast states are meaning colors and do not.
 -- Every channel is computed from plain inputs first (a secret cannot be multiplied), then chosen.
 local function applyFill(el)
+    local st = style(el)
     local r, g, b, a
     if el.kind == "channel" then
-        local c = cfg.channelColor
+        local c = st.channelColor
         r, g, b, a = c.r, c.g, c.b, c.a or 1
     elseif el.kind == "empower" then
-        local c = cfg.empowerColor
+        local c = st.empowerColor
         r, g, b, a = c.r, c.g, c.b, c.a or 1
     else
-        r, g, b, a = Element.FillColor(cfg, Element.UnitResolver(el, el.unit), "pf.castFill")
+        r, g, b, a = Element.FillColor(st, Element.UnitResolver(el, el.unit), "pf.castFill")
     end
-    local u, fill = cfg.uninterruptibleColor, cfg.barAlpha or 1
+    local u, fill = st.uninterruptibleColor, st.barAlpha or 1
     local flag = el.notInterruptible
     el.bar:SetStatusBarColor(
         Compat.BoolValue(flag, u.r, r), Compat.BoolValue(flag, u.g, g),
         Compat.BoolValue(flag, u.b, b), Compat.BoolValue(flag, (u.a or 1) * fill, (a or 1) * fill))
-    if cfg.showShield then
+    if st.showShield then
         Compat.AlphaFromBool(el.shield, flag, 1, 0)
     else
         el.shield:SetAlpha(0)
     end
+end
+
+-- ── empowered stage pips (PFE#4) ─────────────────────────────────────────────────────────────
+
+--- The unit's stage shares as the client's own plain table, or nil. FAIL CLOSED: a secret table or
+--- any secret entry answers nil (no pips) before a single share meets arithmetic, because whether
+--- these returns are secret for a party member is unmeasured (docs/midnight-quirks.md, Empowered
+--- casts). Logged once to the debug console.
+local function readStages(unit)
+    local fn = UnitEmpoweredStagePercentages
+    if type(fn) ~= "function" then return nil end
+    local ok, shares = pcall(fn, unit)
+    if not ok or shares == nil then return nil end
+    if Compat.IsSecret(shares) then
+        NS.DebugOnce("Cast:stagesSecret", "Cast", "empower stages are secret (%s): no stage marks", unit)
+        return nil
+    end
+    if type(shares) ~= "table" then return nil end
+    for i = 1, MAX_PIPS + 1 do
+        local v = shares[i]
+        if v == nil then break end
+        if Compat.IsSecret(v) then
+            NS.DebugOnce("Cast:stagesSecret", "Cast", "empower stages are secret (%s): no stage marks", unit)
+            return nil
+        end
+        if type(v) ~= "number" then return nil end
+    end
+    return shares
+end
+
+--- Place the marks recorded in el.__stageAt across the bar's current width. Re-run on every
+--- size change of the bar (OnSizeChanged, wired at build) and every restyle. The width is read
+--- back off the bar (attached and matching the party frame, it comes from the party frame's
+--- edges, not from a setting), and a bar handed a secret (the cast colors and the shield take one
+--- in combat) has secret geometry (docs/midnight-quirks.md): a secret width or height draws no
+--- marks rather than meeting arithmetic. Logged once to the debug console.
+local function layoutPips(el)
+    local pips, at, n = el.pips, el.__stageAt, el.__stageCount or 0
+    if not pips then return end
+    local bar = el.bar
+    local w, h = bar:GetWidth(), bar:GetHeight()
+    if n > 0 and (Compat.IsSecret(w) or Compat.IsSecret(h)) then
+        NS.DebugOnce("Cast:stagesGeom", "Cast", "cast bar width is secret (%s): no stage marks", el.unit)
+        n = 0
+    end
+    if n > 0 then w, h = w or 0, h or 0 end
+    for i = 1, MAX_PIPS do
+        local pip = pips[i]
+        if i <= n then
+            pip:ClearAllPoints()
+            pip:SetSize(PIP_WIDTH, h)
+            pip:SetPoint("CENTER", bar, "LEFT", at[i] * w, 0)
+            pip:Show()
+        else
+            pip:Hide()
+        end
+    end
+end
+
+--- Paint the marks from this addon's own token `pf.stagePip` (core/SkinSetup.lua), read at call
+--- time so a skin switch (reskinAll, on OnLooksChanged) draws the new skin's color.
+local function paintPips(el)
+    local r, g, b, a = NS.Skin.Color("pf.stagePip")
+    for i = 1, MAX_PIPS do
+        local pip = el.pips[i]
+        if r == nil then pip:SetTexture(nil) else pip:SetColorTexture(r, g, b, a) end
+    end
+end
+
+local function clearPips(el)
+    el.__stageCount = 0
+    layoutPips(el)
+end
+
+--- Turn plain stage shares into cumulative marks (the bar's own end excluded) and draw them.
+--- `shares` is plain by construction: readStages's checks or the preview's constants.
+local function setStages(el, shares)
+    local at, n, sum = el.__stageAt, 0, 0
+    if shares then
+        for i = 1, MAX_PIPS do
+            local v = shares[i]
+            if v == nil then break end
+            sum = sum + v
+            if sum >= PIP_END then break end
+            n = n + 1
+            at[n] = sum
+        end
+    end
+    el.__stageCount = n
+    layoutPips(el)
+end
+
+--- The marks for what the bar shows now: an empowered cast with Show empower stages on draws its
+--- stages (the preview's sample while previewing); anything else draws none.
+local function applyStages(el)
+    if el.kind ~= "empower" or el.state ~= "casting" or not style(el).showEmpowerStages then
+        clearPips(el)
+    elseif el.__previewing then
+        setStages(el, PREVIEW_STAGES)
+    else
+        setStages(el, readStages(el.unit))
+    end
+end
+
+-- ── the cast's target (PFE#6) ─────────────────────────────────────────────────────────────────
+
+-- The target's class color: Element.ClassHex (the token is plain by construction: Compat.SpellTarget
+-- drops a secret one, the preview's sample is a table row).
+local classHex = Element.ClassHex
+
+--- The main text: the spell's name, its target, both, or nothing. `name` and `target` may be secret,
+--- so neither is ever truth-tested, compared with anything but nil, concatenated or measured in Lua:
+--- both go straight to SetText / SetFormattedText, which render a secret. `hex` is plain or nil.
+local function paintLabel(el, name, target, hex)
+    local showSpell = style(el).showName and name ~= nil
+    if target == nil then
+        if showSpell then el.text:SetText(name) else el.text:SetText("") end
+        return
+    end
+    local sep = TARGET_SEP
+    if not showSpell then name, sep = "", TARGET_LEAD end
+    if hex then
+        el.text:SetFormattedText("%s%s|c%s%s|r", name, sep, hex, target)
+    else
+        el.text:SetFormattedText("%s%s%s", name, sep, target)
+    end
+end
+
+--- The preview's target: the library's first sample protagonist in the shape a live name takes (the
+--- first name and surname where names carry one, forever-quirks-§4), in its class color; without
+--- LibKa0s-Sim-1.0 the "Preview target" label, uncolored (preview-mode, *Sample characters*).
+local function previewTarget()
+    local Sim = LibStub and LibStub("LibKa0s-Sim-1.0", true)
+    local person = Sim and Sim.Sample and Sim.Sample()[1]
+    if type(person) ~= "table" then return L["Preview target"], nil end
+    return person.surname ~= nil and person.fullName or person.name, classHex(person.classFile)
 end
 
 -- ── the per-bar clock (only while something is showing) ──────────────────────────────────────
@@ -167,6 +327,7 @@ end
 
 local function idle(el)
     el.state, el.kind, el.duration, el.notInterruptible = "idle", nil, nil, nil
+    clearPips(el)
     setTicking(el, false)
     el:SetAlpha(el.__alpha or 1)
     refreshShown(el)
@@ -191,12 +352,17 @@ local function start(el, hint)
         end
     end
     -- Compared with nil, never truth-tested: the name may be secret (docs/midnight-quirks.md §2).
-    -- An `x and name or ""` would truth-test it in the `or`.
-    if cfg.showName and name ~= nil then el.text:SetText(name) else el.text:SetText("") end
+    -- An `x and name or ""` would truth-test it in the `or`. The target is read at each start (a
+    -- re-target mid-cast is a new cast to the client), and only while Show cast target is on.
+    local st = style(el)
+    local target, classToken
+    if st.showTarget then target, classToken = Compat.SpellTarget(el.unit) end
+    paintLabel(el, name, target, classHex(classToken))
     el.text2:SetText("")
     if el.icon then el.icon:SetTexture(texture == nil and FALLBACK_ICON or texture) end
-    if cfg.showSpark then el.spark:Show() else el.spark:Hide() end
+    if st.showSpark then el.spark:Show() else el.spark:Hide() end
     applyFill(el)
+    applyStages(el)
     el:SetAlpha(el.__alpha or 1)
     setTicking(el, true)
     refreshShown(el)
@@ -206,12 +372,14 @@ end
 --- own localized word. Shared by stop() and the preview's held placeholder, which counts and logs
 --- nothing (a preview writes nothing, preview-mode).
 local function paintHeld(el, reason)
-    local c = cfg.failedColor
+    local st = style(el)
+    local c = st.failedColor
+    clearPips(el)
     el.spark:Hide()
     el.shield:SetAlpha(0)
     el.bar:SetMinMaxValues(0, 1)
     el.bar:SetValue(1)
-    el.bar:SetStatusBarColor(c.r, c.g, c.b, (c.a or 1) * (cfg.barAlpha or 1))
+    el.bar:SetStatusBarColor(c.r, c.g, c.b, (c.a or 1) * (st.barAlpha or 1))
     el.text:SetText(reason == "failed" and (FAILED or L["Failed"]) or (INTERRUPTED or L["Interrupted"]))
     el.text2:SetText("")
 end
@@ -230,6 +398,7 @@ local function stop(el, reason)
     end
     el.spark:Hide()
     el.shield:SetAlpha(0)
+    clearPips(el)
     if cfg.fadeOut then
         el.state, el.fade = "fading", FADE_TIME
         return
@@ -252,7 +421,7 @@ local function tickCasting(el, elapsed)
     -- A stop the client never sent (CC, a zone change): nil-ness is never secret.
     if UnitCastingInfo(el.unit) == nil and UnitChannelInfo(el.unit) == nil then
         stop(el, nil)
-    elseif cfg.showTime and d then
+    elseif d and style(el).showTime then
         el.text2:SetFormattedText("%.1f", d:GetRemainingDuration())
     end
 end
@@ -341,10 +510,14 @@ local function renderPreview(el)
         el.kind, el.state, el.notInterruptible = spec.kind, "casting", spec.notInterruptible == true
         el.bar:SetMinMaxValues(0, 1)
         el.bar:SetValue(1)
-        el.text:SetText(cfg.showName and spec.label or "")
-        el.text2:SetText(cfg.showTime and "1.2" or "")
-        if cfg.showSpark then el.spark:Show() else el.spark:Hide() end
+        local st = style(el)
+        local target, hex
+        if st.showTarget then target, hex = previewTarget() end
+        paintLabel(el, spec.label, target, hex)
+        el.text2:SetText(st.showTime and "1.2" or "")
+        if st.showSpark then el.spark:Show() else el.spark:Hide() end
         applyFill(el)
+        applyStages(el)
     end
     el:SetAlpha(el.__alpha or 1)
 end
@@ -372,10 +545,15 @@ local function reskinAll()
     local t0 = Perf.on and debugprofilestop()
     for _, unit in ipairs(Units.LIST) do
         local el = bars[unit]
-        Element.Reskin(el, cfg, cfg)
+        local st = style(el)
+        Element.Reskin(el, st, st)
+        paintPips(el)
         -- A party member's own class is never secret, so the library resolver is safe here.
-        Element.ApplyColors(el, cfg, Element.UnitResolver(el, unit))
-        if el.state == "casting" then applyFill(el) end
+        Element.ApplyColors(el, st, Element.UnitResolver(el, unit))
+        if el.state == "casting" then
+            applyFill(el)
+            applyStages(el)
+        end
     end
     if t0 then Perf.Note("reskin", debugprofilestop() - t0) end
 end
@@ -387,7 +565,7 @@ end
 local function recolorAll()
     for _, unit in ipairs(Units.LIST) do
         local el = bars[unit]
-        if el then Element.ApplyColors(el, cfg, Element.UnitResolver(el, unit)) end
+        if el then Element.ApplyColors(el, style(el), Element.UnitResolver(el, unit)) end
     end
 end
 
@@ -433,10 +611,20 @@ end
 function CastBars:OnEnable()
     cfg = NS.db.profile.castbar
     for _, unit in ipairs(Units.LIST) do
-        -- Parented to the unit's fade frame, which dims it with the party frame (modules/RangeFade.lua).
-        local el = CreateFrame("Frame", "PartyFrameEnhancedCastBar_" .. unit, NS.RangeFade.Parent(unit))
+        -- Parented to the unit's cast bar fade frame, which dims it when the member is out of range
+        -- (modules/RangeFade.lua).
+        local el = CreateFrame("Frame", "PartyFrameEnhancedCastBar_" .. unit, NS.RangeFade.Parent(unit, "castbar"))
         Element.Build(el, { icon = true, spark = true, shield = true })
         el.unit, el.state = unit, "idle"
+        -- The stage marks ride the overlay's ARTWORK layer: over the fill and the border, under the
+        -- text (OVERLAY). Built once, hidden until an empowered cast asks for them.
+        el.pips, el.__stageAt, el.__stageCount = {}, {}, 0
+        for i = 1, MAX_PIPS do
+            local pip = el.overlay:CreateTexture(nil, "ARTWORK")
+            pip:Hide()
+            el.pips[i] = pip
+        end
+        el.bar:SetScript("OnSizeChanged", function() layoutPips(el) end)
         el:SetScript("OnEvent", onEvent)
         el:Hide()
         bars[unit] = el

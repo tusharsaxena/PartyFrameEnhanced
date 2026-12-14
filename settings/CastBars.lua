@@ -6,16 +6,17 @@ local _, NS = ...
 --
 --     General            [Enable cast bars] (solo) / [Fade out when a cast ends]
 --     Size and position  settings/ElementRows.lua's Size and position rows
---     Bar   -- Fill --              the canonical bar block (Normal cast color), then Show spark
+--     Bar   -- Fill --              the canonical bar block (Normal cast color), then Show spark and
+--                                   Show empower stages
 --           -- Cast state colors -- Channel · Empowered / Can't be interrupted · Interrupted
 --           -- Background --        the background swatch, its class-color and skin companions
 --           -- Border --            the canonical border block
---     Text  -- Shown text --        Show spell name · Show time left
+--     Text  -- Shown text --        Show spell name · Show cast target · Show time left
 --           -- Font --              the canonical font block
---     Icon  Show spell icon · Icon side / Show shield
+--     Icon  Show spell icon · Icon side (dims while Show spell icon is off) / Show shield
 --
--- Show spark rides the fill's edge, so it is the bar block's one extra (options-ui-§16), appended
--- after the composed rows.
+-- Show spark rides the fill's edge and Show empower stages marks the fill's stages (PFE#4), so they
+-- are the bar block's extras (options-ui-§16), appended after the composed rows.
 -- The cast-state colors are a PALETTE — one color per cast state — so they carry no class-color
 -- companion (options-ui-§17's one exemption).
 
@@ -30,6 +31,10 @@ local function row(t)
     t.path = P .. t.path
     return t
 end
+
+-- Icon side has nothing to place while the icon is off, so the row dims (the Marker-row pattern of
+-- settings/TargetFrames.lua). Show shield stays live: the shield does not depend on the icon.
+local function iconOff() return ElementRows.PanelGet(P .. "showIcon") ~= true end
 
 local rows = {
     row{ path = "enabled", group = L["General"], order = 10, type = "bool", solo = true,
@@ -47,6 +52,9 @@ ElementRows.Append(rows, ElementRows.Position(PAGE, P, D))
 ElementRows.Append(rows, ElementRows.Bar(PAGE, P, D, { barColor = L["Normal cast color"] }, {
     { path = P .. "showSpark", type = "bool", label = L["Show spark"],
       desc = L["A bright edge riding the fill."], default = D.showSpark },
+    { path = P .. "showEmpowerStages", type = "bool", label = L["Show empower stages"],
+      desc = L["A thin mark at the end of each stage of an empowered spell (Evoker), so you can see which stage it has reached. Retail only."],
+      default = D.showEmpowerStages },
 }))
 for i, spec in ipairs({
     { "channelColor", L["Channel color"], L["Fill color while channeling."] },
@@ -66,6 +74,11 @@ ElementRows.Append(rows, ElementRows.Border(PAGE, P, D))
 rows[#rows + 1] = row{ path = "showName", group = L["Text"], subgroup = L["Shown text"], order = 10,
                        type = "bool", label = L["Show spell name"],
                        desc = L["The spell's name on the bar."], default = D.showName }
+-- The cast's target (PFE#6) stays live while Show spell name is off: the target then draws alone.
+rows[#rows + 1] = row{ path = "showTarget", group = L["Text"], subgroup = L["Shown text"], order = 15,
+                       type = "bool", label = L["Show cast target"],
+                       desc = L["Who the spell is aimed at, after its name (Flash Heal \194\187 Tank), in their class color when the game says. Nothing shows for a spell with no target."],
+                       default = D.showTarget }
 rows[#rows + 1] = row{ path = "showTime", group = L["Text"], subgroup = L["Shown text"], order = 20,
                        type = "bool", label = L["Show time left"],
                        desc = L["Seconds left on the cast, at the bar's right end."], default = D.showTime }
@@ -74,18 +87,18 @@ ElementRows.Append(rows, ElementRows.Font(PAGE, P, D))
 for i, spec in ipairs({
     { "showIcon", "bool", L["Show spell icon"], L["The spell's icon at one end of the bar."] },
     { "iconSide", "string", L["Icon side"], L["Which end of the bar the icon sits at. Needs Show spell icon."],
-      { LEFT = L["Left"], RIGHT = L["Right"] }, { "LEFT", "RIGHT" } },
+      { LEFT = L["Left"], RIGHT = L["Right"] }, { "LEFT", "RIGHT" }, iconOff },
     { "showShield", "bool", L["Show shield"], L["A small shield on a cast that cannot be interrupted."] },
 }) do
     rows[#rows + 1] = row{ path = spec[1], group = L["Icon"], order = i * 10, type = spec[2],
                            label = spec[3], desc = spec[4], default = D[spec[1]],
-                           values = spec[5], sorting = spec[6] }
+                           values = spec[5], sorting = spec[6], disabledIf = spec[7] }
 end
 
-NS.RegisterSchemaRows(rows)
+NS.RegisterSchemaRows(ElementRows.Finish(PAGE, rows))
 
 if NS.RegisterOptionsPage then
     NS.RegisterOptionsPage(PAGE, "Cast Bars", ElementRows.BuildPage(PAGE,
         "PartyFrameEnhancedCastBarsPanel", "Cast Bars",
-        L["Restore every Cast Bars setting on this profile to its addon default."]))
+        L["Restore every Cast Bars setting on this profile to its addon default, each unit's own style included."]))
 end

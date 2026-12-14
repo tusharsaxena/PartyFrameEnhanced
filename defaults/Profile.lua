@@ -36,9 +36,14 @@ NS.defaults.profile = {
     general = {
         provider      = "auto",   -- "auto" | "blizzard" | "ellesmere"
         includePlayer = true,
-        -- Fade each unit's elements with its party frame when the member is out of range
-        -- (modules/RangeFade.lua).
-        rangeFade     = true,
+        -- The out-of-range fade (modules/RangeFade.lua, PFE#13): "off" | "copy" (Copy party frame:
+        -- each unit's elements take its party frame's alpha) | "own" (Own range check: this addon's
+        -- spell check, each feature at its own opacity below). v7 (core/Database.lua) moved the old
+        -- `rangeFade = false` here as "off".
+        rangeFadeMode    = "copy",
+        rangeAlphaCast   = 0.5,
+        rangeAlphaTarget = 0.5,
+        rangeAlphaPet    = 0.5,
         -- Where the elements stack (modules/RangeFade.lua). "auto" copies each unit's party frame's
         -- strata and sits just above it; otherwise "background" | "low" | "medium" | "high" | "dialog".
         strata        = "auto",
@@ -94,9 +99,13 @@ NS.defaults.profile = {
         -- outline decides; a picked flag wins. v3 (core/Database.lua) moved a stored OUTLINE here.
         fontFlags = "@skin", fontShadow = false, fontShadowFromSkin = true,
         showName = true, showTime = true,
+        -- The cast's target after the spell's name (PFE#6): off by default.
+        showTarget = false,
 
         -- Icon and marks
         showIcon = true, iconSide = "LEFT", showShield = true, showSpark = true,
+        -- Empowered casts' stage marks (PFE#4): Retail only, inert on Forever.
+        showEmpowerStages = true,
 
         -- Behavior
         fadeOut = true,
@@ -131,6 +140,10 @@ NS.defaults.profile = {
         -- The marker's center sits on this point of the bar, nudged by the offsets (before Master
         -- scale). TOP, 0, 0 puts it half over the bar's top edge, centered, clear of the name.
         showMarker = true, markerPoint = "TOP", markerOffsetX = 0, markerOffsetY = 0,
+
+        -- PFE#7, off by default: the target's own target as a text line below or above the bar. (PFE-7's
+        -- harmful auras were removed, PFE-7b; the v8 migration step deletes their stored keys.)
+        showToT = false, totPoint = "BOTTOM",
     },
 
     pet = {

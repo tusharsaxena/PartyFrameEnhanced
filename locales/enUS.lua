@@ -34,9 +34,6 @@ L["EllesmereUI"] = "EllesmereUI"
 L["Include my own row"] = "Include my own row"
 L["Show a cast bar, target frame and pet frame for yourself too, wherever your party frames show you (and always in free placement)."] =
     "Show a cast bar, target frame and pet frame for yourself too, wherever your party frames show you (and always in free placement)."
-L["Fade with party frames"] = "Fade with party frames"
-L["Fade each party member's cast bar, target frame and pet frame along with their party frame when they are out of range. Blizzard's classic party frames don't fade, so there they fade to half opacity past about 40 yards."] =
-    "Fade each party member's cast bar, target frame and pet frame along with their party frame when they are out of range. Blizzard's classic party frames don't fade, so there they fade to half opacity past about 40 yards."
 L["Frame strata"] = "Frame strata"
 L["Which layer the cast bars, target frames and pet frames draw on. Match party frames puts them on your party frames' layer, just above them, so windows that cover your party frames cover these too. Pick a higher layer if something hides them."] =
     "Which layer the cast bars, target frames and pet frames draw on. Match party frames puts them on your party frames' layer, just above them, so windows that cover your party frames cover these too. Pick a higher layer if something hides them."
@@ -45,6 +42,16 @@ L["Low"] = "Low"
 L["Medium"] = "Medium"
 L["High"] = "High"
 L["Dialog"] = "Dialog"
+
+-- The Out-of-range fade subsection (settings/General.lua, PFE#13)
+for _, str in ipairs({
+    "Out-of-range fade", "Off", "Copy party frame", "Own range check",
+    "Cast bar opacity", "Target frame opacity", "Pet frame opacity",
+    "How each party member's cast bar, target frame and pet frame fade when the member is out of range. Copy party frame draws them as faded as their party frame; Blizzard's classic party frames don't fade, so there they fade to half opacity past about 40 yards. Own range check measures the range with one of your own spells (a heal, or a resurrect for a dead member) and fades each kind of element to its own opacity. Off never fades them.",
+    "How opaque a party member's cast bar is while they are out of your range. Needs Out-of-range fade set to Own range check.",
+    "How opaque a party member's target frame is while the party member is out of your range (the range to the member, not to their target). Needs Out-of-range fade set to Own range check.",
+    "How opaque a party member's pet frame is while the party member is out of your range. Needs Out-of-range fade set to Own range check.",
+}) do L[str] = str end
 
 -- The Skin tab's rows (settings/General.lua) and the skin seam (core/SkinSetup.lua). The tab's own
 -- words are the library's (LibKa0s OptionsAppearance's APPEARANCE_STRINGS).
@@ -105,12 +112,16 @@ for _, key in ipairs({
     "Can't be interrupted color", "Fill color for a cast that cannot be interrupted.",
     "Interrupted color", "Fill color while an interrupted or failed cast is held.",
     "Shown text", "Show spell name", "The spell's name on the bar.",
+    "Show cast target",
+    "Who the spell is aimed at, after its name (Flash Heal \194\187 Tank), in their class color when the game says. Nothing shows for a spell with no target.",
     "Show time left", "Seconds left on the cast, at the bar's right end.",
     "Show spell icon", "The spell's icon at one end of the bar.",
     "Icon side", "Which end of the bar the icon sits at. Needs Show spell icon.",
     "Show shield", "A small shield on a cast that cannot be interrupted.",
     "Show spark", "A bright edge riding the fill.",
-    "Restore every Cast Bars setting on this profile to its addon default.",
+    "Show empower stages",
+    "A thin mark at the end of each stage of an empowered spell (Evoker), so you can see which stage it has reached. Retail only.",
+    "Restore every Cast Bars setting on this profile to its addon default, each unit's own style included.",
     -- Fallbacks for the client's own localized INTERRUPTED / FAILED globals.
     "Interrupted", "Failed",
     "Preview cast", "Preview channel", "Preview empower",
@@ -130,12 +141,17 @@ for _, key in ipairs({
     "Show health percent",
     "The unit's health as a percentage, at the right end. Needs Update health (the General page > All elements).",
     "Marker", "Show raid marker", "The target's raid marker, when it has one.",
-    "Restore every Target Frames setting on this profile to its addon default.",
+    "Restore every Target Frames setting on this profile to its addon default, each unit's own style included.",
     "Enable pet frames", "Show each party member's pet, beside their party frame.",
     "Left-click a pet frame to target that pet. Applied out of combat.",
     "The pet's raid marker, when it has one.",
-    "Restore every Pet Frames setting on this profile to its addon default.",
+    "Restore every Pet Frames setting on this profile to its addon default, each unit's own style included.",
     "Preview target", "Preview pet",
+    -- PFE#7: the target of target line.
+    "Above the bar", "Below the bar",
+    "Show target of target", "Who the target is targeting, on a line of its own, in their class color when the game says.",
+    "Target of target position", "Whether the line sits below or above the bar. Needs Show target of target.",
+    "Preview target of target",
 }) do L[key] = key end
 
 -- Preview mode and the holders' labels (modules/Preview.lua, modules/Anchor.lua)
@@ -190,6 +206,7 @@ for _, key in ipairs({
     "off", "on, free placement", "on, attached", "addon disabled", "visibility %s", "unlocked",
     "suspended by a perf run", "Frame system: %s",
     "Range fade: %s", "copied from %s", "own range check (classic frames)", "waiting for party frames",
+    "own range check (your spells)",
     "not in a party \226\128\148 nothing shows until you join one (try /pfe unlock)", "none found", "frame", "Note: %s",
     "Events the client refused: %s",
     "List all profiles", "Show current profile name", "Switch to profile",
@@ -205,6 +222,13 @@ for _, key in ipairs({
     "Slash Commands",
     "Player", "Party 1", "Party 2", "Party 3", "Party 4",
 }) do L[key] = key end
+
+-- Per-unit style overrides: the feature pages' banner (settings/ElementRows.lua, PFE#5)
+for _, s in ipairs({
+    "Style for", "All units", "(own style)", "Same as others",
+    "Drop this unit's own style, so it draws with the style All units sets again.",
+    "Which unit the Bar, Text and other style tabs edit. All units sets the style every unit draws; pick one unit to give it a style of its own. While one unit is picked only the style tabs show: General and Size and position always apply to every unit.",
+}) do L[s] = s end
 
 -- Reset confirmation (options-ui-§12, verbatim)
 L["Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded \226\128\148 your other profiles are not affected."] =

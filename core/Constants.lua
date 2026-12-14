@@ -41,8 +41,11 @@ C.POINTS = {
 --   T1p  General → *Frame strata*: the player's fixed pick, PLAYER_STRATA below. Dialog shipped
 --        before frame-layering-§1's BACKGROUND-to-HIGH rule and keeps its stored value; the row's
 --        tooltip (O.StrataTooltip) says what Dialog covers.
---   T1   the elements: children of their fade frame, so they inherit its strata and stack at
---        fade + 1. Inside each element the ladder is inherited, never set: root regions (background,
+--   T1f  feature fade frame, one per unit per feature (modules/RangeFade.lua, PFE#13): a plain child
+--        of the unit's fade frame carrying Own range check's per-feature opacity; it inherits the
+--        fade frame's strata and stacks at fade + 1, and sets none of its own.
+--   T1   the elements: children of their feature fade frame, so they inherit its strata and stack
+--        at fade + 2. Inside each element the ladder is inherited, never set: root regions (background,
 --        icon) < LEVEL.FILL (the status bar) < LEVEL.BORDER (the border frame, a child of the bar)
 --        < LEVEL.OVERLAY (the mouse-off overlay frame, a child of the border, holding both texts,
 --        the spark, the shield and the raid marker).

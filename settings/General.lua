@@ -9,9 +9,12 @@ local addonName, NS = ...
 --                      [Lock frame]                   [Debug console]
 --                      [Minimap button]                                      <- stored in db.global
 --                      [Reset position]               [Reset all settings]   <- afterGroup pair
---     All elements     -- Party frames --   [Frame system]            [Include my own row]
---                                           [Fade with party frames]  [Frame strata]
---                      -- Health updates -- [Update health]           [Target health refresh (seconds)]
+--     All elements     -- Party frames --      [Frame system]            [Include my own row]
+--                                              [Frame strata]
+--                      -- Out-of-range fade -- [Out-of-range fade] (solo)
+--                                              [Cast bar opacity]        [Target frame opacity]
+--                                              [Pet frame opacity]       (the three dim off Own range check)
+--                      -- Health updates --    [Update health]           [Target health refresh (seconds)]
 --
 --     Skin             the library's tab (O.AppearanceTab, skinning-§3): the skin source, the
 --                      nine skins, the font and texture overrides, the scope, the copy
@@ -198,17 +201,6 @@ NS.RegisterSchemaRows({
         default = D.general.includePlayer,
     },
     {
-        path    = "general.rangeFade",
-        page    = PAGE,
-        group   = SHARED_GROUP,
-        subgroup = PARTY_SUB,
-        order   = 30,
-        type    = "bool",
-        label   = L["Fade with party frames"],
-        desc    = L["Fade each party member's cast bar, target frame and pet frame along with their party frame when they are out of range. Blizzard's classic party frames don't fade, so there they fade to half opacity past about 40 yards."],
-        default = D.general.rangeFade,
-    },
-    {
         path    = "general.strata",
         page    = PAGE,
         group   = SHARED_GROUP,
@@ -222,6 +214,52 @@ NS.RegisterSchemaRows({
         values  = STRATA_VALUES,
         sorting = { "auto", "background", "low", "medium", "high", "dialog" },
     },
+})
+
+-- The Out-of-range fade subsection (PFE#13): the mode, then one opacity per feature, read only by Own
+-- range check, so the three dim on the other two modes (modules/RangeFade.lua).
+local FADE_SUB = L["Out-of-range fade"]
+local function notOwn() return NS.RangeFade == nil or NS.RangeFade.Setting() ~= "own" end
+
+local function opacityRow(path, order, label, desc)
+    return {
+        path       = path,
+        page       = PAGE,
+        group      = SHARED_GROUP,
+        subgroup   = FADE_SUB,
+        order      = order,
+        type       = "number",
+        label      = label,
+        desc       = desc,
+        default    = D.general[path:match("[^.]+$")],
+        min        = 0,
+        max        = 1,
+        step       = 0.05,
+        disabledIf = notOwn,
+    }
+end
+
+NS.RegisterSchemaRows({
+    {
+        path    = "general.rangeFadeMode",
+        page    = PAGE,
+        group   = SHARED_GROUP,
+        subgroup = FADE_SUB,
+        order   = 42,
+        type    = "string",
+        solo    = true,
+        label   = L["Out-of-range fade"],
+        desc    = L["How each party member's cast bar, target frame and pet frame fade when the member is out of range. Copy party frame draws them as faded as their party frame; Blizzard's classic party frames don't fade, so there they fade to half opacity past about 40 yards. Own range check measures the range with one of your own spells (a heal, or a resurrect for a dead member) and fades each kind of element to its own opacity. Off never fades them."],
+        default = D.general.rangeFadeMode,
+        values  = { off = L["Off"], copy = L["Copy party frame"], own = L["Own range check"] },
+        sorting = { "off", "copy", "own" },
+    },
+    opacityRow("general.rangeAlphaCast", 44, L["Cast bar opacity"],
+        L["How opaque a party member's cast bar is while they are out of your range. Needs Out-of-range fade set to Own range check."]),
+    opacityRow("general.rangeAlphaTarget", 46, L["Target frame opacity"],
+        L["How opaque a party member's target frame is while the party member is out of your range (the range to the member, not to their target). Needs Out-of-range fade set to Own range check."]),
+    opacityRow("general.rangeAlphaPet", 48, L["Pet frame opacity"],
+        L["How opaque a party member's pet frame is while the party member is out of your range. Needs Out-of-range fade set to Own range check."]),
 })
 
 -- The Health updates subsection: one switch and one pace for both unit-button features, so target and pet

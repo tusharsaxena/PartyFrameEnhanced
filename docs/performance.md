@@ -93,6 +93,8 @@ filtering brought them down. The scenarios below pin the same properties here fr
 | `settingsDrag` | one color-picker commit on the cast bars | 25 (0 `SetPoint`) | 925.8 (927.0 under the Forever profile) | reported only |
 | `probeOverheadOff` / `On` | one cast cycle, capture off vs on | 11 / 11 | 0.6 / 1.2 | off: 0 bracket calls (`debugprofilestop` + `Perf.Note`), the stand-in for instrumentation absent; same API count; off ≤ 24 bytes |
 | `restackUnchanged` | the range-fade restack (`modules/RangeFade.lua`, through `RangeFade.SyncStrata`), nothing changed, over five member frames of 24 stub descendants each (twelve children, three of them aura containers of four buttons): every LAYOUT, VISIBILITY, PROFILE and general/master CONFIG runs it | 0 | 0.1 | ≤ 24 bytes (set 2026-12-08) |
+| `ownTickUnchanged` | Own range check's ticker (`modules/RangeFade.lua`, PFE#13), four members, every answer as last time: every 0.5 s while it is on, in a party, with a spell to ask | 0 | 0 | ≤ 24 bytes (set 2026-12-14) |
+| `ownTickMoving` | the same, every member crossing the range each tick, so all twelve feature fade frames (four members, three features) are written | 0 | 0 | ≤ 24 bytes (set 2026-12-14) |
 
 Figures from 2026-10-01 (Lua 5.1.5, WSL2), runs of `tests/perf.lua` that agreed to the last digit,
 re-measured on 2026-10-31 over three runs at LibKa0s v1.83.0. Every API and bytes figure held except

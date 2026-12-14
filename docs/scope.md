@@ -7,7 +7,7 @@ EllesmereUI's show:
 
 - a **cast bar** per party member;
 - a **target frame** per party member — what that member is targeting: name, health, class or
-  reaction color, raid marker; click to target it;
+  reaction color, raid marker; click to target it; optionally (PFE#7, off by default) a target-of-target line;
 - a **pet frame** per party member — name, health, raid marker; click to target the pet.
 
 **Unlocked** (`/pfe unlock`), every element shows made-up content through its live paint, one state per
@@ -42,11 +42,13 @@ feature serves both clients. English only.
   blocks the frame's own handler (`docs/ARCHITECTURE.md`, Taint Notes). The one other read is EllesmereUI's configured party frame size,
   taken read-only from its saved settings (`EllesmereUIDB`) to size the preview stand-in out of a
   party (a recorded `library-stack-§6` deviation in `docs/ARCHITECTURE.md`).
-- **Auras, power, target-of-target, focus.** The target frame is a compact "who is my party member
-  hitting or healing" readout, not a second unit frame.
-- **Its own range check.** The out-of-range fade copies the party frame's (on Blizzard classic,
-  which does not fade, it is a fixed ~40-yard check at half opacity). Spell-based ranges and a
-  per-feature opacity slider are #13.
+- **Auras, power, focus.** The target frame is a compact "who is my party member hitting or healing"
+  readout, not a second unit frame. Its one extra (PFE#7) is a target-of-target line. PFE-7 also drew
+  the target's harmful auras; the owner removed them (ruling 2026-12-14, PFE-7b): no aura is read or
+  drawn.
+- **Range to a member's target.** Own range check (PFE#13) measures the range to the party member;
+  a target frame never fades by the range to the member's target, a compound token outside
+  `UnitInRange`'s group-member domain (the owner's ruling, 2026-12-13).
 - **Per-unit styling.** Every element of one feature shares one style; only position differs.
 - **Decide anything from a secret value.** "Hide the target frame when the target is me" is not
   offered: comparing a compound unit token is always secret in Midnight, so it cannot be decided in

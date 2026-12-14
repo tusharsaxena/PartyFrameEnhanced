@@ -166,10 +166,11 @@ test("database: v8 removes the target frames' aura keys from every stored profil
                                auraPoint = "LEFT", showToT = true, totPoint = "TOP",
                                units = { party2 = { auraCount = 3, fontSize = 14 }, party3 = { auraSize = 30 } } } }
   stored.Third = { castbar = { enabled = false } }
+  stored.Fourth = { target = { showToT = true, units = { party1 = { showAuras = true } } } }
   g.schemaVersion = 7
   local ok, err = pcall(function() NS:RunMigrations() end)
-  local version, second, third = g.schemaVersion, stored.Second, stored.Third
-  stored.Second, stored.Third, g.schemaVersion = nil, nil, stamp
+  local version, second, third, fourth = g.schemaVersion, stored.Second, stored.Third, stored.Fourth
+  stored.Second, stored.Third, stored.Fourth, g.schemaVersion = nil, nil, nil, stamp
   if not ok then error(err, 0) end
   assertEqual(version, 8)
   for _, key in ipairs({ "showAuras", "auraDispellable", "auraCount", "auraSize", "auraPoint" }) do
@@ -181,4 +182,6 @@ test("database: v8 removes the target frames' aura keys from every stored profil
   assertEqual(second.target.units.party2.fontSize, 14, "and its other overrides kept")
   assertEqual(second.target.units.party3, nil, "a unit left with nothing overrides nothing")
   assertEqual(third.target, nil, "a profile with no target section gains none")
+  assertEqual(fourth.target.units, nil, "a units table the deletion empties is dropped, as Same as others drops it")
+  assertEqual(fourth.target.showToT, true)
 end)

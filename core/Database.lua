@@ -180,7 +180,8 @@ local function dropKeys(t)
 end
 
 --- v7 -> v8: delete the retired aura keys from the target section and from every unit's override
---- table, and drop a unit table the deletion left empty (it overrides nothing). Idempotent.
+--- table, and drop a unit table the deletion left empty (it overrides nothing), and the units table too
+--- when none is left (as core/UnitStyle.lua's Same as others does). Idempotent.
 local function dropTargetAuras(p)
     local sec = p.target
     if type(sec) ~= "table" then return end
@@ -192,6 +193,7 @@ local function dropTargetAuras(p)
             if next(ov) == nil then sec.units[unit] = nil end
         end
     end
+    if next(sec.units) == nil then sec.units = nil end
 end
 
 local SCHEMA_STEPS = {

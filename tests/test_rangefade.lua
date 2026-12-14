@@ -338,19 +338,31 @@ case("rangefade: Own range check measures a dead member by the resurrect, and fa
 end)
 
 case("rangefade: Own range check hands a secret answer to SetAlphaFromBoolean, never compares it", function()
-  -- red under: branching on the flag (a raise in combat) or caching a secret as a plain answer.
-  local SECRET = setmetatable({}, { __eq = function() error("a secret was compared") end })
-  mocks.issecretvalue = function(v) return v == SECRET end
-  installClassic({ "party1" })
-  Providers.Resolve()
-  NS.SetByPath("general.rangeAlphaTarget", 0.25)
-  mocks.__units.party1 = {}
-  ownOn("PRIEST", { known = { [2061] = true }, range = { party1 = SECRET } })
-  local call = ffade("party1", "target").__alphaFromBool
-  assertTrue(call ~= nil and rawequal(call[1], SECRET), "the secret flag went to the C method untouched")
-  assertEqual(call[2], 1)
-  assertEqual(call[3], 0.25, "the target frame's own opacity")
-  mocks.issecretvalue = nil
+  -- red under: branching on, comparing or doing arithmetic on the flag before SetAlphaFromBoolean
+  -- (a raise in combat), or caching a secret as a plain answer. On the kit's simulator (TS-5 of
+  -- docs/test-sim/2026-12-14/), which traps indexing, calling, arithmetic, concatenation and a
+  -- comparison between secrets; a truth test cannot be trapped in Lua 5.1, so the rawequal below
+  -- is what proves the flag reached the C method untouched.
+  local SECRET = T.secret(false)
+  local restore = T.installSecretValue(mocks)   -- kit 73: on the mock env too; restores both
+  local ok, err = pcall(function()
+    installClassic({ "party1" })
+    Providers.Resolve()
+    NS.SetByPath("general.rangeAlphaTarget", 0.25)
+    mocks.__units.party1 = {}
+    ownOn("PRIEST", { known = { [2061] = true }, range = { party1 = SECRET } })
+    local ff = ffade("party1", "target")
+    local call = ff.__alphaFromBool
+    assertTrue(call ~= nil and rawequal(call[1], SECRET), "the secret flag went to the C method untouched")
+    assertEqual(call[2], 1)
+    assertEqual(call[3], 0.25, "the target frame's own opacity")
+    rawset(ff, "__alphaFromBool", nil)
+    RangeFade.__tick()
+    call = ff.__alphaFromBool
+    assertTrue(call ~= nil and rawequal(call[1], SECRET), "a secret is never cached as an unchanged answer")
+  end)
+  restore()
+  if not ok then error(err, 0) end
 end)
 
 case("rangefade: Own range check ticks only in a party with a spell to ask, and a suspend stops it", function()

@@ -42,9 +42,9 @@ PREV-13, FOREVER-25). Calls made during execution:
 
 | ID | Fix | Status | Commit |
 |---|---|---|---|
-| TS-3 | Four stage marks and the MAX_PIPS cap | done: `castbars: a five-share empower draws four marks, and shares past MAX_PIPS draw none` pins existing behavior; verified red with `MAX_PIPS = 3` | (this commit) |
-| TS-4 | The preview's library-absent fallbacks and the target of target's preview look | done: two cases; red under a literal person in `previewTarget`'s fallback (`Preview cast » Tank`) and under the class hex dropped from `TargetOfTarget.PaintPreview`; the mock's PALADIN color added | (this commit) |
-| TS-5 | Own range check's secret case on the kit's simulator | pending | |
+| TS-3 | Four stage marks and the MAX_PIPS cap | done: `castbars: a five-share empower draws four marks, and shares past MAX_PIPS draw none` pins existing behavior; verified red with `MAX_PIPS = 3` | 4518ffa |
+| TS-4 | The preview's library-absent fallbacks and the target of target's preview look | done: two cases; red under a literal person in `previewTarget`'s fallback (`Preview cast » Tank`) and under the class hex dropped from `TargetOfTarget.PaintPreview`; the mock's PALADIN color added | 4518ffa |
+| TS-5 | Own range check's secret case on the kit's simulator | done: moved to `T.secret(false)` with `T.installSecretValue(mocks)` and its restore; assertions kept, plus a re-tick that must write the secret again; verified red by indexing the flag in `ownAlpha`, which the old sentinel let through | (this commit) |
 | TS-1 | party4 out of range at each feature's opacity in the preview | pending | |
 | TS-2 | Your row on PlayerFrame solo on the classic look | pending | |
 | TS-6 | Smoke rows FADE-11, PREV-13, FOREVER-25; CAST-14 and UNIT-17 name Retail | pending | |

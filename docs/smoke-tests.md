@@ -688,7 +688,8 @@ game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out du
   press *Defaults* → both are back at 0.2. *Failure:* the tab after Skin, a slider that does not dim, or the values
   left at 0.5. Result:
 - **WIN-2. The stand-in fades in.** Solo (out of a party), *Fade-in duration (s)* 1 → `/pfe unlock` → the stand-in
-  party frame appears from nothing over about a second, and the placeholders pinned to it show with it. *Failure:*
+  party frame appears from nothing over about a second; the placeholders pinned to it appear at once at their own
+  opacity (they are not part of the stand-in, so they do not fade). *Failure:*
   the stand-in appears at once at full, or flickers. Result:
 - **WIN-3. The stand-in fades out.** Solo and unlocked, *Fade-out duration (s)* 1 → `/pfe lock` → the stand-in
   fades away over about a second and is gone; the placeholders leave it at once. `/pfe status` while it fades →

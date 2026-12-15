@@ -1,0 +1,8 @@
+FF-REV PASS_AFTER_FIX (PartyFrameEnhanced, master..d6ea464)
+- smoke WIN-2 said the placeholders 'show with' the stand-in; they are parented to the range-fade containers and appear at once at full (C8); reworded (d6ea464)
+- routing complete: stand-in is the only own display; cast bars, secure target/pet buttons, range-fade containers, holders correctly left out (C8/C4)
+- StandIn.IsShown logical; PerfSetup showLog reads DebugLog:IsShown (logical) and Shows through the library: reversal, correct
+- Window tab on General after All elements before Skin, library labels/defaults/paths, page Defaults covers it; library windows follow via W.RegisterFade at load
+- no W.Fold, no hand-built folded word: marker N/A
+- libs/ byte-identical to v1.134.0 apart from the declared icon prune; tests/_kit identical; eol clean; largest file 909 lines
+- gate: retail 781/0/1, forever 781/0/1, luacheck 0/0

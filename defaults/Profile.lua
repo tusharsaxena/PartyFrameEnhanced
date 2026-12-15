@@ -53,6 +53,13 @@ NS.defaults.profile = {
         -- UNIT_HEALTH (design spec §6.3); pets update from their own events.
         updateHealth  = true,
         tickInterval  = 0.2,
+        -- The window fade (LibKa0s#98; General > Window): preview's stand-in and the library's own
+        -- windows (debug console, copy window, perf and sim step panels) fade in on show and out on
+        -- hide. The library's defaults (W.FADE_DEFAULTS): on, 0.2 s in, 0.2 s out; 0 s is no fade.
+        -- Profile-scoped and additive, so no schema step: AceDB fills them in.
+        fade          = true,
+        fadeIn        = 0.2,
+        fadeOut       = 0.2,
     },
 
     castbar = {

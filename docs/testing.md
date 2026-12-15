@@ -62,11 +62,19 @@ the v3 migration (`tests/test_skin_fonts.lua`), the colors, shadow, border, glos
 and after a roster change (`tests/test_class_color_preview.lua`, FB-PFE-01), the gate that no sample person
 is typed outside `tests/` (`tests/test_sample_names.lua`, FB2-PFE-01, LibKa0s#104), the Font outline (`tests/test_skin_outline.lua`), the
 `/pfe skin` verb (`tests/test_skin_verb.lua`), the first-run picker and the Profiles tree
-(`tests/test_skin_picker.lua`), and the kit's typed-value gate and skin-switch test, whose facts are
+(`tests/test_skin_picker.lua`), the window fade (`tests/test_fade.lua`, LibKa0s#98: the General > Window
+defaults and rows, the getter `core/FadeSetup.lua` registers, and the stand-in's fade in, fade out, reversal,
+0 s and the switch off), and the kit's typed-value gate and skin-switch test, whose facts are
 `tests/skin_facts.lua`. The library's own
 internals are tested in the LibKa0s repo and not again here (testing-§8).
 
-Nine suites arrive with the vendored kit (revision 75, from v1.132.0) and are wired by the pair
+**Fades run instant headless.** Kit revision 76's mock sets `LIBKA0S_FADE_MODE = "instant"`, so every show
+and hide routed through the library's fader completes inside its call and an end-state assertion needs no
+change. `tests/test_fade.lua` tests the ramp itself: it switches the library to `W.FadeMode("live")`, steps
+it with `W.FadeStep(seconds)` or ends it with `W.FadeFinish()`, and puts the mode back with
+`W.FadeMode(nil)`.
+
+Nine suites arrive with the vendored kit (revision 76, from v1.134.0) and are wired by the pair
 form testing-§9 prescribes, `{ name = "<suite>", dir = "tests/_kit/" }`: `test_prose` (below),
 `test_skin_values` and `test_skin_switch` (the two skin gates, whose facts are `tests/skin_facts.lua`),
 `test_client_globals` (no call of a global function a client lacks, checked against both clients' API

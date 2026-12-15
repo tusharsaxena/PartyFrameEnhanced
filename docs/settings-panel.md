@@ -11,7 +11,7 @@ Notes line and the slash command list, with no tabs. Under it are five pages:
 
 | Page | Covers |
 |---|---|
-| General | **Master controls**: enable, general visibility, master scale / opacity, lock, debug console, minimap button, reset position, reset all<br>**All elements**, what the three features share: *Party frames* (which frame system elements attach to; whether your own row is included; fading with the party frames out of range; the frame strata), then *Health updates* (one *Update health* switch and the *Target health refresh* pace, shared by target and pet frames)<br>**Skin** (the library's tab, last): the skin source, the nine skins, the Font and texture overrides, the Scope, *Copy to every Ka0s addon…* |
+| General | **Master controls**: enable, general visibility, master scale / opacity, lock, debug console, minimap button, reset position, reset all<br>**All elements**, what the three features share: *Party frames* (which frame system elements attach to; whether your own row is included; fading with the party frames out of range; the frame strata), then *Health updates* (one *Update health* switch and the *Target health refresh* pace, shared by target and pet frames)<br>**Window**: the window fade (LibKa0s#98), *Fade windows and displays*, *Fade-in duration (s)*, *Fade-out duration (s)*<br>**Skin** (the library's tab, last): the skin source, the nine skins, the Font and texture overrides, the Scope, *Copy to every Ka0s addon…* |
 | Cast Bars | **General**: enable, fade out when a cast ends<br>**Size and position**: size (width, height), then anchor mode, match width, the attached pin (points, offsets), the free stack (growth, spacing); only the block the anchor mode uses is drawn (`shownWhen`, LibKa0s v1.45.0)<br>**Bar**: the fill block and the spark, the cast-state palette, the background, the border block with *Show border*<br>**Text**: the shown text (spell name, time left), then the font block<br>**Icon**: spell icon and its side, the shield |
 | Target Frames | **General**: enable, click to target<br>**Size and position**: as Cast Bars<br>**Bar**: the fill block, NPC reaction colors, the background, the border block<br>**Text**: the shown text (name, health percent), then the font block<br>**Marker**: the target's raid marker, its point on the bar, X/Y offsets |
 | Pet Frames | **General**: enable, click to target<br>**Size and position**: as Cast Bars<br>**Bar**: the fill block (*Use class color* = the owner's class), the background, the border block<br>**Text**: the shown text (name, health percent), then the font block<br>**Marker**: the pet's raid marker, its point on the bar, X/Y offsets |
@@ -41,7 +41,7 @@ free-placement stacks are movable, so every row applies.
 The two reset rows above, and each page's **Defaults** header button.
 
 - **Defaults** (header button, per page): that page's rows only, one `[Set] reset <page>: N rows` line.
-  Each tooltip says what it resets. General's reads *Restore Master controls, All elements and the
+  Each tooltip says what it resets. General's reads *Restore Master controls, All elements, Window and the
   Skin tab on this profile to their addon defaults. Minimap button is not changed.* (options-ui-§13);
   each feature page's reads *Restore every <page> setting on this profile to its addon default, each unit's own style included.*
 - **Reset all settings** / `/pfe resetall`: a **profile reset** of the active profile — the same act as
@@ -92,6 +92,19 @@ One switch and one pace for both unit-button features, so target and pet frames 
 |---|---|---|
 | Update health | `general.updateHealth` | off: target and pet bars are drawn full with no percent; the target ticker runs only to repaint a target that had not resolved yet, and no pet health event is registered. *Show health percent* on both Text tabs dims with it |
 | Target health refresh (seconds) | `general.tickInterval` | the target health ticker's pace (0.1–1.0); a new pace restarts a running ticker. Pets update from the game's own health events, so it does not apply to them. Dimmed while *Update health* is off; its tooltip ends *Needs Update health.* |
+
+### Window
+
+The window fade (LibKa0s#98, standard v2.133.0 options-ui): the library's three rows, `H.FadeRows{ base =
+"general" }` (`O.FadeRows`, LibKa0s v1.134.0 OptionsAppearance minor 9), after All elements and before Skin, so
+General's **Defaults** resets them. Profile-scoped. `core/FadeSetup.lua` registers the getter, and the library reads
+the three at every show and hide, so a write needs no repaint (each row's `onChange` is a declared no-op).
+
+| Control | Schema path | Behavior |
+|---|---|---|
+| Fade windows and displays | `general.fade` | on (default): the stand-in party frame (`modules/StandIn.lua`) and the library's windows this addon opens (debug console, copy window, perf and sim step panels) fade in on show and out on hide; a show during a fade-out turns it round from where it is. Off: both at once. The cast bars, target frames and pet frames never fade this way (a cast bar has its own Cast Bars → *Fade out*; target and pet frames are secure buttons the game shows) |
+| Fade-in duration (s) | `general.fadeIn` | 0 to 1 in 0.05 steps, default 0.2; 0 is no fade. Dimmed while the fade is off |
+| Fade-out duration (s) | `general.fadeOut` | 0 to 1 in 0.05 steps, default 0.2; 0 is no fade. Dimmed while the fade is off |
 
 ### Skin
 

@@ -123,6 +123,10 @@ if not lib then
     Helpers.BorderGroup = function() return {} end
     Helpers.BarGroup    = function() return {} end
     Helpers.MasterControls = function() return {}, function() end end
+    -- The General > Window tab's three fade rows (LibKa0s v1.134.0, OptionsAppearance minor 9's
+    -- O.FadeRows): hollow like the composers, so the tab carries no rows without the library and
+    -- tests/test_optionssetup.lua's row delta names them.
+    Helpers.FadeRows = function() return {} end
 
     Helpers.RestoreAllDefaults = function()
         NS.Bulk.Run("reset", "all", function(info)

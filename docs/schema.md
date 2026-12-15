@@ -26,6 +26,9 @@ general.rangeAlphaPet    = 0.5   Own range check: a pet frame's opacity
 general.strata        = "auto"   "auto" (each unit's party frame's strata, a level above it) | "background" | "low" | "medium" | "high" | "dialog"
 general.updateHealth  = true     health updates on target AND pet frames (General > All elements > Health updates)
 general.tickInterval  = 0.2      the target health ticker's pace, seconds (pets use their own events)
+general.fade          = true     the window fade (General > Window, LibKa0s#98): the stand-in and the library's windows fade in and out
+general.fadeIn        = 0.2      fade-in seconds, 0 to 1 in 0.05 steps; 0 is no fade
+general.fadeOut       = 0.2      fade-out seconds, 0 to 1 in 0.05 steps; 0 is no fade
 ```
 
 ```text

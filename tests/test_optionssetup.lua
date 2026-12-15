@@ -59,13 +59,14 @@ local COMPOSED = {
   CastBarsFont   = 9,   --   FontGroup
   TargetFrames   = 25,  -- settings/TargetFrames.lua: BarGroup 6, ColorPair 3, BorderGroup 7, FontGroup 9
   PetFrames      = 25,  -- settings/PetFrames.lua: the same four blocks
+  Window         = 3,   -- settings/General.lua: O.FadeRows' three (LibKa0s#98, FF-2), hollow in the stub
 }
 
 test("optionssetup: the degraded load registers every host-declared row; the gap is the composers'", function()
   local NS2 = loadDegraded()
   local composed = 0
   for _, n in pairs(COMPOSED) do composed = composed + n end
-  assertEqual(#NS.Schema, 165, "the fully loaded schema")
+  assertEqual(#NS.Schema, 168, "the fully loaded schema")
   assertEqual(#NS2.Schema, 81, "the library-absent schema")
   assertEqual(#NS.Schema - #NS2.Schema, composed, "the gap is exactly the hollow composers' rows")
 end)

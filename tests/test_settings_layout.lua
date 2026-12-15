@@ -97,6 +97,10 @@ local PINNED = {
   ["castbar.width"] = "castbar|number|140|40|400|1|nil|false|onChange=false|dim=true|shown=nil",
   ["enabled"] = "general|bool|true|nil|nil|nil|nil|false|onChange=true|dim=false|shown=nil",
   ["general.includePlayer"] = "general|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
+  -- The window fade (LibKa0s#98, FF-2): three settings MEANT to be added, from the library's O.FadeRows.
+  ["general.fade"] = "general|bool|true|nil|nil|nil|nil|false|onChange=true|dim=false|shown=nil",
+  ["general.fadeIn"] = "general|number|0.2|0|1|0.05|nil|false|onChange=true|dim=true|shown=nil",
+  ["general.fadeOut"] = "general|number|0.2|0|1|0.05|nil|false|onChange=true|dim=true|shown=nil",
   ["general.provider"] = "general|string|auto|nil|nil|nil|auto,blizzard,ellesmere|false|onChange=false|dim=false|shown=nil",
   ["general.rangeAlphaCast"] = "general|number|0.5|0|1|0.05|nil|false|onChange=false|dim=true|shown=nil",
   ["general.rangeAlphaPet"] = "general|number|0.5|0|1|0.05|nil|false|onChange=false|dim=true|shown=nil",
@@ -224,7 +228,7 @@ test("layout: every stored path, its page, default, range, values and wiring are
     end
   end
   for path in pairs(PINNED) do assertTrue(seen[path], path .. " is still a setting") end
-  assertEqual(count, 165, "the set of settings")
+  assertEqual(count, 168, "the set of settings")
 end)
 
 -- ── the layout ───────────────────────────────────────────────────────────────────────────────
@@ -279,12 +283,13 @@ local function byPath(page)
   return out
 end
 
-test("layout: General has three tabs; All elements holds Party frames, Out-of-range fade, then Health updates", function()
+test("layout: General has four tabs; All elements holds Party frames, Out-of-range fade, then Health updates", function()
   local L = NS.L
   local tabs, byTab = drawn("general")
   -- red under: the old Party frames and Health updates tabs still standing on their own. The third
-  -- is the skin rows' group, "Appearance", the key of the library's Skin tab (skinning-§3), last.
-  assertEqual(table.concat(tabs, ","), NS.Helpers.MASTER_GROUP .. "," .. L["All elements"] .. ",Appearance")
+  -- is the skin rows' group, "Appearance", the key of the library's Skin tab (skinning-§3), last;
+  -- Window (LibKa0s#98, FF-2) sits before it, after the schema-drawn tabs.
+  assertEqual(table.concat(tabs, ","), NS.Helpers.MASTER_GROUP .. "," .. L["All elements"] .. ",Window,Appearance")
   local tab = byTab[L["All elements"]]
   assertEqual(paths(tab, ""), "general.provider,general.includePlayer,general.strata,"
     .. "general.rangeFadeMode,general.rangeAlphaCast,general.rangeAlphaTarget,general.rangeAlphaPet,"
@@ -387,7 +392,7 @@ test("layout: General's Defaults tooltip says what it resets, and what it leaves
   H.CreatePanel = createPanel
   -- red under: the old "Restore every General setting ..." text, which named neither the Skin tab
   -- nor the Minimap button it leaves alone (options-ui-§13)
-  assertEqual(captured and captured.defaultsTooltip, "Restore Master controls, All elements and the Skin "
+  assertEqual(captured and captured.defaultsTooltip, "Restore Master controls, All elements, Window and the Skin "
     .. "tab on this profile to their addon defaults. Minimap button is not changed.")
 end)
 

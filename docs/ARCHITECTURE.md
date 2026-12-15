@@ -26,17 +26,18 @@ it anyway, on the real party frames in a party and on a stand-in party frame out
 Substrate: Ace3 (AceAddon, AceEvent, AceTimer, AceConsole, AceDB, AceGUI, AceConfig + AceDBOptions
 for the Profiles page only), LibSharedMedia-3.0 for the media lists (every media picker is LibKa0s's own, `Ka0sMedia_*`),
 and **LibKa0s** vendored whole at the tag `CLAUDE.md`'s provenance line names, except `media/icons/`, which is pruned to the `LibKa0s icons:` line under it (library-stack-§7), plus **LibDataBroker-1.1** and **LibDBIcon-1.0** for the
-launcher. The addon consumes thirteen LibKa0s majors through one setup file each — Media
+launcher. The addon consumes fourteen LibKa0s majors through one setup file each — Media
 (`core/MediaSetup.lua`), Env (`core/EnvSetup.lua`), Core (`core/CoreSetup.lua`), Skin
 (`core/SkinSetup.lua`, [§ Skins](#skins)), Compat
 (`core/Compat.lua`, the `IsSecret` guard and the `UnitCharacterName` reader), Bus (`core/Bus.lua`), Lifecycle
 (`core/LifecycleSetup.lua`), Perf (`core/PerfSetup.lua`), DebugLog (`core/DebugLogSetup.lua`),
-Launcher (`core/LauncherSetup.lua`), Schema (`settings/Schema.lua`), Slash (`settings/Slash.lua`)
+Launcher (`core/LauncherSetup.lua`), Widgets for the window fade alone (`core/FadeSetup.lua`,
+[§ Window fade](#window-fade)), Schema (`settings/Schema.lua`), Slash (`settings/Slash.lua`)
 and Options (`settings/OptionsSetup.lua`). **Sim is read for its data only**: `modules/TargetFrames.lua`
 takes the first sample protagonist from `Sim.Sample()` for party4's preview target (preview-mode,
 *Sample characters*; nil without the library, and the frame draws an NPC placeholder), but secure unit
 frames cannot show made-up units, so there is no simulator (LibKa0s#54). **Every other major (Pool,
-Item, Widgets, Glow and the rest) is vendored, not wired**: no element churns, no item is handled,
+Item, Glow and the rest) is vendored, not wired**: no element churns, no item is handled,
 and nothing is reordered or glows.
 
 Release history is the README's [Version History](../README.md#version-history); the release gate
@@ -45,7 +46,7 @@ this addon adopted from it is recorded per tag under [revendor/](revendor/).
 
 ## Module Map
 
-Forty-one files load, in the fixed folder order `libs → locales → core → defaults → modules →
+Forty-four files load, in the fixed folder order `libs → locales → core → defaults → modules →
 settings`. The load-bearing positions are Namespace (publishes `NS.PREFIX`), MediaSetup before
 Constants (`FONT_MONO`), CoreSetup before anything that prints, SkinSetup after CoreSetup and before
 PerfSetup, DebugLogSetup, every module and General (it registers the skin owner at file load and
@@ -275,6 +276,23 @@ evidence: [data-flow.md](data-flow.md#the-disabled-state-is-total).
   v1.46); nothing touches Blizzard's settings window, and the addon keeps no combat guard of its own.
 - **Secret values** are never compared, formatted or used in arithmetic; they are handed to C methods
   that accept them. The binding rules are the spec's §7.
+
+## Window fade
+
+LibKa0s#98 (standard v2.133.0, LibKa0s v1.134.0's WidgetsFade). General → **Window** holds the library's three
+rows (`H.FadeRows{ base = "general" }`): `general.fade`, `general.fadeIn` and `general.fadeOut`, on at 0.2 s each.
+`core/FadeSetup.lua` registers the getter for the owner `"PartyFrameEnhanced"` at file load, so the library reads
+them at every show and hide, for this addon's display and for the library's windows it opens (debug console, copy
+window, perf and sim step panels), and publishes `NS.Fade.Show` / `Hide` / `Shown`.
+
+- **Routed:** preview's stand-in party frame (`modules/StandIn.lua`): `StandIn.Show`, `StandIn.Hide` and
+  `StandIn.IsShown` (logical, false from the start of a fade-out) go through `NS.Fade`. It is the one display
+  this addon builds on its own.
+- **Not routed, by design (call C8):** the cast bars show and hide per cast event and keep their own cast-end fade
+  (Cast Bars → *Fade out*); the target and pet frames are secure buttons the client's state driver shows; the
+  per-unit fade frames and the free-placement holders are containers that parent secure buttons and whose alpha is
+  the out-of-range fade's (possibly secret, never read back). Hiding them on a stand-down stays immediate.
+- This addon has no folded window, so the fold's mode marker (WidgetsHeader minor 6) does not apply.
 
 ## Frame layering
 

@@ -286,14 +286,19 @@ NS.Skin.OnLooksChanged(function()
     if frame and frame.__name then frame.name:SetText(frame.__name .. " " .. testMark()) end
 end)
 
-function StandIn.Show() StandIn.Frame():Show() end
+-- THROUGH THE FADER (LibKa0s#98, FF-2; core/FadeSetup.lua): the stand-in is this addon's one display
+-- of its own, so it fades in on show and out on hide with General > Window's settings, a show during
+-- a fade-out reverses it, and IsShown is the LOGICAL state (false from the start of a fade-out), so
+-- modules/Preview.lua's re-dress and the diagnostics report see a stand-in on its way out as gone.
+-- Every show goes through here: a plain Show during a fade-out would be hidden by that fade's end.
+function StandIn.Show() NS.Fade.Show(StandIn.Frame()) end
 
 function StandIn.Hide()
-    if frame then frame:Hide() end
+    if frame then NS.Fade.Hide(frame) end
 end
 
 function StandIn.IsShown()
-    return frame ~= nil and frame:IsShown() == true
+    return frame ~= nil and NS.Fade.Shown(frame) == true
 end
 
 --- Whether `f` is the stand-in, without building it (the diagnostics report names the frame each

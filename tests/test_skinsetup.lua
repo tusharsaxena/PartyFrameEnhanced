@@ -265,9 +265,9 @@ test("Skin seam: Skin is General's last tab, and one pick there is one repaint",
   assertTrue(ctx ~= nil, "the General page never rendered")
   local layout = ctx.__tabLayout
   assertTrue(layout ~= nil and layout.buttons ~= nil, "the General page drew no tab strip")
-  assertEqual(#layout.buttons, 3, "Master controls, All elements, Skin")
+  assertEqual(#layout.buttons, 4, "Master controls, All elements, Window, Skin")
   local mark = #ace.__created
-  layout.buttons[3]:__fire("OnClick")
+  layout.buttons[4]:__fire("OnClick")
   assertEqual(ctx.activeTab, "Appearance", "the last tab is the library's Appearance (Skin) tab")
   local cb
   for i = mark + 1, #ace.__created do

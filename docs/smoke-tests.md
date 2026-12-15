@@ -21,12 +21,13 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | CAST-1 – 14 | Cast bars | placement per member, channels, interrupts, the frame-system switch, settings, a profile switch from preview, the preview's class color, a roster change repainting the text, the empowered cast's stage marks live and in the preview, the cast's target live and in the preview |
 | UNIT-1 – 18 | Target and pet frames | placement, health, colors, raid markers, health updates, click to target, your own row on the classic party frames, the target of target and in the preview, the target auras gone (PFE-7b; UNIT-13 – 15 retired) |
 | FADE-1 – 11 | Out-of-range fade | EllesmereUI, Blizzard raid-style and classic, the mode and preview, frame strata, Own range check: the mode row and its migration, per-feature opacity, short reach, a dead member and combat, a class with no spell, party4 out of range in the preview |
+| WIN-1 – 8 | Window fade | the General → Window tab, the stand-in fading in and out, a reversal by a quick second toggle, 0 s and the switch off, the library's windows following the setting, a profile switch |
 | LAYER-1 – 4 | Frame layering | the free-placement plate under its bars, texts and marks over the border, the stand-in's strata, the strata tooltip |
 | LAUNCH-1 – 8 | Minimap button and broker | the logo, the tooltip, both clicks, the broker object, the account-wide row |
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
 | DIAG-1 – 19 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture, the console's fold |
 | SKIN-1 – 43 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode) |
-| FOREVER-1 – 25 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames, Own range check by spell rank, target of target, per-unit style, the 2026-12-13 batch's preview data |
+| FOREVER-1 – 26 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames, Own range check by spell rank, target of target, per-unit style, the 2026-12-13 batch's preview data, the window fade |
 | LOC-1 – 4 | Non-English client | load, class colors, spell names and detection on deDE or frFR |
 
 ## Before you start
@@ -61,7 +62,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   did not load; it draws nothing and raises nothing, so nothing else will tell you (anti-pattern #82).
   Result: pass (owner-marked 2026-10-10)
 - **INSTALL-4. A clean load on the vendored LibKa0s.** With `libs/LibKa0s` at the tag `CLAUDE.md`'s provenance
-  line names (v1.133.0 today; the per-file LibStub minors are that tag's, recorded in its
+  line names (v1.134.0 today; the per-file LibStub minors are that tag's, recorded in its
   [revendor/](revendor/) bundle, so this check does not restate them), log in, then `/reload` twice → no
   Lua error, and no chat line from LibKa0s about a missing or older module. `/pfe config` → every page
   draws as it did. `/pfe status` writes its report to the debug console, and `/pfe unlock` unlocks the
@@ -86,7 +87,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 
   *Failure:* a blank square is a name missing from the declaration: the prune removed its art, the path
   still resolves, and no headless gate sees it. Result:
-  (History: reopened by the v1.133.0 re-vendor, RV133-PFE, 2026-12-14, with the minimize mark's two icons declared; reopened by the v1.132.0 re-vendor, RV-PFE, 2026-12-13; last passed 2026-12-10 against v1.131.0. Restated for all twelve declared icons and the v1.124.1 tag, 2026-12-08, PFE-10; reopened by
+  (History: reopened by the v1.134.0 re-vendor, FF-1, 2026-12-15, with the icon declaration unchanged; reopened by the v1.133.0 re-vendor, RV133-PFE, 2026-12-14, with the minimize mark's two icons declared; reopened by the v1.132.0 re-vendor, RV-PFE, 2026-12-13; last passed 2026-12-10 against v1.131.0. Restated for all twelve declared icons and the v1.124.1 tag, 2026-12-08, PFE-10; reopened by
   the v1.129.0 re-vendor, RV-PartyFrameEnhanced; previously passed 2026-11-24 against five icons.)
 
 ## Slash commands
@@ -121,9 +122,9 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 - **PANEL-1. Landing page.** Out of combat, `/pfe config` → Settings opens on **Ka0s Party Frame
   Enhanced**: the logo renders, and the Notes line and the slash-command list show (the same rows as
   `/pfe help`). Result: pass (owner-marked 2026-10-10)
-- **PANEL-2. General → Master controls.** Open **General** → a three-tab strip, **Master controls**,
-  **All elements**, **Skin** (PANEL-3 checks All elements, UNIT-10 its health controls, SKIN-3 the
-  Skin tab). Master controls holds,
+- **PANEL-2. General → Master controls.** Open **General** → a four-tab strip, **Master controls**,
+  **All elements**, **Window**, **Skin** (PANEL-3 checks All elements, UNIT-10 its health controls, WIN-1
+  the Window tab, SKIN-3 the Skin tab). Master controls holds,
   in order, *Enable Party Frame Enhanced* · *General visibility* / *Master scale* · *Master opacity* /
   *Lock frame* · *Debug console* / *Minimap button*, then the button pair *Reset position* · *Reset
   all settings*. *General visibility* is a dropdown of four: Always, Only in combat, Only out of
@@ -131,7 +132,8 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   placeholder content and that this is the addon's test mode, then that unlocking is refused in combat
   and combat locks it again. *Failure:* a box labeled *Test mode* is the duplicate-switch finding
   (options-ui-§15 exempts this addon; anti-pattern #80). (Amended by PF-05 of the 2026-10-29 skinning
-  rollout: the third tab, **Skin**.) Result: pass (owner-marked 2026-10-30)
+  rollout: the third tab, **Skin**. Amended by FF-2 of the 2026-12-15 fade run: **Window** before **Skin**,
+  so the strip has four tabs; reopened.) Result:
 - **PANEL-3. General → All elements.** The **All elements** tab → a *Party frames* heading over
   *Frame system* (Automatic / Blizzard / EllesmereUI) · *Include my own row* / *Frame strata*, then an
   *Out-of-range fade* heading over *Out-of-range fade* (alone on its line) then *Cast bar opacity* ·
@@ -670,6 +672,45 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   first sentences about the cast bars, target frames and pet frames, then explains the layers once and
   says Dialog and above also cover confirmation dialogs, this addon's debug console and the Settings
   window. The choices and the default (*Match party frames*) are unchanged. Result: pass (owner, 2026-10-24)
+
+## Window fade
+
+The fade (LibKa0s#98, standard v2.133.0): this addon's one display of its own, preview's stand-in party frame,
+and the library's windows it opens (the debug console, its Copy window, the perf step panel) fade in on show and
+out on hide, on General → **Window**'s three settings. The cast bars, target frames and pet frames do not fade:
+a cast bar keeps its own cast-end fade (Cast Bars → *Fade out*), and the target and pet frames are shown by the
+game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out duration (s)* at 1.
+
+- **WIN-1. General → Window.** `/pfe config` → **General** → the strip reads **Master controls**, **All
+  elements**, **Window**, **Skin**. **Window** → *Fade windows and displays* (ticked), *Fade-in duration (s)* and
+  *Fade-out duration (s)*, both sliders 0 to 1 in steps of 0.05 at 0.2. Untick the box → both sliders dim; tick
+  it → they come back. Hover the page's *Defaults* button → its tooltip names Window; set both sliders to 0.5 and
+  press *Defaults* → both are back at 0.2. *Failure:* the tab after Skin, a slider that does not dim, or the values
+  left at 0.5. Result:
+- **WIN-2. The stand-in fades in.** Solo (out of a party), *Fade-in duration (s)* 1 → `/pfe unlock` → the stand-in
+  party frame appears from nothing over about a second, and the placeholders pinned to it show with it. *Failure:*
+  the stand-in appears at once at full, or flickers. Result:
+- **WIN-3. The stand-in fades out.** Solo and unlocked, *Fade-out duration (s)* 1 → `/pfe lock` → the stand-in
+  fades away over about a second and is gone; the placeholders leave it at once. `/pfe status` while it fades →
+  the stand-in reads as not shown. *Failure:* the stand-in vanishes at once, stays up, or comes back at full after
+  it fades. Result:
+- **WIN-4. A quick second toggle reverses the fade.** Solo and unlocked, both durations 1 → `/pfe lock`, and
+  within half a second `/pfe unlock` → the stand-in turns round from the strength it had reached and fades back
+  in; it never disappears. *Failure:* the stand-in disappears and reappears, jumps to full, or is left hidden.
+  Result:
+- **WIN-5. 0 s is no fade.** Both durations 0 → `/pfe unlock` and `/pfe lock` → the stand-in appears and goes at
+  once, as before the fade. *Failure:* any ramp. Result:
+- **WIN-6. The switch off.** Durations back at 1, untick *Fade windows and displays* → `/pfe unlock` and `/pfe
+  lock` → the stand-in appears and goes at once; `/pfe debug` and its close x → the console opens and closes at
+  once. Tick it again. *Failure:* any ramp while it is off. Result:
+- **WIN-7. The library's windows follow the setting.** Both durations 1 → `/pfe debug` → the debug console fades
+  in; its close x → it fades out. Open it, press **Copy** → the copy window fades in; close it → it fades out.
+  `/pfe perf` → the step panel fades in; close it → it fades out. Open the console and press Escape → it closes
+  at once (Escape never fades). *Failure:* a window that ignores the durations, or one left half-faded. Result:
+- **WIN-8. Per profile.** Set *Fade-in duration (s)* to 1 on this profile; switch to the `Test` profile
+  (PROFILE-2) → its Window tab reads its own values (0.2 by default) and `/pfe unlock` solo fades the stand-in in
+  at that speed. Switch back → 1 again, with no `/reload`. *Failure:* the setting shared across profiles, or a
+  switch that needs a reload. Result:
 
 ## Minimap button and broker
 
@@ -1375,6 +1416,10 @@ and a target dummy.
   their opacities; and solo on the classic party layout with *Include my own row* ticked, your
   placeholders sit beside your own player frame. *Failure:* a one-word sample name, a name running past
   its bar, party4 at full under *Own range check*, your row missing solo, or a Lua error. Result:
+- **FOREVER-26. The window fade on WoW Forever (FF-2, LibKa0s#98).** Run WIN-1 to WIN-7 on a live WoW Forever
+  client, solo on either Blizzard layout → the Window tab, the stand-in's fade in, fade out and reversal, 0 s, the
+  switch off and the library's windows behave as on Retail. *Failure:* a ramp missing or stuck half-faded, the
+  stand-in left up after `/pfe lock`, or a Lua error naming `WidgetsFade.lua` or `StandIn.lua`. Result:
 
 ## Non-English client
 
@@ -1609,3 +1654,11 @@ the batch: under *Own range check* party4's placeholders draw at the three opaci
 classic look your row's placeholders sit beside your player frame (PREV-13). FADE-11, PREV-13 and FOREVER-25 (the
 batch's preview data on WoW Forever) are new and owed. CAST-14 and UNIT-17 now name their client, Retail; their
 steps are unchanged and both were already owed.
+
+The 2026-12-15 fade run (Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, LibKa0s#98) re-vendors
+LibKa0s v1.134.0 (FF-1) and adds General → **Window** (FF-2): *Fade windows and displays*, *Fade-in duration (s)*
+and *Fade-out duration (s)*, on by default at 0.2 s each. The stand-in and the library's windows fade; the cast
+bars, target frames and pet frames do not. WIN-1 to WIN-8 and FOREVER-26 are new and owed. PANEL-2 (the strip now
+has four tabs) is amended and reopened, and INSTALL-4 is reopened against the new tag
+([revendor/2026-12-15-v1.134.0/](revendor/2026-12-15-v1.134.0/01_DELTA.md)). This addon has no folded window and
+no hand-built folded mode word, so the fold's marker (FF-3) adds no check.

@@ -65,6 +65,9 @@ core\PerfSetup.lua
 # LOAD-BEARING: after Constants (FONT_MONO), State (the flag) and CoreSetup (the printer),
 # before anything that calls NS.Debug.
 core\DebugLogSetup.lua
+# Conventional: the window fade's seam (LibKa0s#98) registers its getter at load, which reads NS.db
+# at call time; publishes NS.Fade, which modules/StandIn.lua reaches at call time.
+core\FadeSetup.lua
 # Conventional: builds the launcher object, whose every seam is reached at click or Register
 # time. Register itself is called from addon:OnEnable, once NS.db.global.minimap exists.
 core\LauncherSetup.lua

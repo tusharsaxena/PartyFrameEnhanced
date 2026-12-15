@@ -235,8 +235,8 @@ L["Reset this profile to the addon's defaults? Everything you have configured or
     "Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded \226\128\148 your other profiles are not affected."
 L["Yes"] = "Yes"
 L["No"] = "No"
-L["Restore Master controls, All elements and the Skin tab on this profile to their addon defaults. Minimap button is not changed."] =
-    "Restore Master controls, All elements and the Skin tab on this profile to their addon defaults. Minimap button is not changed."
+L["Restore Master controls, All elements, Window and the Skin tab on this profile to their addon defaults. Minimap button is not changed."] =
+    "Restore Master controls, All elements, Window and the Skin tab on this profile to their addon defaults. Minimap button is not changed."
 
 -- Frame-system labels (modules/Providers.lua; "EllesmereUI" is listed with the General page above)
 L["Blizzard (raid-style)"] = "Blizzard (raid-style)"

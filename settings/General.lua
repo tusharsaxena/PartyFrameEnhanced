@@ -2,7 +2,7 @@ local addonName, NS = ...
 
 -- settings/General.lua — the General page (options-ui-§13/§15):
 --
---     [ Master controls ][ All elements ][ Skin ]
+--     [ Master controls ][ All elements ][ Window ][ Skin ]
 --
 --     Master controls  [Enable Party Frame Enhanced]  [General visibility]
 --                      [Master scale]                 [Master opacity]
@@ -15,6 +15,8 @@ local addonName, NS = ...
 --                                              [Cast bar opacity]        [Target frame opacity]
 --                                              [Pet frame opacity]       (the three dim off Own range check)
 --                      -- Health updates --    [Update health]           [Target health refresh (seconds)]
+--     Window           [Fade windows and displays]
+--                      [Fade-in duration (s)]   [Fade-out duration (s)]    (the two dim while it is off)
 --
 --     Skin             the library's tab (O.AppearanceTab, skinning-§3): the skin source, the
 --                      nine skins, the font and texture overrides, the scope, the copy
@@ -297,6 +299,23 @@ NS.RegisterSchemaRows({
     },
 })
 
+-- ── General > Window (LibKa0s#98, FF-2) ───────────────────────────────────────────────────────
+--
+-- The window fade: the library's three rows, O.FadeRows, under `general` (the profile block
+-- defaults/Profile.lua seeds): Fade windows and displays, Fade-in duration (s) and Fade-out duration
+-- (s), the two sliders dimmed while the fade is off. Registered after All elements and before the Skin
+-- rows, so the strip reads Master controls, All elements, Window, then Skin (standard v2.133.0
+-- options-ui: Window after the schema-drawn General tabs, before Skin and Keybindings). Each row's
+-- onChange is a declared no-op: the library reads the three values at every show and hide
+-- (core/FadeSetup.lua registers the getter), so a write needs no repaint. The `order`s are stamped
+-- here because NS.SchemaForPage sorts a group by order and the library's rows carry none. Without the
+-- library the stub's FadeRows answers no rows (settings/OptionsSetup.lua).
+do
+    local windowRows = H.FadeRows({ base = "general", onChange = function() end })
+    for i, row in ipairs(windowRows) do row.order = i * 10 end
+    NS.RegisterSchemaRows(windowRows)
+end
+
 -- ── the Skin tab's rows (skinning-§2, §3) ─────────────────────────────────────────────────────
 --
 -- The skin this addon wears, per profile. The tab is the library's O.AppearanceTab, keyed
@@ -439,7 +458,7 @@ local function build(mainCategory)
     local ctx = H.CreatePanel("PartyFrameEnhancedGeneralPanel", "General", {
         pageKey         = PAGE,
         defaultsButton  = true,
-        defaultsTooltip = L["Restore Master controls, All elements and the Skin tab on this profile to their addon defaults. Minimap button is not changed."],
+        defaultsTooltip = L["Restore Master controls, All elements, Window and the Skin tab on this profile to their addon defaults. Minimap button is not changed."],
     })
     -- Parked: the Defaults button is built on first OnShow (options-ui-§5).
     ctx.panel.defaultsOnClick = function() H.RestoreDefaults(PAGE, ctx) end

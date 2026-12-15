@@ -1,7 +1,8 @@
 -- tests/test_rangefade.lua — modules/RangeFade.lua: every element under its unit's fade frame; the
 -- fade copied from EllesmereUI's and Blizzard raid-style's own alpha calls, secret flags included;
 -- Blizzard classic's own UnitInRange check; Own range check's spells, per-feature opacities, secret
--- answers and ticker (PFE#13); and full alpha whenever the fade does not apply.
+-- answers and ticker (PFE#13); full alpha whenever the fade does not apply; and the unlock preview's
+-- out-of-range party4 under Own range check (TS-1, docs/test-sim/2026-12-14/).
 
 local T = _G.PFE_TEST
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -338,19 +339,79 @@ case("rangefade: Own range check measures a dead member by the resurrect, and fa
 end)
 
 case("rangefade: Own range check hands a secret answer to SetAlphaFromBoolean, never compares it", function()
-  -- red under: branching on the flag (a raise in combat) or caching a secret as a plain answer.
-  local SECRET = setmetatable({}, { __eq = function() error("a secret was compared") end })
-  mocks.issecretvalue = function(v) return v == SECRET end
-  installClassic({ "party1" })
-  Providers.Resolve()
-  NS.SetByPath("general.rangeAlphaTarget", 0.25)
-  mocks.__units.party1 = {}
-  ownOn("PRIEST", { known = { [2061] = true }, range = { party1 = SECRET } })
-  local call = ffade("party1", "target").__alphaFromBool
-  assertTrue(call ~= nil and rawequal(call[1], SECRET), "the secret flag went to the C method untouched")
-  assertEqual(call[2], 1)
-  assertEqual(call[3], 0.25, "the target frame's own opacity")
-  mocks.issecretvalue = nil
+  -- red under: branching on, comparing or doing arithmetic on the flag before SetAlphaFromBoolean
+  -- (a raise in combat), or caching a secret as a plain answer. On the kit's simulator (TS-5 of
+  -- docs/test-sim/2026-12-14/), which traps indexing, calling, arithmetic, concatenation and a
+  -- comparison between secrets; a truth test cannot be trapped in Lua 5.1, so the rawequal below
+  -- is what proves the flag reached the C method untouched.
+  local SECRET = T.secret(false)
+  local restore = T.installSecretValue(mocks)   -- kit 73: on the mock env too; restores both
+  local ok, err = pcall(function()
+    installClassic({ "party1" })
+    Providers.Resolve()
+    NS.SetByPath("general.rangeAlphaTarget", 0.25)
+    mocks.__units.party1 = {}
+    ownOn("PRIEST", { known = { [2061] = true }, range = { party1 = SECRET } })
+    local ff = ffade("party1", "target")
+    local call = ff.__alphaFromBool
+    assertTrue(call ~= nil and rawequal(call[1], SECRET), "the secret flag went to the C method untouched")
+    assertEqual(call[2], 1)
+    assertEqual(call[3], 0.25, "the target frame's own opacity")
+    rawset(ff, "__alphaFromBool", nil)
+    RangeFade.__tick()
+    call = ff.__alphaFromBool
+    assertTrue(call ~= nil and rawequal(call[1], SECRET), "a secret is never cached as an unchanged answer")
+  end)
+  restore()
+  if not ok then error(err, 0) end
+end)
+
+case("rangefade: under Own range check the preview draws party4 out of range at each feature's opacity", function()
+  -- red under: active() answering false in preview, so party4 draws at full alpha (TS-1 of
+  -- docs/test-sim/2026-12-14/). preview-mode's *Exception* lets a placeholder carry its own state:
+  -- party4 is the member out of range, every other unit and every other fade mode full alpha, and no
+  -- range is read and no ticker runs while previewing.
+  local uirCalls, realUIR = 0, mocks.UnitInRange
+  mocks.UnitInRange = function(...)
+    uirCalls = uirCalls + 1
+    if realUIR then return realUIR(...) end
+    return true, false
+  end
+  local ok, err = pcall(function()
+    NS.SetByPath("general.rangeAlphaCast", 0.3)
+    NS.SetByPath("general.rangeAlphaTarget", 0.6)
+    NS.SetByPath("general.rangeAlphaPet", 0.2)
+    NS.State.preview = true
+    NS.PublishVisibility()
+    local book = ownOn("PRIEST", { known = { [2061] = true } })
+    assertEqual(ffade("party4", "castbar").__alphaSet, 0.3, "party4's cast bar at the cast bar opacity")
+    assertEqual(ffade("party4", "target").__alphaSet, 0.6, "its target frame at the target frame opacity")
+    assertEqual(ffade("party4", "pet").__alphaSet, 0.2, "its pet frame at the pet frame opacity")
+    assertEqual(fade("party4").__alphaSet, 1, "the unit fade frame stays full: Own range check writes features only")
+    for _, unit in ipairs({ "player", "party1", "party2", "party3" }) do
+      for _, feature in ipairs({ "castbar", "target", "pet" }) do
+        assertEqual(ffade(unit, feature).__alphaSet, 1, unit .. "'s " .. feature .. " is in range")
+      end
+    end
+    assertEqual(#book.asked, 0, "no spell range asked while previewing")
+    assertEqual(uirCalls, 0, "and no UnitInRange")
+    assertFalse(RangeFade.Ticking(), "no ticker while previewing")
+    NS.SetByPath("general.rangeAlphaCast", 0.8)
+    assertEqual(ffade("party4", "castbar").__alphaSet, 0.8, "a slider moves party4 at once")
+    for _, mode in ipairs({ "copy", "off" }) do
+      NS.SetByPath("general.rangeFadeMode", mode)
+      for _, feature in ipairs({ "castbar", "target", "pet" }) do
+        assertEqual(ffade("party4", feature).__alphaSet, 1, mode .. ": party4's " .. feature .. " is full")
+      end
+    end
+    NS.SetByPath("general.rangeFadeMode", "own")
+    assertEqual(ffade("party4", "pet").__alphaSet, 0.2, "back on Own range check, dimmed again")
+    NS.State.preview = false
+    NS.PublishVisibility()
+    assertEqual(ffade("party4", "pet").__alphaSet, 1, "locked, the live path: no party4, in range")
+  end)
+  mocks.UnitInRange = realUIR
+  if not ok then error(err, 0) end
 end)
 
 case("rangefade: Own range check ticks only in a party with a spell to ask, and a suspend stops it", function()

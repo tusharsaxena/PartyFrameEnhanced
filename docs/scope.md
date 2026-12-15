@@ -14,8 +14,15 @@ EllesmereUI's show:
 unit so each color setting shows: the cast bars a plain cast (party1), a channel (party2), a cast that
 cannot be interrupted (party3), a held interrupt (party4) and, on Retail, an empowered cast (your own);
 the target frames a hostile, neutral and friendly NPC and, on party4, a player target, the collection's
-sample hunter (`LibKa0s-Sim-1.0`) in its class color; the pet frames one placeholder each. Solo in
-attached mode only party1's set shows, on the stand-in party frame; free placement shows all five.
+sample hunter (`LibKa0s-Sim-1.0`) in its class color; the pet frames one placeholder each. The 2026-12-13
+batch's features show too: three stage marks on your empowered cast (Retail, *Show empower stages*), the
+library's first sample person after each cast and channel with *Show cast target*, its second as every
+target's target of target with *Show target of target*, each in its class color (*Preview target* and
+*Preview target of target* without the library), and, under *Own range check*, party4 as the member out
+of range, its cast bar, target frame and pet frame at their three opacities. Solo in attached mode only
+party1's set shows, on the stand-in party frame, plus your own row beside your player frame on the
+classic look with *Include my own row* on; free placement shows all five
+([test-sim/2026-12-14/](test-sim/2026-12-14/04_PLAN.md)).
 
 Each feature either **attaches** its elements to the party frame currently showing each unit
 (Blizzard classic, Blizzard raid-style, or EllesmereUI — detected automatically, overridable) or

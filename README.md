@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-769%2F769_passing-green)
+![Tests](https://img.shields.io/badge/Tests-774%2F774_passing-green)
 
 ![Party Frame Enhanced: Cast bars, targets and pets for your party](https://media.forgecdn.net/attachments/2387/447/partyframeenhanced-showcase-gif.gif)
 
@@ -52,8 +52,11 @@ frame just to the right, and their pet's frame below that. Everything starts loc
 made-up data so you can see what you're arranging. Each member shows a different cast state (a cast,
 a channel, one you can't interrupt, an interrupt, and on Retail an empowered cast on your own), and the
 target frames show a hostile, a neutral and a friendly target plus a player, so every color you pick
-shows up at once. Solo, you get a stand-in party frame with the first member's bars on it; switch a
-feature to free placement to see all five. `/pfe lock` brings the real data back. It won't unlock in
+shows up at once. Your empowered cast shows its stage marks, a sample name follows each cast when
+**Show cast target** is on and sits under each target with **Show target of target**, and with
+**Own range check** the fourth member is dimmed to the opacities you set. Solo, you get a stand-in
+party frame with the first member's bars on it, and on Blizzard's classic party layout your own row
+sits beside your player frame; switch a feature to free placement to see all five. `/pfe lock` brings the real data back. It won't unlock in
 combat, and a pull locks it for you.
 
 The **Cast Bars**, **Target Frames** and **Pet Frames** pages are laid out the same way, so

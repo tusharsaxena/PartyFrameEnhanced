@@ -202,7 +202,7 @@ Total.
 - profile switch: leaving preview for a profile on another skin repaints the cast bars without an error
 - profile switch: the skin step's reskin applies the NEW profile's click-to-target, never the old one's
 
-### test_castbars.lua (30)
+### test_castbars.lua (32)
 
 - castbars: each included unit's bar registers exactly the cast events, for its own unit
 - castbars: nothing in the addon registers a UNIT_SPELLCAST event globally
@@ -220,6 +220,7 @@ Total.
 - castbars: preview draws each cast state on its own unit
 - castbars: an empowered cast draws a mark at the end of each stage, the hold's end excluded
 - castbars: the marks follow the bar's width when it changes
+- castbars: a five-share empower draws four marks, and shares past MAX_PIPS draw none
 - castbars: a plain cast or channel draws no stage marks
 - castbars: a secret stage share draws no marks and does no arithmetic on it (fail closed)
 - castbars: a bar whose width reads secret draws no marks and does no arithmetic on it
@@ -233,9 +234,10 @@ Total.
 - castbars: with Show spell name off the target draws alone
 - castbars: a secret target name goes straight to SetFormattedText; a secret class colors nothing
 - castbars: the preview's casts show the sample target while Show cast target is on
+- castbars: without LibKa0s-Sim-1.0 the preview's cast target reads Preview target, uncolored
 - castbars: suspended, every bar unregisters and hides; resumed, they come back
 
-### test_targetframes.lua (38)
+### test_targetframes.lua (39)
 
 - targetframes: every button is a secure unit button acting on its owner's target
 - targetframes: the state driver folds General visibility in, and hides what is not allowed
@@ -275,6 +277,7 @@ Total.
 - targetframes: a secret target-of-target name goes straight to SetFormattedText
 - targetframes: the target of target is laid out from the settings
 - targetframes: preview draws a sample target of target
+- targetframes: the preview's target of target is in the sample's class color, goes with the setting off, and reads Preview target of target without the library
 
 ### test_petframes.lua (14)
 
@@ -332,7 +335,7 @@ Total.
 - securefollow: the degraded build (LibKa0s absent) loads the module
 - securefollow: teardown — the placement the earlier suites left is put back
 
-### test_rangefade.lua (22)
+### test_rangefade.lua (23)
 
 - rangefade: every cast bar, target frame and pet frame sits under its unit's feature fade frame
 - rangefade: Blizzard raid-style — the member frame's SetAlpha is copied to its unit
@@ -345,6 +348,7 @@ Total.
 - rangefade: Own range check resolves the highest rank known, skips unknown spells, re-resolves on SPELLS_CHANGED
 - rangefade: Own range check measures a dead member by the resurrect, and falls back to UnitInRange
 - rangefade: Own range check hands a secret answer to SetAlphaFromBoolean, never compares it
+- rangefade: under Own range check the preview draws party4 out of range at each feature's opacity
 - rangefade: Own range check ticks only in a party with a spell to ask, and a suspend stops it
 - rangefade: a perf run's suspend drops the range event and restores full alpha
 - rangefade: UnitMap and HookedCount report the frame map and the hooks, read-only
@@ -407,9 +411,10 @@ Total.
 - standin: still builds on a client without SetDontSavePosition
 - standin: is on a host strata from the moment it is built, before it is first placed
 
-### test_preview_standin.lua (17)
+### test_preview_standin.lua (18)
 
 - preview: solo, unlocking raises the stand-in in party1's place; locking ends it
+- preview: solo on the classic look with Include my own row, your row's placeholders pin to PlayerFrame
 - preview: in a party, unlocking is placeholders on the real frames and no stand-in
 - preview: in a raid it is the stand-in too
 - preview: it switches live — joining hides the stand-in, leaving brings it back, it stays on
@@ -964,17 +969,17 @@ Total.
 | test_providers.lua | 23 |
 | test_anchor.lua | 11 |
 | test_profile_switch.lua | 9 |
-| test_castbars.lua | 30 |
-| test_targetframes.lua | 38 |
+| test_castbars.lua | 32 |
+| test_targetframes.lua | 39 |
 | test_petframes.lua | 14 |
 | test_unitstyle.lua | 10 |
 | test_securefollow.lua | 23 |
-| test_rangefade.lua | 22 |
+| test_rangefade.lua | 23 |
 | test_layers.lua | 5 |
 | test_party.lua | 6 |
 | test_preview.lua | 8 |
 | test_standin.lua | 19 |
-| test_preview_standin.lua | 17 |
+| test_preview_standin.lua | 18 |
 | test_class_color_preview.lua | 9 |
 | test_sample_names.lua | 3 |
 | test_debug_coverage.lua | 13 |
@@ -1007,4 +1012,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **769** |
+| **Total** | **774** |

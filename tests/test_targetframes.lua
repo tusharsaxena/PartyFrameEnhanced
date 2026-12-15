@@ -766,3 +766,39 @@ test("targetframes: preview draws a sample target of target", function()
   NS.PublishVisibility()
   if not ok then error(err, 0) end
 end)
+
+test("targetframes: the preview's target of target is in the sample's class color, goes with the setting off, and reads Preview target of target without the library", function()
+  -- red under: a literal person in the fallback, or the class hex dropped from PaintPreview (TS-4,
+  -- docs/test-sim/2026-12-14/). The sample is the library's second protagonist, in the client's
+  -- name shape (the first name and surname on WoW Forever, forever-quirks-§4).
+  prep()
+  local LEAD = "\194\187 "
+  local person = mocks.LibStub("LibKa0s-Sim-1.0").Sample()[2]
+  local who = person.surname ~= nil and person.fullName or person.name
+  local hex = NS.Element.ClassHex(person.classFile)
+  assertTrue(hex ~= nil, "the mock colors the second protagonist's class")
+  local realLibStub = mocks.LibStub
+  local ok, err = pcall(withToT, function()
+    NS.SetByPath("target.showToT", true)
+    NS.State.preview = true
+    NS.PublishVisibility()
+    assertEqual(buttons.party1.text3.__text, LEAD .. "|c" .. hex .. who .. "|r", "the sample, in its class color")
+    NS.SetByPath("target.showToT", false)
+    assertEqual(buttons.party1.text3.__text, "", "Show target of target off: no line")
+    NS.SetByPath("target.showToT", true)
+    mocks.LibStub = setmetatable({}, {
+      __index = realLibStub,
+      __call = function(_, name, silent)
+        if name == "LibKa0s-Sim-1.0" then return nil end
+        return realLibStub(name, silent)
+      end,
+    })
+    NS.PublishVisibility()
+    assertEqual(buttons.party1.text3.__text, LEAD .. "Preview target of target",
+      "no library: the unnamed label, uncolored")
+  end)
+  mocks.LibStub = realLibStub
+  NS.State.preview = false
+  NS.PublishVisibility()
+  if not ok then error(err, 0) end
+end)

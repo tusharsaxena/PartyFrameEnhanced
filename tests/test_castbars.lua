@@ -348,6 +348,20 @@ test("castbars: the marks follow the bar's width when it changes", function()
   end)
 end)
 
+test("castbars: a five-share empower draws four marks, and shares past MAX_PIPS draw none", function()
+  -- red under: MAX_PIPS lowered to 3, or the setStages loop unbounded (TS-3, 2026-12-14). Font of
+  -- Magic's four stages and its hold are five shares: four marks, the hold's end excluded. A longer
+  -- table still stops at MAX_PIPS (four), in the drawn marks and in the count setStages keeps.
+  withEmpower("party1", { 0.2, 0.2, 0.2, 0.2, 0.2 }, function(el)
+    assertEqual(shownMarks(el), "40.0,80.0,120.0,160.0", "four marks at 20, 40, 60 and 80 percent of 200 px")
+    assertEqual(el.__stageCount, 4)
+  end)
+  withEmpower("party1", { 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.4 }, function(el)
+    assertEqual(shownMarks(el), "20.0,40.0,60.0,80.0", "seven shares: still four marks")
+    assertEqual(el.__stageCount, 4, "the marks past MAX_PIPS are never counted")
+  end)
+end)
+
 test("castbars: a plain cast or channel draws no stage marks", function()
   mocks.UnitEmpoweredStagePercentages = function() return { 0.5, 0.5 } end
   cast("party3", { kind = "channel", name = "Penance" })
@@ -593,6 +607,33 @@ test("castbars: the preview's casts show the sample target while Show cast targe
     assertEqual(bars.party2.text.__text, "Preview channel" .. SEP .. "|c" .. HUNTER_HEX .. who .. "|r")
     assertEqual(bars.party4.text.__text, "Interrupted", "a held bar shows no target")
   end)
+  NS.SetByPath("castbar.showTarget", false)
+  NS.State.preview = false
+  NS.PublishVisibility()
+  if not ok then error(err, 0) end
+end)
+
+test("castbars: without LibKa0s-Sim-1.0 the preview's cast target reads Preview target, uncolored", function()
+  -- red under: a literal person in the fallback, or a class color on it (TS-4, docs/test-sim/2026-12-14/).
+  -- preview-mode, *Sample characters*: a load with the library absent draws no named person of the
+  -- addon's own. The library is hidden from LibStub the way targetframes' party4 case does it.
+  prep()
+  local realLibStub = mocks.LibStub
+  mocks.LibStub = setmetatable({}, {
+    __index = realLibStub,
+    __call = function(_, name, silent)
+      if name == "LibKa0s-Sim-1.0" then return nil end
+      return realLibStub(name, silent)
+    end,
+  })
+  NS.State.preview = true
+  NS.PublishVisibility()
+  local ok, err = pcall(function()
+    NS.SetByPath("castbar.showTarget", true)
+    assertEqual(bars.party1.text.__text, "Preview cast" .. SEP .. "Preview target", "the unnamed label, uncolored")
+    assertEqual(bars.party2.text.__text, "Preview channel" .. SEP .. "Preview target")
+  end)
+  mocks.LibStub = realLibStub
   NS.SetByPath("castbar.showTarget", false)
   NS.State.preview = false
   NS.PublishVisibility()

@@ -305,3 +305,32 @@ test("fade: the placeholders on the stand-in show at full alpha while it fades i
     assertEqual(W.FadeIsFading(bar), nil, "the bar runs no fade")
   end)
 end)
+
+-- Combat starts with the elements unlocked (W10 of docs/test-sim/2026-12-16/02_COVERAGE.md): the
+-- preview re-locks at PLAYER_REGEN_DISABLED, the stand-in leaves the provider map at once, so party1's
+-- secure target button is never left anchored to a frame that is going away into the fight, and the
+-- stand-in's fade-out ends with the real Hide. The stand-in is an insecure plain Frame, so it may fade
+-- in combat; the library completes any fade-out it sees running at combat start, so the end state is
+-- asserted, not the ramp.
+for _, at in ipairs({ "at rest", "half way through its fade-in" }) do
+  test(("fade: combat re-locks an unlocked preview; the stand-in leaves the map at once and is gone at the fade's end (%s)")
+      :format(at), function()
+    -- red under: onCombat or lowerStandIn hiding the stand-in before SetStandIn(nil) and leaving it
+    -- mapped, or a fade-out left running after the frame should be gone.
+    routed(0.2, 0.5, function(f)
+      slash("unlock")
+      if at == "at rest" then W.FadeFinish() else W.FadeStep(0.1) end
+      assertEqual(Providers.FrameFor("party1"), f, "unlocked solo: party1 is the stand-in")
+      mocks.InCombatLockdown = function() return true end
+      mocks.__fireEvent("PLAYER_REGEN_DISABLED")
+      assertFalse(NS.State.preview, "combat ends the preview")
+      assertTrue(NS.GetSetting("locked"), "by locking")
+      assertTrue(Providers.FrameFor("party1") ~= f, "the stand-in leaves the map at once")
+      assertFalse(StandIn.IsShown(), "and is logically hidden at once")
+      W.FadeStep(0.6)
+      assertFalse(f:IsShown(), "gone at the fade's end")
+      assertEqual(W.FadeIsFading(f), nil, "no fade left running")
+      assertTrue(Providers.FrameFor("party1") ~= f, "and still unmapped")
+    end)
+  end)
+end

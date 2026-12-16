@@ -22,7 +22,9 @@ target's target of target with *Show target of target*, each in its class color 
 of range, its cast bar, target frame and pet frame at their three opacities. Solo in attached mode only
 party1's set shows, on the stand-in party frame, plus your own row beside your player frame on the
 classic look with *Include my own row* on; free placement shows all five
-([test-sim/2026-12-14/](test-sim/2026-12-14/04_PLAN.md)).
+([test-sim/2026-12-14/](test-sim/2026-12-14/04_PLAN.md)). The stand-in fades in on unlock and out on lock by
+General > **Window**, while the placeholders on it appear and leave at once; a join, a leave or a combat start
+moves them at once too, and the stand-in fades on its own ([test-sim/2026-12-16/](test-sim/2026-12-16/04_PLAN.md)).
 
 Each feature either **attaches** its elements to the party frame currently showing each unit
 (Blizzard classic, Blizzard raid-style, or EllesmereUI — detected automatically, overridable) or

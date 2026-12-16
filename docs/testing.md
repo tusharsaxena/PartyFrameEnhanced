@@ -64,7 +64,10 @@ is typed outside `tests/` (`tests/test_sample_names.lua`, FB2-PFE-01, LibKa0s#10
 `/pfe skin` verb (`tests/test_skin_verb.lua`), the first-run picker and the Profiles tree
 (`tests/test_skin_picker.lua`), the window fade (`tests/test_fade.lua`, LibKa0s#98: the General > Window
 defaults and rows, the getter `core/FadeSetup.lua` registers, and the stand-in's fade in, fade out, reversal,
-0 s and the switch off), and the kit's typed-value gate and skin-switch test, whose facts are
+0 s and the switch off; and, through the preview's real routes with the fade live, `/pfe lock` then `/pfe unlock`
+inside the fade-out, a roster update mid-fade, a join and a leave while it fades, the placeholders at full alpha
+on a fading stand-in, and a combat start re-locking at rest and mid-fade-in, TS-1 and TS-2 of
+[test-sim/2026-12-16/](test-sim/2026-12-16/04_PLAN.md)), and the kit's typed-value gate and skin-switch test, whose facts are
 `tests/skin_facts.lua`. The library's own
 internals are tested in the LibKa0s repo and not again here (testing-§8).
 

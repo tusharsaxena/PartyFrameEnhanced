@@ -1678,3 +1678,8 @@ bars, target frames and pet frames do not. WIN-1 to WIN-8 and FOREVER-26 are new
 has four tabs) is amended and reopened, and INSTALL-4 is reopened against the new tag
 ([revendor/2026-12-15-v1.134.0/](revendor/2026-12-15-v1.134.0/01_DELTA.md)). This addon has no folded window and
 no hand-built folded mode word, so the fold's marker (FF-3) adds no check.
+
+The 2026-12-16 test-and-sim re-look ([test-sim/2026-12-16/](test-sim/2026-12-16/04_PLAN.md)) checks the stand-in's
+fade on the preview's own routes: a combat start while it is up or fading in (WIN-9) and a join or a leave while it
+fades (WIN-10), both on Retail, and both on WoW Forever (FOREVER-27). WIN-9, WIN-10 and FOREVER-27 are new and owed.
+COMBAT-3 and PREV-9 keep their sign-offs: their steps and expectations are unchanged.

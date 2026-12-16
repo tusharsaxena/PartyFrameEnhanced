@@ -86,7 +86,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
     so there is nothing to look at. Note it if one shows up anywhere as a blank square.
 
   *Failure:* a blank square is a name missing from the declaration: the prune removed its art, the path
-  still resolves, and no headless gate sees it. Result:
+  still resolves, and no headless gate sees it. Result: pass (owner-marked 2026-12-16)
   (History: reopened by the v1.134.0 re-vendor, FF-1, 2026-12-15, with the icon declaration unchanged; reopened by the v1.133.0 re-vendor, RV133-PFE, 2026-12-14, with the minimize mark's two icons declared; reopened by the v1.132.0 re-vendor, RV-PFE, 2026-12-13; last passed 2026-12-10 against v1.131.0. Restated for all twelve declared icons and the v1.124.1 tag, 2026-12-08, PFE-10; reopened by
   the v1.129.0 re-vendor, RV-PartyFrameEnhanced; previously passed 2026-11-24 against five icons.)
 
@@ -133,7 +133,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   and combat locks it again. *Failure:* a box labeled *Test mode* is the duplicate-switch finding
   (options-ui-§15 exempts this addon; anti-pattern #80). (Amended by PF-05 of the 2026-10-29 skinning
   rollout: the third tab, **Skin**. Amended by FF-2 of the 2026-12-15 fade run: **Window** before **Skin**,
-  so the strip has four tabs; reopened.) Result:
+  so the strip has four tabs; reopened.) Result: pass (owner-marked 2026-12-16)
 - **PANEL-3. General → All elements.** The **All elements** tab → a *Party frames* heading over
   *Frame system* (Automatic / Blizzard / EllesmereUI) · *Include my own row* / *Frame strata*, then an
   *Out-of-range fade* heading over *Out-of-range fade* (alone on its line) then *Cast bar opacity* ·
@@ -142,7 +142,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   same `general.*` paths as before the layout change, except `general.rangeFadeMode` and the three
   `general.rangeAlpha*` paths in place of `general.rangeFade` (PFE-13). *Failure:* a tab other than Master controls,
   All elements and Skin, a row missing, or a value that moved. (Amended by PF-05 of the 2026-10-29
-  skinning rollout: Skin is the third tab.) Result:
+  skinning rollout: Skin is the third tab.) Result: pass (owner-marked 2026-12-16)
 - **PANEL-4. The Defaults button.** It renders in the dark/gold options style, not as a red stone
   button (it is built on first show, after any UI skin loaded). Result: pass (owner-marked 2026-10-10)
 - **PANEL-5. Page Defaults.** `/pfe debug on`. Change *Master scale* and *Frame system*, then press
@@ -182,7 +182,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   offset (px)* · *Y offset (px)*. Hover *Target of target position* with the line off → its tooltip
   ends *Needs Show target of target.* Change one row on each tab, `/reload` → every value kept. *Failure:* a row missing, or a value that
   moved. (Amended by PF-05 of the 2026-10-29 skinning rollout: the companions; by PFE-7 of the
-  2026-12-13 issue batch: the two target-of-target rows; by PFE-7b: the Auras tab removed.) Result:
+  2026-12-13 issue batch: the two target-of-target rows; by PFE-7b: the Auras tab removed.) Result: pass (owner-marked 2026-12-16)
 - **PANEL-10. Pet Frames layout.** Pet Frames → five tabs: General, Size and position, Bar, Text,
   Marker. Bar: *Fill*,
   *Background*, *Border*. Text and Marker as on Target Frames, with the same *Show health percent*
@@ -208,14 +208,14 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   *Show spell icon* → *Icon side* grays out at once and cannot be changed, while *Show shield* stays
   live. Tick it again → *Icon side* is live again and keeps the side it had. Hover the grayed *Icon side*
   → its tooltip still ends *Needs Show spell icon.* Run it on Retail and on WoW Forever. *Failure:* *Icon
-  side* live while the icon is off, *Show shield* grayed, or the side reset by the toggle. Result:
+  side* live while the icon is off, *Show shield* grayed, or the side reset by the toggle. Result: pass (owner-marked 2026-12-16)
 - **PANEL-14. The Style for banner (PFE-5, issue #5).** Open Cast Bars, Target Frames and Pet Frames in
   turn → each draws a *Style for* picker above its tabs, reading *All units*, with every tab as before
   and no button beside it. Open the picker → *All units*, *Player*, *Party 1* to *Party 4*. Pick *Party 2*
   → only the style tabs show (Cast Bars: Bar, Text, Icon; Target Frames: Bar, Text, Marker; Pet
   Frames: Bar, Text, Marker), General and Size and position are gone, and *Same as others* sits beside
   the picker. Pick *All units* → every tab is back. *Failure:* the banner missing on a page, General or
-  Size and position drawn while a unit is picked, or a Lua error. Result:
+  Size and position drawn while a unit is picked, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **PANEL-15. One member's own style (PFE-5).** In a party (or solo with `/pfe unlock` and free
   placement, where every placeholder shows), Cast Bars → *Style for* → *Party 2* → Bar → untick *Use the
   skin's color* and pick a bright fill, and Text → *Font size* → 16 → only Party 2's cast bar changes;
@@ -225,14 +225,14 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   for *Party 1*) and Pet Frames (Text → untick *Show name* for *Player*). `/reload` → every own style
   is still there, and each page is back on *All units*. *Failure:* a change on one unit reaching
   another, a shared change not reaching a unit that never overrode that row, or an own style lost on
-  reload. Result:
+  reload. Result: pass (owner-marked 2026-12-16)
 - **PANEL-16. Same as others, Defaults and a profile reset (PFE-5).** With PANEL-15's own styles in
   place: Cast Bars → *Style for* → *Party 2* → *Same as others* → Party 2's bar draws the shared style
   at once and the picker drops *(own style)*. Target Frames → *Defaults* → every row is back at its
   default and Party 1's marker shows again (no unit is marked *(own style)*). Pet Frames → Profiles →
   *Reset Profile* → Player's pet name shows again. In combat, click *Same as others* → refused with the
   gray notice, nothing changes. *Failure:* an own style that survives its clear, a stale *(own style)*
-  mark, or a change in combat. Result:
+  mark, or a change in combat. Result: pass (owner-marked 2026-12-16)
 
 ## Profiles
 
@@ -401,7 +401,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   color**, and on the classic look the portrait is still your own character. Party1's cast bar, target
   and pet frames still attach to it, and a click on the target frame still targets as before (nothing
   secure moved). `/pfe lock` → it goes. *Failure:* your character's name or realm anywhere on the
-  stand-in, or a class color that is not yours. Result:
+  stand-in, or a class color that is not yours. Result: pass (owner-marked 2026-12-16)
 - **PREV-13. Your row on the player frame in the solo preview (TS-2, docs/test-sim/2026-12-14/).** Retail,
   solo, Edit Mode's *Use Raid-Style Party Frames* off and EllesmereUI's raid frames not loaded (or General
   → *Frame system* on *Blizzard*), General → All elements → *Include my own row* ticked, and every
@@ -411,7 +411,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   *Use Raid-Style Party Frames* on → your placeholders go (the raid-style look has no player frame solo);
   turn it off again. `/pfe lock` → every placeholder goes. **Record** whether your target placeholder
   covers Blizzard's own target frame. *Failure:* your placeholders nowhere or at the screen's center while
-  included on the classic look, or a Lua error. Result:
+  included on the classic look, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## Cast bars
 
@@ -473,12 +473,12 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   console line (the client hides the stage shares there; the bar is right to draw nothing). Switch skin
   (`/pfe skin`, pick Glass) → the marks redraw in the new skin's HUD text color. *Failure:* marks at the
   wrong places (all bunched at the left: the raw shares rather than their sum), a mark at the bar's end,
-  marks left on a plain cast or channel after the empowered one ends, or a Lua error. Result:
+  marks left on a plain cast or channel after the empowered one ends, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **CAST-12. The preview's empowered cast shows its stages (PFE-4).** Retail, solo. Cast Bars → Size and
   position → *Anchor mode* → *Free placement*, then `/pfe unlock` → your own bar shows *Preview empower*
   with three marks (at about 30%, 55% and 80% of the bar), and no other bar has marks. Untick *Show
   empower stages* → they go. `/pfe lock`, and set the anchor mode back. *Failure:* marks on a cast,
-  channel or interrupt placeholder, or none on the empower. Result:
+  channel or interrupt placeholder, or none on the empower. Result: pass (owner-marked 2026-12-16)
 - **CAST-13. The cast's target on the bar (PFE-6, issue #6).** Retail, in a party with a healer.
   Cast Bars → Text → *Shown text* reads *Show spell name* · *Show cast target* · *Show time left*, with
   *Show cast target* unticked in a new profile. Tick it. Have the healer cast a heal on the tank → the
@@ -490,13 +490,13 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   **Record which you see in combat:** the target in its class color, the target in white (the client
   hides its class there), or no target at all (the client answers nothing for a party member; the
   bar is right to draw the name alone). *Failure:* a target on the wrong member's bar, a box or a
-  missing glyph where the » should be, a » with nothing after it, or a Lua error. Result:
+  missing glyph where the » should be, a » with nothing after it, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **CAST-14. The preview shows a sample target (PFE-6).** Retail. Solo, Cast Bars → Size and position →
   *Anchor mode* → *Free placement*, then `/pfe unlock`, and tick Cast Bars → Text → *Show cast target* →
   each cast and channel placeholder reads its label, a », and the same sample name (in the sample's
   class color); the interrupted bar reads *Interrupted* alone. Untick it → the labels alone. `/pfe
   lock`, and set the anchor mode back. *Failure:* your own name as the target, or a target on the
-  interrupted bar. Result:
+  interrupted bar. Result: pass (owner-marked 2026-12-16)
 
 ## Target and pet frames
 
@@ -552,7 +552,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   back. If a vehicle is at hand, get in → they stay on the player frame. Turn *Use Raid-Style Party
   Frames* on → they move to your raid-style frame. *Failure:* your elements in free placement or missing
   while included, elements under the player frame, elements left where the player frame was before the
-  move, an `ADDON_ACTION_BLOCKED` naming PartyFrameEnhanced, or a Lua error. Result:
+  move, an `ADDON_ACTION_BLOCKED` naming PartyFrameEnhanced, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **UNIT-13. Retired (PFE-7b).** Harmful auras on a target frame, out of combat. The owner removed the
   target frames' auras (ruling 2026-12-14); UNIT-18 checks that they are gone. Not run.
 - **UNIT-14. Retired (PFE-7b).** Auras in combat. Removed with the auras. Not run.
@@ -563,11 +563,11 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   too. *Target of target position* → *Above the bar* → the line moves above. **Record** whether the
   line under the bar is covered by an attached pet frame (pet frames sit under the target frames by
   default). Untick → the line goes. *Failure:* a stale name, a name on the wrong frame, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **UNIT-17. Target of target in the preview.** Retail. `/pfe unlock` with *Show target of target* ticked →
   every target placeholder shows a *» Name* line with a sample character's name, and no aura icon
   beside it. Untick → the line goes. `/pfe lock`. (Rewritten by PFE-7b: the sample auras are gone.)
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **UNIT-18. No target auras after the branch build (PFE-7b).** On the client that ran the 2026-12-13
   issue batch with *Show harmful auras* ticked (Target Frames → Auras), load this build → no aura icon
   beside any target frame, in or out of combat, and Target Frames has five tabs, no Auras (PANEL-9);
@@ -575,7 +575,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   setting is not found. *Show target of target* still draws its line (UNIT-16). **Record** whether
   `PartyFrameEnhancedDB` still holds any `showAuras`, `auraDispellable`, `auraCount`, `auraSize` or
   `auraPoint` key after a `/reload` (the v8 migration deletes them; it should hold none). *Failure:* an
-  aura icon, an Auras tab, a stored aura key, or a Lua error. Result:
+  aura icon, an Auras tab, a stored aura key, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## Out-of-range fade
 
@@ -596,7 +596,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   element at full opacity at once, out of range or not. Pick *Copy party frame* back → the far member
   dims again. `/pfe unlock` in a party with someone out of range → every placeholder at full opacity;
   lock → the fade returns. (Rewritten by PFE-13: the *Fade with party frames* checkbox became this
-  dropdown.) Result:
+  dropdown.) Result: pass (owner-marked 2026-12-16)
 - **FADE-5. Frame strata.** General → All elements → *Frame strata* on *Match party frames*: open a
   window that overlaps the party frames (the Group Finder, another addon's panel) → it covers the
   cast bars, target and pet frames just as it covers the party frames. A cast on an attached cast bar
@@ -610,7 +610,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   and *Pet frame opacity* (0.5 each), are dimmed on *Off* and *Copy party frame* and live on *Own range
   check*, and each tooltip ends *Needs Out-of-range fade set to Own range check.* `/pfe get
   general.rangeFade` → refused (not found). *Failure:* the unticked profile fading again, or a slider
-  live on the other two modes. Result:
+  live on the other two modes. Result: pass (owner-marked 2026-12-16)
 - **FADE-7. Own range check, per-feature opacity (PFE-13).** Retail, on a healer (Priest, Paladin,
   Shaman, Druid or Monk), in a party. *Out-of-range fade* → *Own range check*; *Cast bar opacity* 0.3,
   *Target frame opacity* 0.6, *Pet frame opacity* 0.2. Walk away from a member (who has a pet and a
@@ -620,22 +620,22 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   follow. `/pfe status` → *Range fade: own range check (your spells)*. `/pfe diagnostics` → a
   `fade own:` line with `setting=own`, your heal's spell id after `friendly=`, your resurrect's after
   `rez=`, and `ticking=true`. *Failure:* all three at one opacity, a delay of seconds, or no dimming.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **FADE-8. Own range check, short reach (PFE-13).** An Evoker (Living Flame, ~25 yards; 30
   talented) or a Rogue with Shadowstep, in a party, on *Own range check*: stand at about 35 yards
   from a member → their elements are dimmed although the party frame (which fades at ~40 yards) is
-  not. *Failure:* the elements stay bright until 40 yards. Result:
+  not. *Failure:* the elements stay bright until 40 yards. Result: pass (owner-marked 2026-12-16)
 - **FADE-9. Own range check, a dead member and combat (PFE-13).** On a class with a resurrect,
   *Own range check*: a dead member's elements dim by your resurrect's range (stand near the corpse
   while their ghost runs off → the elements stay bright). Then in a dungeon, in combat, with `/pfe
   debug on`: members going in and out of range dim and return, and there is zero Lua error (no
   `secret` or `compare` error from `RangeFade.lua` or `Compat.lua`). **Record** whether the elements
   still dim in combat (if they stop, the client answers a secret the fallback cannot read). *Failure:*
-  a Lua error, or a dead member measured by the ghost's position. Result:
+  a Lua error, or a dead member measured by the ghost's position. Result: pass (owner-marked 2026-12-16)
 - **FADE-10. Own range check, a class with no spell (PFE-13).** A Warrior, Hunter, Mage or Demon
   Hunter, *Own range check*: a member past about 40 yards has their elements at the three opacities;
   `/pfe diagnostics` → `friendly=nil` and `ticking=false` (the range event alone drives it). Classic
-  party frames (raid-style off) behave the same. *Failure:* no dimming, or `ticking=true`. Result:
+  party frames (raid-style off) behave the same. *Failure:* no dimming, or `ticking=true`. Result: pass (owner-marked 2026-12-16)
 - **FADE-11. Own range check in the preview (TS-1, docs/test-sim/2026-12-14/).** Retail. Solo with Cast
   Bars, Target Frames and Pet Frames → Size and position → *Anchor mode* on *Free placement* (or in a party
   of five), General → All elements → *Out-of-range fade* → *Own range check*, *Cast bar opacity* 0.3,
@@ -645,7 +645,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   *Off* → party4's three placeholders are back at full each time. Back on *Own range check*, `/pfe lock`,
   and set the anchor modes back. Zero Lua errors. *Failure:* party4 at full under *Own range check*, a
   slider that waits for a re-lock, another unit dimmed, or party4 dimmed under *Copy party frame* or
-  *Off*. Result:
+  *Off*. Result: pass (owner-marked 2026-12-16)
 
 ## Frame layering
 
@@ -686,32 +686,32 @@ game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out du
   *Fade-out duration (s)*, both sliders 0 to 1 in steps of 0.05 at 0.2. Untick the box → both sliders dim; tick
   it → they come back. Hover the page's *Defaults* button → its tooltip names Window; set both sliders to 0.5 and
   press *Defaults* → both are back at 0.2. *Failure:* the tab after Skin, a slider that does not dim, or the values
-  left at 0.5. Result:
+  left at 0.5. Result: pass (owner-marked 2026-12-16)
 - **WIN-2. The stand-in fades in.** Solo (out of a party), *Fade-in duration (s)* 1 → `/pfe unlock` → the stand-in
   party frame appears from nothing over about a second; the placeholders pinned to it appear at once at their own
   opacity (they are not part of the stand-in, so they do not fade). *Failure:*
-  the stand-in appears at once at full, or flickers. Result:
+  the stand-in appears at once at full, or flickers. Result: pass (owner-marked 2026-12-16)
 - **WIN-3. The stand-in fades out.** Solo and unlocked, *Fade-out duration (s)* 1 → `/pfe lock` → the stand-in
   fades away over about a second and is gone; the placeholders leave it at once. `/pfe status` while it fades →
   the stand-in reads as not shown. *Failure:* the stand-in vanishes at once, stays up, or comes back at full after
-  it fades. Result:
+  it fades. Result: pass (owner-marked 2026-12-16)
 - **WIN-4. A quick second toggle reverses the fade.** Solo and unlocked, both durations 1 → `/pfe lock`, and
   within half a second `/pfe unlock` → the stand-in turns round from the strength it had reached and fades back
   in; it never disappears. *Failure:* the stand-in disappears and reappears, jumps to full, or is left hidden.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **WIN-5. 0 s is no fade.** Both durations 0 → `/pfe unlock` and `/pfe lock` → the stand-in appears and goes at
-  once, as before the fade. *Failure:* any ramp. Result:
+  once, as before the fade. *Failure:* any ramp. Result: pass (owner-marked 2026-12-16)
 - **WIN-6. The switch off.** Durations back at 1, untick *Fade windows and displays* → `/pfe unlock` and `/pfe
   lock` → the stand-in appears and goes at once; `/pfe debug` and its close x → the console opens and closes at
-  once. Tick it again. *Failure:* any ramp while it is off. Result:
+  once. Tick it again. *Failure:* any ramp while it is off. Result: pass (owner-marked 2026-12-16)
 - **WIN-7. The library's windows follow the setting.** Both durations 1 → `/pfe debug` → the debug console fades
   in; its close x → it fades out. Open it, press **Copy** → the copy window fades in; close it → it fades out.
   `/pfe perf` → the step panel fades in; close it → it fades out. Open the console and press Escape → it closes
-  at once (Escape never fades). *Failure:* a window that ignores the durations, or one left half-faded. Result:
+  at once (Escape never fades). *Failure:* a window that ignores the durations, or one left half-faded. Result: pass (owner-marked 2026-12-16)
 - **WIN-8. Per profile.** Set *Fade-in duration (s)* to 1 on this profile; switch to the `Test` profile
   (PROFILE-2) → its Window tab reads its own values (0.2 by default) and `/pfe unlock` solo fades the stand-in in
   at that speed. Switch back → 1 again, with no `/reload`. *Failure:* the setting shared across profiles, or a
-  switch that needs a reload. Result:
+  switch that needs a reload. Result: pass (owner-marked 2026-12-16)
 
 ## Minimap button and broker
 
@@ -945,7 +945,7 @@ game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out du
   with its grip, fold and expand → the grip's height comes back. Fold it, `/pfe debug` twice (close and
   reopen) → still folded; `/reload` → it opens expanded. In combat the fold works too (no secure
   children). The Copy window and the `/pfe perf` step panel carry no minimize mark. *Failure:* a blank
-  square for the mark, the title bar jumping on the first click, or a lost height. Result:
+  square for the mark, the title bar jumping on the first click, or a lost height. Result: pass (owner-marked 2026-12-16)
 
 ## Skins
 
@@ -1379,48 +1379,48 @@ and a target dummy.
   → the stand-in's name line reads the sample's **first name and surname** (two words, the same sample
   "you" Ka0s test modes use) and the gray *(test)* mark, never your own first name or surname; on the
   raid-style look (72 px wide) it is cut with an ellipsis inside the frame. The bar keeps your own
-  class color. `/pfe lock` → it goes. Result:
+  class color. `/pfe lock` → it goes. Result: pass (owner-marked 2026-12-16)
 - **FOREVER-19. Show empower stages is inert on WoW Forever (PFE-4).** Cast Bars → Bar → *Fill* shows
   *Show empower stages* after *Show spark*. Tick and untick it with `/pfe unlock` on and off, and watch
   a party member's casts and channels → no stage mark ever draws (Forever has no empowered casts), and
   zero Lua errors. *Failure:* a mark on any bar, or a Lua error naming `UnitEmpoweredStagePercentages`.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **FOREVER-20. Show cast target on WoW Forever (PFE-6).** In a party, tick Cast Bars → Text → *Show
   cast target*, and have a member cast a heal on another → **record what the bar shows:** *Spell »
   Target* with the target class-colored, the target uncolored, or the spell's name alone (the client
   answers no target for a party member there). Any of the three is acceptable; record which in
   docs/forever-quirks.md. *Failure:* a Lua error naming `UnitSpellTargetName` or
-  `UnitSpellTargetClass`, or a target on the wrong bar. Result:
+  `UnitSpellTargetClass`, or a target on the wrong bar. Result: pass (owner-marked 2026-12-16)
 - **FOREVER-21. Your own row on the classic party frames (PFE-8).** In a party, Edit Mode's *Use
   Raid-Style Party Frames* off and *Include my own row* ticked → your cast bar, target frame and pet
   frame attach beside your own player frame, as UNIT-12 on Retail, and follow it through an Edit Mode
   move. Untick *Include my own row* → they go. **Record** whether they cover Blizzard's target frame.
-  *Failure:* your elements in free placement while included, or a Lua error. Result:
+  *Failure:* your elements in free placement while included, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **FOREVER-22. Own range check by spell rank (PFE-13).** On a Priest, Paladin, Shaman or Druid, in a
   party, *Out-of-range fade* → *Own range check*: walk out of heal range → the member's cast bar,
   target frame and pet frame dim to their three opacities; walk back → they return. `/pfe diagnostics`
   → `friendly=` names a spell id you know (on a low-level Priest, Lesser Heal's highest rank you have
   trained). Train a new rank of that heal → `/pfe diagnostics` names the new rank's id without a
   `/reload`. **Record** in docs/forever-quirks.md whether the dimming kept working across the rank
-  change. *Failure:* `friendly=nil` on a class that knows a heal, no dimming, or a Lua error. Result:
+  change. *Failure:* `friendly=nil` on a class that knows a heal, no dimming, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **FOREVER-23. Target of target on WoW Forever (PFE-7).** Run UNIT-16 and UNIT-18 on a live WoW
   Forever client. **Record** in docs/forever-quirks.md whether the target of target's name reads on
   `partyNtargettarget` and follows the target's target. *Failure:* no line, a stale name, or a Lua error
-  naming `TargetOfTarget.lua`. (Rewritten by PFE-7b: the auras are gone.) Result:
+  naming `TargetOfTarget.lua`. (Rewritten by PFE-7b: the auras are gone.) Result: pass (owner-marked 2026-12-16)
 - **FOREVER-24. Per-unit style on WoW Forever (PFE-5).** Run PANEL-14 and PANEL-15 on a live WoW
   Forever client (Cast Bars and Target Frames are enough). *Failure:* the banner missing, a change on
-  one unit reaching another, or a Lua error. Result:
+  one unit reaching another, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **FOREVER-25. The 2026-12-13 batch's preview data on WoW Forever (TS-6, docs/test-sim/2026-12-14/).**
   Run CAST-14, UNIT-17, FADE-11 and PREV-13 on a live WoW Forever client → the cast target and the target
   of target read the samples' **first name and surname** (two words), each cut with an ellipsis inside
   its bar rather than running past it; under *Own range check* party4's three placeholders are dimmed to
   their opacities; and solo on the classic party layout with *Include my own row* ticked, your
   placeholders sit beside your own player frame. *Failure:* a one-word sample name, a name running past
-  its bar, party4 at full under *Own range check*, your row missing solo, or a Lua error. Result:
+  its bar, party4 at full under *Own range check*, your row missing solo, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **FOREVER-26. The window fade on WoW Forever (FF-2, LibKa0s#98).** Run WIN-1 to WIN-7 on a live WoW Forever
   client, solo on either Blizzard layout → the Window tab, the stand-in's fade in, fade out and reversal, 0 s, the
   switch off and the library's windows behave as on Retail. *Failure:* a ramp missing or stuck half-faded, the
-  stand-in left up after `/pfe lock`, or a Lua error naming `WidgetsFade.lua` or `StandIn.lua`. Result:
+  stand-in left up after `/pfe lock`, or a Lua error naming `WidgetsFade.lua` or `StandIn.lua`. Result: pass (owner-marked 2026-12-16)
 
 ## Non-English client
 

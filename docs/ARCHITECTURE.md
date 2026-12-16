@@ -321,7 +321,8 @@ relative to a base frame. The tiers, bottom up:
 
 `LibKa0s-Skin-1.0` (skinning-§1 to §6), adopted in the 2026-10-29 skinning rollout. `core/SkinSetup.lua`
 registers the owner `"PartyFrameEnhanced"` at file load, with its read and write seams through
-`NS.SetByPath` and one owner token, `pf.mover`, and publishes `NS.Skin`, the facade every surface this
+`NS.SetByPath` and its owner tokens (`NS.SKIN_TOKENS`: `pf.mover`, the HUD fills and background, and
+`pf.stagePip`), and publishes `NS.Skin`, the facade every surface this
 addon draws reads (a degraded facade answers without the library). The choice is per profile: eight
 `skin.` rows, drawn by the library's Skin tab on General. The HUD follows the skin's bar texture,
 border, font, size, outline, colors and shadow through per-section *Use the skin's …* companions; the
@@ -364,10 +365,10 @@ companions, the schema steps onto the skin, the picker, and what stays unskinned
   member, not to the member's target.
 - The target frames' target of target (#7, PFE-7) refreshes on the target health ticker, because a
   compound token such as `party1targettarget` gets no events; the ticker runs while the line is on. It
-  is a name, so it keeps updating in combat. Whether the name reads on a compound token is unmeasured
-  (UNIT-16, UNIT-17 and FOREVER-23 are owed). PFE-7 also drew the target's harmful auras; the owner
-  removed them (ruling 2026-12-14, PFE-7b), the v8 migration deletes their stored keys, and UNIT-18 is
-  owed.
+  is a name, so it keeps updating in combat. Whether the name reads on a compound token is unmeasured;
+  UNIT-16, UNIT-17 and FOREVER-23 were marked passed on the owner's word (2026-12-16). PFE-7 also drew
+  the target's harmful auras; the owner removed them (ruling 2026-12-14, PFE-7b), the v8 migration
+  deletes their stored keys, and UNIT-18 was marked passed the same way.
 - On a load without LibKa0s the bus has no stand-down record: `core/Bus.lua` falls back to the
   untracked-target stub `LibKa0s-Bus-1.0`'s document prescribes, so each receiver still gets its own
   target, but a disable leaves the bus registrations live. The modules' own `Suspend` hooks and the
@@ -380,16 +381,13 @@ companions, the schema steps onto the skin, the picker, and what stays unskinned
   drew before skins (the HUD the player's own picks, the holders their fixed plate and gold caption),
   from `core/SkinSetup.lua`'s degraded facade. The `skin.*` rows are still stored and read.
 
-Every deferred item is a GitHub issue (#1–#14 and #16; #13 still `state:untriaged`; #14, the
-`LibKa0s-Schema-1.0` adoption, has landed; #16, the Cast Bars *Icon side* dimming, is built by PFE-16 of the
-2026-12-13 issue batch and closes when that batch merges; #4, the empowered cast's stage marks, is built by PFE-4 of
-the same batch and closes with it; #6, the cast's target on the bar, is built by PFE-6 of the same batch and
-closes with it, though whether the client answers it for a party member is the owner's CAST-13 to record; #8, the
-player's row on Blizzard's classic layout, is built by PFE-8 of the same batch and closes with it, with UNIT-12 and
-FOREVER-21 owed; #7, the target frames' auras and target of target, is built by PFE-7 of the same batch, with the auras
-then removed by PFE-7b on the owner's ruling, and closes with it, with UNIT-16 to UNIT-18 and FOREVER-23
-owed). #15, a Forever checkbox report from before the port, is fixed
-by the vendored Ace3 (CheckBox v27); smoke check FOREVER-4 is the client's word on it.
+Every deferred item is a GitHub issue. Open: #2 (more frame systems), #9 (translation) and #11 (arena
+frames). The 2026-12-13 issue batch closed #4 (the empowered cast's stage marks, PFE-4), #5 (per-unit
+style, PFE-5), #6 (the cast's target, PFE-6), #7 (the target of target, PFE-7, with the auras then
+removed by PFE-7b), #8 (the player's row on Blizzard's classic layout, PFE-8), #13 (Own range check,
+PFE-13) and #16 (the Cast Bars *Icon side* dimming, PFE-16). #14, the `LibKa0s-Schema-1.0` adoption,
+has landed, and #1 (raid frames) is closed as will-not-do. #15, a Forever checkbox report from before
+the port, is fixed by the vendored Ace3 (CheckBox v27); smoke check FOREVER-4 is the client's word on it.
 
 ## Documentation map
 
@@ -414,11 +412,11 @@ by the vendored Ace3 (CheckBox v27); smoke check FOREVER-4 is the client's word 
 | `profiles.md` | Present | A profile control ships (`settings/Profiles.lua`) |
 | `midnight-quirks.md` | Present | Clients `Retail · Forever` includes Retail (client-quirks-§1): the vendored client-quirks catalog (client-quirks-§1), plus the cast bars' and providers' secret-value workarounds |
 | `forever-quirks.md` | Present | The addon ships on WoW Forever (Clients `Retail · Forever`): the vendored Forever quirks catalog (forever-quirks-§1); its own section holds none yet |
-| `compat-layer.md` | Present | `core/Compat.lua` publishes 14 shims (the standard's grep over `core/Compat.lua`, `grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.' core/Compat.lua`), plus `IsSecret`, `UnitCharacterName` and `ClientKey` routed from `LibKa0s-Compat-1.0`, which are the library's and are not counted (trigger: three or more) |
+| `compat-layer.md` | Present | `core/Compat.lua` publishes 17 shims (the standard's grep over `core/Compat.lua`, `grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.' core/Compat.lua`), plus `IsSecret`, `UnitCharacterName` and `ClientKey` routed from `LibKa0s-Compat-1.0`, which are the library's and are not counted (trigger: three or more) |
 | `message-bus.md` | Not applicable | 4 messages (trigger: more than ten) |
 | `debug.md` | Present | The diagnostics report is a debug surface (`/pfe diagnostics`, `modules/Diagnostics.lua`) |
-| `known-limitations.md` | Not applicable | `## Known Limitations` here is 38 lines (trigger: roughly 60) |
-| `taint.md` | Not applicable | `## Taint Notes` here is 56 lines (trigger: roughly 60) |
+| `known-limitations.md` | Not applicable | `## Known Limitations` here is 58 lines (trigger: roughly 60) |
+| `taint.md` | Not applicable | `## Taint Notes` here is 60 lines (trigger: roughly 60) |
 | `forever-probes.md` | Not applicable | Clients includes Forever, but no unanswered Forever probe is recorded (trigger: a Forever port carries an unanswered probe) |
 
 ### Verification and record (documentation-§3)

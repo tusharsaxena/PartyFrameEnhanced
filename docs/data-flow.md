@@ -22,7 +22,8 @@ Providers: one coalesced resolve on the next frame, follow-ups at 0.1 s and 0.5 
         │  (C_Timer.NewTimer handles: the stand-down's Providers:Suspend cancels all three)
         │  pick the provider (Automatic: EllesmereUI if shown, else Blizzard raid-style/classic)
         │  read each visible member frame's unit (displayedUnit → unit → GetAttribute("unit")),
-        │  reject secrets; only player/party1–4 map (a raidN token maps to nothing)
+        │  reject secrets; only player/party1–4 map (a raidN token maps to nothing);
+        │  Blizzard classic shows no player, so the player maps to PlayerFrame (#8)
         ▼
 unit → frame map ── changed? ──► LAYOUT message
 ```
@@ -58,6 +59,10 @@ Cast bar      UNIT_SPELLCAST_* (RegisterUnitEvent per unit)
                 → UnitCastingInfo / UnitChannelInfo (name, texture, notInterruptible)
                 → duration object → StatusBar:SetTimerDuration   (never Lua arithmetic on a secret)
                 → stop / interrupted / failed from the event, not from the clock
+              empowered cast (PFE#4) → UnitEmpoweredStagePercentages → one mark per stage
+                (none when a share is secret)
+              Show cast target (PFE#6) → UnitSpellTargetName / UnitSpellTargetClass
+                → SetFormattedText after the spell's name (class color only when plain)
 Target frame  UNIT_TARGET (per owner) / PLAYER_TARGET_CHANGED (the player's own)
                 → name, class/reaction color, marker
               health ticker (0.2 s, only while a target frame is shown) → SetMinMaxValues/SetValue,
@@ -68,6 +73,9 @@ Pet frame     UNIT_PET (owner) + UNIT_HEALTH / UNIT_MAXHEALTH / UNIT_NAME_UPDATE
                 → name, owner's class color, marker
               RAID_TARGET_UPDATE → every allowed pet frame's marker
 ```
+
+Every paint reads its unit's style through `NS.UnitStyle.For(section, unit)` (`core/UnitStyle.lua`,
+PFE#5): the section itself, or the unit's own overrides over it.
 
 ## 4. How faded it is
 

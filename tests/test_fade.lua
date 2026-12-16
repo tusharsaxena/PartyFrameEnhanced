@@ -7,6 +7,10 @@
 -- library to "live", step it with W.FadeStep and put the mode back with W.FadeMode(nil), so no other
 -- suite sees a live fade.
 --
+-- The last cases run the stand-in's fade through the preview's real routes (TS-1 and TS-2 of
+-- docs/test-sim/2026-12-16/): `/pfe lock` and `/pfe unlock` pressed inside a fade-out, a roster update
+-- mid-fade, a join and a leave while unlocked, and a combat start re-locking.
+--
 -- Not routed, and so not here (call C8): the cast bars (shown and hidden per cast event, with their
 -- own cast-end fade, Cast Bars > Fade out), the target and pet frames (secure buttons the client's
 -- state driver shows and hides), and the per-unit fade frames and free-placement holders (containers
@@ -152,5 +156,152 @@ test("fade: with the fade off or at 0 s the stand-in shows and hides at once", f
     assertEqual(W.FadeIsFading(f), nil, "0 s: no fade-in")
     StandIn.Hide()
     assertFalse(f:IsShown(), "0 s: hidden at once")
+  end)
+end)
+
+-- ── the preview's real routes, with the fade live (TS-1, TS-2 of docs/test-sim/2026-12-16/) ────
+--
+-- The cases above call StandIn.Show and StandIn.Hide directly. These go through the routes a player
+-- uses: `/pfe lock` and `/pfe unlock` (the `locked` row the Lock frame box and the launcher write
+-- too), GROUP_ROSTER_UPDATE re-running modules/Preview.lua's applyStandIn, a join or a leave while
+-- unlocked, and a combat start re-locking (standalone-windows, *Fading in and out*, *Testing*: a
+-- routed toggle pressed twice inside a fade-out). tests/test_preview_standin.lua keeps the same
+-- routes' instant end states.
+
+local Providers = NS.Providers
+
+local function slash(msg) NS.Slash:OnSlash(msg) end
+
+-- The roster changes: GROUP_ROSTER_UPDATE to every listener, timers drained (bounded, because a
+-- running health ticker re-queues itself). Timers never step the fade: only W.FadeStep does.
+local function world(inGroup, inRaid)
+  mocks.__context.inGroup, mocks.__context.inRaid = inGroup, inRaid
+  mocks.__fireEvent("GROUP_ROSTER_UPDATE")
+  for _ = 1, 10 do if mocks.__fireTimers() == 0 then break end end
+end
+
+--- Run `fn(frame)` solo and locked with every element on and attached, the fade live at `fin` in and
+--- `fout` out. Afterwards the fade is finished and back to instant, the elements locked, the world, the
+--- combat answer and every setting it touched what they were: no other suite sees any of it.
+local function routed(fin, fout, fn)
+  local p = NS.db.profile
+  local g = p.general
+  local was = { g.fade, g.fadeIn, g.fadeOut }
+  local ctx = { mocks.__context.inGroup, mocks.__context.inRaid }
+  local combat = mocks.InCombatLockdown
+  local top = { p.enabled, p.visibility }
+  local els = {}
+  p.enabled, p.visibility, p.locked = true, "always", true
+  for _, key in ipairs({ "castbar", "target", "pet" }) do
+    els[key] = { p[key].enabled, p[key].anchorMode }
+    p[key].enabled, p[key].anchorMode = true, "attached"
+  end
+  NS.bus:SendMessage(NS.MSG.PROFILE)
+  g.fade, g.fadeIn, g.fadeOut = true, fin, fout
+  world(false, false)
+  W.FadeMode("live")
+  local ok, err = pcall(fn, StandIn.Frame())
+  mocks.InCombatLockdown = combat
+  mocks.__fireEvent("PLAYER_REGEN_ENABLED")
+  W.FadeFinish()
+  W.FadeMode(nil)
+  NS.SetByPath("locked", true)
+  StandIn.Hide()
+  g.fade, g.fadeIn, g.fadeOut = was[1], was[2], was[3]
+  p.enabled, p.visibility = top[1], top[2]
+  for key, v in pairs(els) do p[key].enabled, p[key].anchorMode = v[1], v[2] end
+  NS.bus:SendMessage(NS.MSG.PROFILE)
+  world(ctx[1], ctx[2])
+  if not ok then error(err, 0) end
+end
+
+test("fade: /pfe lock then /pfe unlock inside the fade-out turns the stand-in round, and it stays party1's frame",
+    function()
+  -- red under: raiseStandIn showing the frame with a bare Show (the fade-out's end hides it), or a
+  -- re-show that starts again from 0.
+  routed(0.2, 0.2, function(f)
+    slash("unlock")
+    W.FadeFinish()
+    slash("lock")
+    assertEqual(W.FadeIsFading(f), "out", "locking fades the stand-in out")
+    W.FadeStep(0.1)
+    near(f:GetAlpha(), 0.5, "half way out")
+    slash("unlock")
+    assertEqual(W.FadeIsFading(f), "in", "unlocking inside the fade-out reverses it")
+    near(f:GetAlpha(), 0.5, "from where it was, not from 0")
+    assertTrue(StandIn.IsShown(), "logically shown again at once")
+    W.FadeStep(0.3)
+    assertTrue(f:IsShown(), "the fade-out's Hide never ran")
+    near(f:GetAlpha(), 1, "at full alpha")
+    assertEqual(W.FadeIsFading(f), nil)
+    assertEqual(Providers.FrameFor("party1"), f, "still party1's frame")
+  end)
+end)
+
+test("fade: a roster update while the stand-in fades in or rests does not restart its fade", function()
+  -- red under: StandIn.Show hiding and re-showing, or setting alpha 0, when the frame is already shown
+  -- (applyStandIn re-raises on every GROUP_ROSTER_UPDATE, and a raid's roster fires many a minute).
+  routed(0.2, 0.2, function(f)
+    slash("unlock")
+    W.FadeStep(0.1)
+    near(f:GetAlpha(), 0.5, "half way in")
+    world(false, false)
+    near(f:GetAlpha(), 0.5, "a roster update leaves the alpha where it was")
+    assertEqual(W.FadeIsFading(f), "in", "and the fade-in running")
+    W.FadeFinish()
+    world(false, false)
+    near(f:GetAlpha(), 1, "at rest, a roster update keeps full alpha")
+    assertEqual(W.FadeIsFading(f), nil, "and starts no fade")
+    assertEqual(Providers.FrameFor("party1"), f)
+  end)
+end)
+
+test("fade: joining a party while the stand-in fades in hands party1 to the real frame at once and fades the stand-in out",
+    function()
+  -- red under: StandIn.IsShown reading the raw IsShown (true for the whole fade-out), or the join
+  -- leaving the stand-in in the provider map until its fade ends.
+  routed(0.2, 0.2, function(f)
+    slash("unlock")
+    W.FadeStep(0.1)
+    world(true, false)
+    assertTrue(Providers.FrameFor("party1") ~= f, "party1 is the real frame's at once")
+    assertFalse(StandIn.IsShown(), "logically hidden at once")
+    assertEqual(W.FadeIsFading(f), "out", "the stand-in fades away")
+    assertTrue(NS.State.preview, "the placeholders stay on; only their target moved")
+    W.FadeStep(0.3)
+    assertFalse(f:IsShown(), "gone at the fade's end")
+    world(false, false)
+    assertTrue(StandIn.IsShown(), "leaving raises it again")
+    assertEqual(W.FadeIsFading(f), "in", "with a fade-in")
+    assertEqual(Providers.FrameFor("party1"), f, "and party1 is the stand-in again")
+  end)
+end)
+
+-- Whether `frame`'s parent chain reaches `ancestor`, over the parent the kit's CreateFrame recorded
+-- (tests/test_rangefade.lua reads the same field).
+local function descends(frame, ancestor)
+  local p = frame and rawget(frame, "__parent")
+  for _ = 1, 20 do
+    if p == nil then return false end
+    if p == ancestor then return true end
+    p = type(p) == "table" and rawget(p, "__parent") or nil
+  end
+  return false
+end
+
+test("fade: the placeholders on the stand-in show at full alpha while it fades in (C8)", function()
+  -- red under: an element parented to the stand-in, or routed through the fader with it (C8 of
+  -- Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER: only the stand-in fades).
+  routed(0.2, 0.2, function(f)
+    slash("unlock")
+    near(f:GetAlpha(), 0, "the stand-in starts transparent")
+    local bar = NS.CastBars.__bars.party1
+    assertEqual(bar.__aTarget, f, "party1's cast bar is pinned to the stand-in")
+    assertTrue(bar:IsShown(), "its placeholder shows at once")
+    assertFalse(descends(bar, f), "the bar is not a child of the stand-in")
+    near(bar:GetAlpha(), 1, "the bar at full alpha")
+    local holder = rawget(bar, "__parent")
+    near(holder and holder:GetAlpha() or 1, 1, "its container at full alpha")
+    assertEqual(W.FadeIsFading(bar), nil, "the bar runs no fade")
   end)
 end)

@@ -1,0 +1,8 @@
+TS2 review (independent, 2026-12-16): PASS
+- Scope: suite cases (6 in tests/test_fade.lua), smoke rows WIN-9/WIN-10/FOREVER-27 (Results blank), docs; no new preview data set, ids or sample names (PFE has no sim; test mode = unlock preview).
+- Live path: cases drive /pfe lock|unlock (NS.Slash:OnSlash), GROUP_ROSTER_UPDATE, PLAYER_REGEN_DISABLED through modules/Preview.lua into StandIn/NS.Fade; asserts on the frame and Providers map, not the bus or SV.
+- Mutations verified red: bare Show in StandIn.Show; IsShown reading raw IsShown; re-show from hidden/alpha 0; lowerStandIn without SetStandIn(nil).
+- routed() restores fade mode, settings, world, combat mock; suite green standalone under --jobs auto.
+- Gate re-run: lua tests/run.lua 787 passed/0 failed/1 skipped on retail and forever, same under --jobs auto (16 shards); luacheck 0/0 in 100 files.
+- docs/test-cases.md byte-identical to --list output; README badge 787/787; no edits under libs/ or tests/_kit/; all touched files CRLF; test_fade.lua 336 lines.
+- No fixes needed.

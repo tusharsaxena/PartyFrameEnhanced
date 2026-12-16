@@ -1,7 +1,8 @@
 # Common tasks
 
 Recipes for the changes this addon actually gets. Each ends at the green gate: `lua tests/run.lua`,
-`KA0S_KIT_CLIENT=forever lua tests/run.lua` and `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .`.
+`KA0S_KIT_CLIENT=forever lua tests/run.lua`, the same two with `--jobs auto` and
+`~/.claude/dev-copilot/bin/ka0s-bounded luacheck .`.
 
 ## Add a setting
 

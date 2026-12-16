@@ -22,15 +22,19 @@ target's target of target with *Show target of target*, each in its class color 
 of range, its cast bar, target frame and pet frame at their three opacities. Solo in attached mode only
 party1's set shows, on the stand-in party frame, plus your own row beside your player frame on the
 classic look with *Include my own row* on; free placement shows all five
-([test-sim/2026-12-14/](test-sim/2026-12-14/04_PLAN.md)).
+([test-sim/2026-12-14/](test-sim/2026-12-14/04_PLAN.md)). The stand-in fades in on unlock and out on lock by
+General > **Window**, while the placeholders on it appear and leave at once; a join, a leave or a combat start
+moves them at once too, and the stand-in fades on its own ([test-sim/2026-12-16/](test-sim/2026-12-16/04_PLAN.md)).
 
 Each feature either **attaches** its elements to the party frame currently showing each unit
 (Blizzard classic, Blizzard raid-style, or EllesmereUI — detected automatically, overridable) or
-stacks them in one movable **free-placement** group. Every element fades with its party member's
-frame when that member is out of range. On the frame systems that re-sort in combat (EllesmereUI,
+stacks them in one movable **free-placement** group. Every element fades when its party member is out
+of range, copying the member's party frame by default or, under *Own range check* (PFE#13), measured by
+the player's own spells at an opacity per feature. A unit may carry a style of its own (PFE#5, each
+feature page's *Style for*). On the frame systems that re-sort in combat (EllesmereUI,
 Blizzard raid-style), the clickable target and pet frames follow their member through an in-combat
-reshuffle by a restricted snippet wrapped on the member frames (`modules/SecureFollow.lua`, #3, not
-yet confirmed in the client); anything that snippet does not cover fades out and comes back on
+reshuffle by a restricted snippet wrapped on the member frames (`modules/SecureFollow.lua`, #3; smoke
+checks COMBAT-6 and COMBAT-9 to COMBAT-12 passed in the client on 2026-10-02); anything that snippet does not cover fades out and comes back on
 `PLAYER_REGEN_ENABLED`.
 
 It runs on **Retail Midnight and WoW Forever** (Interface 120107, 16001), from one codebase; every
@@ -56,7 +60,9 @@ feature serves both clients. English only.
 - **Range to a member's target.** Own range check (PFE#13) measures the range to the party member;
   a target frame never fades by the range to the member's target, a compound token outside
   `UnitInRange`'s group-member domain (the owner's ruling, 2026-12-13).
-- **Per-unit styling.** Every element of one feature shares one style; only position differs.
+- **Per-unit placement or switches.** A unit's own style (PFE#5) covers the Bar, Text, Icon and Marker
+  tabs only: each feature's switches and its Size and position tab stay one setting for every unit,
+  because the free stack is one layout and its position is one holder.
 - **Decide anything from a secret value.** "Hide the target frame when the target is me" is not
   offered: comparing a compound unit token is always secret in Midnight, so it cannot be decided in
   Lua.

@@ -13,6 +13,7 @@ What to install is [`../DEPENDENCIES.md`](../DEPENDENCIES.md); this page is how 
 |---|---|---|
 | Unit tests | `lua tests/run.lua` | every suite green (non-zero exit on any failure) |
 | Unit tests, as WoW Forever | `KA0S_KIT_CLIENT=forever lua tests/run.lua` | the same, under the kit's `forever` profile; the addon serves both clients, so both runs gate (clients-§6, testing) |
+| Unit tests, sharded | `lua tests/run.lua --jobs auto`, then `KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto` | the same counts as the serial runs; every suite stands on its own (see [Suite order and `--jobs`](#suite-order-and---jobs)) |
 | Lint | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | `0 warnings / 0 errors` |
 | Syntax-check one file | `luac5.1 -p <path/to/file.lua>` | no output |
 | In-game smoke tests | manual | [smoke-tests.md](./smoke-tests.md) |
@@ -64,7 +65,10 @@ is typed outside `tests/` (`tests/test_sample_names.lua`, FB2-PFE-01, LibKa0s#10
 `/pfe skin` verb (`tests/test_skin_verb.lua`), the first-run picker and the Profiles tree
 (`tests/test_skin_picker.lua`), the window fade (`tests/test_fade.lua`, LibKa0s#98: the General > Window
 defaults and rows, the getter `core/FadeSetup.lua` registers, and the stand-in's fade in, fade out, reversal,
-0 s and the switch off), and the kit's typed-value gate and skin-switch test, whose facts are
+0 s and the switch off; and, through the preview's real routes with the fade live, `/pfe lock` then `/pfe unlock`
+inside the fade-out, a roster update mid-fade, a join and a leave while it fades, the placeholders at full alpha
+on a fading stand-in, and a combat start re-locking at rest and mid-fade-in, TS-1 and TS-2 of
+[test-sim/2026-12-16/](test-sim/2026-12-16/04_PLAN.md)), and the kit's typed-value gate and skin-switch test, whose facts are
 `tests/skin_facts.lua`. The library's own
 internals are tested in the LibKa0s repo and not again here (testing-§8).
 
@@ -111,6 +115,30 @@ minimize mark by the library's British-spelled catalog name (LibKa0s v1.133.0).
 
 The **degraded path** is proven by a real load with the library absent — `tests/degraded_env.lua`
 loads the whole TOC without `libs/LibKa0s` — never by hand-stubbing the member under test.
+
+## Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs, each with
+`--shard I/N`. Every shard loads every suite file, so what a suite publishes at load time is there, but
+runs only its own contiguous slice of the `suites` list in `tests/run.lua`. `auto` picks N from the
+machine, so the slice boundaries move from one machine to the next, and **every suite has to stand on
+its own**: it may not lean on state an earlier suite left behind, and it must not leave state behind
+that a later one would trip on. The kit's only hook is `afterSuite`; there is no before-suite hook, so
+a suite that needs a setting sets it in its own cases and puts it back.
+
+No helper is needed here. `tests/run.lua` already runs the whole lifecycle kick (`NS:InitDB()`, then
+`NS.addon:OnEnable()`, then drains the timers) before any suite loads, so every shard starts from an
+enabled addon with its elements built, and the suites that move the group context, the skin or a
+setting restore it themselves. They put back the value they **found**, not the one they assume is
+the default: `tests/test_targetframes.lua` once ended a case by writing `general.includePlayer = false`
+(the default is on), and in a `--jobs 4` shard that began with it, `tests/test_petframes.lua` met a player
+pet button that had stood down without ever being painted.
+
+To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the
+number of entries in `suites` and I the suite's place in it (and again with
+`KA0S_KIT_CLIENT=forever`). The green gate's `--jobs auto` row is what catches a new order dependency;
+because a different N moves the boundaries, a green `auto` run on its own proves little, and the
+one-suite sweep is the faithful check.
 
 ## Automated test records — the consolidated run
 

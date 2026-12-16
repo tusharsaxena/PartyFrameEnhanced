@@ -432,7 +432,7 @@ Total.
 - preview: Lock frame is the switch, and no Test mode row survives beside it
 - preview: status names what preview is showing, and neither verb survives in NS.COMMANDS
 
-### test_fade.lua (7)
+### test_fade.lua (13)
 
 - fade: the three Window settings default to on, 0.2 s in and 0.2 s out, profile-scoped
 - fade: the library reads this addon's settings for its owner name, at every show and hide
@@ -441,6 +441,12 @@ Total.
 - fade: the stand-in fades out before the real Hide, and counts as hidden from the start
 - fade: a show during the stand-in's fade-out reverses it from where it is
 - fade: with the fade off or at 0 s the stand-in shows and hides at once
+- fade: /pfe lock then /pfe unlock inside the fade-out turns the stand-in round, and it stays party1's frame
+- fade: a roster update while the stand-in fades in or rests does not restart its fade
+- fade: joining a party while the stand-in fades in hands party1 to the real frame at once and fades the stand-in out
+- fade: the placeholders on the stand-in show at full alpha while it fades in (C8)
+- fade: combat re-locks an unlocked preview; the stand-in leaves the map at once and is gone at the fade's end (at rest)
+- fade: combat re-locks an unlocked preview; the stand-in leaves the map at once and is gone at the fade's end (half way through its fade-in)
 
 ### test_class_color_preview.lua (9)
 
@@ -990,7 +996,7 @@ Total.
 | test_preview.lua | 8 |
 | test_standin.lua | 19 |
 | test_preview_standin.lua | 18 |
-| test_fade.lua | 7 |
+| test_fade.lua | 13 |
 | test_class_color_preview.lua | 9 |
 | test_sample_names.lua | 3 |
 | test_debug_coverage.lua | 13 |
@@ -1023,4 +1029,4 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | Skipped | 1 |
-| **Total** | **781** |
+| **Total** | **787** |

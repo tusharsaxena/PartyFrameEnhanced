@@ -7,7 +7,7 @@
 | `PartyFrameEnhancedDB` | the AceDB store: `profiles`, `profileKeys`, `global` | `core/Database.lua` |
 | `PartyFrameEnhancedPerfDB` | the perf capture ring (last 10 runs), outside the AceDB tree | `LibKa0s-Perf-1.0` via `core/PerfSetup.lua` |
 
-## Profile shape (v2)
+## Profile shape (v8)
 
 Defaults are in `defaults/Profile.lua`, the only place a default is written.
 

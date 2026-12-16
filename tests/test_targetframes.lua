@@ -480,6 +480,9 @@ end)
 
 test("targetframes: PLAYER_TARGET_CHANGED repaints the player's target button", function()
   prep()
+  -- Put back the value found, not false: Include yourself defaults ON, and a false left behind
+  -- stood the player's pet button down for whichever suite ran next in the same shard (--jobs).
+  local includeBefore = NS.db.profile.general.includePlayer
   NS.db.profile.general.includePlayer = true
   NS.PublishVisibility()
   -- The whole point: the paint has to happen on THIS event, because no UNIT_TARGET is coming.
@@ -494,7 +497,8 @@ test("targetframes: PLAYER_TARGET_CHANGED repaints the player's target button", 
   assertEqual(buttons.player.text.__text, "Boar",
     "the player's target frame must show what the player is targeting")
   mocks.__units.target = nil
-  NS.db.profile.general.includePlayer = false
+  NS.db.profile.general.includePlayer = includeBefore
+  NS.PublishVisibility()
   drain()
 end)
 

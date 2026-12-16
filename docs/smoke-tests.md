@@ -3,7 +3,7 @@
 These are the in-client checks the headless suite cannot make: what the live client draws, the secure
 and secret-value paths, and the three frame systems the addon attaches to. The headless gate
 (`lua tests/run.lua`, `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .`) covers the pure logic. Run a pass on a live **Retail (Midnight
-12.1.5 / Interface 120105)** client, starting from a clean `/reload`, theme by theme; turn logging on
+12.1.7 / Interface 120107)** client, starting from a clean `/reload`, theme by theme; turn logging on
 (`/pfe debug on`) only where a check says so. Record each check on its `Result:` line: the date and
 PASS, or FAIL and what you saw. A new pass overwrites the old results, and git keeps them. IDs are
 `<THEME>-<n>`: a new check takes the next free number in its theme, and a retired number is not reused.
@@ -21,13 +21,13 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | CAST-1 – 14 | Cast bars | placement per member, channels, interrupts, the frame-system switch, settings, a profile switch from preview, the preview's class color, a roster change repainting the text, the empowered cast's stage marks live and in the preview, the cast's target live and in the preview |
 | UNIT-1 – 18 | Target and pet frames | placement, health, colors, raid markers, health updates, click to target, your own row on the classic party frames, the target of target and in the preview, the target auras gone (PFE-7b; UNIT-13 – 15 retired) |
 | FADE-1 – 11 | Out-of-range fade | EllesmereUI, Blizzard raid-style and classic, the mode and preview, frame strata, Own range check: the mode row and its migration, per-feature opacity, short reach, a dead member and combat, a class with no spell, party4 out of range in the preview |
-| WIN-1 – 8 | Window fade | the General → Window tab, the stand-in fading in and out, a reversal by a quick second toggle, 0 s and the switch off, the library's windows following the setting, a profile switch |
+| WIN-1 – 10 | Window fade | the General → Window tab, the stand-in fading in and out, a reversal by a quick second toggle, 0 s and the switch off, the library's windows following the setting, a profile switch, combat starting while the stand-in is up or fading in, a join or a leave while it fades |
 | LAYER-1 – 4 | Frame layering | the free-placement plate under its bars, texts and marks over the border, the stand-in's strata, the strata tooltip |
 | LAUNCH-1 – 8 | Minimap button and broker | the logo, the tooltip, both clicks, the broker object, the account-wide row |
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
 | DIAG-1 – 19 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture, the console's fold |
-| SKIN-1 – 43 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode) |
-| FOREVER-1 – 26 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames, Own range check by spell rank, target of target, per-unit style, the 2026-12-13 batch's preview data, the window fade |
+| SKIN-1 – 45 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode), Font shadow dimmed while the skin's shadow draws, the stand-in's (test) mark following the skin |
+| FOREVER-1 – 27 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames, Own range check by spell rank, target of target, per-unit style, the 2026-12-13 batch's preview data, the window fade, the stand-in's fade through combat and a join or a leave |
 | LOC-1 – 4 | Non-English client | load, class colors, spell names and detection on deDE or frFR |
 
 ## Before you start
@@ -712,6 +712,17 @@ game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out du
   (PROFILE-2) → its Window tab reads its own values (0.2 by default) and `/pfe unlock` solo fades the stand-in in
   at that speed. Switch back → 1 again, with no `/reload`. *Failure:* the setting shared across profiles, or a
   switch that needs a reload. Result: pass (owner-marked 2026-12-16)
+- **WIN-9. Combat while the stand-in fades (TS-2, docs/test-sim/2026-12-16/).** Retail. Solo, *Fade-out duration
+  (s)* 1 → `/pfe unlock`, let the stand-in finish fading in → pull a target dummy → chat reads *Locked — combat
+  started*, the stand-in fades away within about a second and is gone, and no placeholder stays on screen. Leave
+  combat, *Fade-in duration (s)* 1 → `/pfe unlock` and pull a dummy half way through the fade-in → the same. No
+  `ADDON_ACTION_BLOCKED` either time. *Failure:* the stand-in left up or half-faded in the fight, a placeholder
+  left on it, or a blocked-action or Lua error. Result:
+- **WIN-10. A join or a leave while the stand-in fades (TS-3, docs/test-sim/2026-12-16/).** Retail. Both
+  durations 1, solo → `/pfe unlock`, and while the stand-in is still fading in have someone invite you → the
+  placeholders jump to the real party frames at once while the stand-in fades away. Leave the party → the stand-in
+  fades back in and party1's placeholders move onto it at once. *Failure:* the placeholders waiting for the fade,
+  the stand-in vanishing at once or left up beside the real frames, a flicker, or a Lua error. Result:
 
 ## Minimap button and broker
 
@@ -1421,6 +1432,10 @@ and a target dummy.
   client, solo on either Blizzard layout → the Window tab, the stand-in's fade in, fade out and reversal, 0 s, the
   switch off and the library's windows behave as on Retail. *Failure:* a ramp missing or stuck half-faded, the
   stand-in left up after `/pfe lock`, or a Lua error naming `WidgetsFade.lua` or `StandIn.lua`. Result: pass (owner-marked 2026-12-16)
+- **FOREVER-27. The stand-in's fade through combat and a join or a leave on WoW Forever (TS-2, TS-3,
+  docs/test-sim/2026-12-16/).** Run WIN-9 and WIN-10 on a live WoW Forever client, solo on either Blizzard layout
+  → the same as on Retail. *Failure:* the stand-in left up or half-faded in the fight or beside the real frames,
+  placeholders waiting for the fade, or a blocked-action or Lua error. Result:
 
 ## Non-English client
 
@@ -1663,3 +1678,8 @@ bars, target frames and pet frames do not. WIN-1 to WIN-8 and FOREVER-26 are new
 has four tabs) is amended and reopened, and INSTALL-4 is reopened against the new tag
 ([revendor/2026-12-15-v1.134.0/](revendor/2026-12-15-v1.134.0/01_DELTA.md)). This addon has no folded window and
 no hand-built folded mode word, so the fold's marker (FF-3) adds no check.
+
+The 2026-12-16 test-and-sim re-look ([test-sim/2026-12-16/](test-sim/2026-12-16/04_PLAN.md)) checks the stand-in's
+fade on the preview's own routes: a combat start while it is up or fading in (WIN-9) and a join or a leave while it
+fades (WIN-10), both on Retail, and both on WoW Forever (FOREVER-27). WIN-9, WIN-10 and FOREVER-27 are new and owed.
+COMBAT-3 and PREV-9 keep their sign-offs: their steps and expectations are unchanged.

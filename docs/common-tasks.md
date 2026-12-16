@@ -1,7 +1,7 @@
 # Common tasks
 
-Recipes for the changes this addon actually gets. Each ends at the green gate: `lua tests/run.lua`
-and `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .`.
+Recipes for the changes this addon actually gets. Each ends at the green gate: `lua tests/run.lua`,
+`KA0S_KIT_CLIENT=forever lua tests/run.lua` and `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .`.
 
 ## Add a setting
 
@@ -10,6 +10,9 @@ and `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .`.
    `type`, `label`, `desc`, `default`. A font, border or bar block comes from `H.FontGroup` /
    `H.BorderGroup` / `H.BarGroup`, never typed out; a color row comes with its class-color companion
    (`H.ColorPair`).
+   A row on a feature page's Bar, Text, Icon or Marker tab is stamped `perUnit` by
+   `settings/ElementRows.lua`'s `Finish`, so a unit's own style reaches it; the module reads it through
+   `NS.UnitStyle.For(section, unit)`, never the section table.
 3. Add the `label` and `desc` strings to `locales/enUS.lua`.
 4. If the element must react beyond a restyle, add an `onChange`. The seam already publishes
    `CONFIG(<section>)`; features cache config into upvalues on it.

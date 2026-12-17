@@ -37,6 +37,7 @@ marked as such rather than listed as a requirement.
 | POSIX shell (`bash`) | any | `tests/_kit/run-automated-tests.sh` | its `#!/usr/bin/env bash` line |
 | A sibling `../LibKa0s` checkout | — | the vendored-payload gate compares against it; without it those cases **skip** with the reason | `tests/_kit/vendor_sync.lua` |
 | `timeout` (coreutils) | any | *optional* — the wall-clock bound the test kit puts on every run (since kit revision 23); absent, the run is unbounded in time | `tests/_kit/framework.lua`'s `guardedCommand` checks `command -v timeout` first |
+| `nproc` (coreutils) | any | *optional* — how `--jobs auto` picks its shard count; absent (and no `sysctl -n hw.ncpu`), `auto` runs one shard | `tests/_kit/framework.lua`'s `cpuCount` |
 | `systemd-run --user` | any | *optional* — the process-tree memory cap on the outermost run; absent (no systemd user instance), that one bound is skipped and `ulimit -v` still applies | `tests/_kit/framework.lua`'s `guardedCommand` probes it before use |
 
 **Lua 5.1 is a requirement, not a preference.** The harness sandboxes each source file with
@@ -105,6 +106,8 @@ python3 -c "import PIL; print(PIL.__version__)"
 ```sh
 lua tests/run.lua                                     # the suite — must be green
 KA0S_KIT_CLIENT=forever lua tests/run.lua             # the same suite as WoW Forever — must be green
+lua tests/run.lua --jobs auto                         # sharded, Retail then Forever — same counts as the serial runs
+KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .   # must be 0 warnings / 0 errors
 lua tests/perf.lua                                    # offline perf scenarios (outside the gate)
 bash tests/_kit/run-automated-tests.sh --suite complexity   # the sighted complexity report (release-time)

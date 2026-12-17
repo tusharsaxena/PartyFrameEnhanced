@@ -162,23 +162,27 @@ local function spellKnown(id)
     return ok and known == true
 end
 
+-- The spellbook's highest-rank id for spell `id` by its name, or `id` itself when the client cannot
+-- say (no C_Spell.GetSpellInfo, a raise, a secret name or id).
+local function highestRank(id)
+    local cs = C_Spell
+    if not (cs and type(cs.GetSpellInfo) == "function") then return id end
+    local ok, info = pcall(cs.GetSpellInfo, id)
+    local name = ok and type(info) == "table" and info.name or nil
+    if type(name) ~= "string" or Compat.IsSecret(name) then return id end
+    local okB, best = pcall(cs.GetSpellInfo, name)
+    local bestId = okB and type(best) == "table" and best.spellID or nil
+    if type(bestId) == "number" and not Compat.IsSecret(bestId) then return bestId end
+    return id
+end
+
 --- The spell id to range-check `id` with: the highest rank of it the player knows, or nil when the
 --- player knows none (PFE#13, Own range check). WoW Forever gives every rank its own spell id
 --- (docs/forever-quirks.md), so the name goes back through C_Spell.GetSpellInfo, which answers the
 --- spellbook's highest rank; on Retail that is the id itself. Known is C_SpellBook.IsSpellKnown; with
 --- no spellbook API every id counts as known, and an unknown spell answers SpellInRange nil.
 function Compat.KnownSpell(id)
-    local cs = C_Spell
-    local rank = id
-    if cs and type(cs.GetSpellInfo) == "function" then
-        local ok, info = pcall(cs.GetSpellInfo, id)
-        local name = ok and type(info) == "table" and info.name or nil
-        if type(name) == "string" and not Compat.IsSecret(name) then
-            local okB, best = pcall(cs.GetSpellInfo, name)
-            local bestId = okB and type(best) == "table" and best.spellID or nil
-            if type(bestId) == "number" and not Compat.IsSecret(bestId) then rank = bestId end
-        end
-    end
+    local rank = highestRank(id)
     if spellKnown(rank) then return rank end
     if rank ~= id and spellKnown(id) then return id end
     return nil

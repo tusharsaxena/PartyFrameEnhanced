@@ -1,0 +1,23 @@
+Ka0s Party Frame Enhanced — offline perf  (v2.0.0, label 'offline')
+40 layout requests coalesced into 1 resolve
+
+scenario                iters     ms/iter  api/iter  bytes/iter
+resolveUnchanged         1000     0.01125       0.0         0.0
+anchorUnchanged          1000     0.00541       0.0         0.0
+followSyncUnchanged      1000     0.00275       0.0         0.0
+castStartStop            1000     0.05972      55.0         0.6
+castTick                 1000     0.00586      10.0         0.0
+targetTickUnchanged      1000     0.00630       0.0         0.1
+targetTickMoving         1000     0.01050      15.0         0.0
+settingsDrag              200     0.23167      25.0      1885.8
+probeOverheadOff         1000     0.01504      11.0         0.6
+probeOverheadOn          1000     0.01542      11.0         1.2
+restackUnchanged         1000     0.13609       0.0         0.1
+ownTickUnchanged         1000     0.00498       0.0         0.0
+ownTickMoving            1000     0.00901       0.0         0.0
+
+SetPoint calls/iter: resolveUnchanged 0.0, anchorUnchanged 0.0, followSyncUnchanged 0.0, castStartStop 0.0, castTick 0.0, targetTickUnchanged 0.0, targetTickMoving 0.0, settingsDrag 0.0, probeOverheadOff 0.0, probeOverheadOn 0.0, restackUnchanged 0.0, ownTickUnchanged 0.0, ownTickMoving 0.0
+probeOverheadOff 0 bracket calls/iter (capture on: 9)
+
+timings are for orientation only — compare scenarios within a run, never across machines
+wrote docs/automated-tests/20261217-224021/perf.json

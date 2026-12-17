@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261217-224021`](20261217-224021/) | `c206366` | clean | 2.0.0 → 2.1.0 | 0/0 | 100 | 787/1/788 | pass | 19200 | 2684 | 6.6 | 2.1 | 15 | 0 | **green** |
 | [`20261210-233859`](20261210-233859/) | `edb0b11` | clean | 1.2.0 → 2.0.0 | 0/0 | 94 | 721/1/722 | pass | 17034 | 2410 | 6.5 | 2.1 | 14 | 0 | **green** |
 | [`20261209-183515`](20261209-183515/) | `13551ac` | clean | 1.2.0 | 0/0 | 94 | 720/1/721 | pass | 17017 | 2409 | 6.5 | 2.1 | 14 | 0 | **green** |
 | [`20261104-042115`](20261104-042115/) | `a9b2e43` | clean | 1.2.0 | 0/0 | 92 | 647/1/648 | pass | 15614 | 2188 | 6.5 | 2.1 | 14 | 0 | **green** |
@@ -59,18 +60,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**722 cases** — 721 passed, 0 failed, 1 skipped. The generated inventory
-[`20261210-233859/test-cases.md`](20261210-233859/test-cases.md) is the authority on which cases existed at this run;
+**788 cases** — 787 passed, 0 failed, 1 skipped. The generated inventory
+[`20261217-224021/test-cases.md`](20261217-224021/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **721 → 722** since the previous run.
+Moved **722 → 788** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 94 files** (`luacheck .`).
+**0 warnings / 0 errors over 100 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 5 path(s) from it — `libs/`, `docs/audits/`, `docs/reviews/`, `_dev/`, `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -79,29 +80,31 @@ to whoever thinks to open `.luacheckrc`.
 
 ## Perf
 
-**11 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261210-233859/perf.json`](20261210-233859/perf.json).
+**13 scenarios** from `tests/perf.lua`; the measurements are in
+[`20261217-224021/perf.json`](20261217-224021/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `api/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `resolveUnchanged` | 1000 | 0.01503 | 0.0 | 0.0 |
-| `anchorUnchanged` | 1000 | 0.01330 | 0.0 | 0.0 |
-| `followSyncUnchanged` | 1000 | 0.00486 | 0.0 | 0.0 |
-| `castStartStop` | 1000 | 0.10075 | 55.0 | 0.6 |
-| `castTick` | 1000 | 0.00630 | 10.0 | 0.0 |
-| `targetTickUnchanged` | 1000 | 0.00625 | 0.0 | 0.1 |
-| `targetTickMoving` | 1000 | 0.01078 | 15.0 | 0.0 |
-| `settingsDrag` | 200 | 0.31475 | 25.0 | 925.8 |
-| `probeOverheadOff` | 1000 | 0.01419 | 11.0 | 0.6 |
-| `probeOverheadOn` | 1000 | 0.01770 | 11.0 | 1.2 |
-| `restackUnchanged` | 1000 | 0.23961 | 0.0 | 0.1 |
+| `resolveUnchanged` | 1000 | 0.01125 | 0.0 | 0.0 |
+| `anchorUnchanged` | 1000 | 0.00541 | 0.0 | 0.0 |
+| `followSyncUnchanged` | 1000 | 0.00275 | 0.0 | 0.0 |
+| `castStartStop` | 1000 | 0.05972 | 55.0 | 0.6 |
+| `castTick` | 1000 | 0.00586 | 10.0 | 0.0 |
+| `targetTickUnchanged` | 1000 | 0.00630 | 0.0 | 0.1 |
+| `targetTickMoving` | 1000 | 0.01050 | 15.0 | 0.0 |
+| `settingsDrag` | 200 | 0.23167 | 25.0 | 1885.8 |
+| `probeOverheadOff` | 1000 | 0.01504 | 11.0 | 0.6 |
+| `probeOverheadOn` | 1000 | 0.01542 | 11.0 | 1.2 |
+| `restackUnchanged` | 1000 | 0.13609 | 0.0 | 0.1 |
+| `ownTickUnchanged` | 1000 | 0.00498 | 0.0 | 0.0 |
+| `ownTickMoving` | 1000 | 0.00901 | 0.0 | 0.0 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261210-233859`](20261210-233859/) — **this run's measurement, not its diff.** Max CCN **14** across 2410
+Current as of [`20261217-224021`](20261217-224021/) — **this run's measurement, not its diff.** Max CCN **15** across 2684
 functions, **0** of them warned on; 0 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 

@@ -717,12 +717,12 @@ game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out du
   started*, the stand-in fades away within about a second and is gone, and no placeholder stays on screen. Leave
   combat, *Fade-in duration (s)* 1 → `/pfe unlock` and pull a dummy half way through the fade-in → the same. No
   `ADDON_ACTION_BLOCKED` either time. *Failure:* the stand-in left up or half-faded in the fight, a placeholder
-  left on it, or a blocked-action or Lua error. Result:
+  left on it, or a blocked-action or Lua error. Result: pass (owner-marked 2026-12-17)
 - **WIN-10. A join or a leave while the stand-in fades (TS-3, docs/test-sim/2026-12-16/).** Retail. Both
   durations 1, solo → `/pfe unlock`, and while the stand-in is still fading in have someone invite you → the
   placeholders jump to the real party frames at once while the stand-in fades away. Leave the party → the stand-in
   fades back in and party1's placeholders move onto it at once. *Failure:* the placeholders waiting for the fade,
-  the stand-in vanishing at once or left up beside the real frames, a flicker, or a Lua error. Result:
+  the stand-in vanishing at once or left up beside the real frames, a flicker, or a Lua error. Result: pass (owner-marked 2026-12-17)
 
 ## Minimap button and broker
 
@@ -1435,7 +1435,7 @@ and a target dummy.
 - **FOREVER-27. The stand-in's fade through combat and a join or a leave on WoW Forever (TS-2, TS-3,
   docs/test-sim/2026-12-16/).** Run WIN-9 and WIN-10 on a live WoW Forever client, solo on either Blizzard layout
   → the same as on Retail. *Failure:* the stand-in left up or half-faded in the fight or beside the real frames,
-  placeholders waiting for the fade, or a blocked-action or Lua error. Result:
+  placeholders waiting for the fade, or a blocked-action or Lua error. Result: pass (owner-marked 2026-12-17)
 
 ## Non-English client
 

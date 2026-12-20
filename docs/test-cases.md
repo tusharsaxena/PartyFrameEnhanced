@@ -890,6 +890,20 @@ Total.
 - skin verb: refused while the addon is disabled, and no picker shows
 - skin verb: without LibKa0s the verb prints the library-absent line
 
+### test_frame_budgets.lua (11)
+
+- timing: a page's first draw is an open, a later draw a transition
+- timing: a tab click is a transition named for the tab
+- timing: the Style for banner's switch is a transition of the page
+- timing: unlock and lock are transitions, split into their three parts
+- timing: the diagnostics report lists the timed work, after events
+- preview: unlocking with General on screen re-reads values, it does not rebuild the page
+- preview: a refused unlock puts the box back without rebuilding the page
+- preview: /pfe unlock and /pfe lock with General on screen make no widget
+- kept tabs: a click back onto a visited tab makes no widget and re-reads its values
+- kept tabs: General's Skin tab is kept too, and the banner's unit switch builds anew
+- idle: the font preload and the skin picker's warm are queued for idle time, not a settings frame
+
 ### test_surface_parity.lua (19)
 
 - parity: the Core stub publishes everything core/CoreSetup.lua publishes live
@@ -967,6 +981,12 @@ Total.
 - lizard sighted: parity names every file whose counts differ, and only those
 - lizard sighted: lizard lists every function of a hazard fixture once it is sanitized
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -1021,6 +1041,7 @@ Total.
 | test_skin_picker.lua | 29 |
 | test_skin_outline.lua | 8 |
 | test_skin_verb.lua | 6 |
+| test_frame_budgets.lua | 11 |
 | test_surface_parity.lua | 19 |
 | test_diagnostics_contract.lua | 8 |
 | test_vendor_sync.lua | 3 |
@@ -1028,5 +1049,6 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **787** |
+| **Total** | **801** |

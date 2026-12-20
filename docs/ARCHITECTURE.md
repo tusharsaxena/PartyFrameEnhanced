@@ -90,6 +90,16 @@ publishes `CONFIG(<section>)` through the descriptor's `announce`.
 the Master controls composer is hollow; the host stub (`HostSchemaStub`) takes the same list, and
 `tests/test_surface_parity.lua` pins it. Detail: [schema.md](schema.md#the-write-seam).
 
+**An open page after a write, and the frame budgets** (performance-§13). `NS.RefreshOptionsPanel` is
+the structural refresh (the page on screen is drawn again, a hidden one marked dirty), used where a
+write can change a page's shape: `/pfe set`, the enable verbs, a reset. `NS.RefreshOptionsValues` is
+the in-place tier (LibKa0s RefreshScalars): widgets re-read their values and nothing is built. The lock
+uses it on every path (modules/Preview.lua, `/pfe lock|unlock`). General and the three feature pages
+pass `keep = true` to `RenderTabbedSchema`, so a click back onto a visited tab shows it again; every
+draw and tab click runs inside the debug console's open timer (`NS.TimedRender`,
+`NS.TimedTabRerender` in settings/OptionsSetup.lua), which `/pfe debug` prints as `[TIMING]` lines.
+Figures: [performance.md](performance.md#frame-budgets-performance-13-libka0s149).
+
 - **The skin rows:** `skin.source`, `skin.skin`, `skin.ignorePanel`, `skin.ignoreFonts`,
   `skin.font`, `skin.texture`, `skin.outline` and `skin.pickerSeen`, General's Skin tab (key `Appearance`). They
   are schema rows like any other, written only through `NS.SetByPath`, but `skipRender`: the

@@ -14,7 +14,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 |---|---|---|
 | INSTALL-1 – 4 | Install and load | fresh install, `/reload`, the AddOn-list logo, a clean load on the vendored LibKa0s |
 | SLASH-1 – 7 | Slash commands | help, the long alias, unknown verbs, version, list, set and reset, `/pfe skin` |
-| PANEL-1 – 16 | Settings panel | the landing page, the General tabs, the Defaults button, Size and position, every page after the descriptor names the addon, the 2026-10-24 layout of the Cast Bars, Target Frames and Pet Frames pages, the 2026-12-09 settings-rework words, Icon side's dimming, the per-unit style banner, one member's own style, Same as others and the resets |
+| PANEL-1 – 18 | Settings panel | the landing page, the General tabs, the Defaults button, Size and position, every page after the descriptor names the addon, the 2026-10-24 layout of the Cast Bars, Target Frames and Pet Frames pages, the 2026-12-09 settings-rework words, Icon side's dimming, the per-unit style banner, one member's own style, Same as others and the resets, kept tabs, unlocking with a page open |
 | PROFILE-1 – 11 | Profiles | the Profiles page, the `profile` verb and its sub-verbs, Reset all settings, and its refusal in combat |
 | STATE-1 – 9 | Enable, disable and stand-down | the live surface, refusals, the total stand-down |
 | PREV-1 – 13 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states and the target reactions in the preview, the stand-in's sample name, your row on the player frame in the solo preview |
@@ -25,9 +25,9 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | LAYER-1 – 4 | Frame layering | the free-placement plate under its bars, texts and marks over the border, the stand-in's strata, the strata tooltip |
 | LAUNCH-1 – 8 | Minimap button and broker | the logo, the tooltip, both clicks, the broker object, the account-wide row |
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
-| DIAG-1 – 19 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture, the console's fold |
-| SKIN-1 – 45 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode), Font shadow dimmed while the skin's shadow draws, the stand-in's (test) mark following the skin |
-| FOREVER-1 – 27 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames, Own range check by spell rank, target of target, per-unit style, the 2026-12-13 batch's preview data, the window fade, the stand-in's fade through combat and a join or a leave |
+| DIAG-1 – 20 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture, the console's fold, the [TIMING] lines |
+| SKIN-1 – 46 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode), Font shadow dimmed while the skin's shadow draws, the stand-in's (test) mark following the skin, the picker's faces and every font loaded in idle time |
+| FOREVER-1 – 28 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames, Own range check by spell rank, target of target, per-unit style, the 2026-12-13 batch's preview data, the window fade, the stand-in's fade through combat and a join or a leave, the 2026-12-19 perf run |
 | LOC-1 – 4 | Non-English client | load, class colors, spell names and detection on deDE or frFR |
 
 ## Before you start
@@ -233,6 +233,22 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   *Reset Profile* → Player's pet name shows again. In combat, click *Same as others* → refused with the
   gray notice, nothing changes. *Failure:* an own style that survives its clear, a stale *(own style)*
   mark, or a change in combat. Result: pass (owner-marked 2026-12-16)
+- **PANEL-17. A visited tab is kept, its values re-read (PL-R-PartyFrameEnhanced, LibKa0s v1.137.0 `keep`).**
+  Cast Bars → **Bar** → change *Bar color*, then **Text** → back to **Bar** → the tab shows at once with the new
+  color, no flicker or scroll jump. General → **Master controls**, then **All elements**, then `/pfe unlock` →
+  back to **Master controls** → *Lock frame* reads unticked (a value changed while the tab was away); `/pfe lock`.
+  General → **Skin** → pick **Ember** in the skin dropdown, **Window**, back to **Skin** → it reads Ember. On
+  Target Frames pick *Style for* → *Party 2* → only the style tabs draw, for Party 2; back to *All units* → every
+  tab, the shared values. `/pfe set castbar.height 16` with Cast Bars → Size and position open → the slider
+  moves to 16. *Failure:* a kept tab showing an old value, a tab drawn empty or twice, a Party 2 tab showing
+  the shared style, or a Lua error. Result:
+- **PANEL-18. Unlocking with the General page open redraws nothing (PL-R-PartyFrameEnhanced, audit row 6).**
+  General → Master controls, scrolled a little down, untick **Lock frame** → the placeholders appear, the box
+  stays unticked, and the page neither flickers nor jumps to the top. Tick it again → locked, the page still
+  where it was. `/pfe unlock` and `/pfe lock` with the page open → the box follows each. Unlocked, enter
+  combat → the box ticks itself (the combat re-lock). Out of combat, `/pfe disable`, then untick **Lock frame**
+  → the disabled line prints and the box ticks back. `/pfe enable`. *Failure:* the page redrawn or scrolled to
+  the top by a toggle, a box out of step with the lock, or a Lua error. Result:
 
 ## Profiles
 
@@ -957,6 +973,18 @@ game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out du
   reopen) → still folded; `/reload` → it opens expanded. In combat the fold works too (no secure
   children). The Copy window and the `/pfe perf` step panel carry no minimize mark. *Failure:* a blank
   square for the mark, the title bar jumping on the first click, or a lost height. Result: pass (owner-marked 2026-12-16)
+- **DIAG-20. [TIMING] lines for the settings pages and the lock (PL-R-PartyFrameEnhanced, LibKa0s#149).**
+  `/reload`, `/pfe debug on`, then open the settings panel → **General**, click every tab, then **Cast Bars**,
+  **Target Frames** and **Pet Frames**, clicking **Bar** and **Text** on each, then **Bar** again, and one
+  *Style for* switch to *Party 1* and back. Each page's first draw writes `[TIMING] settings <Page> (first): <ms>
+  ms ... heap <+MB> MB`, each tab click `settings <Page> tab <Tab>: <ms> ms`, each banner switch
+  `settings <Page>: <ms> ms`. `/pfe unlock` and `/pfe lock` → `unlock: <ms> ms (stand-in <ms>, visibility
+  <ms>, panel <ms>)` and `lock: ...`. `/pfe diagnostics` → a `timing` section after `events`, one line per
+  label with its count and first, last and largest ms. Note in the Result the largest first-open ms and the
+  largest first **Bar** and **Text** tab ms on each feature page, and the **Bar** revisit ms: the budgets are
+  50 ms for a first draw and 16 ms otherwise, and a line over its budget ends `(over the <N> ms budget)`.
+  `/pfe debug off` → no more lines. *Failure:* no TIMING line for a draw or a click, a line with logging
+  off, or a revisit over 16 ms. Result:
 
 ## Skins
 
@@ -1248,6 +1276,14 @@ INSTALL-4, SLASH-1, SKIN-3, SKIN-4, SKIN-6, SKIN-8, SKIN-9 and SKIN-24 belong to
   Back to **Ka0s Default** → the mark is gray again. Repeat on each *Frame system* look (EllesmereUI,
   raid-style, Blizzard party). *Failure:* a mark that stays gray in every skin, a mark that changes only
   after re-locking, or a stand-in bar or ground that changes with the skin. Result: passed (owner, 2026-11-24)
+- **SKIN-46. The picker's faces and every font load in idle time (PL-R-PartyFrameEnhanced, LibKa0s v1.137.0).**
+  `/reload`, wait ten seconds, then `/pfe skin` → the picker opens without a hitch and every row of its list
+  draws in its own skin's face. Open Cast Bars → Text → the *Font* dropdown → every face draws in its own
+  font. Then, on a character whose profile has not seen the picker (Profiles → *Reset Profile*, `/reload`):
+  the picker opens on its own two seconds in, its list rows dress in their faces within a frame or two of
+  opening the list. With `/pfe debug on`, no `long frame` line names the picker or a settings page.
+  *Failure:* a row or dropdown face drawn in the default font that never corrects itself, a visible hitch
+  on the picker's open, or a Lua error. Result:
 - **SKIN-26. The Font outline setting (D-06; default moved by LibKa0s v1.83.0, D-10).** With the HUD
   showing on a default profile, Skin tab → **Font outline** reads *HUD text only* → the cast bar, target
   and pet text is outlined, and the settings pages' and the debug console's words are not (with Ignore
@@ -1436,6 +1472,9 @@ and a target dummy.
   docs/test-sim/2026-12-16/).** Run WIN-9 and WIN-10 on a live WoW Forever client, solo on either Blizzard layout
   → the same as on Retail. *Failure:* the stand-in left up or half-faded in the fight or beside the real frames,
   placeholders waiting for the fade, or a blocked-action or Lua error. Result: pass (owner-marked 2026-12-17)
+- **FOREVER-28. The 2026-12-19 perf run on WoW Forever (PL-R-PartyFrameEnhanced).** Run PANEL-17, PANEL-18,
+  DIAG-20 and SKIN-46 on a live WoW Forever client → the same as on Retail; note DIAG-20's figures for
+  Forever in the Result (its frames run slower). *Failure:* as for each of the four. Result:
 
 ## Non-English client
 
@@ -1683,3 +1722,9 @@ The 2026-12-16 test-and-sim re-look ([test-sim/2026-12-16/](test-sim/2026-12-16/
 fade on the preview's own routes: a combat start while it is up or fading in (WIN-9) and a join or a leave while it
 fades (WIN-10), both on Retail, and both on WoW Forever (FOREVER-27). WIN-9, WIN-10 and FOREVER-27 are new and owed.
 COMBAT-3 and PREV-9 keep their sign-offs: their steps and expectations are unchanged.
+
+The 2026-12-19 perf run (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, PL-R-PartyFrameEnhanced)
+keeps each settings tab once visited (PANEL-17), refreshes an open page's values in place on a lock or unlock
+(PANEL-18), times every page draw, tab click and preview start in the debug console (DIAG-20, the figures the
+owner reads against the 50 ms and 16 ms budgets) and moves the font preload and the skin picker's faces to idle
+time (SKIN-46). PANEL-17, PANEL-18, DIAG-20, SKIN-46 and FOREVER-28 are new and owed.

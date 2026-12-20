@@ -151,7 +151,7 @@ observe.
 
 ### Frame budgets (performance-§13, LibKa0s#149)
 
-After the hot paths, `tests/perf.lua` runs 48 frame-budget checks through the kit's
+After the hot paths, `tests/perf.lua` runs 52 frame-budget checks through the kit's
 `tests/_kit/perf_budget.lua`, one `budget:` line each. Wall clock (the largest iteration) is held to
 the owner's budgets times the kit's machine factor (2): first open 50 ms, a transition, repaint or other
 frame 16 ms. The deterministic figures are held strictly to the `BUDGET_CEIL` table: bytes (gross, the
@@ -165,19 +165,66 @@ The addon has no standalone window. The checks cover:
   picker, each on first open and re-open.
 - **Its own settings pages:** About, then General and the three feature pages. Each gets a first draw,
   a re-show and every tab switch, and each feature page's "Style for" banner is switched All units →
-  party1 and back.
+  party1 and back. A **revisit** check clicks back onto a tab already visited (General's Skin tab and
+  each feature page's Bar tab), which the kept tabs show again without building them.
 - **The report verbs:** `diagnostics`, `list`, `status` and `profile list`.
 - **The preview start (`/pfe unlock`):** in a party, out of one (the stand-in's first raise on its own),
   and with the General page on screen.
 
-There is no sim mode and no stepped work. The Profiles page is AceDBOptions' and is not mocked.
+There is no sim mode and no stepped work of the addon's own. The Profiles page is AceDBOptions' and is
+not mocked.
 
 The ceilings were measured on 2026-12-20 under both kit profiles. Each is the larger figure plus about
 2%, and a byte ceiling is never below 200. The byte figures are deterministic within a profile but can
-differ between the two, where a table rehash falls at another point. Nothing measures over budget
-offline. The largest transitions are the banner switch (up to 867 KB and 58 widgets on Target Frames),
-the Bar tabs (43-58 widgets) and the General page's Skin tab (48 widgets). These are the audit's rows
-1-3, which LibKa0s Options' tab cache will address (X-1).
+differ between the two, where a table rehash falls at another point; `previewStart` also varies by about
+1 KB between runs (the open timer's console line), so its ceiling takes the larger run. Nothing measures
+over budget offline.
+
+### What the 2026-12-19 perf run changed (PL-R-PartyFrameEnhanced)
+
+The audit (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/inputs/audit/PartyFrameEnhanced.md`)
+measured nothing over budget offline and estimated the Bar, Text and Skin tabs (rows 1-3) and the skin
+picker's first open (row 4) near the budgets in the client. Before → after, offline, the larger of the
+two kit profiles:
+
+| Check | Before | After | Change |
+|---|---|---|---|
+| A click back onto a feature page's Bar tab | 43-58 widgets, 424-564 KB | 0 widgets, 28-30 KB | kept tabs (LibKa0s OptionsTabbed 4, `keep = true` in `settings/ElementRows.lua`) |
+| A click back onto General's Skin tab | 48 widgets, 562 KB | 0 widgets, 23 KB | the same, `settings/General.lua` |
+| `/pfe unlock` with General on screen (row 6) | 38 widgets, 425 KB | 0 widgets, 32 KB | the lock refreshes values in place (`NS.RefreshOptionsValues`, RefreshScalars) |
+| The skin picker's first open (row 4) | about 744 KB, every skin's face loaded in the open | 579 KB, no skin face loaded in the open | `skinPickerWarm = "idle"` (LibKa0s Options 42) |
+| The first settings page's show | every LibSharedMedia face walked in its frame | the stepped preload started, no face loaded | `fontPreload = "idle"` |
+
+A first visit to a tab still builds it (20-60 widgets, the TabBar / TabText / TabSkin checks), and a
+banner unit switch, a skin or profile change, a shownWhen write and `/pfe set` still rebuild the page on
+screen (a structural refresh), which also lets the kept tabs go. The open timer adds a few client calls
+to every timed draw (the API ceilings moved by 3) and about 10 KB to an unlock while logging is on.
+
+**In game.** `/pfe debug on`, then the settings pages and the lock: each page draw writes a
+`[TIMING] settings <Page>` line (`(first)` on its first draw of the session, judged against 50 ms; a
+later draw against 16 ms), each tab click `settings <Page> tab <Tab>`, and each unlock or lock
+`unlock` / `lock` with its stand-in, visibility and panel parts. A line over its budget says so. The
+diagnostics report's `timing` section lists each label's count and its first, last and largest ms, and
+a frame over 100 ms while logging is on writes a `long frame` line naming the last timed work. Rows 1-4
+are estimates until those lines are read in game (smoke DIAG-20).
+
+**Owed to the library, not done here.** The first visit to a tab still builds every row in the click's
+frame: rendering the rows above the fold first and stepping the rest (the audit's fix list, item 2,
+second half) is LibKa0s Options work that v1.137.0 does not ship. If DIAG-20 reads a first Bar or Text
+tab visit over 16 ms in game, that is the follow-up.
+
+### Large loads, login frames and timers (performance-§14)
+
+- **Large data: none.** No LoadOnDemand dependency, no ForeverDB or QuestieDB use and no embedded data
+  file (`DEPENDENCIES.md` says so). The kit's `test_foreverdb_loads` suite runs in `tests/run.lua` and
+  finds no load. The diagnostics report therefore has no large-load line to show.
+- **The login, world-entry and regen frames.** `OnEnable` at `PLAYER_LOGIN` builds the HUD's fixed set of
+  frames (3.2-3.8 ms offline, the audit's row 7), which is the addon's function rather than unasked
+  work. `PLAYER_ENTERING_WORLD` republishes `VISIBILITY` and lights the first-run picker's
+  two-second fuse (`NS.ScheduleSkinPicker`), so the picker never opens in that frame.
+  `PLAYER_REGEN_ENABLED` finishes the secure writes combat deferred, which cannot wait. The font
+  preload and the picker's faces go to the library's idle queue, never these frames.
+- **Timers over SavedVariables.** None: the addon arms no login timer that walks its SavedVariables.
 
 ### Where `settingsDrag` grew (596 → 925.9)
 

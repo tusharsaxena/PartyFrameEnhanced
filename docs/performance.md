@@ -149,6 +149,36 @@ per-cycle allocation is not hidden by the warm-up. The fields are deliberately *
 `CastBars:OnEnable`: in the client the cost is a few hundred bytes once per bar, which nothing can
 observe.
 
+### Frame budgets (performance-§13, LibKa0s#149)
+
+After the hot paths, `tests/perf.lua` runs 48 frame-budget checks through the kit's
+`tests/_kit/perf_budget.lua`, one `budget:` line each. Wall clock (the largest iteration) is held to
+the owner's budgets times the kit's machine factor (2): first open 50 ms, a transition, repaint or other
+frame 16 ms. The deterministic figures are held strictly to the `BUDGET_CEIL` table: bytes (gross, the
+collector stopped), client API calls, AceGUI widgets acquired, frames created, and for each report the
+lines it wrote. The kit's AceGUI is a mock, so the ms is Lua logic only. The widget counts carry the
+in-client cost.
+
+The addon has no standalone window. The checks cover:
+
+- **The library windows it configures:** the debug console, the perf panel and the first-run skin
+  picker, each on first open and re-open.
+- **Its own settings pages:** About, then General and the three feature pages. Each gets a first draw,
+  a re-show and every tab switch, and each feature page's "Style for" banner is switched All units →
+  party1 and back.
+- **The report verbs:** `diagnostics`, `list`, `status` and `profile list`.
+- **The preview start (`/pfe unlock`):** in a party, out of one (the stand-in's first raise on its own),
+  and with the General page on screen.
+
+There is no sim mode and no stepped work. The Profiles page is AceDBOptions' and is not mocked.
+
+The ceilings were measured on 2026-12-20 under both kit profiles. Each is the larger figure plus about
+2%, and a byte ceiling is never below 200. The byte figures are deterministic within a profile but can
+differ between the two, where a table rehash falls at another point. Nothing measures over budget
+offline. The largest transitions are the banner switch (up to 867 KB and 58 widgets on Target Frames),
+the Bar tabs (43-58 widgets) and the General page's Skin tab (48 widgets). These are the audit's rows
+1-3, which LibKa0s Options' tab cache will address (X-1).
+
 ### Where `settingsDrag` grew (596 → 925.9)
 
 Measured, not inferred: `tests/perf.lua` was run on every commit from `6722124` (the perf pass) to

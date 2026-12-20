@@ -1,0 +1,5 @@
+PL-R-PartyFrameEnhanced review (lenses: correctness, standards performance-§13 coverage, ceiling honesty).
+F1 core/SkinSetup.lua setLocked structural refresh (low): CONFIRMED. Test showed 19 widgets made by the eye's unlock with General open. Fixed: NS.RefreshOptionsValues; new test in test_frame_budgets.lua, test_skin_picker.lua enter/exit case re-pinned to values refresh + no rebuild.
+F2 tests/perf.lua no preview-off scenario (medium): CONFIRMED (performance.md §13: turning test mode off is a transition). Fixed: previewStop, previewStopStandIn, previewStopPanelOpen with measured ceilings +2%.
+F3 tests/perf.lua four stale tab-1 ceilings (low): CONFIRMED (measured 0 widgets, 22-26 KB vs 20/7 widgets, 84-284 KB). Fixed: re-pinned to measured +2%, 0 widgets; comment and docs/performance.md explain the tab-1 revisit.
+Gate: 802/0/1 both profiles, luacheck 0/0, perf 55 checks 0 over both profiles.

@@ -470,10 +470,15 @@ local function build(mainCategory)
 
     -- Through SetRenderer, which builds the Defaults button, refuses in combat and draws on first
     -- show (and again when a refresh marked the page dirty) — so the body starts from a clear scroll.
-    H.SetRenderer(ctx, function(c)
+    -- Every draw and every tab click is timed (settings/OptionsSetup.lua, performance-§13).
+    local tails = { [H.MASTER_GROUP] = masterTail }
+    local opts = { tabs = { skinTab } }
+    local function draw(c)
         H.ClearScroll(c)
-        H.RenderTabbedSchema(c, PAGE, { [H.MASTER_GROUP] = masterTail }, nil, { tabs = { skinTab } })
-    end)
+        H.RenderTabbedSchema(c, PAGE, tails, nil, opts)
+    end
+    opts.rerender = NS.TimedTabRerender("General", draw)
+    H.SetRenderer(ctx, NS.TimedRender("General", draw))
 
     return Settings.RegisterCanvasLayoutSubcategory(mainCategory, ctx.panel, "General")
 end

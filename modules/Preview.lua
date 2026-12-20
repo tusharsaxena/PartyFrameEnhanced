@@ -104,14 +104,21 @@ end
 local function setPreview(on)
     on = on and true or false
     if NS.State.preview == on then return end
+    -- A preview start is a transition (performance-§13): `/pfe debug` prints its [TIMING] line,
+    -- split into the stand-in, the VISIBILITY publish and the open panel's refresh.
+    local t = NS.DebugLog:OpenTimer(on and "unlock" or "lock", "transition")
     NS.State.preview = on
     listen(on)
     applyStandIn()
+    t:Mark("stand-in")
     NS.Debug("Preview", "%s", on and "on" or "off")
     NS.PublishVisibility()
+    t:Mark("visibility")
     -- Master controls' Lock frame checkbox reads the stored value, not this, but an open panel is
     -- redrawn so a lock forced by combat or a perf suspend ticks the box the player is looking at.
     if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
+    t:Mark("panel")
+    t:Done()
 end
 
 --- The `locked` row's validate (settings/General.lua): runs inside the write seam BEFORE the value

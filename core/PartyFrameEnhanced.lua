@@ -201,12 +201,16 @@ function NS.StandDown()
     -- it and PLAYER_REGEN_ENABLED finishes it — and that listener is released the moment it fires.
     armPendingRegen()
     logHeldSecure("stand-down")
+    -- The console stays (a diagnostic window), but its long-frame watch is per-frame work: none on
+    -- a stood-down addon. Back with the stand-up (core/DebugLogSetup.lua arms it at load).
+    NS.DebugLog:WatchLongFrames(false)
 end
 
 --- Back up, and rebuilt from CURRENT state rather than from a snapshot taken on the way down: a
 --- setting changed while the addon was off comes back correctly (performance-§6).
 function NS.StandUp()
     logHeldSecure("stand-up")
+    NS.DebugLog:WatchLongFrames(true)
     disarmPendingRegen()
     NS.BusStandUp()
     addon:RegisterLifecycleEvents()

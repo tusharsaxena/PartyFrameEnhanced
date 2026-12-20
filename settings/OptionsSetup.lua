@@ -197,3 +197,37 @@ NS.RegisterOptionsPage = function(key, name, builder) Helpers.RegisterOptionsPag
 NS.CreateOptionsPanel  = function() Helpers.CreateOptionsPanel() end
 NS.OpenOptionsPanel    = function() Helpers.OpenOptionsPanel() end
 NS.RefreshOptionsPanel = function() Helpers.RefreshAllPanels() end
+
+-- ── the open timer on the settings pages (performance-§13, LibKa0s DebugLog minor 26) ─────────
+--
+-- Each page draw and each tab click goes through the console's open timer, so `/pfe debug` prints a
+-- [TIMING] line with the real ms in game, which the offline mocks cannot give (tests/perf.lua holds the
+-- widget counts). A page's first draw is an "open" (50 ms budget). A later draw (a banner switch, a
+-- structural refresh) and a tab click are each a "transition" (16 ms). The console is resolved at
+-- call time; the stub's timer measures nothing.
+
+local function settingsTimer(label, kind)
+    return NS.DebugLog:OpenTimer("settings " .. label, kind)
+end
+
+--- `fn(ctx)`, a page's render, wrapped in the timer. The ctx remembers that it was drawn once.
+function NS.TimedRender(title, fn)
+    return function(c)
+        local kind = c.__timedOnce and "transition" or "open"
+        c.__timedOnce = true
+        local t = settingsTimer(title, kind)
+        fn(c)
+        t:Done()
+    end
+end
+
+--- A tabbed page's `rerender` (OptionsTabbed minor 8): `draw(ctx)`, the clear and the tabbed
+--- render the library would run itself, inside a timer named for the tab clicked. The library runs
+--- it as a view switch, as it runs its own.
+function NS.TimedTabRerender(title, draw)
+    return function(c)
+        local t = settingsTimer(title .. " tab " .. tostring(c.activeTab), "transition")
+        draw(c)
+        t:Done()
+    end
+end

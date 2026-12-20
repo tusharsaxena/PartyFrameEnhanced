@@ -172,6 +172,10 @@ NS.DebugLog = lib:New({
     end,
 })
 
+-- The long-frame watch (DebugLogTiming 1, performance-§13): a frame over 100 ms writes a line naming
+-- the last timed work. Its OnUpdate runs only while logging is on, so it costs nothing otherwise.
+NS.DebugLog:WatchLongFrames(true)
+
 -- The gated sink, bound bare so call sites read NS.Debug("Cast", "%s start", unit).
 NS.Debug = NS.DebugLog.Debug
 

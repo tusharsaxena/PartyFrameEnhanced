@@ -83,6 +83,12 @@ local descriptor = {
 
     scheduleTimer = function(fn, delay) return NS.addon:ScheduleTimer(fn, delay) end,
     getLSM        = function() return NS.GetLSM() end,
+    -- Idle-time warm-ups (LibKa0s Options 42, performance-§13): every LibSharedMedia face, and
+    -- the first-run skin picker's faces, load a few seconds after the loading screen, out of combat,
+    -- about 5 ms a frame, once a session for every Ka0s addon, instead of in the first settings
+    -- page's or the picker's own frame (01_AUDIT X-7, X-8 and PartyFrameEnhanced row 4).
+    fontPreload    = "idle",
+    skinPickerWarm = "idle",
     validate      = function() NS.ValidateSchema() end,
     onAceGUI      = function(AceGUI) NS.AceGUI = AceGUI end,
 

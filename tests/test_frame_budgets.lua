@@ -264,3 +264,15 @@ case("kept tabs: General's Skin tab is kept too, and the banner's unit switch bu
   assertTrue(#ace.__created > before, "a unit switch draws the page for that unit")
   pick("all")
 end)
+
+-- ── idle-time warm-ups (audit row 4, X-7 and X-8) ───────────────────────────────────────────
+
+test("idle: the font preload and the skin picker's warm are queued for idle time, not a settings frame", function()
+  -- red under: a descriptor without `fontPreload = "idle"` / `skinPickerWarm = "idle"`, which
+  -- leaves both to the first settings page's or the first picker's own frame.
+  local Stepper = mocks.LibStub("LibKa0s-Stepper-1.0")
+  for _, key in ipairs({ "LibKa0s-Options.fonts", "LibKa0s-Options.skinPicker" }) do
+    local state = Stepper.IdleState(key)
+    assertTrue(state == "queued" or state == "done", key .. " is on the idle queue, saw " .. tostring(state))
+  end
+end)

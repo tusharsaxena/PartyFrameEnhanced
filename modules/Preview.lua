@@ -114,9 +114,11 @@ local function setPreview(on)
     NS.Debug("Preview", "%s", on and "on" or "off")
     NS.PublishVisibility()
     t:Mark("visibility")
-    -- Master controls' Lock frame checkbox reads the stored value, not this, but an open panel is
-    -- redrawn so a lock forced by combat or a perf suspend ticks the box the player is looking at.
-    if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
+    -- Master controls' Lock frame checkbox reads the stored value, not this, but an open panel's
+    -- values are re-read so a lock forced by combat or a perf suspend ticks the box the player is
+    -- looking at. In place: the lock changes no page's shape, so nothing is rebuilt (01_AUDIT row 6,
+    -- 200-560 KB a toggle with a page open when it was the structural refresh).
+    if NS.RefreshOptionsValues then NS.RefreshOptionsValues() end
     t:Mark("panel")
     t:Done()
 end
@@ -138,19 +140,19 @@ function NS.AcceptLock(locked)
         -- The collection's line, read at call time, through the same printer the slash gate and
         -- the launcher use, and not wrapped in gray: one line, one spelling, everywhere.
         NS.Print(NS.DisabledLine())
-        if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
+        if NS.RefreshOptionsValues then NS.RefreshOptionsValues() end
         return false
     elseif NS.Perf.suspended then
         NS.Debug("Preview", "unlock refused: perf run suspended")
         -- The slash gate's perf-hold line, byte for byte, as the disabled arm above prints its line.
         local line = NS.PerfHeldLine and NS.PerfHeldLine()
         if line then NS.Print(line) end
-        if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
+        if NS.RefreshOptionsValues then NS.RefreshOptionsValues() end
         return false
     end
     if not why then return true end
     NS.Print(why)
-    if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
+    if NS.RefreshOptionsValues then NS.RefreshOptionsValues() end
     return false
 end
 

@@ -123,10 +123,11 @@ end
 
 -- Through the write seam, so the checkbox, `/pfe set locked` and this verb take one path. The row
 -- may refuse an unlock in combat (modules/Preview.lua), so the reply reads the stored value back
--- rather than assuming.
+-- rather than assuming. The lock changes no page's shape, so an open panel re-reads its values in
+-- place rather than being rebuilt (01_AUDIT row 6).
 function runLock(locked)
     NS.SetByPath("locked", locked)
-    if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
+    if NS.RefreshOptionsValues then NS.RefreshOptionsValues() end
     if NS.GetSetting("locked") ~= locked then return end
     print(locked and L["Elements locked"] or L["Elements unlocked \226\128\148 drag them into place"])
 end

@@ -182,6 +182,7 @@ if not lib then
 
     NS.RegisterOptionsPage = function() end
     NS.RefreshOptionsPanel = function() end
+    NS.RefreshOptionsValues = function() end
     NS.CreateOptionsPanel  = function() print(MISSING) end
     NS.OpenOptionsPanel    = function() print(MISSING) end
     return
@@ -197,6 +198,9 @@ NS.RegisterOptionsPage = function(key, name, builder) Helpers.RegisterOptionsPag
 NS.CreateOptionsPanel  = function() Helpers.CreateOptionsPanel() end
 NS.OpenOptionsPanel    = function() Helpers.OpenOptionsPanel() end
 NS.RefreshOptionsPanel = function() Helpers.RefreshAllPanels() end
+-- The in-place tier (RefreshScalars): widgets re-read their values and nothing is rebuilt. What a
+-- write that changes no page's shape needs, the lock among them (modules/Preview.lua).
+NS.RefreshOptionsValues = function() Helpers.RefreshScalars() end
 
 -- ── the open timer on the settings pages (performance-§13, LibKa0s DebugLog minor 26) ─────────
 --

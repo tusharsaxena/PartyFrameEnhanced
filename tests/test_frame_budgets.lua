@@ -138,3 +138,68 @@ case("timing: the diagnostics report lists the timed work, after events", functi
   assertTrue(events ~= nil, "the report has its events section")
   assertTrue(timing ~= nil and timing > events, "a timing line for the unlock follows the events")
 end)
+
+-- ── the preview's panel refresh is in place (audit row 6) ───────────────────────────────────
+
+--- The newest AceGUI CheckBox labeled `label`: a page shown again keeps the widgets it drew.
+local function checkbox(label)
+  local found
+  for _, w in ipairs(mocks.LibStub("AceGUI-3.0").__created) do
+    if w.type == "CheckBox" and w.labelText == label then found = w end
+  end
+  return found
+end
+
+case("preview: unlocking with General on screen re-reads values, it does not rebuild the page", function()
+  local general = mocks.__subcategories["General"]
+  show(general)
+  local g = pageCtx("general")
+  tabButtons(g)[1]:__fire("OnClick")
+  local ace = mocks.LibStub("AceGUI-3.0")
+  local before = #ace.__created
+  local seen = timers(function() NS.SetByPath("locked", false) end)
+  assertEqual(#ace.__created, before, "no widget is made by the unlock")
+  only(seen, "unlock", "transition", "the unlock alone, no page draw")
+  local box = checkbox("Lock frame")
+  assertTrue(box ~= nil, "Master controls draws Lock frame")
+  assertEqual(box.value, false, "the box the player is looking at reads unlocked")
+  NS.SetByPath("locked", true)
+  assertEqual(#ace.__created, before, "nor by the lock")
+  assertEqual(box.value, true, "and reads locked again")
+end)
+
+case("preview: a refused unlock puts the box back without rebuilding the page", function()
+  local general = mocks.__subcategories["General"]
+  show(general)
+  local g = pageCtx("general")
+  tabButtons(g)[1]:__fire("OnClick")
+  local box = checkbox("Lock frame")
+  local ace = mocks.LibStub("AceGUI-3.0")
+  local before = #ace.__created
+  local saved = mocks.InCombatLockdown
+  mocks.InCombatLockdown = function() return true end
+  local ok, err = pcall(function()
+    box:__fire("OnValueChanged", false)
+  end)
+  mocks.InCombatLockdown = saved
+  if not ok then error(err, 0) end
+  assertEqual(NS.GetSetting("locked"), true, "the unlock was refused")
+  assertEqual(#ace.__created, before, "no widget is made by the refusal")
+  assertEqual(box.value, true, "the box reads locked again")
+end)
+
+case("preview: /pfe unlock and /pfe lock with General on screen make no widget", function()
+  local general = mocks.__subcategories["General"]
+  show(general)
+  local g = pageCtx("general")
+  tabButtons(g)[1]:__fire("OnClick")
+  local ace = mocks.LibStub("AceGUI-3.0")
+  local box = checkbox("Lock frame")
+  local before = #ace.__created
+  NS.Slash:OnSlash("unlock")
+  assertEqual(#ace.__created, before, "no widget is made by /pfe unlock")
+  assertEqual(box.value, false, "the box reads unlocked")
+  NS.Slash:OnSlash("lock")
+  assertEqual(#ace.__created, before, "nor by /pfe lock")
+  assertEqual(box.value, true, "the box reads locked")
+end)

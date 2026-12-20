@@ -489,7 +489,7 @@ local BUDGET_CEIL = {
   previewStart                   = { bytes = 38500, api = 460, widgets = 0, frames = 0 },
   previewStartStandInFirst       = { bytes = 88900, api = 390, widgets = 0, frames = 3 },
   previewStartStandIn            = { bytes = 43200, api = 352, widgets = 0, frames = 0 },
-  previewStartPanelOpen          = { bytes = 433300, api = 470, widgets = 38, frames = 0 },
+  previewStartPanelOpen          = { bytes = 32600, api = 460, widgets = 0, frames = 0 },
 }
 
 local PB = dofile("tests/_kit/perf_budget.lua")

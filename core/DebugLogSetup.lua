@@ -87,6 +87,18 @@ if not lib then
             local safe = NS.SafeToString or tostring
             return { safe(type(v) == "table" and "<table>" or v) }
         end,
+        -- A long report's stepped fill (DebugLogDiagnostics 18, LibKa0s v1.137.0): nothing is
+        -- pending without the console, so canceling drops 0 lines.
+        CancelReport    = function() return 0 end,
+        -- The open timer and long-frame watch (DebugLogTiming 1, LibKa0s v1.137.0) write to the
+        -- console, so without it a timer measures nothing and Done answers nil like a spent one.
+        OpenTimer       = function()
+            return { Mark = function() end, Done = function() return nil end }
+        end,
+        TimingNote      = function() end,
+        Timings         = function() return {} end,
+        TimingSection   = function() end,
+        WatchLongFrames = function() end,
         DebugVerb       = function(self, rest)
             local word = (tostring(rest or ""):match("^%s*(%S*)") or ""):lower()
             if word == "diagnostics" then self:RunDiagnostics() return true end

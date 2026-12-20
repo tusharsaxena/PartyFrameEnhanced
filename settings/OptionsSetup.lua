@@ -159,6 +159,10 @@ if not lib then
     }) do
         Helpers[name] = function() end
     end
+    -- Kept tabs (LibKa0s v1.137.0, OptionsTabbed minor 4): no body is kept without the library,
+    -- so a view switch is just the switch and there is nothing to forget.
+    Helpers.ViewSwitch = function(ctx, fn) if type(fn) == "function" then fn(ctx) end end
+    Helpers.ForgetTabs = function() end
     Helpers.ResolveId         = function() return nil end
     Helpers.UnnamedCandidates = function() return nil end
     Helpers.ID_NAME_HINT      = {}

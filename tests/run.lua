@@ -154,5 +154,7 @@ Kit.run{
     { name = "test_toc_paths", dir = "tests/_kit/" },
     { name = "test_layout_cap", dir = "tests/_kit/" },
     { name = "test_lizard_sighted", dir = "tests/_kit/" },
+    -- Kit revision 77: no own ForeverDB load outside the library scheduler (performance-§14).
+    { name = "test_foreverdb_loads", dir = "tests/_kit/" },
   },
 }

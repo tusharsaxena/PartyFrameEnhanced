@@ -85,6 +85,13 @@ local function settleSkinRetry()
   local skinLib = mocks.LibStub("LibKa0s-Skin-1.0", true)
   local retry = skinLib and skinLib.__euiEventFrame
   if retry then retry:__fire("OnEvent", "PLAYER_LOGIN") end
+  -- The same for LibKa0s v1.137.0's ForeverDB load scheduler (ForeverDBLoad.lua minor 1): one
+  -- library frame, made at file load, hears PLAYER_ENTERING_WORLD until it first fires and then
+  -- unregisters it. Every real session is past that loading screen before the player can reach
+  -- the enable switch, and this addon never asks ForeverDB for a load, so the event arms nothing.
+  local fdb = mocks.LibStub("LibKa0s-ForeverDB-1.0", true)
+  local load = fdb and fdb.__loadFrame
+  if load then load:__fire("OnEvent", "PLAYER_ENTERING_WORLD") end
 end
 
 test("disabled: the baseline — enabled, the addon registers and draws", function()

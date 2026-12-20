@@ -203,3 +203,64 @@ case("preview: /pfe unlock and /pfe lock with General on screen make no widget",
   assertEqual(#ace.__created, before, "nor by /pfe lock")
   assertEqual(box.value, true, "the box reads locked")
 end)
+
+-- ── kept tabs (audit rows 1-3, LibKa0s OptionsTabbed 4's `keep`) ────────────────────────────
+
+--- The newest AceGUI widget of `wtype` labeled `label`.
+local function widget(wtype, label)
+  local found
+  for _, w in ipairs(mocks.LibStub("AceGUI-3.0").__created) do
+    if w.type == wtype and w.labelText == label then found = w end
+  end
+  return found
+end
+
+case("kept tabs: a click back onto a visited tab makes no widget and re-reads its values", function()
+  local panel = mocks.__subcategories["Cast Bars"]
+  show(panel)
+  local ctx = pageCtx("castbar")
+  local tabs = tabButtons(ctx)
+  tabs[1]:__fire("OnClick")
+  tabs[2]:__fire("OnClick")   -- Size and position, built
+  local height = widget("Slider", NS.L["Height (px)"])
+  assertTrue(height ~= nil, "Size and position draws Height")
+  tabs[1]:__fire("OnClick")
+  local saved = NS.GetSetting("castbar.height")
+  local ace = mocks.LibStub("AceGUI-3.0")
+  local before = #ace.__created
+  local ok, err = pcall(function()
+    NS.SetByPath("castbar.height", saved + 4)   -- a write no panel refresh followed
+    tabButtons(ctx)[2]:__fire("OnClick")
+    assertEqual(#ace.__created, before, "the kept Size and position tab is shown again, not built")
+    assertEqual(height.value, saved + 4, "its Height reads the value written while it was away")
+  end)
+  NS.SetByPath("castbar.height", saved)
+  tabButtons(ctx)[1]:__fire("OnClick")
+  if not ok then error(err, 0) end
+end)
+
+case("kept tabs: General's Skin tab is kept too, and the banner's unit switch builds anew", function()
+  local general = mocks.__subcategories["General"]
+  show(general)
+  local g = pageCtx("general")
+  tabButtons(g)[4]:__fire("OnClick")
+  tabButtons(g)[1]:__fire("OnClick")
+  local ace = mocks.LibStub("AceGUI-3.0")
+  local before = #ace.__created
+  tabButtons(g)[4]:__fire("OnClick")
+  assertEqual(#ace.__created, before, "the kept Skin tab is shown again, not built")
+  tabButtons(g)[1]:__fire("OnClick")
+  hide(general)
+
+  local panel = mocks.__subcategories["Pet Frames"]
+  show(panel)
+  local ctx = pageCtx("pet")
+  local function pick(key)
+    local dd = ctx.__bannerDropdown
+    dd.callbacks.OnValueChanged(dd, "OnValueChanged", key)
+  end
+  before = #ace.__created
+  pick("party3")
+  assertTrue(#ace.__created > before, "a unit switch draws the page for that unit")
+  pick("all")
+end)

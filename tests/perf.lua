@@ -452,31 +452,35 @@ local BUDGET_CEIL = {
   generalPageFirstOpen           = { bytes = 455100, api = 12, widgets = 22, frames = 7 },
   generalPageReshow              = { bytes = 200, api = 2, widgets = 0, frames = 0 },
   generalTabAllelements          = { bytes = 365500, api = 5, widgets = 31, frames = 0 },
-  generalTabWindow               = { bytes = 87500, api = 5, widgets = 8, frames = 0 },
+  generalTabWindow               = { bytes = 90100, api = 5, widgets = 8, frames = 0 },
   generalTabSkin                 = { bytes = 528800, api = 5, widgets = 49, frames = 0 },
   generalTabMastercontrols       = { bytes = 283600, api = 5, widgets = 20, frames = 0 },
+  generalTabSkinRevisit          = { bytes = 23300, api = 4, widgets = 0, frames = 0 },
   castBarsPageFirstOpen          = { bytes = 363900, api = 12, widgets = 10, frames = 7 },
   castBarsPageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
   castBarsTabSizeandposition     = { bytes = 349300, api = 5, widgets = 26, frames = 0 },
   castBarsTabBar                 = { bytes = 579700, api = 21, widgets = 60, frames = 0 },
+  castBarsTabBarRevisit          = { bytes = 30300, api = 18, widgets = 0, frames = 0 },
   castBarsTabText                = { bytes = 371300, api = 9, widgets = 33, frames = 0 },
-  castBarsTabIcon                = { bytes = 93600, api = 5, widgets = 8, frames = 0 },
+  castBarsTabIcon                = { bytes = 106400, api = 5, widgets = 8, frames = 0 },
   castBarsTabGeneral             = { bytes = 248800, api = 5, widgets = 7, frames = 0 },
   castBarsBannerUnit             = { bytes = 755600, api = 22, widgets = 62, frames = 0 },
-  castBarsBannerAll              = { bytes = 585800, api = 22, widgets = 61, frames = 0 },
+  castBarsBannerAll              = { bytes = 672800, api = 22, widgets = 61, frames = 0 },
   targetFramesPageFirstOpen      = { bytes = 363900, api = 12, widgets = 10, frames = 7 },
   targetFramesPageReshow         = { bytes = 200, api = 2, widgets = 0, frames = 0 },
   targetFramesTabSizeandposition = { bytes = 349300, api = 5, widgets = 26, frames = 0 },
   targetFramesTabBar             = { bytes = 535900, api = 21, widgets = 56, frames = 0 },
+  targetFramesTabBarRevisit      = { bytes = 30100, api = 18, widgets = 0, frames = 0 },
   targetFramesTabText            = { bytes = 340300, api = 9, widgets = 34, frames = 0 },
   targetFramesTabMarker          = { bytes = 123500, api = 5, widgets = 11, frames = 0 },
   targetFramesTabGeneral         = { bytes = 84000, api = 5, widgets = 7, frames = 0 },
   targetFramesBannerUnit         = { bytes = 884500, api = 22, widgets = 58, frames = 0 },
-  targetFramesBannerAll          = { bytes = 547500, api = 22, widgets = 57, frames = 0 },
+  targetFramesBannerAll          = { bytes = 718100, api = 22, widgets = 57, frames = 0 },
   petFramesPageFirstOpen         = { bytes = 363600, api = 12, widgets = 10, frames = 7 },
   petFramesPageReshow            = { bytes = 200, api = 2, widgets = 0, frames = 0 },
   petFramesTabSizeandposition    = { bytes = 265600, api = 5, widgets = 26, frames = 0 },
   petFramesTabBar                = { bytes = 431400, api = 21, widgets = 44, frames = 0 },
+  petFramesTabBarRevisit         = { bytes = 28400, api = 18, widgets = 0, frames = 0 },
   petFramesTabText               = { bytes = 301500, api = 9, widgets = 30, frames = 0 },
   petFramesTabMarker             = { bytes = 123300, api = 5, widgets = 11, frames = 0 },
   petFramesTabGeneral            = { bytes = 83800, api = 5, widgets = 7, frames = 0 },
@@ -597,6 +601,20 @@ do
     tabButtons(ctx)[1]:__fire("OnClick")
   end
 
+  -- A click back onto a tab already visited (audit rows 1-3): with kept tabs it is shown again, not
+  -- built, so it makes no widget.
+  local function revisit(prefix, ctx, labels, i)
+    local name = prefix .. labels[i]:gsub("%W", "") .. "Revisit"
+    tabButtons(ctx)[i]:__fire("OnClick")
+    tabButtons(ctx)[1]:__fire("OnClick")
+    B:transition(name, function()
+      tabButtons(ctx)[i]:__fire("OnClick")
+    end, spec(name, { iters = 10, setup = function()
+      tabButtons(ctx)[1]:__fire("OnClick")
+    end }))
+    tabButtons(ctx)[1]:__fire("OnClick")
+  end
+
   local mainPanel = mocks.__mainPanel
   B:open("aboutPageFirstOpen", function() show(mainPanel) end, spec("aboutPageFirstOpen"))
   hide(mainPanel)
@@ -607,6 +625,7 @@ do
   B:repaint("generalPageReshow", function() show(general) end,
     spec("generalPageReshow", { iters = 10, setup = function() hide(general) end }))
   allTabs("generalTab", pageCtx("general"), { "Master controls", "All elements", "Window", "Skin" })
+  revisit("generalTab", pageCtx("general"), { "Master controls", "All elements", "Window", "Skin" }, 4)
   hide(general)
 
   -- The three feature pages (settings/ElementRows.lua's BuildPage): the same shape each.
@@ -626,6 +645,7 @@ do
       spec(f.prefix .. "PageReshow", { iters = 10, setup = function() hide(panel) end }))
     local ctx = pageCtx(f.key)
     allTabs(f.prefix .. "Tab", ctx, f.tabs)
+    revisit(f.prefix .. "Tab", ctx, f.tabs, 3)
     -- The "Style for" banner (options-ui-§14): All units to party1 re-renders the page on screen with
     -- the style tabs alone; party1 back to All units restores the whole strip.
     local function pick(key)

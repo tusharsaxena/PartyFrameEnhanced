@@ -470,9 +470,14 @@ local function build(mainCategory)
 
     -- Through SetRenderer, which builds the Defaults button, refuses in combat and draws on first
     -- show (and again when a refresh marked the page dirty) — so the body starts from a clear scroll.
-    -- Every draw and every tab click is timed (settings/OptionsSetup.lua, performance-§13).
+    -- Every draw and every tab click is timed (settings/OptionsSetup.lua, performance-§13). Each
+    -- tab is KEPT (LibKa0s OptionsTabbed 4, 01_AUDIT X-1): a click back onto a visited tab shows its
+    -- widgets again, values re-read, instead of building them. Every tab redraws faithfully: the
+    -- Master controls tail is two stateless buttons, every row has a refresher, and whatever changes
+    -- a tab's shape (a skin, a profile, a shownWhen write, /pfe set) is a structural refresh, which
+    -- lets the kept tabs go.
     local tails = { [H.MASTER_GROUP] = masterTail }
-    local opts = { tabs = { skinTab } }
+    local opts = { tabs = { skinTab }, keep = true }
     local function draw(c)
         H.ClearScroll(c)
         H.RenderTabbedSchema(c, PAGE, tails, nil, opts)

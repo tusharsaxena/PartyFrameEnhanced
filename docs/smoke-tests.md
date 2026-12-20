@@ -245,7 +245,9 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 - **PANEL-18. Unlocking with the General page open redraws nothing (PL-R-PartyFrameEnhanced, audit row 6).**
   General → Master controls, scrolled a little down, untick **Lock frame** → the placeholders appear, the box
   stays unticked, and the page neither flickers nor jumps to the top. Tick it again → locked, the page still
-  where it was. `/pfe unlock` and `/pfe lock` with the page open → the box follows each. Unlocked, enter
+  where it was. `/pfe unlock` and `/pfe lock` with the page open → the box follows each. With the page open
+  and the skin picker up (`/pfe skin`), press the picker's eye twice → the box follows each press and the page
+  neither flickers nor jumps; then Window and back to Master controls → no redraw. Unlocked, enter
   combat → the box ticks itself (the combat re-lock). Out of combat, `/pfe disable`, then untick **Lock frame**
   → the disabled line prints and the box ticks back. `/pfe enable`. *Failure:* the page redrawn or scrolled to
   the top by a toggle, a box out of step with the lock, or a Lua error. Result:

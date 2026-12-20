@@ -249,11 +249,12 @@ local eyeMoved = false   -- the eye has moved the lock since the restore it woul
 local restoreParked = false -- this close's restore unlock was refused, so the library parked it
 local notice             -- the skin notice's armed retry (O.SkinNoticeArm), built on the first ask
 
---- The lock through the write seam, then the panel redrawn, as runLock does.
+--- The lock through the write seam, then an open panel's values re-read in place, as runLock does:
+--- the lock changes no page's shape, so nothing is rebuilt and kept tabs stay kept (01_AUDIT row 6).
 local function setLocked(v)
     if not NS.SetByPath then return end
     NS.SetByPath("locked", v)
-    if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
+    if NS.RefreshOptionsValues then NS.RefreshOptionsValues() end
 end
 
 local function unlocked() return NS.GetSetting ~= nil and NS.GetSetting("locked") == false end

@@ -204,6 +204,27 @@ case("preview: /pfe unlock and /pfe lock with General on screen make no widget",
   assertEqual(box.value, true, "the box reads locked")
 end)
 
+case("preview: the skin picker's eye unlocks and locks with General on screen and makes no widget", function()
+  -- red under: core/SkinSetup.lua's setLocked calling the structural NS.RefreshOptionsPanel, which
+  -- re-renders the page on screen and lets its kept tabs go on every eye press.
+  local general = mocks.__subcategories["General"]
+  show(general)
+  local g = pageCtx("general")
+  tabButtons(g)[1]:__fire("OnClick")
+  local box = checkbox("Lock frame")
+  local preview = NS.SkinPickerSpec().preview
+  local ace = mocks.LibStub("AceGUI-3.0")
+  local before = #ace.__created
+  preview.enter("eye")
+  assertEqual(NS.GetSetting("locked"), false, "the eye unlocked")
+  assertEqual(#ace.__created, before, "no widget is made by the eye's unlock")
+  assertEqual(box.value, false, "the box reads unlocked")
+  preview.exit("eye")
+  assertEqual(NS.GetSetting("locked"), true, "the eye locked again")
+  assertEqual(#ace.__created, before, "nor by the eye's lock")
+  assertEqual(box.value, true, "the box reads locked")
+end)
+
 -- ── kept tabs (audit rows 1-3, LibKa0s OptionsTabbed 4's `keep`) ────────────────────────────
 
 --- The newest AceGUI widget of `wtype` labeled `label`.

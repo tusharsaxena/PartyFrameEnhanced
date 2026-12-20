@@ -434,7 +434,10 @@ end
 -- walk SavedVariables, the schema or the party: `/pfe diagnostics`, `/pfe list`, `/pfe status` and
 -- `/pfe profile list`. The one mode start: `/pfe unlock` (the preview, preview-mode's unlock), in a
 -- party, out of one (the stand-in party frame raised, its first build apart), and with the General
--- page open (the audit's row 6: the unlock redraws the page on screen). Not here: the Profiles page
+-- page open (the audit's row 6: the unlock re-reads the page on screen in place). Its stop, `/pfe
+-- lock`, in the same three places (performance-§13: turning test mode off is a transition too).
+-- The first tab of a tabbed page is measured from the second; it was drawn with the page, so with
+-- kept tabs that click is a re-show (no widget), and its ceiling is pinned at 0 widgets. Not here: the Profiles page
 -- (AceDBOptions' rows, not mocked) and a sim mode (the addon has none). Nothing in the addon is
 -- stepped, so there is no B:stepped check.
 --
@@ -454,7 +457,7 @@ local BUDGET_CEIL = {
   generalTabAllelements          = { bytes = 365500, api = 5, widgets = 31, frames = 0 },
   generalTabWindow               = { bytes = 90100, api = 5, widgets = 8, frames = 0 },
   generalTabSkin                 = { bytes = 528800, api = 5, widgets = 49, frames = 0 },
-  generalTabMastercontrols       = { bytes = 283600, api = 5, widgets = 20, frames = 0 },
+  generalTabMastercontrols       = { bytes = 22600, api = 5, widgets = 0, frames = 0 },
   generalTabSkinRevisit          = { bytes = 23300, api = 4, widgets = 0, frames = 0 },
   castBarsPageFirstOpen          = { bytes = 363900, api = 12, widgets = 10, frames = 7 },
   castBarsPageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
@@ -463,7 +466,7 @@ local BUDGET_CEIL = {
   castBarsTabBarRevisit          = { bytes = 30300, api = 18, widgets = 0, frames = 0 },
   castBarsTabText                = { bytes = 371300, api = 9, widgets = 33, frames = 0 },
   castBarsTabIcon                = { bytes = 106400, api = 5, widgets = 8, frames = 0 },
-  castBarsTabGeneral             = { bytes = 248800, api = 5, widgets = 7, frames = 0 },
+  castBarsTabGeneral             = { bytes = 26300, api = 5, widgets = 0, frames = 0 },
   castBarsBannerUnit             = { bytes = 755600, api = 22, widgets = 62, frames = 0 },
   castBarsBannerAll              = { bytes = 672800, api = 22, widgets = 61, frames = 0 },
   targetFramesPageFirstOpen      = { bytes = 363900, api = 12, widgets = 10, frames = 7 },
@@ -473,7 +476,7 @@ local BUDGET_CEIL = {
   targetFramesTabBarRevisit      = { bytes = 30100, api = 18, widgets = 0, frames = 0 },
   targetFramesTabText            = { bytes = 340300, api = 9, widgets = 34, frames = 0 },
   targetFramesTabMarker          = { bytes = 123500, api = 5, widgets = 11, frames = 0 },
-  targetFramesTabGeneral         = { bytes = 84000, api = 5, widgets = 7, frames = 0 },
+  targetFramesTabGeneral         = { bytes = 26300, api = 5, widgets = 0, frames = 0 },
   targetFramesBannerUnit         = { bytes = 884500, api = 22, widgets = 58, frames = 0 },
   targetFramesBannerAll          = { bytes = 718100, api = 22, widgets = 57, frames = 0 },
   petFramesPageFirstOpen         = { bytes = 363600, api = 12, widgets = 10, frames = 7 },
@@ -483,7 +486,7 @@ local BUDGET_CEIL = {
   petFramesTabBarRevisit         = { bytes = 28400, api = 18, widgets = 0, frames = 0 },
   petFramesTabText               = { bytes = 301500, api = 9, widgets = 30, frames = 0 },
   petFramesTabMarker             = { bytes = 123300, api = 5, widgets = 11, frames = 0 },
-  petFramesTabGeneral            = { bytes = 83800, api = 5, widgets = 7, frames = 0 },
+  petFramesTabGeneral            = { bytes = 26100, api = 5, widgets = 0, frames = 0 },
   petFramesBannerUnit            = { bytes = 612300, api = 22, widgets = 46, frames = 0 },
   petFramesBannerAll             = { bytes = 443000, api = 22, widgets = 45, frames = 0 },
   reportDiagnostics              = { bytes = 220200, api = 116, widgets = 0, frames = 1, lines = 99 },
@@ -494,6 +497,9 @@ local BUDGET_CEIL = {
   previewStartStandInFirst       = { bytes = 88900, api = 390, widgets = 0, frames = 3 },
   previewStartStandIn            = { bytes = 43200, api = 352, widgets = 0, frames = 0 },
   previewStartPanelOpen          = { bytes = 32600, api = 460, widgets = 0, frames = 0 },
+  previewStop                    = { bytes = 25500, api = 612, widgets = 0, frames = 0 },
+  previewStopStandIn             = { bytes = 22300, api = 339, widgets = 0, frames = 0 },
+  previewStopPanelOpen           = { bytes = 28000, api = 612, widgets = 0, frames = 0 },
 }
 
 local PB = dofile("tests/_kit/perf_budget.lua")
@@ -684,6 +690,13 @@ do
   B:transition("previewStart", function() slash("unlock") end, spec("previewStart", {
     iters = 10, setup = lock }))
   lock()
+  -- Turning the preview off is a transition too (performance-§13): `/pfe lock` from unlocked, in a
+  -- party, out of one (the stand-in lowered) and with the General page on screen (the lock re-reads
+  -- the page's values in place, 01_AUDIT row 6).
+  local function unlock() slash("unlock"); settle() end
+  B:transition("previewStop", function() slash("lock") end, spec("previewStop", {
+    iters = 10, setup = unlock }))
+  lock()
   -- Out of a party the stand-in party frame carries the placeholders: its first raise builds it.
   mocks.__context.inGroup = false
   B:transition("previewStartStandInFirst", function() slash("unlock") end,
@@ -692,11 +705,17 @@ do
   B:transition("previewStartStandIn", function() slash("unlock") end, spec("previewStartStandIn", {
     iters = 10, setup = lock }))
   lock()
+  B:transition("previewStopStandIn", function() slash("lock") end, spec("previewStopStandIn", {
+    iters = 10, setup = unlock }))
+  lock()
   mocks.__context.inGroup = true
-  -- With the General page on screen: the unlock redraws the panel the player is looking at.
+  -- With the General page on screen: the unlock re-reads the panel the player is looking at.
   show(general)
   B:transition("previewStartPanelOpen", function() slash("unlock") end, spec("previewStartPanelOpen", {
     iters = 10, setup = lock }))
+  lock()
+  B:transition("previewStopPanelOpen", function() slash("lock") end, spec("previewStopPanelOpen", {
+    iters = 10, setup = unlock }))
   lock()
   hide(general)
 

@@ -861,7 +861,7 @@ Total.
 - Skin picker: a restore parked through combat is the player's unlock, not one a profile switch undoes
 - Skin picker: a close in combat that owes nothing leaves the next showing's unlock owed to its profile
 - Skin picker: the preview's unlock in combat is the unlock's own refusal
-- Skin picker: the preview's enter and exit write the lock through the seam and redraw the panel
+- Skin picker: the preview's enter and exit write the lock through the seam and refresh the panel in place
 - Skin picker: Apply with no pick saves nothing and marks the picker seen
 - Skin picker: a new profile closed with no choice wears and stores the client's default skin
 - Skin picker: the write seam a saved pick reaches stores both halves
@@ -890,7 +890,7 @@ Total.
 - skin verb: refused while the addon is disabled, and no picker shows
 - skin verb: without LibKa0s the verb prints the library-absent line
 
-### test_frame_budgets.lua (11)
+### test_frame_budgets.lua (12)
 
 - timing: a page's first draw is an open, a later draw a transition
 - timing: a tab click is a transition named for the tab
@@ -900,6 +900,7 @@ Total.
 - preview: unlocking with General on screen re-reads values, it does not rebuild the page
 - preview: a refused unlock puts the box back without rebuilding the page
 - preview: /pfe unlock and /pfe lock with General on screen make no widget
+- preview: the skin picker's eye unlocks and locks with General on screen and makes no widget
 - kept tabs: a click back onto a visited tab makes no widget and re-reads its values
 - kept tabs: General's Skin tab is kept too, and the banner's unit switch builds anew
 - idle: the font preload and the skin picker's warm are queued for idle time, not a settings frame
@@ -1041,7 +1042,7 @@ Total.
 | test_skin_picker.lua | 29 |
 | test_skin_outline.lua | 8 |
 | test_skin_verb.lua | 6 |
-| test_frame_budgets.lua | 11 |
+| test_frame_budgets.lua | 12 |
 | test_surface_parity.lua | 19 |
 | test_diagnostics_contract.lua | 8 |
 | test_vendor_sync.lua | 3 |
@@ -1051,4 +1052,4 @@ Total.
 | test_lizard_sighted.lua | 8 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **801** |
+| **Total** | **802** |

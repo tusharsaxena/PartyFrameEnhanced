@@ -151,7 +151,7 @@ observe.
 
 ### Frame budgets (performance-§13, LibKa0s#149)
 
-After the hot paths, `tests/perf.lua` runs 52 frame-budget checks through the kit's
+After the hot paths, `tests/perf.lua` runs 55 frame-budget checks through the kit's
 `tests/_kit/perf_budget.lua`, one `budget:` line each. Wall clock (the largest iteration) is held to
 the owner's budgets times the kit's machine factor (2): first open 50 ms, a transition, repaint or other
 frame 16 ms. The deterministic figures are held strictly to the `BUDGET_CEIL` table: bytes (gross, the
@@ -166,10 +166,14 @@ The addon has no standalone window. The checks cover:
 - **Its own settings pages:** About, then General and the three feature pages. Each gets a first draw,
   a re-show and every tab switch, and each feature page's "Style for" banner is switched All units →
   party1 and back. A **revisit** check clicks back onto a tab already visited (General's Skin tab and
-  each feature page's Bar tab), which the kept tabs show again without building them.
+  each feature page's Bar tab), which the kept tabs show again without building them. The click back
+  onto each page's first tab, from the second, is a revisit too: the first tab was drawn with the
+  page, so its ceiling is 0 widgets.
 - **The report verbs:** `diagnostics`, `list`, `status` and `profile list`.
 - **The preview start (`/pfe unlock`):** in a party, out of one (the stand-in's first raise on its own),
   and with the General page on screen.
+- **The preview stop (`/pfe lock`):** in a party, out of one (the stand-in lowered) and with the General
+  page on screen. Turning test mode off is a transition too (performance-§13).
 
 There is no sim mode and no stepped work of the addon's own. The Profiles page is AceDBOptions' and is
 not mocked.

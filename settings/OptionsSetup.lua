@@ -83,6 +83,12 @@ local descriptor = {
 
     scheduleTimer = function(fn, delay) return NS.addon:ScheduleTimer(fn, delay) end,
     getLSM        = function() return NS.GetLSM() end,
+    -- Idle-time warm-ups (LibKa0s Options 42, performance-§13): every LibSharedMedia face, and
+    -- the first-run skin picker's faces, load a few seconds after the loading screen, out of combat,
+    -- about 5 ms a frame, once a session for every Ka0s addon, instead of in the first settings
+    -- page's or the picker's own frame (01_AUDIT X-7, X-8 and PartyFrameEnhanced row 4).
+    fontPreload    = "idle",
+    skinPickerWarm = "idle",
     validate      = function() NS.ValidateSchema() end,
     onAceGUI      = function(AceGUI) NS.AceGUI = AceGUI end,
 
@@ -159,6 +165,10 @@ if not lib then
     }) do
         Helpers[name] = function() end
     end
+    -- Kept tabs (LibKa0s v1.137.0, OptionsTabbed minor 4): no body is kept without the library,
+    -- so a view switch is just the switch and there is nothing to forget.
+    Helpers.ViewSwitch = function(ctx, fn) if type(fn) == "function" then fn(ctx) end end
+    Helpers.ForgetTabs = function() end
     Helpers.ResolveId         = function() return nil end
     Helpers.UnnamedCandidates = function() return nil end
     Helpers.ID_NAME_HINT      = {}
@@ -178,6 +188,7 @@ if not lib then
 
     NS.RegisterOptionsPage = function() end
     NS.RefreshOptionsPanel = function() end
+    NS.RefreshOptionsValues = function() end
     NS.CreateOptionsPanel  = function() print(MISSING) end
     NS.OpenOptionsPanel    = function() print(MISSING) end
     return
@@ -193,3 +204,40 @@ NS.RegisterOptionsPage = function(key, name, builder) Helpers.RegisterOptionsPag
 NS.CreateOptionsPanel  = function() Helpers.CreateOptionsPanel() end
 NS.OpenOptionsPanel    = function() Helpers.OpenOptionsPanel() end
 NS.RefreshOptionsPanel = function() Helpers.RefreshAllPanels() end
+-- The in-place tier (RefreshScalars): widgets re-read their values and nothing is rebuilt. What a
+-- write that changes no page's shape needs, the lock among them (modules/Preview.lua).
+NS.RefreshOptionsValues = function() Helpers.RefreshScalars() end
+
+-- ── the open timer on the settings pages (performance-§13, LibKa0s DebugLog minor 26) ─────────
+--
+-- Each page draw and each tab click goes through the console's open timer, so `/pfe debug` prints a
+-- [TIMING] line with the real ms in game, which the offline mocks cannot give (tests/perf.lua holds the
+-- widget counts). A page's first draw is an "open" (50 ms budget). A later draw (a banner switch, a
+-- structural refresh) and a tab click are each a "transition" (16 ms). The console is resolved at
+-- call time; the stub's timer measures nothing.
+
+local function settingsTimer(label, kind)
+    return NS.DebugLog:OpenTimer("settings " .. label, kind)
+end
+
+--- `fn(ctx)`, a page's render, wrapped in the timer. The ctx remembers that it was drawn once.
+function NS.TimedRender(title, fn)
+    return function(c)
+        local kind = c.__timedOnce and "transition" or "open"
+        c.__timedOnce = true
+        local t = settingsTimer(title, kind)
+        fn(c)
+        t:Done()
+    end
+end
+
+--- A tabbed page's `rerender` (OptionsTabbed minor 8): `draw(ctx)`, the clear and the tabbed
+--- render the library would run itself, inside a timer named for the tab clicked. The library runs
+--- it as a view switch, as it runs its own.
+function NS.TimedTabRerender(title, draw)
+    return function(c)
+        local t = settingsTimer(title .. " tab " .. tostring(c.activeTab), "transition")
+        draw(c)
+        t:Done()
+    end
+end

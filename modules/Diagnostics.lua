@@ -243,5 +243,8 @@ function Diagnostics.Sections()
         { "rangefade", rangeFade },
         { "secure",    secure },
         { "events",    events },
+        -- The console's open timer (performance-§13): each timed settings draw, tab click and
+        -- preview start this session, with its count and its first, last and largest ms.
+        { "timing",    function(out) return NS.DebugLog.TimingSection(out) end },
     }
 end

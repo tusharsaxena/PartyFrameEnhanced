@@ -3,7 +3,11 @@
 The panel is `LibKa0s-Options-1.0`'s, built from `settings/OptionsSetup.lua`'s descriptor: a Blizzard
 canvas landing page plus one canvas subcategory per page, every page tabbed (options-ui-§13), a lazily
 built body and Defaults button, a panel-open that refuses in combat (options-ui-§2), and a gray cover over any page on screen in
-combat that refuses every write until combat ends (LibKa0s v1.46).
+combat that refuses every write until combat ends (LibKa0s v1.46). A tab, once visited, is kept: a
+click back onto it shows the same widgets with their values re-read rather than building them again
+(LibKa0s v1.137.0, `keep = true` on General and the feature pages); a banner unit switch, a skin or
+profile change and `/pfe set` still draw the page anew. With `/pfe debug on`, every page draw and tab
+click writes a `[TIMING]` line ([performance.md](performance.md)).
 
 Derived from the schema — `group` declares each tab, in first-registration order. The landing page,
 **Ka0s Party Frame Enhanced**, is the parent category rather than a subcategory page: the logo, the TOC

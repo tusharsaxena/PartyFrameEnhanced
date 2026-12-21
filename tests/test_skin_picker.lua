@@ -457,11 +457,14 @@ test("Skin picker: the preview's unlock in combat is the unlock's own refusal", 
   assertFalse(NS.SkinPickerSpec().preview.isActive(), "isActive reads the refused unlock as off")
 end))
 
-test("Skin picker: the preview's enter and exit write the lock through the seam and redraw the panel", clean(function()
-  -- red under: an enter that skips the panel refresh (an open Lock frame checkbox would go stale).
+test("Skin picker: the preview's enter and exit write the lock through the seam and refresh the panel in place", clean(function()
+  -- red under: an enter that skips the panel refresh (an open Lock frame checkbox would go stale),
+  -- or one that rebuilds the page (RefreshOptionsPanel) where re-reading its values is enough, as
+  -- /pfe lock and unlock do (01_AUDIT row 6).
   local pv = NS.SkinPickerSpec().preview
-  local real, refreshed = NS.RefreshOptionsPanel, 0
-  NS.RefreshOptionsPanel = function(...) refreshed = refreshed + 1; if real then return real(...) end end
+  local realValues, realPanel, values, panels = NS.RefreshOptionsValues, NS.RefreshOptionsPanel, 0, 0
+  NS.RefreshOptionsValues = function(...) values = values + 1; if realValues then return realValues(...) end end
+  NS.RefreshOptionsPanel = function(...) panels = panels + 1; if realPanel then return realPanel(...) end end
   local ok, err = pcall(function()
     pv.enter("picker")
     settle()
@@ -472,9 +475,10 @@ test("Skin picker: the preview's enter and exit write the lock through the seam 
     assertTrue(locked(), "exit locks")
     assertFalse(pv.isActive() or pv.isShown(), "and both read it back")
   end)
-  NS.RefreshOptionsPanel = real
+  NS.RefreshOptionsValues, NS.RefreshOptionsPanel = realValues, realPanel
   if not ok then error(err, 0) end
-  assertTrue(refreshed >= 2, "each write refreshes the panel, as /pfe lock and unlock do")
+  assertTrue(values >= 2, "each write re-reads the panel's values, as /pfe lock and unlock do")
+  assertEqual(panels, 0, "and no write rebuilds the panel")
 end))
 
 test("Skin picker: Apply with no pick saves nothing and marks the picker seen", clean(function()

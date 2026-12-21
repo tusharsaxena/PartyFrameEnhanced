@@ -271,13 +271,23 @@ function ElementRows.BuildPage(page, frameName, title, defaultsTooltip)
             pageKey = page, defaultsButton = true, defaultsTooltip = defaultsTooltip,
         })
         ctx.panel.defaultsOnClick = function() ElementRows.RestoreDefaults(page, ctx) end
-        H.SetRenderer(ctx, function(c)
+        -- Every draw and every tab click is timed (settings/OptionsSetup.lua, performance-§13). A
+        -- tab click redraws below the banner only, as the library's own click does. Each tab is KEPT
+        -- (as on General, settings/General.lua): a click back shows it again. A unit switch on the
+        -- banner redraws the whole page (RefreshAllPanels), which lets every kept tab go, and a kept
+        -- body is only ever re-shown for the same unit.
+        local opts = { keep = true }
+        opts.rerender = NS.TimedTabRerender(title, function(c)
+            H.ClearScroll(c)
+            H.RenderTabbedSchema(c, page, nil, nil, opts)
+        end)
+        H.SetRenderer(ctx, NS.TimedRender(title, function(c)
             H.ClearScroll(c)
             -- The page filter the library hands NS.SchemaForPage: the unit being edited, or nil.
             c.unit = NS.UnitStyle.Editing(page)
             ElementRows.Banner(c, page)
-            H.RenderTabbedSchema(c, page)
-        end)
+            H.RenderTabbedSchema(c, page, nil, nil, opts)
+        end))
         return Settings.RegisterCanvasLayoutSubcategory(mainCategory, ctx.panel, title)
     end
 end

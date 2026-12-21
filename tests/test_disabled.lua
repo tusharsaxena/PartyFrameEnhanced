@@ -85,6 +85,21 @@ local function settleSkinRetry()
   local skinLib = mocks.LibStub("LibKa0s-Skin-1.0", true)
   local retry = skinLib and skinLib.__euiEventFrame
   if retry then retry:__fire("OnEvent", "PLAYER_LOGIN") end
+  -- The same for LibKa0s v1.137.0's ForeverDB load scheduler (ForeverDBLoad.lua minor 1): one
+  -- library frame, made at file load, hears PLAYER_ENTERING_WORLD until it first fires and then
+  -- unregisters it. Every real session is past that loading screen before the player can reach
+  -- the enable switch, and this addon never asks ForeverDB for a load, so the event arms nothing.
+  local fdb = mocks.LibStub("LibKa0s-ForeverDB-1.0", true)
+  local load = fdb and fdb.__loadFrame
+  if load then load:__fire("OnEvent", "PLAYER_ENTERING_WORLD") end
+  -- And for LibKa0s-Stepper-1.0's idle queue (v1.137.0), which this addon fills through the Options
+  -- descriptor's `fontPreload` and `skinPickerWarm` (settings/OptionsSetup.lua): its one library
+  -- frame hears PLAYER_ENTERING_WORLD until the first loading screen, then unregisters it and arms
+  -- the idle timer. The baseline's settle() runs that timer and the two stepped warm-ups to the end,
+  -- as five seconds of any real session do, long before the enable switch can be reached.
+  local stepper = mocks.LibStub("LibKa0s-Stepper-1.0", true)
+  local idle = stepper and stepper.__idleFrame
+  if idle then idle:__fire("OnEvent", "PLAYER_ENTERING_WORLD") end
 end
 
 test("disabled: the baseline — enabled, the addon registers and draws", function()

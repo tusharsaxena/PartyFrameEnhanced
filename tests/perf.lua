@@ -6,6 +6,8 @@
 -- it. It asserts only deterministic quantities — API calls on the addon's own elements and bytes
 -- allocated per iteration, each isolated by a full collect either side — and prints timings for
 -- orientation only (compare scenarios within a run, never across machines).
+-- The frame-budget checks at the end (performance-§13) are the exception: they hold wall clock to
+-- the owner's budgets times the kit's machine factor, through tests/_kit/perf_budget.lua.
 --
 -- The reference point is SimplePartyTargets' measured history: ~7 full passes/s over 11 blocks and
 -- 46 SetPoint calls per block per pass before per-owner updates, an anchor memo and event filtering.
@@ -412,6 +414,316 @@ if #failures > 0 then
   for _, f in ipairs(failures) do print("  - " .. f) end
 end
 
+-- ── frame budgets (performance-§13, LibKa0s#149) ────────────────────────────────────────────
+--
+-- Every check below goes through the kit's tests/_kit/perf_budget.lua and prints one `budget:` line.
+-- Wall clock (`ms`, the largest iteration) is held to the owner's budgets times the kit's machine
+-- factor: first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. The deterministic
+-- figures are held strictly to BUDGET_CEIL: bytes allocated (gross, the collector stopped), client
+-- API calls, AceGUI widgets acquired, frames created, and per report the lines it wrote. The AceGUI
+-- is the kit's MOCK, so the ms is the Lua logic alone; the widget counts carry the in-client cost
+-- (the audit's 10-30x estimates rest on them), and a count that grows is the regression this
+-- section exists to catch.
+--
+-- WHAT IS COVERED. The addon opens no standalone window of its own: its HUD is the elements above,
+-- built at OnEnable. The windows it configures are the library's, opened through its own seams: the
+-- debug console, the perf panel and the first-run skin picker (first open and re-open each). Its
+-- settings pages are its own building: the main About page, General (first draw, re-show, each
+-- tab) and the three feature pages, Cast Bars, Target Frames and Pet Frames (first draw, re-show,
+-- each tab, and the "Style for" banner from All units to one unit and back). The report verbs that
+-- walk SavedVariables, the schema or the party: `/pfe diagnostics`, `/pfe list`, `/pfe status` and
+-- `/pfe profile list`. The one mode start: `/pfe unlock` (the preview, preview-mode's unlock), in a
+-- party, out of one (the stand-in party frame raised, its first build apart), and with the General
+-- page open (the audit's row 6: the unlock re-reads the page on screen in place). Its stop, `/pfe
+-- lock`, in the same three places (performance-§13: turning test mode off is a transition too).
+-- The first tab of a tabbed page is measured from the second; it was drawn with the page, so with
+-- kept tabs that click is a re-show (no widget), and its ceiling is pinned at 0 widgets. Not here: the Profiles page
+-- (AceDBOptions' rows, not mocked) and a sim mode (the addon has none). Nothing in the addon is
+-- stepped, so there is no B:stepped check.
+--
+-- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
+-- rounded up (a byte ceiling never below 200, so a 0-byte re-show is not a hair trigger). A count
+-- that has to grow moves its row in the same commit, and the commit says why.
+local BUDGET_CEIL = {
+  debugConsoleFirstOpen          = { bytes = 292200, api = 60, widgets = 0, frames = 18 },
+  debugConsoleReopen             = { bytes = 200, api = 0, widgets = 0, frames = 0 },
+  perfPanelFirstOpen             = { bytes = 301800, api = 67, widgets = 0, frames = 14 },
+  perfPanelReopen                = { bytes = 6900, api = 0, widgets = 0, frames = 0 },
+  skinPickerFirstOpen            = { bytes = 590900, api = 507, widgets = 5, frames = 20 },
+  skinPickerReopen               = { bytes = 90100, api = 461, widgets = 6, frames = 0 },
+  aboutPageFirstOpen             = { bytes = 263100, api = 4, widgets = 25, frames = 0 },
+  generalPageFirstOpen           = { bytes = 455100, api = 12, widgets = 22, frames = 7 },
+  generalPageReshow              = { bytes = 200, api = 2, widgets = 0, frames = 0 },
+  generalTabAllelements          = { bytes = 365500, api = 5, widgets = 31, frames = 0 },
+  generalTabWindow               = { bytes = 90100, api = 5, widgets = 8, frames = 0 },
+  generalTabSkin                 = { bytes = 528800, api = 5, widgets = 49, frames = 0 },
+  generalTabMastercontrols       = { bytes = 22600, api = 5, widgets = 0, frames = 0 },
+  generalTabSkinRevisit          = { bytes = 23300, api = 4, widgets = 0, frames = 0 },
+  castBarsPageFirstOpen          = { bytes = 363900, api = 12, widgets = 10, frames = 7 },
+  castBarsPageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
+  castBarsTabSizeandposition     = { bytes = 349300, api = 5, widgets = 26, frames = 0 },
+  castBarsTabBar                 = { bytes = 579700, api = 21, widgets = 60, frames = 0 },
+  castBarsTabBarRevisit          = { bytes = 30300, api = 18, widgets = 0, frames = 0 },
+  castBarsTabText                = { bytes = 371300, api = 9, widgets = 33, frames = 0 },
+  castBarsTabIcon                = { bytes = 106400, api = 5, widgets = 8, frames = 0 },
+  castBarsTabGeneral             = { bytes = 26300, api = 5, widgets = 0, frames = 0 },
+  castBarsBannerUnit             = { bytes = 755600, api = 22, widgets = 62, frames = 0 },
+  castBarsBannerAll              = { bytes = 672800, api = 22, widgets = 61, frames = 0 },
+  targetFramesPageFirstOpen      = { bytes = 363900, api = 12, widgets = 10, frames = 7 },
+  targetFramesPageReshow         = { bytes = 200, api = 2, widgets = 0, frames = 0 },
+  targetFramesTabSizeandposition = { bytes = 349300, api = 5, widgets = 26, frames = 0 },
+  targetFramesTabBar             = { bytes = 535900, api = 21, widgets = 56, frames = 0 },
+  targetFramesTabBarRevisit      = { bytes = 30100, api = 18, widgets = 0, frames = 0 },
+  targetFramesTabText            = { bytes = 340300, api = 9, widgets = 34, frames = 0 },
+  targetFramesTabMarker          = { bytes = 123500, api = 5, widgets = 11, frames = 0 },
+  targetFramesTabGeneral         = { bytes = 26300, api = 5, widgets = 0, frames = 0 },
+  targetFramesBannerUnit         = { bytes = 884500, api = 22, widgets = 58, frames = 0 },
+  targetFramesBannerAll          = { bytes = 718100, api = 22, widgets = 57, frames = 0 },
+  petFramesPageFirstOpen         = { bytes = 363600, api = 12, widgets = 10, frames = 7 },
+  petFramesPageReshow            = { bytes = 200, api = 2, widgets = 0, frames = 0 },
+  petFramesTabSizeandposition    = { bytes = 265600, api = 5, widgets = 26, frames = 0 },
+  petFramesTabBar                = { bytes = 431400, api = 21, widgets = 44, frames = 0 },
+  petFramesTabBarRevisit         = { bytes = 28400, api = 18, widgets = 0, frames = 0 },
+  petFramesTabText               = { bytes = 301500, api = 9, widgets = 30, frames = 0 },
+  petFramesTabMarker             = { bytes = 123300, api = 5, widgets = 11, frames = 0 },
+  petFramesTabGeneral            = { bytes = 26100, api = 5, widgets = 0, frames = 0 },
+  petFramesBannerUnit            = { bytes = 612300, api = 22, widgets = 46, frames = 0 },
+  petFramesBannerAll             = { bytes = 443000, api = 22, widgets = 45, frames = 0 },
+  reportDiagnostics              = { bytes = 220200, api = 116, widgets = 0, frames = 1, lines = 99 },
+  reportList                     = { bytes = 124900, api = 0, widgets = 0, frames = 0, lines = 177 },
+  reportStatus                   = { bytes = 6800, api = 10, widgets = 0, frames = 0, lines = 8 },
+  reportProfileList              = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
+  previewStart                   = { bytes = 38500, api = 460, widgets = 0, frames = 0 },
+  previewStartStandInFirst       = { bytes = 88900, api = 390, widgets = 0, frames = 3 },
+  previewStartStandIn            = { bytes = 43200, api = 352, widgets = 0, frames = 0 },
+  previewStartPanelOpen          = { bytes = 32600, api = 460, widgets = 0, frames = 0 },
+  previewStop                    = { bytes = 25500, api = 612, widgets = 0, frames = 0 },
+  previewStopStandIn             = { bytes = 22300, api = 339, widgets = 0, frames = 0 },
+  previewStopPanelOpen           = { bytes = 28000, api = 612, widgets = 0, frames = 0 },
+}
+
+local PB = dofile("tests/_kit/perf_budget.lua")
+local budgetOver
+do
+  local AceGUI = mocks.LibStub("AceGUI-3.0", true)
+  local H = NS.Helpers
+
+  -- Frames made, counted at the client's CreateFrame (modules and the library resolve it through
+  -- the mock environment at call time).
+  local framesMade = 0
+  local realCreate = mocks.CreateFrame
+  mocks.CreateFrame = function(...) framesMade = framesMade + 1; return realCreate(...) end
+
+  -- Report lines: every line a `D:Report` body writes (`/pfe profile list`), counted on the way.
+  local reportLines = 0
+  do
+    local D = NS.DebugLog
+    local real = D.Report
+    D.Report = function(self, cat, title, fn, ...)
+      return real(self, cat, title, function(out, ...)
+        return fn(function(line, ...) reportLines = reportLines + 1; return out(line, ...) end, ...)
+      end, ...)
+    end
+  end
+  local function chatLines() return #mocks.__chat end
+
+  local api = PB.countCalls(mocks)
+  local B = PB.new{ counters = {
+    api     = api.count,
+    widgets = function() return #AceGUI.__created end,
+    frames  = function() return framesMade end,
+  } }
+  local function spec(name, t)
+    t = t or {}
+    t.ceilings = BUDGET_CEIL[name]
+    return t
+  end
+  local function slash(line) NS.Slash:OnSlash(line) end
+  local function settle() while mocks.__fireTimers() > 0 do end end
+
+  -- ── the library windows this addon configures ──
+  B:open("debugConsoleFirstOpen", function() NS.DebugLog:Show() end, spec("debugConsoleFirstOpen"))
+  NS.DebugLog:Hide()
+  B:frame("debugConsoleReopen", function() NS.DebugLog:Show() end,
+    spec("debugConsoleReopen", { iters = 10, setup = function() NS.DebugLog:Hide() end }))
+  NS.DebugLog:Hide()
+
+  B:open("perfPanelFirstOpen", function() NS.Perf.ShowPanel() end, spec("perfPanelFirstOpen"))
+  NS.Perf.HidePanel()
+  B:frame("perfPanelReopen", function() NS.Perf.ShowPanel() end,
+    spec("perfPanelReopen", { iters = 10, setup = function() NS.Perf.HidePanel() end }))
+  NS.Perf.HidePanel()
+
+  -- The first-run picker shows only while `skin.pickerSeen` is false; put back after each show.
+  local function showPicker()
+    local seen = NS.db.profile.skin.pickerSeen
+    NS.db.profile.skin.pickerSeen = false
+    NS.MaybeShowSkinPicker()
+    NS.db.profile.skin.pickerSeen = seen
+  end
+  B:open("skinPickerFirstOpen", showPicker, spec("skinPickerFirstOpen"))
+  NS.HideSkinPicker()
+  B:frame("skinPickerReopen", showPicker,
+    spec("skinPickerReopen", { iters = 10, setup = function() NS.HideSkinPicker() end }))
+  NS.HideSkinPicker()
+  settle()
+
+  -- ── the settings pages ──
+  -- Shown the way the client shows one: on screen first, then OnShow (the mock's Show fires none).
+  local function show(panel) panel:Show(); panel:__fire("OnShow") end
+  local function hide(panel) panel:Hide(); panel:__fire("OnHide") end
+  local function pageCtx(pageKey)
+    for _, c in ipairs(H.__panels()) do
+      if c.pageKey == pageKey and c.scroll then return c end
+    end
+  end
+  -- The strip's buttons in tab order (ctx.__tabKids also holds the content Frame). A click is the
+  -- strip's own OnClick, the library's selectTab.
+  local function tabButtons(ctx)
+    local out = {}
+    for _, f in ipairs(ctx and ctx.__tabKids or {}) do
+      if f.__frameType == "Button" then out[#out + 1] = f end
+    end
+    return out
+  end
+  -- Click tab `i` (named `labels[i]` in the record), from tab `from`.
+  local function tabCheck(prefix, ctx, labels, i, from)
+    local name = prefix .. labels[i]:gsub("%W", "")
+    B:transition(name, function()
+      tabButtons(ctx)[i]:__fire("OnClick")
+    end, spec(name, { iters = 10, setup = function()
+      tabButtons(ctx)[from]:__fire("OnClick")
+    end }))
+  end
+  -- Every tab of a tabbed page, each from the first, and the first from the second.
+  local function allTabs(prefix, ctx, labels)
+    local n = #tabButtons(ctx)
+    if n ~= #labels then
+      failures[#failures + 1] = ("%s: the page drew %d tabs, the record names %d"):format(prefix, n, #labels)
+      return
+    end
+    for i = 2, n do tabCheck(prefix, ctx, labels, i, 1) end
+    tabCheck(prefix, ctx, labels, 1, 2)
+    tabButtons(ctx)[1]:__fire("OnClick")
+  end
+
+  -- A click back onto a tab already visited (audit rows 1-3): with kept tabs it is shown again, not
+  -- built, so it makes no widget.
+  local function revisit(prefix, ctx, labels, i)
+    local name = prefix .. labels[i]:gsub("%W", "") .. "Revisit"
+    tabButtons(ctx)[i]:__fire("OnClick")
+    tabButtons(ctx)[1]:__fire("OnClick")
+    B:transition(name, function()
+      tabButtons(ctx)[i]:__fire("OnClick")
+    end, spec(name, { iters = 10, setup = function()
+      tabButtons(ctx)[1]:__fire("OnClick")
+    end }))
+    tabButtons(ctx)[1]:__fire("OnClick")
+  end
+
+  local mainPanel = mocks.__mainPanel
+  B:open("aboutPageFirstOpen", function() show(mainPanel) end, spec("aboutPageFirstOpen"))
+  hide(mainPanel)
+
+  local general = mocks.__subcategories["General"]
+  B:open("generalPageFirstOpen", function() show(general) end, spec("generalPageFirstOpen"))
+  hide(general)
+  B:repaint("generalPageReshow", function() show(general) end,
+    spec("generalPageReshow", { iters = 10, setup = function() hide(general) end }))
+  allTabs("generalTab", pageCtx("general"), { "Master controls", "All elements", "Window", "Skin" })
+  revisit("generalTab", pageCtx("general"), { "Master controls", "All elements", "Window", "Skin" }, 4)
+  hide(general)
+
+  -- The three feature pages (settings/ElementRows.lua's BuildPage): the same shape each.
+  local FEATURES = {
+    { key = "castbar", title = "Cast Bars", prefix = "castBars",
+      tabs = { "General", "Size and position", "Bar", "Text", "Icon" } },
+    { key = "target", title = "Target Frames", prefix = "targetFrames",
+      tabs = { "General", "Size and position", "Bar", "Text", "Marker" } },
+    { key = "pet", title = "Pet Frames", prefix = "petFrames",
+      tabs = { "General", "Size and position", "Bar", "Text", "Marker" } },
+  }
+  for _, f in ipairs(FEATURES) do
+    local panel = mocks.__subcategories[f.title]
+    B:open(f.prefix .. "PageFirstOpen", function() show(panel) end, spec(f.prefix .. "PageFirstOpen"))
+    hide(panel)
+    B:repaint(f.prefix .. "PageReshow", function() show(panel) end,
+      spec(f.prefix .. "PageReshow", { iters = 10, setup = function() hide(panel) end }))
+    local ctx = pageCtx(f.key)
+    allTabs(f.prefix .. "Tab", ctx, f.tabs)
+    revisit(f.prefix .. "Tab", ctx, f.tabs, 3)
+    -- The "Style for" banner (options-ui-§14): All units to party1 re-renders the page on screen with
+    -- the style tabs alone; party1 back to All units restores the whole strip.
+    local function pick(key)
+      local dd = ctx.__bannerDropdown
+      dd.callbacks.OnValueChanged(dd, "OnValueChanged", key)
+    end
+    B:transition(f.prefix .. "BannerUnit", function() pick("party1") end,
+      spec(f.prefix .. "BannerUnit", { iters = 10, setup = function() pick("all") end }))
+    B:transition(f.prefix .. "BannerAll", function() pick("all") end,
+      spec(f.prefix .. "BannerAll", { iters = 10, setup = function() pick("party1") end }))
+    pick("all")
+    hide(panel)
+  end
+
+  -- ── report verbs ──
+  -- Each into an emptied console, so every iteration is the same report. `lines` is what it wrote.
+  local diagLines = 0
+  B:frame("reportDiagnostics", function()
+    diagLines = diagLines + (NS.DebugLog:RunDiagnostics() or 0)
+  end, spec("reportDiagnostics", { iters = 10, setup = function() NS.DebugLog:Clear() end,
+    counters = { lines = function() return diagLines end } }))
+  NS.DebugLog:Hide()
+  -- The slash reports print to chat, the console or both: `lines` counts the two.
+  local function lines() return reportLines + chatLines() end
+  local function emptied() NS.DebugLog:Clear() end
+  for _, verb in ipairs({ { "reportList", "list" }, { "reportStatus", "status" },
+                          { "reportProfileList", "profile list" } }) do
+    B:frame(verb[1], function() slash(verb[2]) end, spec(verb[1], { iters = 10, setup = emptied,
+      counters = { lines = lines } }))
+  end
+  NS.DebugLog:Hide()
+
+  -- ── mode starts (performance-§13: a test mode start is a transition) ──
+  -- The preview: `/pfe unlock` from locked paints every enabled element's placeholder.
+  local function lock() slash("lock"); settle() end
+  B:transition("previewStart", function() slash("unlock") end, spec("previewStart", {
+    iters = 10, setup = lock }))
+  lock()
+  -- Turning the preview off is a transition too (performance-§13): `/pfe lock` from unlocked, in a
+  -- party, out of one (the stand-in lowered) and with the General page on screen (the lock re-reads
+  -- the page's values in place, 01_AUDIT row 6).
+  local function unlock() slash("unlock"); settle() end
+  B:transition("previewStop", function() slash("lock") end, spec("previewStop", {
+    iters = 10, setup = unlock }))
+  lock()
+  -- Out of a party the stand-in party frame carries the placeholders: its first raise builds it.
+  mocks.__context.inGroup = false
+  B:transition("previewStartStandInFirst", function() slash("unlock") end,
+    spec("previewStartStandInFirst"))
+  lock()
+  B:transition("previewStartStandIn", function() slash("unlock") end, spec("previewStartStandIn", {
+    iters = 10, setup = lock }))
+  lock()
+  B:transition("previewStopStandIn", function() slash("lock") end, spec("previewStopStandIn", {
+    iters = 10, setup = unlock }))
+  lock()
+  mocks.__context.inGroup = true
+  -- With the General page on screen: the unlock re-reads the panel the player is looking at.
+  show(general)
+  B:transition("previewStartPanelOpen", function() slash("unlock") end, spec("previewStartPanelOpen", {
+    iters = 10, setup = lock }))
+  lock()
+  B:transition("previewStopPanelOpen", function() slash("lock") end, spec("previewStopPanelOpen", {
+    iters = 10, setup = unlock }))
+  lock()
+  hide(general)
+
+  mocks.CreateFrame = realCreate
+  api.restore()
+  budgetOver = B:finish(true)
+end
+
 -- Keep the unused locals honest: these are reported, not asserted beyond the table above.
 local _ = castBurst and castTick and tickMoving and drag and restack and ownTickUnchanged and ownTickMoving
 
@@ -438,4 +750,4 @@ if opts.out then
   print("wrote " .. opts.out)
 end
 
-os.exit(#failures == 0 and 0 or 1)
+os.exit((#failures == 0 and (budgetOver or 0) == 0) and 0 or 1)

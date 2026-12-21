@@ -25,6 +25,11 @@ marked as such rather than listed as a requirement.
   presence guard is `Compat.IsAddOnLoaded("EllesmereUIRaidFrames")` in the EllesmereUI provider's
   `IsAvailable` (`modules/Providers.lua`).
 
+- **Large data: none** (performance-§14). No LoadOnDemand dependency, no ForeverDB or QuestieDB
+  use and no embedded data file: the addon draws from the live party frames and its own small
+  profile. The kit's `test_foreverdb_loads` suite (`tests/run.lua`) holds that no addon code loads
+  ForeverDB itself.
+
 ## Development — the contributor toolchain
 
 | Tool | Version | Needed for | Evidence |

@@ -78,7 +78,7 @@ change. `tests/test_fade.lua` tests the ramp itself: it switches the library to 
 it with `W.FadeStep(seconds)` or ends it with `W.FadeFinish()`, and puts the mode back with
 `W.FadeMode(nil)`.
 
-Nine suites arrive with the vendored kit (revision 76, from v1.134.0) and are wired by the pair
+Ten suites arrive with the vendored kit (revision 76, from v1.134.0; the tenth from v1.137.0) and are wired by the pair
 form testing-§9 prescribes, `{ name = "<suite>", dir = "tests/_kit/" }`: `test_prose` (below),
 `test_skin_values` and `test_skin_switch` (the two skin gates, whose facts are `tests/skin_facts.lua`),
 `test_client_globals` (no call of a global function a client lacks, checked against both clients' API
@@ -90,8 +90,15 @@ canonical body), `test_toc_paths` (kit revision 68, LibKa0s#112: every `core\`, 
 folder one sits in, so a stale TOC comment fails), `test_layout_cap`, which holds the
 `### Files over the 1500-line cap` census in [ARCHITECTURE.md](./ARCHITECTURE.md) against every
 authored `.lua` file the repo tracks (layout-§1), and `test_lizard_sighted` (the complexity suite's
-sanitizer and parity check). A kit suite left undeclared, or shadowed by a bare entry, reddens the
-kit's suite inventory.
+sanitizer and parity check), and `test_foreverdb_loads` (kit revision 77, performance-§14: no
+addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself; this addon loads none). A kit
+suite left undeclared, or shadowed by a bare entry, reddens the kit's suite inventory.
+
+`tests/test_frame_budgets.lua` holds the behavior behind performance-§13 (the 2026-12-19 perf run):
+the debug console's open timer on every settings page draw, tab click, banner switch and preview
+start, the lock refreshing an open page's values in place, the kept tabs re-showing a visited tab
+with its values re-read, and the font preload and skin picker warm on the library's idle queue.
+`tests/perf.lua` holds the matching widget, byte and API ceilings ([performance.md](./performance.md)).
 
 `tests/test_disabled.lua` is the stand-down conformance suite slash-commands-§7 requires, and it is
 written the way that section insists on: every negative assertion reads the **registration set** out

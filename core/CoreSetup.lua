@@ -63,6 +63,17 @@ if not lib then
     -- never an unbound Core.ApplySkin (anti-pattern #107).
     NS.MakeCloseButton = function() return nil end
 
+    -- The icon crop (skinning-§11): Core's CropIcon with its default inset, 0.08 a side (the
+    -- library's ICON_CROP), so the cast icon is cropped the same with or without the library. True
+    -- when it set the coords; a value with no SetTexCoord is left alone.
+    NS.ICON_CROP = 0.08
+    NS.CropIcon = function(tex)
+        if type(tex) ~= "table" or type(tex.SetTexCoord) ~= "function" then return false end
+        local z = NS.ICON_CROP
+        tex:SetTexCoord(z, 1 - z, z, 1 - z)
+        return true
+    end
+
     -- The pcalled event registration helper (events-frames-taint-§1), one rung: the pcall and the
     -- once-only append to the caller's `rejected` list, no C_EventUtils front gate. The shape is
     -- the Core version-8 doc's Degradation note; a stub is the path for a missing library, not a
@@ -105,6 +116,11 @@ NS.IsConcatSafe = lib.IsConcatSafe
 NS.SafeToString = lib.SafeToString
 NS.ResolveColor = lib.ResolveColor
 NS.ClassColor = lib.ClassColor
+
+-- The icon crop (skinning-§11, anti-pattern #140; Core's CoreIcon minor 1, LibKa0s v1.138.0): game
+-- icon art is cropped ICON_CROP (0.08) a side through the library, never a hand-written constant.
+NS.ICON_CROP = lib.ICON_CROP
+NS.CropIcon = lib.CropIcon
 
 -- The pcalled event registration helper (events-frames-taint-§1, Core minor 8). Every RegisterEvent
 -- and RegisterUnitEvent in core/, modules/ and settings/ goes through one of these three, with

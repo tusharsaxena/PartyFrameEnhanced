@@ -169,6 +169,9 @@ if not lib then
     -- so a view switch is just the switch and there is nothing to forget.
     Helpers.ViewSwitch = function(ctx, fn) if type(fn) == "function" then fn(ctx) end end
     Helpers.ForgetTabs = function() end
+    -- A kept body's probe (LibKa0s v1.138.0, OptionsTabbed minor 5): no body is kept, so nothing
+    -- is probed.
+    Helpers.KeepProbe = function() end
     Helpers.ResolveId         = function() return nil end
     Helpers.UnnamedCandidates = function() return nil end
     Helpers.ID_NAME_HINT      = {}

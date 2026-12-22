@@ -172,6 +172,13 @@ if not lib then
     -- A kept body's probe (LibKa0s v1.138.0, OptionsTabbed minor 5): no body is kept, so nothing
     -- is probed.
     Helpers.KeepProbe = function() end
+    -- A kept body's own objects and later fill (LibKa0s v1.139.0, OptionsTabbed minor 6): with no
+    -- body recorded, KeepOwn records nothing and KeepDefer's part just runs the fill.
+    Helpers.KeepOwn = function() return false end
+    Helpers.KeepDefer = function()
+        return function(fn) if type(fn) == "function" then fn() end return true end,
+            function() end, false
+    end
     Helpers.ResolveId         = function() return nil end
     Helpers.UnnamedCandidates = function() return nil end
     Helpers.ID_NAME_HINT      = {}

@@ -1,0 +1,9 @@
+# 05 Summary
+
+- **Tag:** LibKa0s v1.138.0 -> v1.139.0 (tag d0373e9b, commit d4f23162, local only until the run's finalize). Base from the CLAUDE.md provenance line, agreeing with the last payload commit `10b4feb`. Eight files moved or arrived (table in `01_DELTA.md`): TooltipBlock 5, TooltipBlockRoles 2, WidgetsReorder 9, WidgetsReorderPool 2, WidgetsVirtualBand 2, ExportWindow 4, OptionsTabbed 6, and the new ExportChat 1. No new major. Kit revision 81 unchanged. No span bundle; no base correction.
+- **Delivered (class A):** the VirtualBand re-entrant redraw fix and the tooltip role-font fix (internal; neither drawn by this addon); every other change is opt-in.
+- **Contract blocker, fixed in the re-vendor commit:** the library-absent Options stub (`settings/OptionsSetup.lua`) gains `KeepOwn` (answers `false`) and `KeepDefer` (a `part` that runs the fill, a no-op `done`, `false`), matching OptionsTabbed 6's no-body answers, for `tests/test_surface_parity.lua`'s parity check.
+- **Declarations:** kept unchanged: 14 Open Iconic icons, no sounds line, `LibKa0s forever: no.`. After the whole-folder copy the prune removed 5826 undeclared icon files (same set as v1.138.0), the callout sound packs (untracked) and the 7 Forever files; the TOC still lists only `libs\LibKa0s\LibKa0s.xml`. No provenance split.
+- **README credits:** unchanged (Open Iconic only ships). No dead stub mirrors.
+- **Adopted:** nothing. **Declined:** none filed; KeepOwn/KeepDefer, the ReorderPool extensions, the export window's #163 rows and the unconsumed majors are deferred, out of scope.
+- **Gate (FU-RV-PartyFrameEnhanced):** `ka0s-bounded luacheck .` 0 warnings / 0 errors in 101 files. `ka0s-bounded lua tests/run.lua`: 807 passed, 0 failed, 1 skipped; `KA0S_KIT_CLIENT=forever`: 807 passed, 0 failed, 1 skipped. `ka0s-bounded lua tests/perf.lua` on both kit profiles: 55 checks, 0 over, exit 0. No addon file over 1500 lines. `docs/test-cases.md` Total 807, unchanged.

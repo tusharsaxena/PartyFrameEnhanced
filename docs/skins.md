@@ -72,8 +72,10 @@ collection's first adopter; only the paths, the brand and the preview are this a
   on every untouched profile. No schema step writes it, so a stored Show border stands. A
   `None` style clears the backdrop as Show border off does, so no border color is set on it.
 - **Cast icon edge (cause A1).** `S.IconBorder` takes the icon Texture itself: the library's holder, a
-  plain mouse-off child on the icon's bounds, carries a 1 px edge in every skin, and zooms the icon so
-  its own edge never shows (LibKa0s v1.85.0 R3-L3). The cast bar is a HUD, so the call passes
+  plain mouse-off child on the icon's bounds, carries a 1 px edge in every skin (LibKa0s v1.85.0
+  R3-L3). The icon itself is cropped 0.08 a side through `NS.CropIcon` (the library's `CropIcon` at
+  `ICON_CROP`, skinning-§11), so its own edge never shows; IconBorder's zoom only tightens, and stays
+  at the same 0.08. The cast bar is a HUD, so the call passes
   `hud = true` (R4-HUD): the edge is the skin's HUD `icon.border` (black under Ka0s Default), never
   the window `icon.outline` (gray #4D4D57 under Ka0s Default), through every replay and skin switch.
   It has no setting, and it shows and hides with the icon.

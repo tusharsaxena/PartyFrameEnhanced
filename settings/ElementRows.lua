@@ -246,7 +246,8 @@ function ElementRows.Banner(ctx, page)
         list = list, order = order, value = unit or "all", acts = acts,
         onSelect = function(key)
             NS.UnitStyle.SetEditing(page, key)
-            H.RefreshAllPanels()
+            -- A view switch (LibKa0s#160): each unit's kept tab bodies survive it.
+            NS.RefreshOptionsView()
         end,
     })
 end
@@ -274,8 +275,10 @@ function ElementRows.BuildPage(page, frameName, title, defaultsTooltip)
         -- Every draw and every tab click is timed (settings/OptionsSetup.lua, performance-§13). A
         -- tab click redraws below the banner only, as the library's own click does. Each tab is KEPT
         -- (as on General, settings/General.lua): a click back shows it again. A unit switch on the
-        -- banner redraws the whole page (RefreshAllPanels), which lets every kept tab go, and a kept
-        -- body is only ever re-shown for the same unit.
+        -- banner and a profile change redraw the page as a view switch (NS.RefreshOptionsView,
+        -- LibKa0s#160), so the kept tabs survive them; a kept body is only ever re-shown for the
+        -- same unit (the library keys it on ctx.unit). A first visit draws the rows above the fold
+        -- in the click's frame and steps the rest (OptionsTabbed minor 5).
         local opts = { keep = true }
         opts.rerender = NS.TimedTabRerender(title, function(c)
             H.ClearScroll(c)

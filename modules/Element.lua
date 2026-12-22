@@ -48,10 +48,11 @@ function Element.FontStyle(cfg)
     return flags, size
 end
 
---- Dress an icon texture as the cast bar's spell icon is: its art zoomed past its own edge, and the
---- skin's HUD icon border (ICON_EDGE).
+--- Dress an icon texture as the cast bar's spell icon is: its art cropped the library's ICON_CROP
+--- (0.08) a side past its own edge (NS.CropIcon, skinning-§11), and the skin's HUD icon border
+--- (ICON_EDGE). The spell icon is always game icon art, so it is always cropped.
 function Element.DressIcon(tex)
-    tex:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    NS.CropIcon(tex)
     NS.Skin.IconBorder(tex, ICON_EDGE)
     return tex
 end

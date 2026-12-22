@@ -260,7 +260,7 @@ case("kept tabs: a click back onto a visited tab makes no widget and re-reads it
   if not ok then error(err, 0) end
 end)
 
-case("kept tabs: General's Skin tab is kept too, and the banner's unit switch builds anew", function()
+case("kept tabs: General's Skin tab is kept too, and a unit's first switch draws that unit's page", function()
   local general = mocks.__subcategories["General"]
   show(general)
   local g = pageCtx("general")
@@ -284,6 +284,66 @@ case("kept tabs: General's Skin tab is kept too, and the banner's unit switch bu
   pick("party3")
   assertTrue(#ace.__created > before, "a unit switch draws the page for that unit")
   pick("all")
+end)
+
+-- ── kept bodies across every switch (LibKa0s#160, OptionsTabbed 5) ─────────────────────────
+
+case("kept tabs: a profile change with the page on screen re-shows its tab, re-reading the new profile", function()
+  -- red under: NS.OnProfileChanged's refresh outside O.ViewSwitch, which lets every kept body go
+  -- and builds the tab on screen anew (LibKa0s#160, "To adopt": OnProfileChanged under ViewSwitch).
+  local panel = mocks.__subcategories["Cast Bars"]
+  show(panel)
+  local ctx = pageCtx("castbar")
+  tabButtons(ctx)[2]:__fire("OnClick")   -- Size and position
+  local height = widget("Slider", NS.L["Height (px)"])
+  assertTrue(height ~= nil, "Size and position draws Height")
+  local db, start = NS.db, NS.db:GetCurrentProfile()
+  local FREE = "PFE kept-body probe"
+  local ace = mocks.LibStub("AceGUI-3.0")
+  local before = #ace.__created
+  local ok, err = pcall(function()
+    db:SetProfile(FREE)
+    db.profile.castbar.height = (db.profile.castbar.height or 16) + 7
+    local want = db.profile.castbar.height
+    db:SetProfile(start)
+    db:SetProfile(FREE)
+    assertTrue(widget("Slider", NS.L["Height (px)"]) == height, "the same Height slider, not a new one")
+    assertEqual(height.value, want, "it reads the profile switched to")
+    assertTrue(#ace.__created - before < 20, "the tab body was not built again, made "
+      .. (#ace.__created - before))
+  end)
+  db:SetProfile(start)
+  db:DeleteProfile(FREE, true)
+  tabButtons(ctx)[1]:__fire("OnClick")
+  if not ok then error(err, 0) end
+end)
+
+case("kept tabs: a unit switch on the banner and back re-shows the All units tab", function()
+  -- red under: the banner's onSelect refreshing outside O.ViewSwitch (LibKa0s#160, "To adopt"),
+  -- which builds the All units tab anew on the way back.
+  local panel = mocks.__subcategories["Pet Frames"]
+  show(panel)
+  local ctx = pageCtx("pet")
+  local function pick(key)
+    local dd = ctx.__bannerDropdown
+    dd.callbacks.OnValueChanged(dd, "OnValueChanged", key)
+  end
+  settle()   -- a first visit's rest is stepped (OptionsTabbed 5); a body still stepping is never kept
+  local active = ctx.activeTab
+  local ace = mocks.LibStub("AceGUI-3.0")
+  local top = ctx.scroll.children[#ctx.scroll.children]
+  local before = #ace.__created
+  pick("party3")
+  settle()
+  local unitBuild = #ace.__created - before
+  before = #ace.__created
+  pick("all")
+  local back = #ace.__created - before
+  assertEqual(ctx.activeTab, active, "back on the same tab")
+  assertTrue(back * 4 < unitBuild, ("the All units body is shown again, not built: %d widgets made, "
+    .. "where the party3 draw made %d"):format(back, unitBuild))
+  assertTrue(ctx.scroll.children[#ctx.scroll.children] == top, "the same last row is on the scroll")
+  assertTrue(top.frame:IsShown(), "and shown")
 end)
 
 -- ── idle-time warm-ups (audit row 4, X-7 and X-8) ───────────────────────────────────────────

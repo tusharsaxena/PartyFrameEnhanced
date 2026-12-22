@@ -65,12 +65,15 @@ Total.
 - database: v7 moves a stored Fade with party frames off to Out-of-range fade Off, in every profile
 - database: v8 removes the target frames' aura keys from every stored profile and unit override
 
-### test_coresetup.lua (4)
+### test_coresetup.lua (7)
 
 - coresetup: NS.Print is the library printer, reclaimed from AceConsole's embed
 - coresetup: printed lines carry the cyan [PFE] tag
 - coresetup: NS.MakeCloseButton hands the library this addon's folder name
 - coresetup: without LibKa0s the printer still prints, and says the library is missing once
+- coresetup: NS.CropIcon is the library's CropIcon, and crops Core's ICON_CROP (0.08) a side
+- coresetup: without LibKa0s NS.CropIcon still crops 0.08 a side, and leaves a non-Texture alone
+- coresetup: the cast bar's spell icon is cropped through NS.CropIcon, never a hand-written constant
 
 ### test_envsetup.lua (3)
 
@@ -890,7 +893,7 @@ Total.
 - skin verb: refused while the addon is disabled, and no picker shows
 - skin verb: without LibKa0s the verb prints the library-absent line
 
-### test_frame_budgets.lua (12)
+### test_frame_budgets.lua (14)
 
 - timing: a page's first draw is an open, a later draw a transition
 - timing: a tab click is a transition named for the tab
@@ -902,7 +905,9 @@ Total.
 - preview: /pfe unlock and /pfe lock with General on screen make no widget
 - preview: the skin picker's eye unlocks and locks with General on screen and makes no widget
 - kept tabs: a click back onto a visited tab makes no widget and re-reads its values
-- kept tabs: General's Skin tab is kept too, and the banner's unit switch builds anew
+- kept tabs: General's Skin tab is kept too, and a unit's first switch draws that unit's page
+- kept tabs: a profile change with the page on screen re-shows its tab, re-reading the new profile
+- kept tabs: a unit switch on the banner and back re-shows the All units tab
 - idle: the font preload and the skin picker's warm are queued for idle time, not a settings frame
 
 ### test_surface_parity.lua (19)
@@ -995,7 +1000,7 @@ Total.
 | test_loadorder.lua | 18 |
 | test_schema.lua | 21 |
 | test_database.lua | 9 |
-| test_coresetup.lua | 4 |
+| test_coresetup.lua | 7 |
 | test_envsetup.lua | 3 |
 | test_mediasetup.lua | 4 |
 | test_debuglog.lua | 4 |
@@ -1042,7 +1047,7 @@ Total.
 | test_skin_picker.lua | 29 |
 | test_skin_outline.lua | 8 |
 | test_skin_verb.lua | 6 |
-| test_frame_budgets.lua | 12 |
+| test_frame_budgets.lua | 14 |
 | test_surface_parity.lua | 19 |
 | test_diagnostics_contract.lua | 8 |
 | test_vendor_sync.lua | 3 |
@@ -1052,4 +1057,4 @@ Total.
 | test_lizard_sighted.lua | 8 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **802** |
+| **Total** | **807** |

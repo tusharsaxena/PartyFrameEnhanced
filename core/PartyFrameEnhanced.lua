@@ -339,7 +339,9 @@ local function adoptProfile(tag, fmt, ...)
     NS.ReevaluateEnabled()
     publishProfile()
     NS.PublishVisibility()
-    if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
+    -- A view switch (LibKa0s#160): the page on screen and every kept tab body survive the change
+    -- and re-read the new profile's values.
+    if NS.RefreshOptionsView then NS.RefreshOptionsView() end
     -- The first-run skin picker again: a new or reset profile starts from `skin.pickerSeen` false,
     -- so it shows over the new profile's skin; one that has seen it stays down. After the latch, so
     -- a profile with the addon switched off shows nothing.

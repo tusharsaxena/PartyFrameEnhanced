@@ -448,7 +448,13 @@ end
 -- stepped first visit, LibKa0s#160): every tab transition allocates 2.4-4.2 KB more, and the eight
 -- rows that crossed their ceiling (generalTabWindow, castBarsPageFirstOpen, castBarsTabBar,
 -- castBarsTabIcon, targetFramesTabMarker, petFramesTabSizeandposition, petFramesTabText,
--- petFramesTabMarker) moved by the same rule. No count moved.
+-- petFramesTabMarker) moved by the same rule. No count moved. The same day, for the host half of
+-- LibKa0s#160 (IR-R-PartyFrameEnhanced): the banner's unit switch is a view switch, so each
+-- BannerAll (party1 back to All units) re-shows the kept All units body, 1 widget and about 43 KB
+-- where it built 45-61 widgets and 440-720 KB; its rows are pinned down to the new figures. The
+-- party1 bodies it keeps hold their widgets, so AceGUI's pool hands later first draws fewer to
+-- reuse: targetFramesTabBar, targetFramesTabText and petFramesPageFirstOpen allocate 1.3-5% more
+-- bytes (no count moved) and were re-pinned by the same rule.
 local BUDGET_CEIL = {
   debugConsoleFirstOpen          = { bytes = 292200, api = 60, widgets = 0, frames = 18 },
   debugConsoleReopen             = { bytes = 200, api = 0, widgets = 0, frames = 0 },
@@ -473,18 +479,18 @@ local BUDGET_CEIL = {
   castBarsTabIcon                = { bytes = 108900, api = 5, widgets = 8, frames = 0 },
   castBarsTabGeneral             = { bytes = 26300, api = 5, widgets = 0, frames = 0 },
   castBarsBannerUnit             = { bytes = 755600, api = 22, widgets = 62, frames = 0 },
-  castBarsBannerAll              = { bytes = 672800, api = 22, widgets = 61, frames = 0 },
+  castBarsBannerAll              = { bytes = 44500, api = 20, widgets = 1, frames = 0 },
   targetFramesPageFirstOpen      = { bytes = 363900, api = 12, widgets = 10, frames = 7 },
   targetFramesPageReshow         = { bytes = 200, api = 2, widgets = 0, frames = 0 },
   targetFramesTabSizeandposition = { bytes = 349300, api = 5, widgets = 26, frames = 0 },
-  targetFramesTabBar             = { bytes = 535900, api = 21, widgets = 56, frames = 0 },
+  targetFramesTabBar             = { bytes = 553000, api = 21, widgets = 56, frames = 0 },
   targetFramesTabBarRevisit      = { bytes = 30100, api = 18, widgets = 0, frames = 0 },
-  targetFramesTabText            = { bytes = 340300, api = 9, widgets = 34, frames = 0 },
+  targetFramesTabText            = { bytes = 351800, api = 9, widgets = 34, frames = 0 },
   targetFramesTabMarker          = { bytes = 128400, api = 5, widgets = 11, frames = 0 },
   targetFramesTabGeneral         = { bytes = 26300, api = 5, widgets = 0, frames = 0 },
   targetFramesBannerUnit         = { bytes = 884500, api = 22, widgets = 58, frames = 0 },
-  targetFramesBannerAll          = { bytes = 718100, api = 22, widgets = 57, frames = 0 },
-  petFramesPageFirstOpen         = { bytes = 363600, api = 12, widgets = 10, frames = 7 },
+  targetFramesBannerAll          = { bytes = 44300, api = 20, widgets = 1, frames = 0 },
+  petFramesPageFirstOpen         = { bytes = 390500, api = 12, widgets = 10, frames = 7 },
   petFramesPageReshow            = { bytes = 200, api = 2, widgets = 0, frames = 0 },
   petFramesTabSizeandposition    = { bytes = 272100, api = 5, widgets = 26, frames = 0 },
   petFramesTabBar                = { bytes = 431400, api = 21, widgets = 44, frames = 0 },
@@ -493,7 +499,7 @@ local BUDGET_CEIL = {
   petFramesTabMarker             = { bytes = 128200, api = 5, widgets = 11, frames = 0 },
   petFramesTabGeneral            = { bytes = 26100, api = 5, widgets = 0, frames = 0 },
   petFramesBannerUnit            = { bytes = 612300, api = 22, widgets = 46, frames = 0 },
-  petFramesBannerAll             = { bytes = 443000, api = 22, widgets = 45, frames = 0 },
+  petFramesBannerAll             = { bytes = 42000, api = 20, widgets = 1, frames = 0 },
   reportDiagnostics              = { bytes = 220200, api = 116, widgets = 0, frames = 1, lines = 99 },
   reportList                     = { bytes = 124900, api = 0, widgets = 0, frames = 0, lines = 177 },
   reportStatus                   = { bytes = 6800, api = 10, widgets = 0, frames = 0, lines = 8 },

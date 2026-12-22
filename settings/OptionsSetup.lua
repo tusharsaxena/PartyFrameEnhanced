@@ -191,6 +191,7 @@ if not lib then
 
     NS.RegisterOptionsPage = function() end
     NS.RefreshOptionsPanel = function() end
+    NS.RefreshOptionsView = function() end
     NS.RefreshOptionsValues = function() end
     NS.CreateOptionsPanel  = function() print(MISSING) end
     NS.OpenOptionsPanel    = function() print(MISSING) end
@@ -207,6 +208,10 @@ NS.RegisterOptionsPage = function(key, name, builder) Helpers.RegisterOptionsPag
 NS.CreateOptionsPanel  = function() Helpers.CreateOptionsPanel() end
 NS.OpenOptionsPanel    = function() Helpers.OpenOptionsPanel() end
 NS.RefreshOptionsPanel = function() Helpers.RefreshAllPanels() end
+-- The same refresh run as a view switch for every page (LibKa0s#160, OptionsTabbed minor 5): a
+-- profile change and the banner's unit switch move nothing structural, so a kept tab body survives
+-- them and is re-shown with its values re-read, where a plain RefreshAllPanels lets it go.
+NS.RefreshOptionsView = function() Helpers.ViewSwitch(nil, Helpers.RefreshAllPanels) end
 -- The in-place tier (RefreshScalars): widgets re-read their values and nothing is rebuilt. What a
 -- write that changes no page's shape needs, the lock among them (modules/Preview.lua).
 NS.RefreshOptionsValues = function() Helpers.RefreshScalars() end

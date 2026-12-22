@@ -200,9 +200,10 @@ two kit profiles:
 | The first settings page's show | every LibSharedMedia face walked in its frame | the stepped preload started, no face loaded | `fontPreload = "idle"` |
 
 A first visit to a tab still builds it (20-60 widgets, the TabBar / TabText / TabSkin checks), and a
-banner unit switch, a skin or profile change, a shownWhen write and `/pfe set` still rebuild the page on
-screen (a structural refresh), which also lets the kept tabs go. The open timer adds a few client calls
-to every timed draw (the API ceilings moved by 3) and about 10 KB to an unlock while logging is on.
+shownWhen write and `/pfe set` still rebuild the page on screen (a structural refresh), which also lets
+the kept tabs go. A banner unit switch, a profile change and a skin change keep them (LibKa0s v1.138.0,
+below). The open timer adds a few client calls to every timed draw (the API ceilings moved by 3) and
+about 10 KB to an unlock while logging is on.
 
 **In game.** `/pfe debug on`, then the settings pages and the lock: each page draw writes a
 `[TIMING] settings <Page>` line (`(first)` on its first draw of the session, judged against 50 ms; a
@@ -212,10 +213,32 @@ diagnostics report's `timing` section lists each label's count and its first, la
 a frame over 100 ms while logging is on writes a `long frame` line naming the last timed work. Rows 1-4
 are estimates until those lines are read in game (smoke DIAG-20).
 
-**Owed to the library, not done here.** The first visit to a tab still builds every row in the click's
-frame: rendering the rows above the fold first and stepping the rest (the audit's fix list, item 2,
-second half) is LibKa0s Options work that v1.137.0 does not ship. If DIAG-20 reads a first Bar or Text
-tab visit over 16 ms in game, that is the follow-up.
+### What LibKa0s v1.138.0 changed (LibKa0s#160, IR-R-PartyFrameEnhanced)
+
+The audit's fix list, item 2, second half, was owed to the library at v1.137.0 and arrives with
+OptionsTabbed minor 5. It is no longer a deviation here:
+
+- **A first visit** to a schema tab draws the rows above the fold in the click's frame and the rest a
+  step a frame through LibKa0s-Stepper-1.0 (5 ms steps). If the player scrolls before the rows land,
+  the rows under the view are drawn first. Every tab this addon draws is a schema tab
+  (`H.RenderTabbedSchema`), so the library does this with nothing of the addon's own.
+- **Kept bodies survive every view switch.** A profile change (`NS.OnProfileChanged` and the reset and
+  copy handlers in `core/PartyFrameEnhanced.lua`) and the banner's unit switch
+  (`settings/ElementRows.lua`) refresh through `NS.RefreshOptionsView`, which runs `RefreshAllPanels`
+  under `O.ViewSwitch(nil, ...)`. The tab on screen and every kept tab are then shown again with their
+  values re-read, not built. A skin change is a switch in the library itself (OptionsScroll minor 15).
+  A body is kept per unit (the library keys it on `ctx.unit`). No tab of this addon has a host-drawn
+  shape that no refresher redraws, so none takes an `O.KeepProbe`. `keep = true` stays on every
+  tabbed page.
+
+The offline perf scenarios do not give the scroll a viewport height, so they still draw a first visit
+whole, and their ceilings measure the whole first visit (the re-vendor re-pinned eight byte ceilings,
+`tests/perf.lua`). The banner's switch back to All units now re-shows the kept body: 1 widget and about
+43 KB, where it built 45-61 widgets and 440-720 KB, and the three `…BannerAll` rows are pinned down to
+that. The party1 bodies the switch keeps hold their widgets, so three later first draws allocate
+1.3-5% more bytes, re-pinned the same day. The step itself is the library's, measured in its own `tests/perf.lua`
+(`options.tabFirstFold`, `options.tabFirstSteps`). In game, DIAG-20's `tab <Tab>` lines read the
+click's frame; smoke rows IR-PFE-3 and IR-PFE-4 check the step and the kept bodies.
 
 ### Large loads, login frames and timers (performance-§14)
 

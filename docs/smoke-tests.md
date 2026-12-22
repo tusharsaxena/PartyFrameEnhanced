@@ -14,7 +14,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 |---|---|---|
 | INSTALL-1 – 4 | Install and load | fresh install, `/reload`, the AddOn-list logo, a clean load on the vendored LibKa0s |
 | SLASH-1 – 7 | Slash commands | help, the long alias, unknown verbs, version, list, set and reset, `/pfe skin` |
-| PANEL-1 – 18 | Settings panel | the landing page, the General tabs, the Defaults button, Size and position, every page after the descriptor names the addon, the 2026-10-24 layout of the Cast Bars, Target Frames and Pet Frames pages, the 2026-12-09 settings-rework words, Icon side's dimming, the per-unit style banner, one member's own style, Same as others and the resets, kept tabs, unlocking with a page open |
+| PANEL-1 – 20 | Settings panel | the landing page, the General tabs, the Defaults button, Size and position, every page after the descriptor names the addon, the 2026-10-24 layout of the Cast Bars, Target Frames and Pet Frames pages, the 2026-12-09 settings-rework words, Icon side's dimming, the per-unit style banner, one member's own style, Same as others and the resets, kept tabs, unlocking with a page open, a first visit drawn above the fold, kept tabs through a profile change and a unit switch |
 | PROFILE-1 – 11 | Profiles | the Profiles page, the `profile` verb and its sub-verbs, Reset all settings, and its refusal in combat |
 | STATE-1 – 9 | Enable, disable and stand-down | the live surface, refusals, the total stand-down |
 | PREV-1 – 13 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states and the target reactions in the preview, the stand-in's sample name, your row on the player frame in the solo preview |
@@ -25,9 +25,9 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | LAYER-1 – 4 | Frame layering | the free-placement plate under its bars, texts and marks over the border, the stand-in's strata, the strata tooltip |
 | LAUNCH-1 – 8 | Minimap button and broker | the logo, the tooltip, both clicks, the broker object, the account-wide row |
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
-| DIAG-1 – 20 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture, the console's fold, the [TIMING] lines |
-| SKIN-1 – 46 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode), Font shadow dimmed while the skin's shadow draws, the stand-in's (test) mark following the skin, the picker's faces and every font loaded in idle time |
-| FOREVER-1 – 28 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames, Own range check by spell rank, target of target, per-unit style, the 2026-12-13 batch's preview data, the window fade, the stand-in's fade through combat and a join or a leave, the 2026-12-19 perf run |
+| DIAG-1 – 21 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture, the console's fold, the [TIMING] lines, the windows' titles bounded |
+| SKIN-1 – 47 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode), Font shadow dimmed while the skin's shadow draws, the stand-in's (test) mark following the skin, the picker's faces and every font loaded in idle time, the cast icon cropped 0.08 |
+| FOREVER-1 – 29 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames, Own range check by spell rank, target of target, per-unit style, the 2026-12-13 batch's preview data, the window fade, the stand-in's fade through combat and a join or a leave, the 2026-12-19 perf run, the 2026-12-21 icon crop and kept-tab run |
 | LOC-1 – 4 | Non-English client | load, class colors, spell names and detection on deDE or frFR |
 
 ## Before you start
@@ -62,7 +62,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   did not load; it draws nothing and raises nothing, so nothing else will tell you (anti-pattern #82).
   Result: pass (owner-marked 2026-10-10)
 - **INSTALL-4. A clean load on the vendored LibKa0s.** With `libs/LibKa0s` at the tag `CLAUDE.md`'s provenance
-  line names (v1.134.0 today; the per-file LibStub minors are that tag's, recorded in its
+  line names (v1.138.0 today; the per-file LibStub minors are that tag's, recorded in its
   [revendor/](revendor/) bundle, so this check does not restate them), log in, then `/reload` twice → no
   Lua error, and no chat line from LibKa0s about a missing or older module. `/pfe config` → every page
   draws as it did. `/pfe status` writes its report to the debug console, and `/pfe unlock` unlocks the
@@ -86,8 +86,10 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
     so there is nothing to look at. Note it if one shows up anywhere as a blank square.
 
   *Failure:* a blank square is a name missing from the declaration: the prune removed its art, the path
-  still resolves, and no headless gate sees it. Result: pass (owner-marked 2026-12-16)
-  (History: reopened by the v1.134.0 re-vendor, FF-1, 2026-12-15, with the icon declaration unchanged; reopened by the v1.133.0 re-vendor, RV133-PFE, 2026-12-14, with the minimize mark's two icons declared; reopened by the v1.132.0 re-vendor, RV-PFE, 2026-12-13; last passed 2026-12-10 against v1.131.0. Restated for all twelve declared icons and the v1.124.1 tag, 2026-12-08, PFE-10; reopened by
+  still resolves, and no headless gate sees it. Result:
+  (History: reopened by the v1.138.0 re-vendor, IR-RV-PartyFrameEnhanced, 2026-12-22, with the icon declaration
+  unchanged, `LibKa0s forever: no` and the library's seven Forever files pruned; last passed (owner-marked)
+  2026-12-16 against v1.134.0. Reopened by the v1.134.0 re-vendor, FF-1, 2026-12-15, with the icon declaration unchanged; reopened by the v1.133.0 re-vendor, RV133-PFE, 2026-12-14, with the minimize mark's two icons declared; reopened by the v1.132.0 re-vendor, RV-PFE, 2026-12-13; last passed 2026-12-10 against v1.131.0. Restated for all twelve declared icons and the v1.124.1 tag, 2026-12-08, PFE-10; reopened by
   the v1.129.0 re-vendor, RV-PartyFrameEnhanced; previously passed 2026-11-24 against five icons.)
 
 ## Slash commands
@@ -251,6 +253,26 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   combat → the box ticks itself (the combat re-lock). Out of combat, `/pfe disable`, then untick **Lock frame**
   → the disabled line prints and the box ticks back. `/pfe enable`. *Failure:* the page redrawn or scrolled to
   the top by a toggle, a box out of step with the lock, or a Lua error. Result:
+- **PANEL-19. A first visit to a tab draws the top rows first (IR-R-PartyFrameEnhanced, LibKa0s#160,
+  OptionsTabbed 5).** `/reload`, then open **Cast Bars** → click **Bar** for the first time this session → the
+  rows at the top of the tab draw in the click's frame and the rows below the fold arrive within a frame or
+  two, in order, with no gap, duplicate or reordering. `/reload` again, click **Text** and at once scroll the
+  tab down → the rows under the view draw first, and the rest fill in. Click another tab while the rows are
+  still landing → that tab draws cleanly, with no row of the first left behind. Repeat on **Target Frames** and
+  **Pet Frames**, and on General → **Skin**. With `/pfe debug on`, the first `settings <Page> tab <Tab>` line of
+  each is under 16 ms (note the largest in the Result). *Failure:* a row missing, drawn twice or out of order, a
+  row of one tab left on another, a scrollbar that does not grow as the rows land, or a Lua error. Result:
+- **PANEL-20. Kept tabs survive a profile change and the banner's unit switch (IR-R-PartyFrameEnhanced,
+  LibKa0s#160).** Open **Cast Bars** → **Size and position**. In Profiles make a second profile whose cast bar
+  *Height (px)* differs, then switch to it with the settings panel showing Cast Bars → Size and position → the
+  tab stays on screen without a flicker or a jump to the top, and *Height (px)* reads the new profile's value.
+  Switch back → the first value. `/pfe profile use <name>` from chat with the page open → the same. *Reset
+  Profile* with the page open → every value reads its default. On **Pet Frames** → **Bar**, pick *Style for* →
+  *Party 3* → the style tabs draw for Party 3; back to *All units* → the Bar tab shows at once with the shared
+  values, no rebuild flicker. Change *Bar color* under Party 3, back to *All units* → the shared color, not
+  Party 3's. Pick a skin on General → Skin, back to a feature page's visited tab → it wears the new skin.
+  *Failure:* a tab showing the old profile's, another unit's or the old skin's value, a tab drawn empty or
+  twice, or a Lua error. Result:
 
 ## Profiles
 
@@ -987,6 +1009,13 @@ game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out du
   50 ms for a first draw and 16 ms otherwise, and a line over its budget ends `(over the <N> ms budget)`.
   `/pfe debug off` → no more lines. *Failure:* no TIMING line for a draw or a click, a line with logging
   off, or a revisit over 16 ms. Result:
+- **DIAG-21. The windows' titles stay inside their bars (IR-R-PartyFrameEnhanced, LibKa0s#140).** Open the
+  debug console (`/pfe debug`), the perf panel (`/pfe perf`) and the skin picker (`/pfe skin`) at their default
+  sizes → each title is centered and whole. Drag the console and the perf panel to their narrowest → the title
+  stays centered while it fits; once it does not, it slides left and ends in an ellipsis, and it never runs
+  under the header's controls (Clear, Copy, the minimize mark, the gear, the close x). Fold the console → its
+  fold mark sits right after the title text. Widen again → the whole title, centered. *Failure:* a title that
+  overlaps a control, is cut mid-letter with no ellipsis, or stays off-center at full width. Result:
 
 ## Skins
 
@@ -1286,6 +1315,12 @@ INSTALL-4, SLASH-1, SKIN-3, SKIN-4, SKIN-6, SKIN-8, SKIN-9 and SKIN-24 belong to
   opening the list. With `/pfe debug on`, no `long frame` line names the picker or a settings page.
   *Failure:* a row or dropdown face drawn in the default font that never corrects itself, a visible hitch
   on the picker's open, or a Lua error. Result:
+- **SKIN-47. The cast icon is cropped 0.08 a side (IR-R-PartyFrameEnhanced, skinning-§11, the owner's R10).**
+  Cast Bars → **Icon** → *Show icon* ticked. `/pfe unlock` (the preview's cast bar), then a real party
+  member's cast → the spell icon shows no sliver of the art's own bevel or dark rim inside the skin's black
+  HUD edge, a touch tighter than before (0.08 a side, where it was 0.07), under **Ka0s Default** and each
+  other skin. Without LibKa0s (only if a library-less load is being checked) the icon is cropped the same.
+  *Failure:* a bevel or rim line inside the edge, an icon visibly over-zoomed, or a Lua error. Result:
 - **SKIN-26. The Font outline setting (D-06; default moved by LibKa0s v1.83.0, D-10).** With the HUD
   showing on a default profile, Skin tab → **Font outline** reads *HUD text only* → the cast bar, target
   and pet text is outlined, and the settings pages' and the debug console's words are not (with Ignore
@@ -1477,6 +1512,10 @@ and a target dummy.
 - **FOREVER-28. The 2026-12-19 perf run on WoW Forever (PL-R-PartyFrameEnhanced).** Run PANEL-17, PANEL-18,
   DIAG-20 and SKIN-46 on a live WoW Forever client → the same as on Retail; note DIAG-20's figures for
   Forever in the Result (its frames run slower). *Failure:* as for each of the four. Result:
+- **FOREVER-29. The 2026-12-21 icon crop and kept-tab run on WoW Forever (IR-R-PartyFrameEnhanced).** Run
+  INSTALL-4, PANEL-19, PANEL-20, DIAG-21 and SKIN-47 on a live WoW Forever client → the same as on Retail.
+  The addon lists no `LibKa0sForever.xml`, so no ForeverDB file loads (`/pfe diagnostics` has no large-load
+  line). *Failure:* as for each of the five. Result:
 
 ## Non-English client
 
@@ -1730,3 +1769,10 @@ keeps each settings tab once visited (PANEL-17), refreshes an open page's values
 (PANEL-18), times every page draw, tab click and preview start in the debug console (DIAG-20, the figures the
 owner reads against the 50 ms and 16 ms budgets) and moves the font preload and the skin picker's faces to idle
 time (SKIN-46). PANEL-17, PANEL-18, DIAG-20, SKIN-46 and FOREVER-28 are new and owed.
+
+The 2026-12-21 Item Search redesign and LibKa0s #140+ run (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`,
+IR-RV-PartyFrameEnhanced and IR-R-PartyFrameEnhanced) re-vendors LibKa0s v1.138.0 and reopens INSTALL-4 against it. The
+cast bar's spell icon is cropped 0.08 a side through the library (SKIN-47). A first visit to a settings tab draws the
+rows above the fold first (PANEL-19), the kept tabs survive a profile change and the banner's unit switch (PANEL-20),
+and the library's windows bound their titles (DIAG-21). PANEL-19, PANEL-20, DIAG-21, SKIN-47 and FOREVER-29 are new and
+owed. This addon has no player icon zoom setting, so no setting moved.

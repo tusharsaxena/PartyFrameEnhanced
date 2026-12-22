@@ -94,8 +94,12 @@ the Master controls composer is hollow; the host stub (`HostSchemaStub`) takes t
 the structural refresh (the page on screen is drawn again, a hidden one marked dirty), used where a
 write can change a page's shape: `/pfe set`, the enable verbs, a reset. `NS.RefreshOptionsValues` is
 the in-place tier (LibKa0s RefreshScalars): widgets re-read their values and nothing is built. The lock
-uses it on every path (modules/Preview.lua, `/pfe lock|unlock`). General and the three feature pages
-pass `keep = true` to `RenderTabbedSchema`, so a click back onto a visited tab shows it again; every
+uses it on every path (modules/Preview.lua, `/pfe lock|unlock`). `NS.RefreshOptionsView` is the
+structural refresh run as a view switch (`O.ViewSwitch(nil, ...)`, LibKa0s#160): a profile change,
+reset or copy and the banner's unit switch use it, so the kept tab bodies survive and re-read their
+values. General and the three feature pages
+pass `keep = true` to `RenderTabbedSchema`, so a click back onto a visited tab shows it again, and the
+library draws a first visit's rows above the fold first and steps the rest (OptionsTabbed minor 5); every
 draw and tab click runs inside the debug console's open timer (`NS.TimedRender`,
 `NS.TimedTabRerender` in settings/OptionsSetup.lua), which `/pfe debug` prints as `[TIMING]` lines.
 Figures: [performance.md](performance.md#frame-budgets-performance-13-libka0s149).

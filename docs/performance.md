@@ -238,7 +238,7 @@ whole, and their ceilings measure the whole first visit (the re-vendor re-pinned
 that. The party1 bodies the switch keeps hold their widgets, so three later first draws allocate
 1.3-5% more bytes, re-pinned the same day. The step itself is the library's, measured in its own `tests/perf.lua`
 (`options.tabFirstFold`, `options.tabFirstSteps`). In game, DIAG-20's `tab <Tab>` lines read the
-click's frame; smoke rows IR-PFE-3 and IR-PFE-4 check the step and the kept bodies.
+click's frame; smoke rows PANEL-19 and PANEL-20 check the step and the kept bodies.
 
 ### Large loads, login frames and timers (performance-§14)
 

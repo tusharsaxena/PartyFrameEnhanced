@@ -5,8 +5,10 @@ canvas landing page plus one canvas subcategory per page, every page tabbed (opt
 built body and Defaults button, a panel-open that refuses in combat (options-ui-§2), and a gray cover over any page on screen in
 combat that refuses every write until combat ends (LibKa0s v1.46). A tab, once visited, is kept: a
 click back onto it shows the same widgets with their values re-read rather than building them again
-(LibKa0s v1.137.0, `keep = true` on General and the feature pages); a banner unit switch, a skin or
-profile change and `/pfe set` still draw the page anew. With `/pfe debug on`, every page draw and tab
+(LibKa0s v1.137.0, `keep = true` on General and the feature pages). A banner unit switch, a skin
+change and a profile change are view switches (LibKa0s v1.138.0, LibKa0s#160): the visited tabs are
+kept and re-read their values, and only a unit's first switch draws that unit's page. `/pfe set` and a
+`shownWhen` write still draw the page anew. With `/pfe debug on`, every page draw and tab
 click writes a `[TIMING]` line ([performance.md](performance.md)).
 
 Derived from the schema — `group` declares each tab, in first-registration order. The landing page,

@@ -905,7 +905,7 @@ Total.
 - preview: /pfe unlock and /pfe lock with General on screen make no widget
 - preview: the skin picker's eye unlocks and locks with General on screen and makes no widget
 - kept tabs: a click back onto a visited tab makes no widget and re-reads its values
-- kept tabs: General's Skin tab is kept too, and the banner's unit switch builds anew
+- kept tabs: General's Skin tab is kept too, and a unit's first switch draws that unit's page
 - kept tabs: a profile change with the page on screen re-shows its tab, re-reading the new profile
 - kept tabs: a unit switch on the banner and back re-shows the All units tab
 - idle: the font preload and the skin picker's warm are queued for idle time, not a settings frame

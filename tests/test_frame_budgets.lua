@@ -260,7 +260,7 @@ case("kept tabs: a click back onto a visited tab makes no widget and re-reads it
   if not ok then error(err, 0) end
 end)
 
-case("kept tabs: General's Skin tab is kept too, and the banner's unit switch builds anew", function()
+case("kept tabs: General's Skin tab is kept too, and a unit's first switch draws that unit's page", function()
   local general = mocks.__subcategories["General"]
   show(general)
   local g = pageCtx("general")

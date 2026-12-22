@@ -473,9 +473,11 @@ local function build(mainCategory)
     -- Every draw and every tab click is timed (settings/OptionsSetup.lua, performance-§13). Each
     -- tab is KEPT (LibKa0s OptionsTabbed 4, 01_AUDIT X-1): a click back onto a visited tab shows its
     -- widgets again, values re-read, instead of building them. Every tab redraws faithfully: the
-    -- Master controls tail is two stateless buttons, every row has a refresher, and whatever changes
-    -- a tab's shape (a skin, a profile, a shownWhen write, /pfe set) is a structural refresh, which
-    -- lets the kept tabs go.
+    -- Master controls tail is two stateless buttons and every row has a refresher. That matters:
+    -- a profile change (NS.RefreshOptionsView) and a skin change (the library's own) are view
+    -- switches (LibKa0s#160), so the kept bodies survive them and only their refreshers re-run.
+    -- A row that shows profile state with no refresher would read the old profile. Only a shownWhen
+    -- write and /pfe set are structural refreshes, which let the kept tabs go.
     local tails = { [H.MASTER_GROUP] = masterTail }
     local opts = { tabs = { skinTab }, keep = true }
     local function draw(c)

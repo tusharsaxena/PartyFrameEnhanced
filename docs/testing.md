@@ -78,7 +78,7 @@ change. `tests/test_fade.lua` tests the ramp itself: it switches the library to 
 it with `W.FadeStep(seconds)` or ends it with `W.FadeFinish()`, and puts the mode back with
 `W.FadeMode(nil)`.
 
-Ten suites arrive with the vendored kit (revision 76, from v1.134.0; the tenth from v1.137.0) and are wired by the pair
+Ten suites arrive with the vendored kit (revision 81, from v1.138.0; the tenth since v1.137.0) and are wired by the pair
 form testing-§9 prescribes, `{ name = "<suite>", dir = "tests/_kit/" }`: `test_prose` (below),
 `test_skin_values` and `test_skin_switch` (the two skin gates, whose facts are `tests/skin_facts.lua`),
 `test_client_globals` (no call of a global function a client lacks, checked against both clients' API

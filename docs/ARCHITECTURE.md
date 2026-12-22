@@ -25,7 +25,7 @@ it anyway, on the real party frames in a party and on a stand-in party frame out
 
 Substrate: Ace3 (AceAddon, AceEvent, AceTimer, AceConsole, AceDB, AceGUI, AceConfig + AceDBOptions
 for the Profiles page only), LibSharedMedia-3.0 for the media lists (every media picker is LibKa0s's own, `Ka0sMedia_*`),
-and **LibKa0s** vendored whole at the tag `CLAUDE.md`'s provenance line names, except `media/icons/`, which is pruned to the `LibKa0s icons:` line under it (library-stack-§7), plus **LibDataBroker-1.1** and **LibDBIcon-1.0** for the
+and **LibKa0s** vendored whole at the tag `CLAUDE.md`'s provenance line names, except `media/icons/`, which is pruned to the `LibKa0s icons:` line under it (library-stack-§7), and the Forever data aggregate (`LibKa0sForever.xml` and its six files), which the `LibKa0s forever: no.` line prunes because the addon reads neither ForeverDB nor Recipes (the TOC lists only `LibKa0s.xml`), plus **LibDataBroker-1.1** and **LibDBIcon-1.0** for the
 launcher. The addon consumes fourteen LibKa0s majors through one setup file each — Media
 (`core/MediaSetup.lua`), Env (`core/EnvSetup.lua`), Core (`core/CoreSetup.lua`), Skin
 (`core/SkinSetup.lua`, [§ Skins](#skins)), Compat

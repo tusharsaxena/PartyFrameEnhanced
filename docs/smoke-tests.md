@@ -243,7 +243,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   Target Frames pick *Style for* → *Party 2* → only the style tabs draw, for Party 2; back to *All units* → every
   tab, the shared values. `/pfe set castbar.height 16` with Cast Bars → Size and position open → the slider
   moves to 16. *Failure:* a kept tab showing an old value, a tab drawn empty or twice, a Party 2 tab showing
-  the shared style, or a Lua error. Result:
+  the shared style, or a Lua error. Result: owner reported pass (2026-12-25)
 - **PANEL-18. Unlocking with the General page open redraws nothing (PL-R-PartyFrameEnhanced, audit row 6).**
   General → Master controls, scrolled a little down, untick **Lock frame** → the placeholders appear, the box
   stays unticked, and the page neither flickers nor jumps to the top. Tick it again → locked, the page still
@@ -252,7 +252,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   neither flickers nor jumps; then Window and back to Master controls → no redraw. Unlocked, enter
   combat → the box ticks itself (the combat re-lock). Out of combat, `/pfe disable`, then untick **Lock frame**
   → the disabled line prints and the box ticks back. `/pfe enable`. *Failure:* the page redrawn or scrolled to
-  the top by a toggle, a box out of step with the lock, or a Lua error. Result:
+  the top by a toggle, a box out of step with the lock, or a Lua error. Result: owner reported pass (2026-12-25)
 - **PANEL-19. A first visit to a tab draws the top rows first (IR-R-PartyFrameEnhanced, LibKa0s#160,
   OptionsTabbed 5).** `/reload`, then open **Cast Bars** → click **Bar** for the first time this session → the
   rows at the top of the tab draw in the click's frame and the rows below the fold arrive within a frame or
@@ -261,7 +261,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   still landing → that tab draws cleanly, with no row of the first left behind. Repeat on **Target Frames** and
   **Pet Frames**, and on General → **Skin**. With `/pfe debug on`, the first `settings <Page> tab <Tab>` line of
   each is under 16 ms (note the largest in the Result). *Failure:* a row missing, drawn twice or out of order, a
-  row of one tab left on another, a scrollbar that does not grow as the rows land, or a Lua error. Result:
+  row of one tab left on another, a scrollbar that does not grow as the rows land, or a Lua error. Result: owner reported pass (2026-12-25)
 - **PANEL-20. Kept tabs survive a profile change and the banner's unit switch (IR-R-PartyFrameEnhanced,
   LibKa0s#160).** Open **Cast Bars** → **Size and position**. In Profiles make a second profile whose cast bar
   *Height (px)* differs, then switch to it with the settings panel showing Cast Bars → Size and position → the
@@ -272,7 +272,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   values, no rebuild flicker. Change *Bar color* under Party 3, back to *All units* → the shared color, not
   Party 3's. Pick a skin on General → Skin, back to a feature page's visited tab → it wears the new skin.
   *Failure:* a tab showing the old profile's, another unit's or the old skin's value, a tab drawn empty or
-  twice, or a Lua error. Result:
+  twice, or a Lua error. Result: owner reported pass (2026-12-25)
 
 ## Profiles
 
@@ -484,7 +484,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   lock with zero Lua errors. *Failure:* an error raised in `CastBars.lua` (`attempt to index local
   'u'`). Then `/pfe lock`, `/pfe profile A`, `/pfe unlock`, `/pfe profile B`, `/pfe unlock`, and
   switch back and forth between the two unlocked profiles a few times → still zero Lua errors, and
-  the preview casts keep their fill color. Run it once solo and once in a party. Result:
+  the preview casts keep their fill color. Run it once solo and once in a party. Result: owner reported pass (2026-12-25)
 - **CAST-9. The preview shows your class (FB-PFE-01; Ka0sAddonsCommonTasks S-P1; amended for TS-1 and
   TS-2 of docs/test-sim/2026-12-09/).** Out of a party, `/pfe unlock`. Cast Bars → Bar → Fill: tick *Use
   class color for fill* → the plain-cast preview bar (party1, the one the stand-in carries) draws your
@@ -500,7 +500,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   Cast Bars → Text → *Use class color* on, *Use the skin's color* off. A member of one class casts →
   their spell name is in their class color. Have that member leave and another class join (or two
   members swap slots) → the next cast's text is in the new member's class color, with no /reload and
-  no settings change. Result:
+  no settings change. Result: owner reported pass (2026-12-25)
 - **CAST-11. Empowered stage marks (PFE-4, issue #4).** Retail, an Evoker in a party (yours or a
   member's). Cast Bars → Bar → *Fill* ends *Show spark* · *Show empower stages* (ticked in a new
   profile). Charge Fire Breath or Dream Breath → the bar fills in the Empowered color with a thin light
@@ -987,7 +987,7 @@ game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out du
   moves or opens. Tick *Lock frame* off in the settings panel during the same arm → the same line, and
   the box stays ticked. `/pfe version` still answers. Then `/pfe disable` while the capture still
   holds → `/pfe unlock` prints the disabled line instead. Finish the walk and `/pfe enable`.
-  *Failure:* the gray *cannot unlock* wording, a second line, or an unlock during the arm. Result:
+  *Failure:* the gray *cannot unlock* wording, a second line, or an unlock during the arm. Result: owner reported pass (2026-12-25)
 - **DIAG-19. The console folds to its title bar (LibKa0s v1.133.0, DebugLogWindow minor 6).** `/pfe debug`
   → the console's title bar reads, left to right, Copy, Clear, the minimize mark, the gear and the close
   x. Hover the mark → the tip says minimize; click it → the log, the scrollbar, the footer and the resize
@@ -1008,14 +1008,14 @@ game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out du
   largest first **Bar** and **Text** tab ms on each feature page, and the **Bar** revisit ms: the budgets are
   50 ms for a first draw and 16 ms otherwise, and a line over its budget ends `(over the <N> ms budget)`.
   `/pfe debug off` → no more lines. *Failure:* no TIMING line for a draw or a click, a line with logging
-  off, or a revisit over 16 ms. Result:
+  off, or a revisit over 16 ms. Result: owner reported pass (2026-12-25)
 - **DIAG-21. The windows' titles stay inside their bars (IR-R-PartyFrameEnhanced, LibKa0s#140).** Open the
   debug console (`/pfe debug`), the perf panel (`/pfe perf`) and the skin picker (`/pfe skin`) at their default
   sizes → each title is centered and whole. Drag the console and the perf panel to their narrowest → the title
   stays centered while it fits; once it does not, it slides left and ends in an ellipsis, and it never runs
   under the header's controls (Clear, Copy, the minimize mark, the gear, the close x). Fold the console → its
   fold mark sits right after the title text. Widen again → the whole title, centered. *Failure:* a title that
-  overlaps a control, is cut mid-letter with no ellipsis, or stays off-center at full width. Result:
+  overlaps a control, is cut mid-letter with no ellipsis, or stays off-center at full width. Result: owner reported pass (2026-12-25)
 
 ## Skins
 
@@ -1066,7 +1066,7 @@ Midnight and WoW Forever. Every check also fails on a Lua error or a taint warni
   outline, the spark, the shield and the raid marker never change; the text size moves a little with the
   face, so the text keeps Ka0s Default's width (SKIN-28). *Failure:* an element still in the last
   skin until `/reload`, a changed meaning color, Friz Quadrata under any skin with its box ticked, or text
-  clipped in a wider face (watch the cast bar's spell name and timer). Result:
+  clipped in a wider face (watch the cast bar's spell name and timer). Result: owner reported pass (2026-12-25)
 - **SKIN-5. A companion off keeps your own pick (PF-03; X4).** On Target Frames, untick *Use the
   skin's font* → *Font* un-grays and the target frames draw the face it names; pick another skin → the
   target frames keep that face while the cast bars and pet frames change. Tick it again → the target
@@ -1253,27 +1253,27 @@ INSTALL-4, SLASH-1, SKIN-3, SKIN-4, SKIN-6, SKIN-8, SKIN-9 and SKIN-24 belong to
   Quadrata TT* in two profiles; log out. Update and fully restart the client (a new font file) → the
   cast bars draw in Ubuntu and *Font* reads *Ka0s Ubuntu*; switch to the other profile → the same. A
   font set to Blizzard's own *Friz Quadrata TT* keeps it. *Failure:* the game's default face, or a row
-  still naming Ka0s Friz Quadrata TT. Result:
+  still naming Ka0s Friz Quadrata TT. Result: owner reported pass (2026-12-25)
 - **SKIN-40. The cast icon keeps the HUD's black edge (R4-HUD).** Under **Ka0s Default**, `/pfe
   unlock` (or a party cast) → the cast bar's spell icon has a 1 px **black** edge, not the gray
   #4D4D57 outline the settings and tool windows' icons now wear. Pick **Glass**, **Ember**, **WoW
   Midnight** and **WoW Forever** in turn → the edge takes each skin's HUD icon color and follows the
   switch; back to Ka0s Default → black again. *Failure:* a gray edge under Ka0s Default, or an edge
-  that keeps the last skin's color. Result:
+  that keeps the last skin's color. Result: owner reported pass (2026-12-25)
 - **SKIN-41. The skin list closes on a press outside it (R5-RV, LibKa0s R5-L4).** `/pfe skin` → open
   the skin list (the first dropdown), then press the picker window's body → the list closes. Open it
   again and press the game world → it closes. Open it again and press the **Font** dropdown → the
   list closes and the Font list opens. Repeat from the Skin tab's own picker in the settings pages.
   Pressing a skin row still picks it, and pressing the dropdown itself still toggles the list.
   *Failure:* a list that stays open after a press outside it, or a Font list that needs a second
-  press. Result:
+  press. Result: owner reported pass (2026-12-25)
 - **SKIN-42. The tool windows' header band (R5-RV, LibKa0s R5-L1 to R5-L3).** Under **Ka0s Default**,
   open the debug console (`/pfe debug`), its **Copy** window, the perf panel (`/pfe perf`) and the
   skin picker (`/pfe skin`) → each has one header band, darker than round 4, sitting flush inside the
   window's edge with no strip of body color between the edge and the band, and its title and close
   x are centered vertically on the band. Pick **Glass**, **WoW Midnight** and **WoW Default** → the
   same in each. *Failure:* a dark strip above or beside the band, two bands, or a title or close x
-  sitting above or below the band's middle. Result:
+  sitting above or below the band's middle. Result: owner reported pass (2026-12-25)
 - **SKIN-43. The picker's preview: unlock mode (R6-PV, LibKa0s R6-L1, `spec.preview` mode `unlock`).**
   Out of combat, with the elements locked: `/pfe skin` → unlock mode turns on (the same as `/pfe
   unlock`: in a party the placeholders on the real party frames, out of one the stand-in), the Lock
@@ -1290,7 +1290,7 @@ INSTALL-4, SLASH-1, SKIN-3, SKIN-4, SKIN-6, SKIN-8, SKIN-9 and SKIN-24 belong to
   setting: a `/reload` while the picker is up leaves the elements unlocked until `/pfe lock`.
   *Failure:* the picker opening with nothing unlocked, an eye that only unlocks, the elements left
   unlocked after any close, an unlock the player made before opening undone by the close, or an
-  unlock in combat. Result:
+  unlock in combat. Result: owner reported pass (2026-12-25)
 - **SKIN-44. Font shadow is dimmed while the skin's shadow draws (SD-RV-PFE, LibKa0s v1.108.0, OptionsCompose
   minor 20).** On Cast Bars, Target Frames and Pet Frames, Text tab → with **Use the skin's shadow** ticked (the
   default), **Font shadow** is dimmed and reads ticked under a skin that draws a shadow (Ka0s Default draws
@@ -1314,13 +1314,13 @@ INSTALL-4, SLASH-1, SKIN-3, SKIN-4, SKIN-6, SKIN-8, SKIN-9 and SKIN-24 belong to
   the picker opens on its own two seconds in, its list rows dress in their faces within a frame or two of
   opening the list. With `/pfe debug on`, no `long frame` line names the picker or a settings page.
   *Failure:* a row or dropdown face drawn in the default font that never corrects itself, a visible hitch
-  on the picker's open, or a Lua error. Result:
+  on the picker's open, or a Lua error. Result: owner reported pass (2026-12-25)
 - **SKIN-47. The cast icon is cropped 0.08 a side (IR-R-PartyFrameEnhanced, skinning-§11, the owner's R10).**
   Cast Bars → **Icon** → *Show icon* ticked. `/pfe unlock` (the preview's cast bar), then a real party
   member's cast → the spell icon shows no sliver of the art's own bevel or dark rim inside the skin's black
   HUD edge, a touch tighter than before (0.08 a side, where it was 0.07), under **Ka0s Default** and each
   other skin. Without LibKa0s (only if a library-less load is being checked) the icon is cropped the same.
-  *Failure:* a bevel or rim line inside the edge, an icon visibly over-zoomed, or a Lua error. Result:
+  *Failure:* a bevel or rim line inside the edge, an icon visibly over-zoomed, or a Lua error. Result: owner reported pass (2026-12-25)
 - **SKIN-26. The Font outline setting (D-06; default moved by LibKa0s v1.83.0, D-10).** With the HUD
   showing on a default profile, Skin tab → **Font outline** reads *HUD text only* → the cast bar, target
   and pet text is outlined, and the settings pages' and the debug console's words are not (with Ignore
@@ -1511,11 +1511,11 @@ and a target dummy.
   placeholders waiting for the fade, or a blocked-action or Lua error. Result: pass (owner-marked 2026-12-17)
 - **FOREVER-28. The 2026-12-19 perf run on WoW Forever (PL-R-PartyFrameEnhanced).** Run PANEL-17, PANEL-18,
   DIAG-20 and SKIN-46 on a live WoW Forever client → the same as on Retail; note DIAG-20's figures for
-  Forever in the Result (its frames run slower). *Failure:* as for each of the four. Result:
+  Forever in the Result (its frames run slower). *Failure:* as for each of the four. Result: owner reported pass (2026-12-25)
 - **FOREVER-29. The 2026-12-21 icon crop and kept-tab run on WoW Forever (IR-R-PartyFrameEnhanced).** Run
   INSTALL-4, PANEL-19, PANEL-20, DIAG-21 and SKIN-47 on a live WoW Forever client → the same as on Retail.
   The addon lists no `LibKa0sForever.xml`, so no ForeverDB file loads (`/pfe diagnostics` has no large-load
-  line). *Failure:* as for each of the five. Result:
+  line). *Failure:* as for each of the five. Result: owner reported pass (2026-12-25)
 
 ## Non-English client
 
@@ -1776,3 +1776,11 @@ cast bar's spell icon is cropped 0.08 a side through the library (SKIN-47). A fi
 rows above the fold first (PANEL-19), the kept tabs survive a profile change and the banner's unit switch (PANEL-20),
 and the library's windows bound their titles (DIAG-21). PANEL-19, PANEL-20, DIAG-21, SKIN-47 and FOREVER-29 are new and
 owed. This addon has no player icon zoom setting, so no setting moved.
+
+## Release load check
+
+- **REL-LOAD-1. The release build loads clean on each client (releasing-§2.B7).** With Lua errors on
+  (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
+  Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
+  any Lua error naming this addon or LibKa0s, at login or after the reload.
+  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)

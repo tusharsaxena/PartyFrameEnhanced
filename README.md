@@ -46,6 +46,8 @@ Supports Retail and WoW Forever.
 
 ## Usage
 
+### Getting started
+
 Install it and join a party. Each member gets a cast bar across the top of their frame, a target
 frame just to the right, and their pet's frame below that. Everything starts locked. Type
 `/pfe unlock`, or untick **Lock frame** on the **General** page, and every bar and frame fills with
@@ -58,6 +60,8 @@ opacities you set. Solo, you get a stand-in party frame with the first member's 
 Blizzard's classic party layout your own row sits beside your player frame; switch a feature to free
 placement to see all five. `/pfe lock` brings the real data back. It won't unlock in combat, and a
 pull locks it for you.
+
+### The settings pages
 
 The **Cast Bars**, **Target Frames** and **Pet Frames** pages are laid out the same way, so
 setting things up goes the same on each.
@@ -72,26 +76,21 @@ setting things up goes the same on each.
   placement** and all five go in one stack you drag wherever you want, with a growth direction and
   spacing; `/pfe resetposition` puts every stack back in its default spot. The tab only shows the
   settings for the mode you picked.
-- Make it look right. Start with a skin on the **General** page's **Skin** tab, which sets the
-  texture, border, font, text shadow and most colors for everything. Then the **Bar** tab holds the
-  fill, colors, background and border, and the **Text** tab chooses which text is shown and its font.
-  Untick a **Use the skin's** box there to use your own pick instead. Cast bars get a color for
-  each kind of cast and an **Icon** tab for the spell icon and the shield, target frames can color
-  NPCs by how they feel about you, and target and pet frames have a **Marker** tab for the raid
-  marker.
-- Give one member a look of their own. **Style for**, above the tabs on each page, picks **All
-  units** or one member. Pick one and the style tabs change that member alone, and the list marks
-  them **(own style)**. **Same as others** puts them back on the shared look.
 
-When someone wanders out of range, their cast bar, target frame and pet frame dim with their party
-frame. **Out-of-range fade** on the **General** page changes that: **Own range check** measures the
-range with one of your own spells (a heal, or a resurrect when they are dead; about 40 yards if your
-class has neither), and gives cast bars, target frames and pet frames an opacity each; **Off** never
-dims them. The stand-in party frame and the
-addon's windows, such as the debug console, fade in and out; the **General** page's **Window** tab sets how
-fast, or turns the fade off. The minimap button opens the
-settings on a left click. A right click gives you **Enabled** and **Locked** switches, then **Open
-settings** and **Open skin selector**. You can hide the button on the **General** page.
+The **Profiles** page keeps separate setups, and `/pfe profile` lists them or switches to one by name.
+
+### Skins and per-member styles
+
+Start with a skin on the **General** page's **Skin** tab, which sets the texture, border, font, text
+shadow and most colors for everything. Then the **Bar** tab holds the fill, colors, background and
+border, and the **Text** tab chooses which text is shown and its font. Untick a **Use the skin's**
+box there to use your own pick instead. Cast bars get a color for each kind of cast and an **Icon**
+tab for the spell icon and the shield, target frames can color NPCs by how they feel about you, and
+target and pet frames have a **Marker** tab for the raid marker.
+
+Give one member a look of their own. **Style for**, above the tabs on each page, picks **All
+units** or one member. Pick one and the style tabs change that member alone, and the list marks
+them **(own style)**. **Same as others** puts them back on the shared look.
 
 `/pfe skin` opens the skin picker you saw on first login. Pick a skin from its list to preview it on
 your bars and frames, and **Apply** keeps it; close the picker without applying and your old skin
@@ -100,8 +99,23 @@ eye turns that off and on, and closing the picker puts the lock back. A new inst
 Ka0s Default skin on Retail and the WoW Forever skin on Forever. On Forever, names show first name
 and surname.
 
-Everything else is under Settings → AddOns → Ka0s Party Frame Enhanced, which `/pfe` opens. The
-**Profiles** page keeps separate setups, and `/pfe profile` lists them or switches to one by name.
+### Fading
+
+When someone wanders out of range, their cast bar, target frame and pet frame dim with their party
+frame. **Out-of-range fade** on the **General** page changes that: **Own range check** measures the
+range with one of your own spells (a heal, or a resurrect when they are dead; about 40 yards if your
+class has neither), and gives cast bars, target frames and pet frames an opacity each; **Off** never
+dims them. The stand-in party frame and the addon's windows, such as the debug console, fade in and
+out; the **General** page's **Window** tab sets how fast, or turns the fade off.
+
+### The minimap button
+
+The minimap button opens the settings on a left click. A right click gives you **Enabled** and
+**Locked** switches, then **Open settings** and **Open skin selector**. You can hide the button on
+the **General** page. `/pfe disable` switches the whole addon off without unloading it, and
+`/pfe enable` turns it back on.
+
+Everything else is under Settings → AddOns → Ka0s Party Frame Enhanced, which `/pfe` opens, and
 `/pfe help` (or `/partyframeenhanced help`) lists every command.
 
 ## How it works

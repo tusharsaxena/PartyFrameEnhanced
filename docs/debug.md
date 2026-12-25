@@ -12,8 +12,8 @@ Party Frame Enhanced has two debug surfaces, and both write into the same window
   each line means.
 
 The console itself is the library's, and its contract lives in LibKa0s's
-[`docs/api/DebugLog/version-23.11.1.5-docs.md`](https://github.com/tusharsaxena/LibKa0s/blob/master/docs/api/DebugLog/version-23.11.1.5-docs.md)
-(DebugLog 23.11.1.5 is the vendored minor, at the LibKa0s tag `CLAUDE.md`'s provenance line names). This page covers only what Party Frame
+[`docs/api/DebugLog/version-27.19.2.6.1-docs.md`](https://github.com/tusharsaxena/LibKa0s/blob/master/docs/api/DebugLog/version-27.19.2.6.1-docs.md)
+(DebugLog 27.19.2.6.1 is the vendored minor, at the LibKa0s tag `CLAUDE.md`'s provenance line names). This page covers only what Party Frame
 Enhanced adds on top. `/pfe status` is a third way to look inside: a short report written to this
 console (*Reports*, below); [slash-dispatch.md](slash-dispatch.md) has what it says.
 
@@ -31,7 +31,7 @@ What Party Frame Enhanced supplies, all in `core/DebugLogSetup.lua`:
 - **The flag is ours, and session-only.** It is `NS.State.debug`: off at login, never written to
   SavedVariables, and reset by every `/reload`. The General page's **Debug console** checkbox shows
   and hides the window; it does not set the flag.
-- **The buffer is the library's** (`lib.MAX_BUFFER`, 3000 lines in DebugLog 19.2.1). The footer
+- **The buffer is the library's** (`lib.MAX_BUFFER`, 3000 lines in DebugLog 27). The footer
   counter reads `N / 3000 lines` and pins there, and Copy pastes out of the same buffer, so a long
   capture keeps only its newest 3000 lines.
 - **The `[Init]` line** opens a session when the flag goes on:
@@ -62,7 +62,7 @@ says the current state again on its next pass rather than staying silent until s
 
 **Which lines are the library's.** The rows below whose *Emitted by* names the library are written
 by LibKa0s through this addon's `NS.Debug` (each descriptor's `debug`): `Init`, `Lifecycle`, `Perf`,
-`Cmd`, `Cfg`, `Launcher` and `Diag`, and the `Set` lines the schema write seam writes. This addon
+`Cmd`, `Cfg`, `Launcher`, `TIMING` and `Diag`, and the `Set` lines the schema write seam writes. This addon
 writes no copy of any of them, and `tests/test_library_lines.lua` pins each landing once.
 
 | Tag | Emitted by | When |
@@ -90,6 +90,7 @@ writes no copy of any of them, and `tests/test_library_lines.lua` pins each land
 | `Cfg` | the library, from `settings/OptionsSetup.lua` | The settings panel opened, refused in combat, or its registration parked in combat and flushed when combat ends; each act an open panel's combat lock refuses, `<what> refused (in combat)` (a write, Defaults, a button, a toggle, a tab), once per text per combat |
 | `Launcher` | the library, from `core/LauncherSetup.lua` | The launcher's clicks and menu; `Register`'s state at login (`LibDataBroker-1.1 absent; no launcher`, `LibDBIcon-1.0 absent; broker plugin only`, no minimap table, `registered`), held by the console's at-enable queue (`debugAtEnable`) while the flag is off and written once when logging turns on, after the `[Init]` line |
 | `Skin` | the library's skin engine (its EllesmereUI provider), through `core/SkinSetup.lua`'s `log` | The provider's one refusal for this owner: a facade missing a primitive it needs, latched and logged once (skinning-§5) |
+| `TIMING` | the library's open timer (DebugLogTiming), from `NS.TimedRender` / `NS.TimedTabRerender` in `settings/OptionsSetup.lua` and the lock in `modules/Preview.lua` | Each settings page draw, tab click, unlock and lock, with its ms and a note when it is over its budget; a frame over 100 ms names the last timed work (`long frame`). [performance.md](performance.md) has the budgets |
 | `Diag` | the library | The report's markers, identity header, failed sections and `truncated` line |
 
 A new tag is a one-word string at the call site. Add its row here in the same change.
@@ -179,6 +180,7 @@ this order (`Diagnostics.Sections()`). The tag in brackets is what each line car
 | rangefade | `Fade` | The fade mode (`off`, `idle`, `range`, `copy` or `own`), whether it listens and how many party frames it hooked; Own range check's stored setting, the friendly and resurrect spells it resolved and whether its ticker runs (`fade own:`); and each unit's hooked frame by name. Stood down, one line says so |
 | secure | `Secure` | How many secure writes are queued and their keys, in the order they were queued; whether the flush listener is armed; the blocked or forbidden actions blamed on this addon this session; the in-combat follow, `follow: header=yes\|no wrapped=N refused=N` (#3) |
 | events | `Events` | The event names this client refused; whether the bus record is the library's or an untracked stub; any LibKa0s major this addon consumes that did not load (a degraded arm) |
+| timing | `TIMING` | The library's `TimingSection`: each timed label this session (settings page draws, tab clicks, unlock and lock) with its count and its first, last and largest ms, or `no timed opens this session` |
 | (end) | `Diag` | `==== Ka0s Party Frame Enhanced diagnostics end: N line(s) ====`, with `N` counting both markers |
 
 A section that raises costs one line, `section <name> failed: <err>`, and the rest of the report

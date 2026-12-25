@@ -302,5 +302,5 @@ As on Cast Bars.
 AceDBOptions' table, rendered by AceConfigDialog (`settings/Profiles.lua`): create, switch,
 copy, reset, delete profiles. It registers no schema rows. The tree AceConfigDialog draws is painted
 for this addon's skin after every Open (`NS.SkinPaintAceTree`), and left stock while *Ignore settings
-panel* is on. A switch wears the new profile's skin; a new or reset profile starts on Ka0s Default with the
-picker unseen, and a copy carries the source's. See [profiles.md](profiles.md).
+panel* is on. A switch wears the new profile's skin; a new or reset profile starts on the client's default skin
+(Ka0s Default on Retail, WoW Forever on Forever) with the picker unseen, and a copy carries the source's. See [profiles.md](profiles.md).

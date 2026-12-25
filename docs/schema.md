@@ -90,7 +90,7 @@ pet.enabled = true  pet.clickToTarget = true
 pet.anchorMode = "attached"  point = "TOPLEFT"  relativePoint = "TOPRIGHT"  offsetX = 4  offsetY = -20
 pet.matchWidth = false  width = 80  height = 14  growth = "DOWN"  spacing = 4  position = nil
 pet.barTexture  barTextureFromSkin  barAlpha  barColor = {0.35, 0.70, 0.35, 1}  useClassColorBar = false  barColorFromSkin = true   (the OWNER's class)
-pet.bgColor  useClassColorBg  pet.border…  pet.font…  (as target)
+pet.bgColor  useClassColorBg  pet.border…  pet.font…  (as target, but fontSize = 9)
 pet.showName = true  showPercent = false  showMarker = true
 pet.markerPoint = "TOP"  markerOffsetX = 0  markerOffsetY = 0
 ```
@@ -183,7 +183,7 @@ global.skinNotice    = nil                     -- number: the LibKa0s skin-notic
 
 `global.minimap` is **LibDBIcon-1.0's own table**, handed straight to its `:Register` and written by
 it too — `hide` when the Master-controls **Minimap button** row shows or hides the button
-(`NS.Launcher:SetShown`; the right-click menu carries only *Enabled* and *Locked*), `minimapPos` when
+(`NS.Launcher:SetShown`; the right-click menu's only checkboxes are *Enabled* and *Locked*), `minimapPos` when
 the player drags the button
 (architecture-§5 governs both). The declared default above is what materializes it.
 

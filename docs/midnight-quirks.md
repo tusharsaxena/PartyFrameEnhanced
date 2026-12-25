@@ -345,7 +345,7 @@ What this addon meets, and on which units:
 | `UnitSpellTargetName` / `UnitSpellTargetClass` (the cast's target, PFE-6) | **unmeasured**: assumed secret like the cast name | `core/Compat.lua` `SpellTarget`; `modules/CastBars.lua` `paintLabel` (see *Cast target* below) |
 | `UnitName` on `partyNtargettarget` (the target of target, PFE-7) | **unmeasured**: assumed secret like any compound token's name | `modules/TargetOfTarget.lua` `Paint`: compared with nil only, handed straight to `SetFormattedText`; the class color only from a plain `Compat.ClassToken` |
 | duration-object getters (`GetRemainingDuration` …) | in combat | passed straight to `SetTimerDuration` / `SetFormattedText`, never bound to a local |
-| `UnitIsUnit` on a compound token (`party1target`) | **always** | `Compat.UnitIsUnit` answers nil (unknown); no feature branches on it |
+| `UnitIsUnit` on a compound token (`party1target`) | **always** | never called: no shim wraps it and no feature branches on it |
 | a SecureGroupHeader child's `unit` attribute, `IsVisible` on other addons' frames | can be | `Compat.FrameUnit` rejects a secret; `Compat.FrameVisible` fails open |
 
 Only `castBarID` and `delayTimeMs` in the cast returns are never secret. Nil-ness of a return is never

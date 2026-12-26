@@ -8,7 +8,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-807%2F807_passing-green)
 
-![Party Frame Enhanced: Cast bars, targets and pets for your party](https://media.forgecdn.net/attachments/2387/447/partyframeenhanced-showcase-gif.gif)
+![Party Frame Enhanced: Cast bars, targets and pets for your party](https://media.forgecdn.net/attachments/2505/273/partyframeenhanced-showcase-webp.webp)
 
 Party frames show you everyone's health. They don't show you what the healer is halfway through
 casting, or which mob the tank actually has targeted. Party Frame Enhanced puts that next to each
@@ -34,15 +34,15 @@ Supports Retail and WoW Forever.
 
 **_See what your party is doing_**
 
-![See what your party is doing](https://media.forgecdn.net/attachments/2387/448/partyframeenhanced-showcase-01-jpg.jpg)
+![See what your party is doing](https://media.forgecdn.net/attachments/2505/274/partyframeenhanced-showcase-01-jpg.jpg)
 
 **_Three frames per party member_**
 
-![Three frames per party member](https://media.forgecdn.net/attachments/2387/449/partyframeenhanced-showcase-02-jpg.jpg)
+![Three frames per party member](https://media.forgecdn.net/attachments/2505/275/partyframeenhanced-showcase-02-jpg.jpg)
 
 **_Nine skins, one click_**
 
-![Nine skins, one click](https://media.forgecdn.net/attachments/2387/450/partyframeenhanced-showcase-03-jpg.jpg)
+![Nine skins, one click](https://media.forgecdn.net/attachments/2505/276/partyframeenhanced-showcase-03-jpg.jpg)
 
 ## Usage
 

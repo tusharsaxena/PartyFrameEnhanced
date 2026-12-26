@@ -19,6 +19,8 @@ the commit reading, sets 2.2.0.
 
 | Commit | Level | Reason |
 |---|---|---|
+| 8ca50a3 REL: doc drift (B13): the release-run example names 2.2.0 | none | docs only (docs/automated-tests/README.md:13) |
+| f35741f REL: pre-release record after the bump and the CurseForge sync | none | record only |
 | d75234a Release 2.2.0 | none | the re-version to the owner's 2.2.0 |
 | 52f26f5 REL: pre-release record after the bump and the CurseForge sync | none | record only |
 | 36393cc Release 2.1.1 | none | the first bump |

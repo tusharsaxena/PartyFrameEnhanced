@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/PartyFrameEnhanced",
   "addon": "PartyFrameEnhanced",
-  "head": "d75234a5510da3a4144e823085c8c2360d966566",
+  "head": "8ca50a382d1049780ee5ee8d12e4b159bfdaeee3",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -13,7 +13,7 @@
     "dirty": [],
     "record": [],
     "upstream": "origin/master",
-    "ahead": 0,
+    "ahead": 2,
     "behind": 0,
     "note": "ahead/behind are as of the last fetch; the command fetches first"
   },
@@ -24,7 +24,7 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 39,
+  "commits_since_tag": 41,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 243,
@@ -305,6 +305,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "8ca50a382d",
+        "subject": "REL: doc drift (B13): the release-run example names 2.2.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "f35741fea6",
+        "subject": "REL: pre-release record after the bump and the CurseForge sync",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "d75234a551",
         "subject": "Release 2.2.0",

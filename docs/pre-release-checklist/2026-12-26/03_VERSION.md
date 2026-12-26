@@ -1,0 +1,31 @@
+# PartyFrameEnhanced: version proposal, 2026-12-26
+
+Base: 2.1.0 (TOC `## Version:` at 2.1.0-release). Proposed: **2.1.1 (patch)**, the owner confirms it.
+
+The helper proposed minor (2.2.0), set by two commits. Both are lowered after reading the diffs:
+
+- 5fb1798 "README: Usage in feature sub-sections": README.md only, a restructure of existing text. No new player surface: none.
+- b574d4d "X-1: kept tabs on General and the three feature pages": settings/General.lua and settings/ElementRows.lua render with `keep = true`, so a tab body is kept between clicks. A speed-up, no new setting, row or verb: patch.
+
+No defaults, locales or slash verbs changed since the tag (`git diff --stat 2.1.0-release..HEAD -- defaults locales` empty; settings/Slash.lua only swaps a refresh call). `proposal.flags`: none.
+
+Commits and levels (helper's, with the two above lowered):
+
+| Commit | Level | Reason |
+|---|---|---|
+| 5fb1798 README: Usage in feature sub-sections | none (helper: minor) | README restructure, no new surface |
+| 9def6e7 SD-FIN-10: README review | patch | wording |
+| 8cc5f80, 098cf32, fcddc06, 151195e, 71f5543, 3e16c26, a91162a, 560362a, e495303, c427cf7, ffe7607, e450d47, 5c79f33, e055a08 | none | docs, tests or record only |
+| f21a417, 984f96b, c316e5a, 3f13e1b, 91e59e3, 10b4feb, 99d44b4 | patch | LibKa0s re-vendors (v1.137.0 to v1.142.0) |
+| 4792f7b SD-FU: sync docs (README test badge) | patch | wording |
+| 59f66cd, dbb3d86 review fixes; 1d437b0 docs and smoke rows | patch | fixes |
+| 69d9170 kept tab bodies survive a profile change | patch | fix |
+| 947ec30 icon art cropped 0.08 through the library | patch | visual fix |
+| c467c51 skin picker warm and font preload in idle time | patch | performance |
+| b574d4d kept tabs | patch (helper: minor) | speed-up, no new control |
+| 9f8707b lock refreshes panel values in place | patch | performance |
+| ef8cd6f open timer on settings pages and preview | patch | debug timing |
+| b6a2890 README config verb and How it works title | patch | wording |
+| 3a47a4d, 8e0427a | none | quirks restamp, test/sim bundle |
+
+The commits since the morning run (b6a2890, 3a47a4d, 8e0427a) change README wording, the quirks stamps and a docs bundle: the level stays patch.

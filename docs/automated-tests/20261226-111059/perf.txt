@@ -1,0 +1,79 @@
+Ka0s Party Frame Enhanced — offline perf  (v2.1.0, label 'offline')
+40 layout requests coalesced into 1 resolve
+
+scenario                iters     ms/iter  api/iter  bytes/iter
+resolveUnchanged         1000     0.00929       0.0         0.0
+anchorUnchanged          1000     0.00706       0.0         0.0
+followSyncUnchanged      1000     0.00342       0.0         0.0
+castStartStop            1000     0.06159      55.0         0.6
+castTick                 1000     0.00754      10.0         0.0
+targetTickUnchanged      1000     0.00555       0.0         0.1
+targetTickMoving         1000     0.00978      15.0         0.0
+settingsDrag              200     0.21021      25.0      1885.8
+probeOverheadOff         1000     0.01159      11.0         0.6
+probeOverheadOn          1000     0.01170      11.0         1.2
+restackUnchanged         1000     0.16221       0.0         0.1
+ownTickUnchanged         1000     0.00480       0.0         0.0
+ownTickMoving            1000     0.00903       0.0         0.0
+
+SetPoint calls/iter: resolveUnchanged 0.0, anchorUnchanged 0.0, followSyncUnchanged 0.0, castStartStop 0.0, castTick 0.0, targetTickUnchanged 0.0, targetTickMoving 0.0, settingsDrag 0.0, probeOverheadOff 0.0, probeOverheadOn 0.0, restackUnchanged 0.0, ownTickUnchanged 0.0, ownTickMoving 0.0
+probeOverheadOff 0 bracket calls/iter (capture on: 9)
+
+timings are for orientation only — compare scenarios within a run, never across machines
+budget: debugConsoleFirstOpen open ok ms=0.839/100 bytes=286460/292200 api=56/60 frames=17/18 widgets=0/0
+budget: debugConsoleReopen frame ok ms=0.016/32 bytes=96/200 api=0/0 frames=0/0 widgets=0/0
+budget: perfPanelFirstOpen open ok ms=0.647/100 bytes=296060/301800 api=63/67 frames=13/14 widgets=0/0
+budget: perfPanelReopen frame ok ms=0.047/32 bytes=6720/6900 api=0/0 frames=0/0 widgets=0/0
+budget: skinPickerFirstOpen open ok ms=3.102/100 bytes=579569/590900 api=490/507 frames=20/20 widgets=5/5
+budget: skinPickerReopen frame ok ms=2.587/32 bytes=89070/90100 api=451/461 frames=0/0 widgets=5/6
+budget: aboutPageFirstOpen open ok ms=0.592/100 bytes=237784/263100 api=3/4 frames=0/0 widgets=24/25
+budget: generalPageFirstOpen open ok ms=1.074/100 bytes=452969/455100 api=11/12 frames=6/7 widgets=21/22
+budget: generalPageReshow repaint ok ms=0.013/32 bytes=0/200 api=1/2 frames=0/0 widgets=0/0
+budget: generalTabAllelements transition ok ms=0.689/32 bytes=309401/365500 api=4/5 frames=0/0 widgets=30/31
+budget: generalTabWindow transition ok ms=0.299/32 bytes=91097/92500 api=4/5 frames=0/0 widgets=7/8
+budget: generalTabSkin transition ok ms=0.946/32 bytes=492061/528800 api=4/5 frames=0/0 widgets=48/49
+budget: generalTabMastercontrols transition ok ms=0.228/32 bytes=22152/22600 api=4/5 frames=0/0 widgets=0/0
+budget: generalTabSkinRevisit transition ok ms=0.280/32 bytes=22851/23300 api=4/4 frames=0/0 widgets=0/0
+budget: castBarsPageFirstOpen open ok ms=0.709/100 bytes=364325/371200 api=11/12 frames=6/7 widgets=9/10
+budget: castBarsPageReshow repaint ok ms=0.041/32 bytes=0/200 api=1/2 frames=0/0 widgets=0/0
+budget: castBarsTabSizeandposition transition ok ms=0.600/32 bytes=272463/349300 api=4/5 frames=0/0 widgets=25/26
+budget: castBarsTabBar transition ok ms=1.081/32 bytes=580787/592000 api=20/21 frames=0/0 widgets=58/60
+budget: castBarsTabText transition ok ms=1.073/32 bytes=332095/371300 api=8/9 frames=0/0 widgets=32/33
+budget: castBarsTabIcon transition ok ms=0.452/32 bytes=107103/108900 api=4/5 frames=0/0 widgets=7/8
+budget: castBarsTabGeneral transition ok ms=0.568/32 bytes=25770/26300 api=4/5 frames=0/0 widgets=0/0
+budget: castBarsTabBarRevisit transition ok ms=0.460/32 bytes=29718/30300 api=18/18 frames=0/0 widgets=0/0
+budget: castBarsBannerUnit transition ok ms=1.292/32 bytes=591342/755600 api=21/22 frames=0/0 widgets=60/62
+budget: castBarsBannerAll transition ok ms=0.447/32 bytes=43572/44500 api=19/20 frames=0/0 widgets=1/1
+budget: targetFramesPageFirstOpen open ok ms=0.814/100 bytes=363052/363900 api=11/12 frames=6/7 widgets=9/10
+budget: targetFramesPageReshow repaint ok ms=0.014/32 bytes=0/200 api=1/2 frames=0/0 widgets=0/0
+budget: targetFramesTabSizeandposition transition ok ms=0.851/32 bytes=308338/349300 api=4/5 frames=0/0 widgets=25/26
+budget: targetFramesTabBar transition ok ms=1.844/32 bytes=542542/553000 api=20/21 frames=0/0 widgets=54/56
+budget: targetFramesTabText transition ok ms=0.742/32 bytes=345282/351800 api=8/9 frames=0/0 widgets=33/34
+budget: targetFramesTabMarker transition ok ms=0.556/32 bytes=126282/128400 api=4/5 frames=0/0 widgets=10/11
+budget: targetFramesTabGeneral transition ok ms=0.278/32 bytes=25774/26300 api=4/5 frames=0/0 widgets=0/0
+budget: targetFramesTabBarRevisit transition ok ms=0.642/32 bytes=29498/30100 api=18/18 frames=0/0 widgets=0/0
+budget: targetFramesBannerUnit transition ok ms=1.111/32 bytes=553949/884500 api=21/22 frames=0/0 widgets=56/58
+budget: targetFramesBannerAll transition ok ms=0.508/32 bytes=43348/44300 api=19/20 frames=0/0 widgets=1/1
+budget: petFramesPageFirstOpen open ok ms=0.803/100 bytes=383267/390500 api=11/12 frames=6/7 widgets=9/10
+budget: petFramesPageReshow repaint ok ms=0.015/32 bytes=0/200 api=1/2 frames=0/0 widgets=0/0
+budget: petFramesTabSizeandposition transition ok ms=0.733/32 bytes=267106/272100 api=4/5 frames=0/0 widgets=25/26
+budget: petFramesTabBar transition ok ms=1.018/32 bytes=429426/431400 api=20/21 frames=0/0 widgets=43/44
+budget: petFramesTabText transition ok ms=0.740/32 bytes=302054/307700 api=8/9 frames=0/0 widgets=29/30
+budget: petFramesTabMarker transition ok ms=0.489/32 bytes=126014/128200 api=4/5 frames=0/0 widgets=10/11
+budget: petFramesTabGeneral transition ok ms=0.353/32 bytes=25515/26100 api=4/5 frames=0/0 widgets=0/0
+budget: petFramesTabBarRevisit transition ok ms=0.406/32 bytes=27799/28400 api=18/18 frames=0/0 widgets=0/0
+budget: petFramesBannerUnit transition ok ms=1.104/32 bytes=443962/612300 api=21/22 frames=0/0 widgets=45/46
+budget: petFramesBannerAll transition ok ms=0.662/32 bytes=41140/42000 api=19/20 frames=0/0 widgets=1/1
+budget: reportDiagnostics frame ok ms=2.638/32 bytes=213969/220200 api=113/116 frames=1/1 lines=97/99 widgets=0/0
+budget: reportList frame ok ms=1.260/32 bytes=122429/124900 api=0/0 frames=0/0 lines=173/177 widgets=0/0
+budget: reportStatus frame ok ms=0.115/32 bytes=6797/6800 api=9/10 frames=0/0 lines=7/8 widgets=0/0
+budget: reportProfileList frame ok ms=0.044/32 bytes=1844/1900 api=0/0 frames=0/0 lines=3/4 widgets=0/0
+budget: previewStart transition ok ms=2.764/32 bytes=36193/38500 api=445/460 frames=0/0 widgets=0/0
+budget: previewStop transition ok ms=2.389/32 bytes=23446/25500 api=600/612 frames=0/0 widgets=0/0
+budget: previewStartStandInFirst transition ok ms=1.490/32 bytes=87061/88900 api=375/390 frames=3/3 widgets=0/0
+budget: previewStartStandIn transition ok ms=1.256/32 bytes=25323/43200 api=338/352 frames=0/0 widgets=0/0
+budget: previewStopStandIn transition ok ms=1.410/32 bytes=20692/22300 api=332/339 frames=0/0 widgets=0/0
+budget: previewStartPanelOpen transition ok ms=3.471/32 bytes=30383/32600 api=445/460 frames=0/0 widgets=0/0
+budget: previewStopPanelOpen transition ok ms=2.884/32 bytes=27082/28000 api=600/612 frames=0/0 widgets=0/0
+budget: 55 checks, 0 over (factor 2)
+wrote docs/automated-tests/20261226-111059/perf.json

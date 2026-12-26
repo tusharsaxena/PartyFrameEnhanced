@@ -1,6 +1,6 @@
 # Data flow
 
-The core mechanic as a pipeline. The README's *How it works* is the same pipeline told to a player;
+The core mechanic as a pipeline. The README's *How the bars and frames work* is the same pipeline told to a player;
 the two must not contradict each other.
 
 ## 0. Whether the addon is awake

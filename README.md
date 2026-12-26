@@ -115,10 +115,10 @@ The minimap button opens the settings on a left click. A right click gives you *
 the **General** page. `/pfe disable` switches the whole addon off without unloading it, and
 `/pfe enable` turns it back on.
 
-Everything else is under Settings → AddOns → Ka0s Party Frame Enhanced, which `/pfe` opens, and
+Everything else is under Settings → AddOns → Ka0s Party Frame Enhanced, which `/pfe` (or `/pfe config`) opens, and
 `/pfe help` (or `/partyframeenhanced help`) lists every command.
 
-## How it works
+## How the bars and frames work
 
 In Midnight, a lot of what a party member is doing is secret to addons, a cast's name and timing
 included. An addon can hand those values to the game to draw, but it can't read them. Party Frame

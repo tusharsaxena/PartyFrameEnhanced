@@ -1,14 +1,14 @@
 # PartyFrameEnhanced: pre-release check, 2026-12-26
 
 - Standard: v2.142.0
-- HEAD: 5689d42 on master
-- Last tag: 2.1.0-release (2026-12-17), 48 commits since
-- Run as `/dev-copilot:bump-version` Step 0b with `interface=120107` (owner-confirmed); B4 owed to Step 2, B12 to Step 4, B15 to Step 1b, B14 to after the bump
+- HEAD: 36393cc on master (the bump commit "Release 2.1.1", merged and pushed)
+- Last tag: 2.1.0-release (2026-12-17), 49 commits since
+- Run as releasing-§4 step 7 (re-run after the bump, the push and the CurseForge apply), `interface=120107` (owner-confirmed), with `commit`
 
 Verdict: ready
 
-Proposed version: 2.1.1 (patch; the helper read minor from 5fb1798 and b574d4d, lowered: neither adds a player surface), the owner confirms it
+Proposed version: 2.1.1 (patch), confirmed by the owner and written by the bump (36393cc); see 03_VERSION.md
 
-Next: `/dev-copilot:bump-version 2.1.1` (releasing-§4 step 4), then the merge and push of the bump on the owner's ask, then `/dev-copilot:wow-update-curseforge-project apply` (clears B14) and a re-run of this check.
+Next: push this record commit to master on the owner's ask, then the `2.1.1-release` tag on master's head on the owner's ask (releasing-§4 steps 7 to 9).
 
-Blockers: 10 passed / 0 blocking / 4 owed (B4, B12, B14, B15) / 2 n/a (B10, B11) / 0 not evaluated. Warnings raised: 3 (W1, W2, W3).
+Blockers: 14 passed / 0 blocking / 0 owed / 2 n/a (B10, B11) / 0 not evaluated. Warnings raised: 3 (W1, W2, W3).

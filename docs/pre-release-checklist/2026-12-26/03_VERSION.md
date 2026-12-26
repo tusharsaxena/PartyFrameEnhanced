@@ -1,15 +1,14 @@
 # PartyFrameEnhanced: version proposal, 2026-12-26
 
-Base: 2.1.0 (TOC `## Version:` at 2.1.0-release). Proposed: **2.1.1 (patch)**, the owner confirms it.
+Base: 2.1.0 (TOC `## Version:` at 2.1.0-release). Version: **2.1.1 (patch)**, confirmed by the owner
+(00_PLAN.md of the 2026-12-26 release, "go ahead") and written by the bump commit 36393cc "Release 2.1.1".
 
-The helper proposed minor (2.2.0), set by two commits. Both are lowered after reading the diffs:
+The helper still reads minor (2.2.0) from two commits; both were lowered after reading the diffs:
 
 - 5fb1798 "README: Usage in feature sub-sections": README.md only, a restructure of existing text. No new player surface: none.
 - b574d4d "X-1: kept tabs on General and the three feature pages": settings/General.lua and settings/ElementRows.lua render with `keep = true`, so a tab body is kept between clicks. A speed-up, no new setting, row or verb: patch.
 
-No defaults, locales or slash verbs changed since the tag (`git diff --stat 2.1.0-release..HEAD -- defaults locales` empty; settings/Slash.lua only swaps a refresh call). `proposal.flags`: none.
-
-Commits and levels (helper's, with the two above lowered):
+No defaults, locales or slash verbs changed since the tag. `proposal.flags`: none.
 
 | Commit | Level | Reason |
 |---|---|---|
@@ -27,5 +26,4 @@ Commits and levels (helper's, with the two above lowered):
 | ef8cd6f open timer on settings pages and preview | patch | debug timing |
 | b6a2890 README config verb and How it works title | patch | wording |
 | 3a47a4d, 8e0427a | none | quirks restamp, test/sim bundle |
-
-The commits since the morning run (b6a2890, 3a47a4d, 8e0427a) change README wording, the quirks stamps and a docs bundle: the level stays patch.
+| 36393cc Release 2.1.1 | none | the bump itself |

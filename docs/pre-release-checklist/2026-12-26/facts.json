@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/PartyFrameEnhanced",
   "addon": "PartyFrameEnhanced",
-  "head": "5689d42b54b4e8bb8655ead53e5767ee977154ff",
+  "head": "36393cc30cab8ad7da95074e69ae7342444801ec",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -11,9 +11,7 @@
     "current": "master",
     "default": "master",
     "dirty": [],
-    "record": [
-      "?? docs/pre-release-checklist/"
-    ],
+    "record": [],
     "upstream": "origin/master",
     "ahead": 0,
     "behind": 0,
@@ -26,11 +24,25 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 36,
+  "commits_since_tag": 37,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 243,
     "since_tag": [
+      {
+        "id": "SLASH-4",
+        "line": 105,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner-marked 2026-10-10)",
+            "state": "cleared",
+            "date": "2026-10-10"
+          }
+        ],
+        "why": "id line changed since tag"
+      },
       {
         "id": "PANEL-17",
         "line": 238,
@@ -269,10 +281,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.1.0",
+    "toc": "2.1.1",
     "at_tag": "2.1.0",
-    "readme_top": "2.1.0",
-    "readme_top_date": "2026-12-17"
+    "readme_top": "2.1.1",
+    "readme_top_date": "2026-12-26"
   },
   "proposal": {
     "base": "2.1.0",
@@ -293,6 +305,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "36393cc30c",
+        "subject": "Release 2.1.1",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
       {
         "sha": "8e0427a615",
         "subject": "TS3: test/sim re-look 2026-12-26 (bundle and rulings)",
@@ -541,6 +559,13 @@
         "markers_in_file": [
           "OnUpdate"
         ]
+      },
+      {
+        "path": "core/Namespace.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
       },
       {
         "path": "core/PartyFrameEnhanced.lua",
@@ -1037,6 +1062,11 @@
     "last_commit_date": "2026-12-13",
     "visual_candidates": [
       {
+        "sha": "36393cc30c",
+        "date": "2026-12-26",
+        "subject": "Release 2.1.1"
+      },
+      {
         "sha": "b6a2890843",
         "date": "2026-12-26",
         "subject": "REL: release blocker fixes (README config verb, How it works titled for the domain)"
@@ -1156,9 +1186,11 @@
       "media/screenshots"
     ],
     "player_files_changed": [
+      "PartyFrameEnhanced.toc",
       "README.md",
       "core/CoreSetup.lua",
       "core/DebugLogSetup.lua",
+      "core/Namespace.lua",
       "core/PartyFrameEnhanced.lua",
       "core/SkinSetup.lua",
       "libs/LibKa0s/Callout.lua",

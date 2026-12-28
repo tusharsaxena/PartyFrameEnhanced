@@ -29,6 +29,7 @@ general.tickInterval  = 0.2      the target health ticker's pace, seconds (pets 
 general.fade          = true     the window fade (General > Window, LibKa0s#98): the stand-in and the library's windows fade in and out
 general.fadeIn        = 0.2      fade-in seconds, 0 to 1 in 0.05 steps; 0 is no fade
 general.fadeOut       = 0.2      fade-out seconds, 0 to 1 in 0.05 steps; 0 is no fade
+general.toolScale     = 1        Tool window scale (General > Window, LibKa0s#167): the size of the library's own windows, 0.5 to 2 in 0.05 steps; an added key, no migration
 ```
 
 ```text

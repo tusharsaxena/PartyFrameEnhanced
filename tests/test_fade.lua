@@ -1,5 +1,6 @@
 -- tests/test_fade.lua — the window fade (LibKa0s#98, FF-2 of Ka0sAddonsCommonTasks
--- docs/2026-12-15-FADE_AND_FOLDED_MARKER): the three General > Window settings, the config the
+-- docs/2026-12-15-FADE_AND_FOLDED_MARKER): the General > Window settings (the three fade rows and Tool
+-- window scale, LibKa0s#167), the config the
 -- library reads for this addon's owner name, and the one display this addon builds and routes through
 -- the fader, preview's stand-in party frame (modules/StandIn.lua).
 --
@@ -17,7 +18,8 @@
 -- whose alpha is the out-of-range fade's, possibly secret, and which parent secure buttons).
 
 local T = _G.PFE_TEST
-local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
+local test, assertEqual, assertTrue, assertFalse, assertNil =
+  T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
 local NS, mocks = T.NS, T.mocks
 local StandIn = NS.StandIn
 
@@ -91,6 +93,68 @@ test("fade: General has a Window tab with the library's three rows, after All el
     assertEqual(rows[path].max, 1)
     assertEqual(rows[path].step, 0.05)
     assertEqual(rows[path].default, 0.2)
+  end
+end)
+
+-- LibKa0s#167 (v1.148.0): FadeRows' opt-in fourth row.
+test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
+  -- red under: FadeRows without `toolScale = true` (three rows), or no `general.toolScale` in the defaults.
+  local rows = {}
+  for _, row in ipairs(NS.SchemaForPage("general")) do
+    if row.group == "Window" then rows[#rows + 1] = row end
+  end
+  assertEqual(#rows, 4)
+  local row = rows[4]
+  assertEqual(row.path, "general.toolScale")
+  assertEqual(row.type, "number")
+  assertEqual(row.label, "Tool window scale")
+  assertEqual(row.default, 1)
+  assertEqual(row.min, 0.5)
+  assertEqual(row.max, 2)
+  assertEqual(row.step, 0.05)
+  assertNil(row.disabledIf, "the fade switch does not dim it")
+  assertEqual(NS.defaults.profile.general.toolScale, 1, "the profile default")
+  assertEqual(NS.GetSetting("general.toolScale"), 1)
+  assertEqual(W.ToolScale(OWNER), 1)
+  NS.SetByPath("general.toolScale", 1.5)
+  local got = W.ToolScale(OWNER)
+  NS.SetByPath("general.toolScale", 1)
+  near(got, 1.5, "the fade getter answers it")
+end)
+
+test("window tab: a new Tool window scale reaches the open debug console at once", function()
+  -- red under: this row's onChange put over the library's (the console keeps its size until reopened).
+  NS.DebugLog:Show()
+  local f = NS.DebugLog._frameForTest
+  assertTrue(f ~= nil and f:IsShown(), "the console is open")
+  local setScale, getScale, got = rawget(f, "SetScale"), rawget(f, "GetScale"), {}
+  f.SetScale = function(_, s) got[#got + 1] = s end
+  f.GetScale = function() return got[#got] or 1 end
+  NS.SetByPath("general.toolScale", 1.5)
+  NS.SetByPath("general.toolScale", 1)
+  f.SetScale, f.GetScale = setScale, getScale
+  NS.DebugLog:Hide()
+  assertEqual(#got, 2, "resized on each write, while open")
+  near(got[1], 1.5, "the new scale")
+  near(got[2], 1, "and back")
+end)
+
+-- LibKa0s#168 (v1.148.0): the library adds "Default: <value>." to a composed row's tooltip at the hover.
+test("window tab: a composed row's tooltip says its default once", function()
+  -- red under: a registration that drops the library's stamp from the row, or words that already say it.
+  local H, rows = NS.Helpers, {}
+  for _, row in ipairs(NS.SchemaForPage("general")) do rows[row.path or ""] = row end
+  local ctx, tip = H.__panelFor("general"), mocks.GameTooltip
+  for path, want in pairs({ ["scale"] = "Default: 1.", ["general.fadeIn"] = "Default: 0.2 seconds.",
+    ["general.toolScale"] = "Default: 1." }) do
+    local widget, body = H.RenderField(ctx, rows[path], H.EnsureScroll(ctx)), ""
+    local saved = rawget(tip, "AddLine")
+    tip.AddLine = function(_, text) body = body .. tostring(text) end
+    widget:__fire("OnEnter")
+    tip.AddLine = saved
+    local _, n = body:gsub("Default: ", "")
+    assertEqual(n, 1, path .. ": " .. body)
+    assertTrue(body:find(want, 1, true) ~= nil, path .. ": " .. body)
   end
 end)
 

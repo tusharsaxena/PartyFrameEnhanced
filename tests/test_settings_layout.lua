@@ -101,6 +101,8 @@ local PINNED = {
   ["general.fade"] = "general|bool|true|nil|nil|nil|nil|false|onChange=true|dim=false|shown=nil",
   ["general.fadeIn"] = "general|number|0.2|0|1|0.05|nil|false|onChange=true|dim=true|shown=nil",
   ["general.fadeOut"] = "general|number|0.2|0|1|0.05|nil|false|onChange=true|dim=true|shown=nil",
+  -- Tool window scale (LibKa0s#167, RV-PF): FadeRows' opt-in fourth row, meant to be added too.
+  ["general.toolScale"] = "general|number|1|0.5|2|0.05|nil|false|onChange=true|dim=false|shown=nil",
   ["general.provider"] = "general|string|auto|nil|nil|nil|auto,blizzard,ellesmere|false|onChange=false|dim=false|shown=nil",
   ["general.rangeAlphaCast"] = "general|number|0.5|0|1|0.05|nil|false|onChange=false|dim=true|shown=nil",
   ["general.rangeAlphaPet"] = "general|number|0.5|0|1|0.05|nil|false|onChange=false|dim=true|shown=nil",
@@ -228,7 +230,7 @@ test("layout: every stored path, its page, default, range, values and wiring are
     end
   end
   for path in pairs(PINNED) do assertTrue(seen[path], path .. " is still a setting") end
-  assertEqual(count, 168, "the set of settings")
+  assertEqual(count, 169, "the set of settings")
 end)
 
 -- ── the layout ───────────────────────────────────────────────────────────────────────────────

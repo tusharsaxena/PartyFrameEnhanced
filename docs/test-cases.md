@@ -435,11 +435,14 @@ Total.
 - preview: Lock frame is the switch, and no Test mode row survives beside it
 - preview: status names what preview is showing, and neither verb survives in NS.COMMANDS
 
-### test_fade.lua (13)
+### test_fade.lua (16)
 
 - fade: the three Window settings default to on, 0.2 s in and 0.2 s out, profile-scoped
 - fade: the library reads this addon's settings for its owner name, at every show and hide
 - fade: General has a Window tab with the library's three rows, after All elements and before Skin
+- window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: a new Tool window scale reaches the open debug console at once
+- window tab: a composed row's tooltip says its default once
 - fade: the stand-in fades in on show and ends at full alpha
 - fade: the stand-in fades out before the real Hide, and counts as hidden from the start
 - fade: a show during the stand-in's fade-out reverses it from where it is
@@ -976,12 +979,13 @@ Total.
 - layoutcap self-test: a census that states nothing is told apart from one that states none
 - layoutcap self-test: the exempt set takes folders as well as paths
 
-### test_lizard_sighted.lua (8)
+### test_lizard_sighted.lua (9)
 
 - lizard sighted: every hazard lizard loses a function over is neutralized
 - lizard sighted: fields, strings, comments and look-alike names come through unchanged
 - lizard sighted: a method definition is rewritten to its dot form with self
 - lizard sighted: no line is added or removed, CRLF included
+- lizard sighted: a multi-line loop header keeps its line count
 - lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
 - lizard sighted: listedCounts reads the per-file table, once per file
 - lizard sighted: parity names every file whose counts differ, and only those
@@ -1022,7 +1026,7 @@ Total.
 | test_preview.lua | 8 |
 | test_standin.lua | 19 |
 | test_preview_standin.lua | 18 |
-| test_fade.lua | 13 |
+| test_fade.lua | 16 |
 | test_class_color_preview.lua | 9 |
 | test_sample_names.lua | 3 |
 | test_debug_coverage.lua | 13 |
@@ -1054,7 +1058,7 @@ Total.
 | test_eol.lua | 2 |
 | test_toc_paths.lua | 2 |
 | test_layout_cap.lua | 13 |
-| test_lizard_sighted.lua | 8 |
+| test_lizard_sighted.lua | 9 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **807** |
+| **Total** | **811** |

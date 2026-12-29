@@ -294,7 +294,7 @@ evidence: [data-flow.md](data-flow.md#the-disabled-state-is-total).
 ## Window fade
 
 LibKa0s#98 (standard v2.133.0, LibKa0s v1.134.0's WidgetsFade). General → **Window** holds the library's three
-rows (`H.FadeRows{ base = "general", toolScale = true }`): `general.fade`, `general.fadeIn` and `general.fadeOut`,
+rows (`H.FadeRows{ base = "general", toolScale = TOOL_SCALE }`): `general.fade`, `general.fadeIn` and `general.fadeOut`,
 on at 0.2 s each; and Tool window scale (`general.toolScale`, 1; LibKa0s#167), the size of those library windows.
 `core/FadeSetup.lua` registers the getter for the owner `"PartyFrameEnhanced"` at file load, so the library reads
 them at every show and hide, for this addon's display and for the library's windows it opens (debug console, copy

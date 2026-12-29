@@ -435,13 +435,14 @@ Total.
 - preview: Lock frame is the switch, and no Test mode row survives beside it
 - preview: status names what preview is showing, and neither verb survives in NS.COMMANDS
 
-### test_fade.lua (16)
+### test_fade.lua (17)
 
 - fade: the three Window settings default to on, 0.2 s in and 0.2 s out, profile-scoped
 - fade: the library reads this addon's settings for its owner name, at every show and hide
 - fade: General has a Window tab with the library's three rows, after All elements and before Skin
 - window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
 - window tab: a new Tool window scale reaches the open debug console at once
+- window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale
 - window tab: a composed row's tooltip says its default once
 - fade: the stand-in fades in on show and ends at full alpha
 - fade: the stand-in fades out before the real Hide, and counts as hidden from the start
@@ -1026,7 +1027,7 @@ Total.
 | test_preview.lua | 8 |
 | test_standin.lua | 19 |
 | test_preview_standin.lua | 18 |
-| test_fade.lua | 16 |
+| test_fade.lua | 17 |
 | test_class_color_preview.lua | 9 |
 | test_sample_names.lua | 3 |
 | test_debug_coverage.lua | 13 |
@@ -1061,4 +1062,4 @@ Total.
 | test_lizard_sighted.lua | 9 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **811** |
+| **Total** | **812** |

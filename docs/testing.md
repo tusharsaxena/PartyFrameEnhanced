@@ -64,7 +64,7 @@ and after a roster change (`tests/test_class_color_preview.lua`, FB-PFE-01), the
 is typed outside `tests/` (`tests/test_sample_names.lua`, FB2-PFE-01, LibKa0s#104), the Font outline (`tests/test_skin_outline.lua`), the
 `/pfe skin` verb (`tests/test_skin_verb.lua`), the first-run picker and the Profiles tree
 (`tests/test_skin_picker.lua`), the window fade (`tests/test_fade.lua`, LibKa0s#98: the General > Window
-defaults and rows, Tool window scale and its reach to an open debug console (LibKa0s#167), the getter `core/FadeSetup.lua` registers, and the stand-in's fade in, fade out, reversal,
+defaults and rows, Tool window scale and its reach to an open debug console (LibKa0s#167), the windows its tooltip names (LibKa0s#179), the getter `core/FadeSetup.lua` registers, and the stand-in's fade in, fade out, reversal,
 0 s and the switch off; and, through the preview's real routes with the fade live, `/pfe lock` then `/pfe unlock`
 inside the fade-out, a roster update mid-fade, a join and a leave while it fades, the placeholders at full alpha
 on a fading stand-in, and a combat start re-locking at rest and mid-fade-in, TS-1 and TS-2 of

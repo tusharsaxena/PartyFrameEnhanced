@@ -102,7 +102,7 @@ One switch and one pace for both unit-button features, so target and pet frames 
 ### Window
 
 The window fade (LibKa0s#98, standard v2.133.0 options-ui): the library's three rows, and Tool window scale
-(LibKa0s#167), `H.FadeRows{ base = "general", toolScale = true }` (`O.FadeRows`, OptionsWindowTab minor 1), after All elements and before Skin, so
+(LibKa0s#167), `H.FadeRows{ base = "general", toolScale = TOOL_SCALE }` (`O.FadeRows`, OptionsWindowTab minor 2), after All elements and before Skin, so
 General's **Defaults** resets them. Profile-scoped. `core/FadeSetup.lua` registers the getter, and the library reads
 the values at every show and hide, so a write needs no repaint (each row's `onChange` is a declared no-op). A new
 Tool window scale resizes the open windows at once, each around its own center.
@@ -112,7 +112,7 @@ Tool window scale resizes the open windows at once, each around its own center.
 | Fade windows and displays | `general.fade` | on (default): the stand-in party frame (`modules/StandIn.lua`) and the library's windows this addon opens (debug console, copy window, perf and sim step panels) fade in on show and out on hide; a show during a fade-out turns it round from where it is. Off: both at once. The cast bars, target frames and pet frames never fade this way (a cast bar has its own Cast Bars → *Fade out*; target and pet frames are secure buttons the game shows) |
 | Fade-in duration (s) | `general.fadeIn` | 0 to 1 in 0.05 steps, default 0.2; 0 is no fade. Dimmed while the fade is off |
 | Fade-out duration (s) | `general.fadeOut` | 0 to 1 in 0.05 steps, default 0.2; 0 is no fade. Dimmed while the fade is off |
-| Tool window scale | `general.toolScale` | 0.5 to 2, step 0.05, default 1. Scales the debug console, copy, performance and skin picker windows; separate from Master scale. Never dimmed. Its tooltip is the library's and also names its export, simulator and icon windows, which this addon does not open |
+| Tool window scale | `general.toolScale` | 0.5 to 2, step 0.05, default 1. Scales the debug console, copy, performance and skin picker windows; separate from Master scale. Never dimmed. Its tooltip is the library's, composed from the windows `settings/General.lua`'s `TOOL_SCALE` names (LibKa0s#179): "Scales this addon's debug console, copy, performance and skin picker windows. Separate from Master scale." |
 
 ### Skin
 

@@ -769,11 +769,11 @@ game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out du
   (`/pfe skin`) → all are larger, and each opens where it did before. The bars and frames on the HUD do not change
   size. Fold the console → its title bar stays put. Set the row back to 1 → every open window returns to its size.
   *Failure:* a window that jumps, one that opens somewhere else or off screen, a HUD element that changes size, or a
-  Lua error. Result:
+  Lua error. Result: pass (owner-marked 2026-12-29)
 - **WIN-12. A composed row's tooltip says its default (RV-PF, LibKa0s#168).** Both clients. Hover three rows the library
   composes: General → Master controls → *Master scale*, Cast Bars → Text → *Font size*, and General → Window →
   *Fade-in duration (s)*. Each tooltip gives the default once (*Default: 1.* and *Default: 0.2 seconds.* on the first
-  and last), and before any *Needs ...* line. *Failure:* no default, the default twice, or a Lua error. Result:
+  and last), and before any *Needs ...* line. *Failure:* no default, the default twice, or a Lua error. Result: pass (owner-marked 2026-12-29)
 
 ## Minimap button and broker
 

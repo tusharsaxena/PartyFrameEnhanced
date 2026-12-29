@@ -312,8 +312,16 @@ NS.RegisterSchemaRows({
 -- onChange resizes the open windows before it calls this one. The `order`s are stamped
 -- here because NS.SchemaForPage sorts a group by order and the library's rows carry none. Without the
 -- library the stub's FadeRows answers no rows (settings/OptionsSetup.lua).
+--
+-- The scale row's tooltip names what TOOL_SCALE lists (LibKa0s#179): the library windows this addon opens
+-- and no others, so one added here one day joins the list. The Sim major is read for sample names alone,
+-- so no simulator. masterScale because Master controls hold a Master scale row.
 do
-    local windowRows = H.FadeRows({ base = "general", toolScale = true, onChange = function() end })
+    local TOOL_SCALE = {
+        windows = { "debugConsole", "copy", "performance", "skinPicker" },
+        masterScale = true,
+    }
+    local windowRows = H.FadeRows({ base = "general", toolScale = TOOL_SCALE, onChange = function() end })
     for i, row in ipairs(windowRows) do row.order = i * 10 end
     NS.RegisterSchemaRows(windowRows)
 end

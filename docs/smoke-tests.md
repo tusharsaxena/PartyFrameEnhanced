@@ -21,7 +21,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | CAST-1 – 14 | Cast bars | placement per member, channels, interrupts, the frame-system switch, settings, a profile switch from preview, the preview's class color, a roster change repainting the text, the empowered cast's stage marks live and in the preview, the cast's target live and in the preview |
 | UNIT-1 – 18 | Target and pet frames | placement, health, colors, raid markers, health updates, click to target, your own row on the classic party frames, the target of target and in the preview, the target auras gone (PFE-7b; UNIT-13 – 15 retired) |
 | FADE-1 – 11 | Out-of-range fade | EllesmereUI, Blizzard raid-style and classic, the mode and preview, frame strata, Own range check: the mode row and its migration, per-feature opacity, short reach, a dead member and combat, a class with no spell, party4 out of range in the preview |
-| WIN-1 – 12 | Window fade | the General → Window tab, the stand-in fading in and out, a reversal by a quick second toggle, 0 s and the switch off, the library's windows following the setting, a profile switch, combat starting while the stand-in is up or fading in, a join or a leave while it fades, Tool window scale (RV-PF), the default a composed row's tooltip says (RV-PF) |
+| WIN-1 – 13 | Window fade | the General → Window tab, the stand-in fading in and out, a reversal by a quick second toggle, 0 s and the switch off, the library's windows following the setting, a profile switch, combat starting while the stand-in is up or fading in, a join or a leave while it fades, Tool window scale (RV-PF), the default a composed row's tooltip says (RV-PF), the windows Tool window scale's tooltip names (R2-PF) |
 | LAYER-1 – 4 | Frame layering | the free-placement plate under its bars, texts and marks over the border, the stand-in's strata, the strata tooltip |
 | LAUNCH-1 – 8 | Minimap button and broker | the logo, the tooltip, both clicks, the broker object, the account-wide row |
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
@@ -774,6 +774,10 @@ game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out du
   composes: General → Master controls → *Master scale*, Cast Bars → Text → *Font size*, and General → Window →
   *Fade-in duration (s)*. Each tooltip gives the default once (*Default: 1.* and *Default: 0.2 seconds.* on the first
   and last), and before any *Needs ...* line. *Failure:* no default, the default twice, or a Lua error. Result: pass (owner-marked 2026-12-29)
+- **WIN-13. Tool window scale names this addon's windows (R2-PF, LibKa0s#179).** Both clients. General → **Window** →
+  hover *Tool window scale* → "Scales this addon's debug console, copy, performance and skin picker windows. Separate
+  from Master scale.", then *Default: 1.* Open each: `/pfe debug`, the console's **Copy**, `/pfe perf` and `/pfe skin`.
+  *Failure:* an export, simulator or icon window named, one of the four missing, or a Lua error. Result:
 
 ## Minimap button and broker
 
@@ -1791,6 +1795,10 @@ owed. This addon has no player icon zoom setting, so no setting moved.
 The 2026-12-28 LibKa0s v1.148.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, RV-PF;
 [revendor/2026-12-28-v1.148.0/](revendor/2026-12-28-v1.148.0/01_DELTA.md)) adds *Tool window scale* to General →
 Window (WIN-11) and the default sentence of a composed row's tooltip (WIN-12). Both are new and owed.
+
+The 2026-12-29 LibKa0s v1.149.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`, R2-PF;
+[revendor/2026-12-29-v1.149.0/](revendor/2026-12-29-v1.149.0/01_DELTA.md)) names this addon's own windows in the
+*Tool window scale* tooltip (WIN-13), new and owed.
 
 ## Release load check
 

@@ -98,7 +98,7 @@ end)
 
 -- LibKa0s#167 (v1.148.0): FadeRows' opt-in fourth row.
 test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
-  -- red under: FadeRows without `toolScale = true` (three rows), or no `general.toolScale` in the defaults.
+  -- red under: FadeRows without `toolScale` (three rows), or no `general.toolScale` in the defaults.
   local rows = {}
   for _, row in ipairs(NS.SchemaForPage("general")) do
     if row.group == "Window" then rows[#rows + 1] = row end
@@ -137,6 +137,23 @@ test("window tab: a new Tool window scale reaches the open debug console at once
   assertEqual(#got, 2, "resized on each write, while open")
   near(got[1], 1.5, "the new scale")
   near(got[2], 1, "and back")
+end)
+
+-- R2-PF (LibKa0s#179, v1.149.0): the tooltip is composed from the windows settings/General.lua names. This
+-- addon opens four of the library's seven, and its Master controls hold a Master scale row.
+test("window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale", function()
+  -- red under: `toolScale = true` (no window named), a window this addon cannot open named, one it
+  -- opens left out, or masterScale left out.
+  local byPath = {}
+  for _, row in ipairs(NS.SchemaForPage("general")) do byPath[row.path] = row end
+  local tip = byPath["general.toolScale"].desc
+  for word, here in pairs({ ["debug console"] = true, copy = true, performance = true, ["skin picker"] = true,
+      export = false, simulator = false, icon = false }) do
+    assertEqual(tip:find(word, 1, true) ~= nil, here, word .. ": " .. tip)
+  end
+  assertEqual(byPath["scale"].label, "Master scale", "the row the last sentence speaks of")
+  assertEqual(tip, "Scales this addon's debug console, copy, performance and skin picker windows. " ..
+    "Separate from Master scale.")
 end)
 
 -- LibKa0s#168 (v1.148.0): the library adds "Default: <value>." to a composed row's tooltip at the hover.

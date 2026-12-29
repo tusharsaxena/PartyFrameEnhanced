@@ -60,6 +60,7 @@ NS.defaults.profile = {
         fade          = true,
         fadeIn        = 0.2,
         fadeOut       = 0.2,
+        toolScale     = 1,     -- the scale of the library's own windows (Tool window scale, LibKa0s#167)
     },
 
     castbar = {

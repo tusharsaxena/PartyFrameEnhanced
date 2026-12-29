@@ -303,15 +303,17 @@ NS.RegisterSchemaRows({
 --
 -- The window fade: the library's three rows, O.FadeRows, under `general` (the profile block
 -- defaults/Profile.lua seeds): Fade windows and displays, Fade-in duration (s) and Fade-out duration
--- (s), the two sliders dimmed while the fade is off. Registered after All elements and before the Skin
+-- (s), the two sliders dimmed while the fade is off. Then Tool window scale (LibKa0s#167), the size of
+-- the library's own windows, which no switch dims. Registered after All elements and before the Skin
 -- rows, so the strip reads Master controls, All elements, Window, then Skin (standard v2.133.0
 -- options-ui: Window after the schema-drawn General tabs, before Skin and Keybindings). Each row's
--- onChange is a declared no-op: the library reads the three values at every show and hide
--- (core/FadeSetup.lua registers the getter), so a write needs no repaint. The `order`s are stamped
+-- onChange is a declared no-op: the library reads the values at every show and hide
+-- (core/FadeSetup.lua registers the getter), so a write needs no repaint, and the scale row's own
+-- onChange resizes the open windows before it calls this one. The `order`s are stamped
 -- here because NS.SchemaForPage sorts a group by order and the library's rows carry none. Without the
 -- library the stub's FadeRows answers no rows (settings/OptionsSetup.lua).
 do
-    local windowRows = H.FadeRows({ base = "general", onChange = function() end })
+    local windowRows = H.FadeRows({ base = "general", toolScale = true, onChange = function() end })
     for i, row in ipairs(windowRows) do row.order = i * 10 end
     NS.RegisterSchemaRows(windowRows)
 end

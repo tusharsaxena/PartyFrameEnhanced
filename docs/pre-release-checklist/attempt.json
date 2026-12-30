@@ -560,6 +560,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "DEAD:core/Constants.lua:FONT_MONO_NAME",
+      "asked_by": "docs",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should the unused constant FONT_MONO_NAME be removed?",
+      "evidence": "core/Constants.lua:18",
+      "before": "The constant holds the font name \"JetBrains Mono\" and nothing in the addon or its tests reads it; the line above it types the same name again.",
+      "after": "The line is gone. Nothing changes in game.",
+      "recommendation": "Yes. It is one unused line.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

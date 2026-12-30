@@ -90,7 +90,7 @@ filtering brought them down. The scenarios below pin the same properties here fr
 | `castTick` | five casting bars at the 0.1 s text refresh | 10 | 0 | ≤ 24 bytes |
 | `targetTickUnchanged` | a ticker pass, five targets, health unchanged | 0 | 0.1 | 0 API calls; ≤ 24 bytes |
 | `targetTickMoving` | a ticker pass, five targets, health changing | 15 | 0 | ≤ 24 bytes |
-| `settingsDrag` | one color-picker commit on the cast bars | 25 (0 `SetPoint`) | 925.8 (927.0 under the Forever profile) | reported only |
+| `settingsDrag` | one color-picker commit on the cast bars | 25 (0 `SetPoint`) | 1885.8 (1887.0 under the Forever profile) | reported only |
 | `probeOverheadOff` / `On` | one cast cycle, capture off vs on | 11 / 11 | 0.6 / 1.2 | off: 0 bracket calls (`debugprofilestop` + `Perf.Note`), the stand-in for instrumentation absent; same API count; off ≤ 24 bytes |
 | `restackUnchanged` | the range-fade restack (`modules/RangeFade.lua`, through `RangeFade.SyncStrata`), nothing changed, over five member frames of 24 stub descendants each (twelve children, three of them aura containers of four buttons): every LAYOUT, VISIBILITY, PROFILE and general/master CONFIG runs it | 0 | 0.1 | ≤ 24 bytes (set 2026-12-08) |
 | `ownTickUnchanged` | Own range check's ticker (`modules/RangeFade.lua`, PFE#13), four members, every answer as last time: every 0.5 s while it is on, in a party, with a spell to ask | 0 | 0 | ≤ 24 bytes (set 2026-12-14) |
@@ -101,7 +101,7 @@ re-measured on 2026-10-31 over three runs at LibKa0s v1.83.0. Every API and byte
 `targetTickUnchanged`, which has read 0.1 bytes/iter since run `20261009-191745`, under its ceiling.
 Re-measured on 2026-12-08 at LibKa0s v1.124.1 under both kit profiles (`lua tests/perf.lua` and
 `KA0S_KIT_CLIENT=forever lua tests/perf.lua`), which agreed on every API and bytes figure except
-`settingsDrag`: `castStartStop` and `probeOverheadOff` read 0.6 bytes/iter and `probeOverheadOn` 1.2,
+`settingsDrag` (925.8 then; it rose on 2026-12-14, see *Where `settingsDrag` grew*): `castStartStop` and `probeOverheadOff` read 0.6 bytes/iter and `probeOverheadOn` 1.2,
 where the table used to show 0, 0 and 0.5. That residue is **not** a per-cycle allocation: the same
 scenarios at 5000 iterations read 0.1 / 0.1 / 0.2 and at 20000 read 0.0 / 0.0 / 0.1, so it is a fixed
 ~600 bytes per measured run (about 1.2 KB with capture on) spread over N, the same shape as the
@@ -181,7 +181,8 @@ not mocked.
 The ceilings were measured on 2026-12-20 under both kit profiles. Each is the larger figure plus about
 2%, and a byte ceiling is never below 200. The byte figures are deterministic within a profile but can
 differ between the two, where a table rehash falls at another point; `previewStart` also varies by about
-1 KB between runs (the open timer's console line), so its ceiling takes the larger run. Nothing measures
+1 KB between runs (the open timer's console line), so its ceiling takes the larger run. Four were re-pinned on
+2026-12-28 for LibKa0s v1.148.0, which added the Tool window scale row (`tests/perf.lua` names them). Nothing measures
 over budget offline.
 
 ### What the 2026-12-19 perf run changed (PL-R-PartyFrameEnhanced)
@@ -253,7 +254,7 @@ click's frame; smoke rows PANEL-19 and PANEL-20 check the step and the kept bodi
   preload and the picker's faces go to the library's idle queue, never these frames.
 - **Timers over SavedVariables.** None: the addon arms no login timer that walks its SavedVariables.
 
-### Where `settingsDrag` grew (596 → 925.9)
+### Where `settingsDrag` grew (596 → 925.9 → 1885.8)
 
 Measured, not inferred: `tests/perf.lua` was run on every commit from `6722124` (the perf pass) to
 `f5d11ec` (PF-18), and each move was then isolated by removing the suspected lines from a scratch
@@ -268,8 +269,9 @@ that touched that file measured the same as its parent.
 | `f14b096` (LibKa0s v1.47.0 re-vendor, `OptionsWidgets.lua` only) | 885.9 → 895.9 | library side |
 | `8aa8a10` (PF-11, settings on `LibKa0s-Schema-1.0`) | 895.9 → 935.9 | the only change on this path: `NS.SetByPath`, which the scenario calls, became the Schema instance's `Set` in place of the hand-written setter |
 | `f5d11ec` (PF-18) | 935.9 → 925.9 | a change to `tests/perf.lua` itself; no addon code moved |
+| `c729eba` (PFE-4, the empowered cast's stage marks) | 925.8 → 1885.8 | **the kit mock again.** Every restyle repaints each bar's four stage marks (`paintPips` in `modules/CastBars.lua`), and the mock texture does not define `SetColorTexture`, so its catch-all `__index` builds a 48-byte closure per call: 20 calls, 960 bytes. Found on 2026-12-30 by bisecting `lua tests/perf.lua`; with the `paintPips` call removed from a scratch copy the scenario reads 925.8. In the client it is a C method |
 
-Take away the mock's 288 bytes and the drag costs about 638 bytes in the addon and the library
+Take away the mock's 1248 bytes and the drag costs about 638 bytes in the addon and the library
 together, against about 596 at the perf pass. PF-11's 40 bytes account for nearly all of the rise.
 
 ### The restack walk (2026-12-08)

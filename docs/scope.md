@@ -52,7 +52,7 @@ feature serves both clients. English only.
   Blizzard or EllesmereUI frame; it only reads their position and unit, and only through
   `hooksecurefunc` / `HookScript`. The one attachment is the in-combat follow's secure wrap on a
   re-sorting provider's member frames, whose pre-body moves only this addon's own buttons and never
-  blocks the frame's own handler (`docs/ARCHITECTURE.md`, Taint Notes). The one other read is EllesmereUI's configured party frame size,
+  blocks the frame's own handler ([taint.md](taint.md)). The one other read is EllesmereUI's configured party frame size,
   taken read-only from its saved settings (`EllesmereUIDB`) to size the preview stand-in out of a
   party (a recorded `library-stack-§6` deviation in `docs/ARCHITECTURE.md`).
 - **Auras, power, focus.** The target frame is a compact "who is my party member hitting or healing"

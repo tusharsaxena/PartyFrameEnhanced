@@ -22,7 +22,7 @@ local _, NS = ...
 --
 -- WRAPPING IS THE ONE PLACE this addon attaches anything to another addon's or Blizzard's frame:
 -- modules/Providers.lua stays read-only by construction and only hands the frames out
--- (Providers.ForEachActiveFrame). docs/ARCHITECTURE.md's taint notes describe it.
+-- (Providers.ForEachActiveFrame). docs/taint.md describes it.
 --
 -- STAND-DOWN (slash-commands-§7): Suspend gates every follow off (`<f>-live` false, `pfe-provider`
 -- "none") and unwraps every frame where OUR wrap is the outermost. Where another addon wrapped the

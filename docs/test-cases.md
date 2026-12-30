@@ -179,7 +179,7 @@ Total.
 - providers: the roster change that turns a party into a raid still empties the map
 - providers: in a party, a roster change still bursts
 
-### test_anchor.lua (11)
+### test_anchor.lua (14)
 
 - anchor: attached pins each element to its unit's frame by the configured points
 - anchor: a pass that changes nothing makes no SetPoint call
@@ -190,6 +190,9 @@ Total.
 - anchor: LAYOUT re-applies every registered feature
 - anchor: a section stripped of its defaulted point still pins, from the shipped default
 - anchor: unlocking gives the name plate a grabbable body and arms every element's drag
+- anchor: a holder's settings mark and a right-click on its strip open the feature's page
+- anchor: the settings mark drags its stack like the name it sits beside
+- anchor: with no icon art a holder has no settings mark and registers no right-click
 - anchor: a holder opts out of the client's layout cache; the addon owns its position
 - anchor: a holder still builds on a client without SetDontSavePosition
 
@@ -662,7 +665,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_optionssetup.lua (16)
+### test_optionssetup.lua (17)
 
 - optionssetup: the live and degraded builds veto the same rows from Reset All
 - optionssetup: the degraded load registers every host-declared row; the gap is the composers'
@@ -674,6 +677,7 @@ Total.
 - optionssetup: a panel write and a row default pass on the schema's true or false
 - optionssetup: the stub publishes every member a page file touches at load
 - optionssetup: Reset All resets the active profile only — the list and the active profile stay
+- optionssetup: NS.OpenOptionsPanel hands the page it was asked for to the library
 - optionssetup: without the library, opening the panel prints one honest line
 - optionssetup: the Options descriptor names the addon folder, and an IdList's help-mark art is declared when one is drawn
 - optionssetup: the Reset all settings press asks the library's combat refusal before it confirms
@@ -713,10 +717,11 @@ Total.
 - Skin seam: a profile switch applies the new profile's skin before anything is published
 - Skin seam: Skin is General's last tab, and one pick there is one repaint
 
-### test_skin_holders.lua (5)
+### test_skin_holders.lua (6)
 
 - skin holders: under Ka0s Default the plate and caption keep today's exact colors
 - skin holders: the plate reads pf.mover and the caption the accent role, never a literal
+- skin holders: the settings mark rests in icon.tint, lights text.link and follows a switch
 - skin holders: back on Ka0s Default both return to today's pixels
 - skin holders: under High Contrast the plate is a translucent yellow wash, never opaque black
 - skin holders: a skin whose wash is none leaves the plate clear, never stale
@@ -1018,7 +1023,7 @@ Total.
 | test_bus.lua | 13 |
 | test_compat.lua | 21 |
 | test_providers.lua | 23 |
-| test_anchor.lua | 11 |
+| test_anchor.lua | 14 |
 | test_profile_switch.lua | 10 |
 | test_castbars.lua | 33 |
 | test_targetframes.lua | 40 |
@@ -1043,10 +1048,10 @@ Total.
 | test_diagnostics.lua | 18 |
 | test_launcher.lua | 31 |
 | test_launcher_skin_entry.lua | 1 |
-| test_optionssetup.lua | 16 |
+| test_optionssetup.lua | 17 |
 | test_settings_layout.lua | 13 |
 | test_skinsetup.lua | 13 |
-| test_skin_holders.lua | 5 |
+| test_skin_holders.lua | 6 |
 | test_skin_hud.lua | 11 |
 | test_skin_flip.lua | 38 |
 | test_skin_fonts.lua | 12 |
@@ -1066,4 +1071,4 @@ Total.
 | test_lizard_sighted.lua | 9 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **816** |
+| **Total** | **821** |

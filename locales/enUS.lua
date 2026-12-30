@@ -159,6 +159,7 @@ for _, key in ipairs({
     "cannot unlock during combat \226\128\148 the clickable frames cannot move until it ends",
     "Unlocking is refused in combat, and combat locks it again.",
     "Cast bars", "Target frames", "Pet frames",
+    "Open settings",
 }) do L[key] = key end
 
 -- Preview and its stand-in party frame (modules/Preview.lua, modules/StandIn.lua). The lock is the

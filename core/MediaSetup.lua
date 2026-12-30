@@ -16,8 +16,8 @@ local addonName, NS = ...
 local Media = LibStub and LibStub("LibKa0s-Media-1.0", true)
 
 --- The texture path for one catalog icon (extensionless, as the catalog stores it), or nil.
---- No caller yet: every mark this addon shows today is drawn inside libs/LibKa0s (the console, the
---- perf panel), which builds its own paths from the addonName its descriptors receive.
+--- One caller: the free-placement holders' settings mark (modules/Anchor.lua). Every other mark is
+--- drawn inside libs/LibKa0s, which builds its own paths from the addonName its descriptors receive.
 function NS.Icon(name)
     if not Media then return nil end
     return Media.Icon(addonName, name)

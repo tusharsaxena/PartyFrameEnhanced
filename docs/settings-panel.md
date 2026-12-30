@@ -185,6 +185,10 @@ stored values, and `/pfe set` still writes them. *Width* and *Match party frame 
 instead (`disabledIf`), as their tooltips say. Every pixel row's label carries "(px)"
 (options-ui-§21).
 
+While unlocked in free placement, the settings mark beside a stack's name opens that feature's page, and so does a
+right-click on the name or the plate (`modules/Anchor.lua`, through `NS.OpenOptionsPanel(page)`, which the library
+refuses in combat).
+
 ### Bar
 
 | Subgroup | Controls → path |

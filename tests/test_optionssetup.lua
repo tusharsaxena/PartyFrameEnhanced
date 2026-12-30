@@ -280,6 +280,19 @@ test("optionssetup: Reset All resets the active profile only — the list and th
   T.mocks.__fireTimers()
 end)
 
+test("optionssetup: NS.OpenOptionsPanel hands the page it was asked for to the library", function()
+  -- red under: a wrapper that drops its argument, so a holder's settings mark opens the root page.
+  local got, saved = {}, NS.Helpers.OpenOptionsPanel
+  NS.Helpers.OpenOptionsPanel = function(page) got[#got + 1] = page or "root" end
+  local ok, err = pcall(function()
+    NS.OpenOptionsPanel("target")
+    NS.OpenOptionsPanel()
+  end)
+  NS.Helpers.OpenOptionsPanel = saved
+  if not ok then error(err, 0) end
+  assertEqual(table.concat(got, ","), "target,root")
+end)
+
 test("optionssetup: without the library, opening the panel prints one honest line", function()
   local NS2, mocks2 = loadDegraded()
   NS2.OpenOptionsPanel()

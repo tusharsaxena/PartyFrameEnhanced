@@ -92,6 +92,17 @@ test("skin holders: the plate reads pf.mover and the caption the accent role, ne
   same(holder.label.__textColor, tokenColor("text.accent"), "the caption after a switch to Obsidian")
 end))
 
+test("skin holders: the settings mark rests in icon.tint, lights text.link and follows a switch", withHolder(function(holder)
+  local mark = holder.settingsMark
+  same(mark.icon.__vertex, tokenColor("icon.tint"), "the mark at rest")
+  mark:__fire("OnEnter")
+  same(mark.icon.__vertex, tokenColor("text.link"), "the mark under the pointer")
+  mark:__fire("OnLeave")
+  same(mark.icon.__vertex, tokenColor("icon.tint"), "the mark once the pointer left")
+  choose("obsidian")
+  same(mark.icon.__vertex, tokenColor("icon.tint"), "the mark after a switch to Obsidian")
+end))
+
 test("skin holders: back on Ka0s Default both return to today's pixels", withHolder(function(holder)
   choose("ember")
   choose("ka0s")

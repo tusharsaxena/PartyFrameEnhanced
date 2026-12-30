@@ -17,7 +17,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | PANEL-1 – 20 | Settings panel | the landing page, the General tabs, the Defaults button, Size and position, every page after the descriptor names the addon, the 2026-10-24 layout of the Cast Bars, Target Frames and Pet Frames pages, the 2026-12-09 settings-rework words, Icon side's dimming, the per-unit style banner, one member's own style, Same as others and the resets, kept tabs, unlocking with a page open, a first visit drawn above the fold, kept tabs through a profile change and a unit switch |
 | PROFILE-1 – 11 | Profiles | the Profiles page, the `profile` verb and its sub-verbs, Reset all settings, and its refusal in combat |
 | STATE-1 – 9 | Enable, disable and stand-down | the live surface, refusals, the total stand-down |
-| PREV-1 – 13 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states and the target reactions in the preview, the stand-in's sample name, your row on the player frame in the solo preview |
+| PREV-1 – 14 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states and the target reactions in the preview, the stand-in's sample name, your row on the player frame in the solo preview, the settings mark and right-click on a free-placement stack |
 | CAST-1 – 14 | Cast bars | placement per member, channels, interrupts, the frame-system switch, settings, a profile switch from preview, the preview's class color, a roster change repainting the text, the empowered cast's stage marks live and in the preview, the cast's target live and in the preview |
 | UNIT-1 – 18 | Target and pet frames | placement, health, colors, raid markers, health updates, click to target, your own row on the classic party frames, the target of target and in the preview, the target auras gone (PFE-7b; UNIT-13 – 15 retired) |
 | FADE-1 – 11 | Out-of-range fade | EllesmereUI, Blizzard raid-style and classic, the mode and preview, frame strata, Own range check: the mode row and its migration, per-feature opacity, short reach, a dead member and combat, a class with no spell, party4 out of range in the preview |
@@ -455,6 +455,14 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   turn it off again. `/pfe lock` → every placeholder goes. **Record** whether your target placeholder
   covers Blizzard's own target frame. *Failure:* your placeholders nowhere or at the screen's center while
   included on the classic look, or a Lua error. Result: pass (owner-marked 2026-12-16)
+- **PREV-14. A stack's settings mark and right-click (PFE-39).** Retail, then WoW Forever. Cast Bars, Target
+  Frames and Pet Frames → Size and position → *Anchor mode* on *Free placement*, then `/pfe unlock` → a small gray
+  gear sits just right of each stack's name. Point at it → it lights up and a tooltip above it says *Open settings*.
+  Click the gear, right-click the gear, right-click the name and right-click the plate where it shows (a wide
+  *Spacing* leaves room) → each opens that feature's own page. Drag from the gear → the stack moves. Click and
+  right-click a target frame in the stack → no page opens. Pick another skin → the gear takes its color with no
+  reload. `/pfe lock` → the gears go with the names. *Failure:* no gear, a gear over the name, the landing page or
+  another feature's page, or a Lua error. Result:
 
 ## Cast bars
 
@@ -1808,6 +1816,9 @@ The 2026-12-29 LibKa0s v1.149.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-2
 The 2026-12-30 test-and-sim re-look ([test-sim/2026-12-30/](test-sim/2026-12-30/04_PLAN.md)) gives party3's cast bar
 and target frame placeholders a long name, so the unlocked view shows where a name is cut. PREV-10, PREV-11, CAST-14,
 FOREVER-17 and FOREVER-25 (which runs CAST-14) say so, and are reopened: their Results are blank and owed again.
+
+The 2026-12-30 audit's PFE-39 puts a settings mark beside each free-placement stack's name and opens the feature's page
+from it or from a right-click (PREV-14), new and owed.
 
 ## Release load check
 

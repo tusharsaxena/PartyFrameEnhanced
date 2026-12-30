@@ -576,6 +576,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "README:players colored by class",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Should the README say that target frames color players by class only once Use class color is turned on?",
+      "evidence": "README.md:25 against defaults/Profile.lua:132 and modules/TargetFrames.lua:82-94",
+      "before": "The README says players are colored by class. On a fresh install Use class color is off, so a player target gets the plain bar color. The original design wanted class color by default, so the default may be what is wrong.",
+      "after": "NPCs are colored by hostility; turn on **Use class color** (Target Frames, **Bar** tab) to color players by class.",
+      "recommendation": "Yes, correct the README. To have class color on by default instead, say so: that is a code change for the target frames' fill.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "README:Tool window scale",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Should the README mention the new Tool window scale setting?",
+      "evidence": "README.md:109 against settings/General.lua:324",
+      "before": "The README says the Window tab sets how fast windows fade or turns the fade off. Tool window scale, new since 2.2.0, is on the same tab and is not mentioned.",
+      "after": "One sentence at the end of the Fading section: The same tab's **Tool window scale** makes the debug console, the skin picker and the addon's other tool windows bigger or smaller.",
+      "recommendation": "Yes, add the sentence.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

@@ -103,10 +103,11 @@ and surname.
 
 When someone wanders out of range, their cast bar, target frame and pet frame dim with their party
 frame. **Out-of-range fade** on the **General** page changes that: **Own range check** measures the
-range with one of your own spells (a heal, or a resurrect when they are dead; about 40 yards if your
-class has neither), and gives cast bars, target frames and pet frames an opacity each; **Off** never
-dims them. The stand-in party frame and the addon's windows, such as the debug console, fade in and
-out; the **General** page's **Window** tab sets how fast, or turns the fade off.
+range with one of your own spells (a heal, a rogue's Shadowstep, or a resurrect when they are dead;
+about 40 yards when you have no spell that fits), and gives cast bars, target frames and pet frames
+an opacity each; **Off** never dims them. The stand-in party frame and the addon's windows, such as
+the debug console, fade in and out; the **General** page's **Window** tab sets how fast, or turns the
+fade off.
 
 ### The minimap button
 

@@ -53,12 +53,13 @@ local FALLBACK_ICON = 136243
 -- bar's whole size shows (a part-filled one read in game as a bar shorter than its frame), so every
 -- state color on the Cast Bars page shows while unlocked (TS-1 of docs/test-sim/2026-12-09/). party1
 -- keeps the plain cast: it is the one bar the stand-in shows solo. party4 is held interrupted, with no
--- countdown and no fade.
+-- countdown and no fade. party3's spell name is long, so the cut before the time text shows too (TS-1 of
+-- docs/test-sim/2026-12-30/): longer than the bar at the default width and font size.
 local PREVIEW_ICON = 135907
 local PREVIEW = {
     party1 = { kind = "cast",    label = L["Preview cast"] },
     party2 = { kind = "channel", label = L["Preview channel"] },
-    party3 = { kind = "cast",    label = L["Preview cast"], notInterruptible = true },
+    party3 = { kind = "cast",    label = L["Preview cast with a long spell name"], notInterruptible = true },
     party4 = { held = "interrupted" },
     player = { kind = "cast",    label = L["Preview cast"] },
 }

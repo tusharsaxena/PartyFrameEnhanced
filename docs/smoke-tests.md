@@ -417,23 +417,26 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 - **PREV-10. The cast states in the preview (TS-1, docs/test-sim/2026-12-09/).** Retail. In a party of
   five, or solo with Cast Bars → Size and position → *Anchor mode* on *Free placement*, `/pfe unlock` →
   each cast bar shows one state, drawn full: party1 a plain cast (*Preview cast*, `1.2`, the Flash Heal
-  icon), party2 *Preview channel* in the channel color, party3 *Preview cast* in the can't-be-interrupted
-  color with the shield, party4 the client's interrupted word in the interrupted color with no time and no
-  fade, and your own bar *Preview empower* in the empowered color. On the Cast Bars page, change *Channel
+  icon), party2 *Preview channel* in the channel color, party3 *Preview cast with a long spell name* in the
+  can't-be-interrupted color with the shield, cut with an ellipsis before its `1.2` (TS-1,
+  docs/test-sim/2026-12-30/; at the default width and font size), party4 the client's
+  interrupted word in the interrupted color with no time and no fade, and your own bar *Preview empower* in the empowered color. On the Cast Bars page, change *Channel
   color*, *Empowered color*, *Can't be interrupted color* and *Interrupted color* in turn → each repaints
   its own bar at once; untick *Show shield* → party3's shield goes. `/pfe lock` → every bar goes. Zero Lua
-  errors. *Failure:* every bar the same plain cast, a color change that waits for a live cast, or a held
-  bar that fades away while unlocked. Result: pass (owner-marked 2026-12-10)
+  errors. *Failure:* every bar the same plain cast, a color change that waits for a live cast, a long
+  name running under the time or past the bar, or a held bar that fades away while unlocked. Result:
 - **PREV-11. The target reactions and the sample name in the preview (TS-2 and TS-3,
   docs/test-sim/2026-12-09/).** Retail. As PREV-10 (a party of five, or solo in free placement), with
   Target Frames → *Color NPCs by reaction* on and *Use class color* on, `/pfe unlock` → the target
   placeholders read hostile red (party1 and your own), neutral yellow (party2), friendly green (party3),
   and party4 in the Hunter's pale class green, labeled with the collection's sample hunter's name alone
-  (one word, no realm) where the others read *Preview target*. Change *Hostile
+  (one word, no realm) where the others read *Preview target*, party3's *Preview target with a long name*,
+  cut with an ellipsis before its percent (TS-2, docs/test-sim/2026-12-30/; at the default width and font
+  size). Change *Hostile
   color*, *Neutral color* and *Friendly color* in turn → each repaints its own placeholders at once. Untick
   *Color NPCs by reaction* → every placeholder takes the bar fill in your class color, and party4 stays
   Hunter green. *Failure:* every placeholder red with reaction on, a swatch that changes nothing while
-  unlocked, or a realm after party4's name. Result: pass (owner-marked 2026-12-10)
+  unlocked, a long name running under the percent or past the bar, or a realm after party4's name. Result:
 - **PREV-12. The stand-in never shows your real name (RV-PFE, LibKa0s#138).** Retail, solo. `/pfe unlock`
   on each *Frame system* look (EllesmereUI, Blizzard raid-style, Blizzard classic) → the stand-in party
   frame's name line reads the collection's sample name for you (one word, no realm, the same name Ka0s
@@ -534,9 +537,10 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 - **CAST-14. The preview shows a sample target (PFE-6).** Retail. Solo, Cast Bars → Size and position →
   *Anchor mode* → *Free placement*, then `/pfe unlock`, and tick Cast Bars → Text → *Show cast target* →
   each cast and channel placeholder reads its label, a », and the same sample name (in the sample's
-  class color); the interrupted bar reads *Interrupted* alone. Untick it → the labels alone. `/pfe
-  lock`, and set the anchor mode back. *Failure:* your own name as the target, or a target on the
-  interrupted bar. Result: pass (owner-marked 2026-12-16)
+  class color), except party3's, whose long spell name (TS-1, docs/test-sim/2026-12-30/) is cut with an
+  ellipsis at the default width and may hide the target; the interrupted bar reads *Interrupted*
+  alone. Untick it → the labels alone. `/pfe lock`, and set the anchor mode back. *Failure:* your own name as the target, or a target on the
+  interrupted bar. Result:
 
 ## Target and pet frames
 
@@ -1471,9 +1475,10 @@ and a target dummy.
   skull. Set Cast Bars and Target Frames → Size and position → *Anchor mode* to *Free placement* → your
   own cast bar is a plain *Preview cast* (no *Preview empower*: the empowered cast is Retail's), party2
   to party4 show the channel, can't-be-interrupted and interrupted states as PREV-10 describes, and
-  party4's target placeholder reads the sample hunter's **first name and surname**, cut with an ellipsis
+  party3's target placeholder reads *Preview target with a long name*, cut with an ellipsis before its
+  percent, and party4's the sample hunter's **first name and surname**, cut with an ellipsis
   inside the frame rather than running past it. `/pfe lock`, and set both anchor modes back. Zero Lua
-  errors. Result: pass (owner-marked 2026-12-10)
+  errors. Result:
 - **FOREVER-18. The stand-in's sample name on WoW Forever (RV-PFE, LibKa0s#138).** Solo, `/pfe unlock`
   → the stand-in's name line reads the sample's **first name and surname** (two words, the same sample
   "you" Ka0s test modes use) and the gray *(test)* mark, never your own first name or surname; on the
@@ -1515,7 +1520,7 @@ and a target dummy.
   its bar rather than running past it; under *Own range check* party4's three placeholders are dimmed to
   their opacities; and solo on the classic party layout with *Include my own row* ticked, your
   placeholders sit beside your own player frame. *Failure:* a one-word sample name, a name running past
-  its bar, party4 at full under *Own range check*, your row missing solo, or a Lua error. Result: pass (owner-marked 2026-12-16)
+  its bar, party4 at full under *Own range check*, your row missing solo, or a Lua error. Result:
 - **FOREVER-26. The window fade on WoW Forever (FF-2, LibKa0s#98).** Run WIN-1 to WIN-7 on a live WoW Forever
   client, solo on either Blizzard layout → the Window tab, the stand-in's fade in, fade out and reversal, 0 s, the
   switch off and the library's windows behave as on Retail. *Failure:* a ramp missing or stuck half-faded, the
@@ -1799,6 +1804,10 @@ Window (WIN-11) and the default sentence of a composed row's tooltip (WIN-12). B
 The 2026-12-29 LibKa0s v1.149.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`, R2-PF;
 [revendor/2026-12-29-v1.149.0/](revendor/2026-12-29-v1.149.0/01_DELTA.md)) names this addon's own windows in the
 *Tool window scale* tooltip (WIN-13), new and owed.
+
+The 2026-12-30 test-and-sim re-look ([test-sim/2026-12-30/](test-sim/2026-12-30/04_PLAN.md)) gives party3's cast bar
+and target frame placeholders a long name, so the unlocked view shows where a name is cut. PREV-10, PREV-11, CAST-14,
+FOREVER-17 and FOREVER-25 (which runs CAST-14) say so, and are reopened: their Results are blank and owed again.
 
 ## Release load check
 

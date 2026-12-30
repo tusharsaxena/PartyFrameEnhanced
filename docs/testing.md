@@ -53,7 +53,8 @@ schema and its write seam, the slash table, the lifecycle and the secure-write q
 the anchor engine, the three features, preview mode (with the 2026-12-13 batch's preview data, pinned by
 [test-sim/2026-12-14/](test-sim/2026-12-14/04_PLAN.md): party4 out of range under Own range check in
 `tests/test_rangefade.lua`, your row on PlayerFrame solo in `tests/test_preview_standin.lua`, four stage marks
-and the library-absent sample fallbacks in `tests/test_castbars.lua` and `tests/test_targetframes.lua`), the
+and the library-absent sample fallbacks in `tests/test_castbars.lua` and `tests/test_targetframes.lua`, which also hold party3's long
+names, [test-sim/2026-12-30/](test-sim/2026-12-30/04_PLAN.md)), the
 diagnostics report's sections
 (`tests/test_diagnostics.lua`), perf-bucket coverage, and the skin seam: the owner and its rows
 (`tests/test_skinsetup.lua`), the holders' paint (`tests/test_skin_holders.lua`), the HUD's media

@@ -18,7 +18,9 @@ sample hunter (`LibKa0s-Sim-1.0`) in its class color; the pet frames one placeho
 batch's features show too: three stage marks on your empowered cast (Retail, *Show empower stages*), the
 library's first sample person after each cast and channel with *Show cast target*, its second as every
 target's target of target with *Show target of target*, each in its class color (*Preview target* and
-*Preview target of target* without the library), and, under *Own range check*, party4 as the member out
+*Preview target of target* without the library). Party3's cast bar and target frame carry a long name, so
+where a name is cut before the time or the percent shows
+([test-sim/2026-12-30/](test-sim/2026-12-30/04_PLAN.md)). Under *Own range check*, party4 is the member out
 of range, its cast bar, target frame and pet frame at their three opacities. Solo in attached mode only
 party1's set shows, on the stand-in party frame, plus your own row beside your player frame on the
 classic look with *Include my own row* on; free placement shows all five

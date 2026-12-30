@@ -124,7 +124,7 @@ for _, key in ipairs({
     "Restore every Cast Bars setting on this profile to its addon default, each unit's own style included.",
     -- Fallbacks for the client's own localized INTERRUPTED / FAILED globals.
     "Interrupted", "Failed",
-    "Preview cast", "Preview channel", "Preview empower",
+    "Preview cast", "Preview cast with a long spell name", "Preview channel", "Preview empower",
 }) do L[key] = key end
 
 -- Target and pet frames (settings/TargetFrames.lua, settings/PetFrames.lua, the modules)
@@ -146,7 +146,7 @@ for _, key in ipairs({
     "Left-click a pet frame to target that pet. Applied out of combat.",
     "The pet's raid marker, when it has one.",
     "Restore every Pet Frames setting on this profile to its addon default, each unit's own style included.",
-    "Preview target", "Preview pet",
+    "Preview target", "Preview target with a long name", "Preview pet",
     -- PFE#7: the target of target line.
     "Above the bar", "Below the bar",
     "Show target of target", "Who the target is targeting, on a line of its own, in their class color when the game says.",

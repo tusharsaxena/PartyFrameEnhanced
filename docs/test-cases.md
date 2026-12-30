@@ -205,7 +205,7 @@ Total.
 - profile switch: leaving preview for a profile on another skin repaints the cast bars without an error
 - profile switch: the skin step's reskin applies the NEW profile's click-to-target, never the old one's
 
-### test_castbars.lua (32)
+### test_castbars.lua (33)
 
 - castbars: each included unit's bar registers exactly the cast events, for its own unit
 - castbars: nothing in the addon registers a UNIT_SPELLCAST event globally
@@ -237,10 +237,11 @@ Total.
 - castbars: with Show spell name off the target draws alone
 - castbars: a secret target name goes straight to SetFormattedText; a secret class colors nothing
 - castbars: the preview's casts show the sample target while Show cast target is on
+- castbars: the preview's party3 cast has a long spell name, beside its time and off with Show spell name
 - castbars: without LibKa0s-Sim-1.0 the preview's cast target reads Preview target, uncolored
 - castbars: suspended, every bar unregisters and hides; resumed, they come back
 
-### test_targetframes.lua (39)
+### test_targetframes.lua (40)
 
 - targetframes: every button is a secure unit button acting on its owner's target
 - targetframes: the state driver folds General visibility in, and hides what is not allowed
@@ -264,6 +265,7 @@ Total.
 - targetframes: preview shows every allowed button with placeholder content
 - targetframes: preview draws hostile, neutral, friendly and a player's class with reaction on
 - targetframes: party4's placeholder is the library's sample hunter in the client's name shape
+- targetframes: the preview's party3 target has a long name beside its percent, on both clients
 - preview: the target placeholders carry the skull, and none with Show raid marker off
 - targetframes: PLAYER_TARGET_CHANGED is registered ONCE, on the module, not per button
 - targetframes: PLAYER_TARGET_CHANGED repaints the player's target button
@@ -1016,8 +1018,8 @@ Total.
 | test_providers.lua | 23 |
 | test_anchor.lua | 11 |
 | test_profile_switch.lua | 9 |
-| test_castbars.lua | 32 |
-| test_targetframes.lua | 39 |
+| test_castbars.lua | 33 |
+| test_targetframes.lua | 40 |
 | test_petframes.lua | 14 |
 | test_unitstyle.lua | 10 |
 | test_securefollow.lua | 23 |
@@ -1062,4 +1064,4 @@ Total.
 | test_lizard_sighted.lua | 9 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **812** |
+| **Total** | **814** |

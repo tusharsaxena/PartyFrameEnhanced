@@ -429,6 +429,23 @@ test("targetframes: party4's placeholder is the library's sample hunter in the c
   if not ok then error(err, 0) end
 end)
 
+test("targetframes: the preview's party3 target has a long name beside its percent, on both clients", function()
+  -- red under: party3 on the short "Preview target" label (TS-2, docs/test-sim/2026-12-30/). Retail's
+  -- one-word sample hunter on party4 never reaches the percent, so no placeholder showed the cut there.
+  prep()
+  NS.State.preview = true
+  NS.PublishVisibility()
+  local ok, err = pcall(function()
+    assertEqual(buttons.party3.text.__text, "Preview target with a long name")
+    assertEqual(buttons.party3.text2.__text, buttons.party1.text2.__text, "the percent, as on party1")
+    assertTrue(buttons.party3.text2.__text ~= "", "a percent for the name to stop at")
+    assertEqual(buttons.party1.text.__text, "Preview target", "party1, the solo frame, keeps the short label")
+  end)
+  NS.State.preview = false
+  NS.PublishVisibility()
+  if not ok then error(err, 0) end
+end)
+
 test("preview: the target placeholders carry the skull, and none with Show raid marker off", function()
   -- red under: dropping SetRaidTargetIconTexture from the target's paintPreview
   -- (TS-5 of docs/test-sim/2026-12-09/)

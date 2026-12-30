@@ -123,6 +123,10 @@ end
 -- party4 a player target. party1 stays hostile: it is the target the stand-in shows solo.
 local PREVIEW_REACTION = { party1 = 2, party2 = 4, party3 = 5, player = 2 }
 
+-- party3's NPC has a long name, so the cut before the percent shows on both clients (TS-2 of
+-- docs/test-sim/2026-12-30/): longer than the bar at the default width and font size.
+local PREVIEW_LABEL = { party3 = L["Preview target with a long name"] }
+
 --- party4's player target: the library's first sample protagonist, the hunter (preview-mode, *Sample
 --- characters*), or nil without LibKa0s-Sim-1.0. Sample() asks the client itself.
 local function previewPlayerTarget()
@@ -136,6 +140,12 @@ end
 --- forever-quirks-§4). The label is cut with an ellipsis inside the bar, as a live name is (TS-3).
 local function previewName(person)
     return person.surname ~= nil and person.fullName or person.name
+end
+
+-- The placeholder's name: the sample person's, or the unit's NPC label.
+local function previewLabel(unit, person)
+    if person then return previewName(person) end
+    return PREVIEW_LABEL[unit] or L["Preview target"]
 end
 
 --- The preview's colors, through the live ladder: a reaction color first for an NPC placeholder; a
@@ -164,7 +174,7 @@ local function paintPreview(btn)
     local st = style(btn)
     local reaction = PREVIEW_REACTION[btn.unit]
     local person = reaction == nil and previewPlayerTarget() or nil
-    UnitButtons.RenderPreview(btn, person and previewName(person) or L["Preview target"],
+    UnitButtons.RenderPreview(btn, previewLabel(btn.unit, person),
         health and 65 or 100, st.showName, health and st.showPercent)
     -- Without the library party4 has no person, and draws an NPC placeholder in the hostile color.
     previewColors(btn, person == nil and (reaction or 2) or nil, person and person.classFile)

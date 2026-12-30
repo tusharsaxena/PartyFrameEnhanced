@@ -217,7 +217,7 @@ test("castbars: preview shows every included bar with placeholder content, and c
   for _, unit in ipairs(NS.Units.LIST) do
     assertTrue(bars[unit]:IsShown(), unit .. " previews")
   end
-  assertEqual(bars.party3.text.__text, "Preview cast")
+  assertEqual(bars.party1.text.__text, "Preview cast")
   NS.State.preview = false
   NS.PublishVisibility()
   assertFalse(bars.party3:IsShown(), "back to live data: nothing is casting")
@@ -248,7 +248,6 @@ test("castbars: preview draws each cast state on its own unit", function()
     fillIs("party2", cfg.channelColor, "party2: the channel color")
     assertEqual(bars.party2.text.__text, "Preview channel")
     fillIs("party3", cfg.uninterruptibleColor, "party3: the can't-be-interrupted color")
-    assertEqual(bars.party3.text.__text, "Preview cast")
     assertEqual(bars.party3.shield.__alpha, 1, "party3: the shield, with Show shield on")
     fillIs("party4", cfg.failedColor, "party4: the interrupted color")
     assertEqual(bars.party4.text.__text, "Interrupted", "party4: the client's interrupted word")
@@ -608,6 +607,25 @@ test("castbars: the preview's casts show the sample target while Show cast targe
     assertEqual(bars.party4.text.__text, "Interrupted", "a held bar shows no target")
   end)
   NS.SetByPath("castbar.showTarget", false)
+  NS.State.preview = false
+  NS.PublishVisibility()
+  if not ok then error(err, 0) end
+end)
+
+test("castbars: the preview's party3 cast has a long spell name, beside its time and off with Show spell name", function()
+  -- red under: party3 on the short "Preview cast" label (TS-1, docs/test-sim/2026-12-30/), so no
+  -- placeholder shows where a long name is cut. The cut itself is the client's: smoke PREV-10.
+  prep()
+  NS.State.preview = true
+  NS.PublishVisibility()
+  local ok, err = pcall(function()
+    assertEqual(bars.party3.text.__text, "Preview cast with a long spell name")
+    assertEqual(bars.party3.text2.__text, "1.2", "the time it must not run under")
+    assertEqual(bars.party1.text.__text, "Preview cast", "party1, the solo bar, keeps the short label")
+    NS.SetByPath("castbar.showName", false)
+    assertEqual(bars.party3.text.__text, "", "Show spell name off")
+  end)
+  NS.SetByPath("castbar.showName", true)
   NS.State.preview = false
   NS.PublishVisibility()
   if not ok then error(err, 0) end

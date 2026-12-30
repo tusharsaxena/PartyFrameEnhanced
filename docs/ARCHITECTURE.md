@@ -453,7 +453,8 @@ the port, is fixed by the vendored Ace3 (CheckBox v27); smoke check FOREVER-4 is
 | `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
 
 Frozen material named once as directories, never row by row: `automated-tests/<run>/`,
-`perf-analysis/<run>/`, `revendor/<date>/`, `settings-rework/<date>/`, `test-sim/<date>/` (the test and
+`perf-analysis/<run>/`, `revendor/<date>/`, `settings/<date>/` (the settings reviews),
+`settings-rework/<date>/`, `test-sim/<date>/` (the test and
 sim mode re-looks: the preview's inventory, coverage matrix, fix list and execution plan), `audits/`,
 `reviews/` and `superpowers/` (the v0.1.0 design spec and its checkpointed build plan, and the test-mode
 design and plan that `/pfe test` was built from before the lock became the only preview switch).

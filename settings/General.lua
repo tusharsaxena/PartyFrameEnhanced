@@ -17,6 +17,7 @@ local addonName, NS = ...
 --                      -- Health updates --    [Update health]           [Target health refresh (seconds)]
 --     Window           [Fade windows and displays]
 --                      [Fade-in duration (s)]   [Fade-out duration (s)]    (the two dim while it is off)
+--                      [Tool window scale]
 --
 --     Skin             the library's tab (O.AppearanceTab, skinning-§3): the skin source, the
 --                      nine skins, the font and texture overrides, the scope, the copy

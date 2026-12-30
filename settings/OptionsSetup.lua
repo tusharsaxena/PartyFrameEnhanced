@@ -51,7 +51,9 @@ local descriptor = {
     -- page editing one unit (its banner, PFE#5) hands that unit as the instance id for a per-unit
     -- row, so the read shows the unit's style and the write stores its override (core/UnitStyle.lua).
     get          = function(path) return NS.GetSetting(path, NS.UnitStyle.EditingFor(path)) end,
-    set          = function(path, value) NS.SetByPath(path, value, NS.UnitStyle.EditingFor(path)) end,
+    -- The seam's answer goes back, true for stored and false for refused: a save box shows whether its
+    -- text was stored from it (LibKa0s v1.151.0). This addon has no text row today.
+    set          = function(path, value) return NS.SetByPath(path, value, NS.UnitStyle.EditingFor(path)) end,
     -- Forwarded at call time (tests/test_optionssetup.lua observes the Reset All veto through
     -- NS.ApplyDefault). THE MINIMAP EXEMPTION BITES INSIDE IT: `skipRestoreAll` is read by ONE
     -- reset, while the page-scoped *Defaults* button vetoes nothing and hands every row on the page
@@ -59,7 +61,8 @@ local descriptor = {
     -- resets run inside the bulk bracket, and the schema instance's `resetExempt` refuses the row
     -- there (settings/Schema.lua). Outside a bracket it does not: `/pfe reset global.minimap.shown`
     -- is a player naming one row on purpose rather than a sweep that happened to reach it.
-    applyDefault = function(row) NS.ApplyDefault(row) end,
+    -- Its false, for a row it left alone, goes back too (LibKa0s v1.151.1).
+    applyDefault = function(row) return NS.ApplyDefault(row) end,
     allRows      = function() return NS.Schema end,
     -- `filter` is the page's ctx.unit: the unit a feature page's banner is editing (PFE#5).
     rowsForPage  = function(pageKey, filter) return NS.SchemaForPage(pageKey, filter) end,
@@ -179,6 +182,9 @@ if not lib then
         return function(fn) if type(fn) == "function" then fn() end return true end,
             function() end, false
     end
+    -- Unsaved text in a settings box (LibKa0s v1.151.0, OptionsSaveBox minor 1): no box, nothing to forget.
+    -- Every profile change calls it (core/PartyFrameEnhanced.lua).
+    Helpers.DropSaveDrafts = function() end
     Helpers.ResolveId         = function() return nil end
     Helpers.UnnamedCandidates = function() return nil end
     Helpers.ID_NAME_HINT      = {}

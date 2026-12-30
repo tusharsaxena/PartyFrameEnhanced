@@ -339,6 +339,9 @@ local function adoptProfile(tag, fmt, ...)
     NS.ReevaluateEnabled()
     publishProfile()
     NS.PublishVisibility()
+    -- Text typed in a settings box and not saved belongs to the profile that was left (LibKa0s v1.151.0's
+    -- save box), so it is forgotten before the page is drawn from the new one.
+    if NS.Helpers and NS.Helpers.DropSaveDrafts then NS.Helpers.DropSaveDrafts() end
     -- A view switch (LibKa0s#160): the page on screen and every kept tab body survive the change
     -- and re-read the new profile's values.
     if NS.RefreshOptionsView then NS.RefreshOptionsView() end

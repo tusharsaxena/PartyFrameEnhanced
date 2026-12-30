@@ -134,6 +134,34 @@ test("profile switch: copying a free profile in places by the copy", case(functi
   assertPlaced("free", frames, "after copying " .. FREE)
 end))
 
+test("profile switch: a switch, a copy and a reset each forget unsaved settings text once, before the redraw", case(function(_, start)
+  -- red under: adoptProfile without the DropSaveDrafts call (LibKa0s v1.151.0, "What a consumer owes"):
+  -- text typed for the profile that was left comes back on the page of the one taken up.
+  local H = NS.Helpers
+  local drop, view = H.DropSaveDrafts, NS.RefreshOptionsView
+  assertTrue(type(drop) == "function", "the library has DropSaveDrafts")
+  local seen = {}
+  H.DropSaveDrafts = function(rows)
+    seen[#seen + 1] = rows == nil and "drop" or "drop some"
+    return drop(rows)
+  end
+  NS.RefreshOptionsView = function() seen[#seen + 1] = "draw"; return view() end
+  local function heard(act)
+    seen = {}
+    act()
+    settle()
+    return table.concat(seen, ",")
+  end
+  local ok, err = pcall(function()
+    T.assertEqual(heard(function() NS.db:SetProfile(COPY) end), "drop,draw", "a switch")
+    T.assertEqual(heard(function() NS.db:CopyProfile(FREE) end), "drop,draw", "a copy")
+    T.assertEqual(heard(function() NS.db:ResetProfile() end), "drop,draw", "a reset")
+  end)
+  H.DropSaveDrafts, NS.RefreshOptionsView = drop, view
+  NS.db:SetProfile(start)
+  if not ok then error(err, 0) end
+end))
+
 -- ── a profile adopted in combat cannot turn preview on (review F-001) ─────────────────────────
 -- `/pfe profile copy <name>` has no combat check of its own, so a copy mid-fight reaches Preview's
 -- PROFILE receiver through CopyProfile -> OnProfileCopied -> adoptProfile. The combat re-lock at

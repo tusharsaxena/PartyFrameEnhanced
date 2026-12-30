@@ -118,6 +118,9 @@ test("parity: the Options stub carries every helper the degraded build can reach
     -- the Reset all settings press and its popup's OnAccept (settings/General.lua), feature-detect it,
     -- and a library-absent build draws no settings page to reach them from.
     "RefuseInCombat",
+    -- OptionsSaveBox 1 (LibKa0s v1.151.0): a save box on a widget the host made, and its state. PFE has
+    -- no text box of its own; DropSaveDrafts, which every profile change calls, is in the stub.
+    "SaveBox", "SaveBoxState",
     -- Constants the composers stamp onto their rows; nothing here reads the tables themselves.
     "CLASS_COLOR_NOTE", "FONT_FLAGS", "FONT_FLAGS_SORT", "VISIBILITY_SORT", "VISIBILITY_VALUES",
   })

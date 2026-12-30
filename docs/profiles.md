@@ -35,7 +35,8 @@ copy, reset or switch never touches it.
 ## What happens on a profile event
 
 `core/Database.lua` registers one handler per AceDB event; each logs its one debug line
-(debug-logging-§10) and then publishes **PROFILE** and **VISIBILITY**, and refreshes an open panel.
+(debug-logging-§10) and then publishes **PROFILE** and **VISIBILITY**, forgets any unsaved text in a
+settings box (`O.DropSaveDrafts`, LibKa0s v1.151.0), and refreshes an open panel.
 Every module rebuilds from the new profile off that one message.
 
 Before any of that, the adopt takes a shown first-run skin picker down without marking it seen (a

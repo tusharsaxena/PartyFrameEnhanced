@@ -690,7 +690,7 @@ Total.
 - optionssetup: in combat, the confirmation's Yes resets nothing and claims no reset
 - optionssetup: out of combat, the confirmation's Yes resets
 
-### test_settings_layout.lua (18)
+### test_settings_layout.lua (19)
 
 - layout: every stored path, its page, default, range, values and wiring are unchanged
 - layout: General has four tabs; All elements holds Party frames, Out-of-range fade, then Health updates
@@ -707,6 +707,7 @@ Total.
 - layout: dependants say what they need, and the marker's point names the bar
 - layout: the reviewed tooltips read as they were ruled, the default in its place
 - layout: the target update interval dims only when neither reader wants it
+- layout: the three reaction colors dim with Color NPCs by reaction off, for the unit on screen
 - layout: every opacity on the panel reads as a percentage
 - layout: Cast Bars Icon side dims with Show spell icon off; Show shield stays live
 - layout: every media row is a Ka0sMedia picker, font and border among them
@@ -1059,7 +1060,7 @@ Total.
 | test_launcher.lua | 31 |
 | test_launcher_skin_entry.lua | 1 |
 | test_optionssetup.lua | 17 |
-| test_settings_layout.lua | 18 |
+| test_settings_layout.lua | 19 |
 | test_skinsetup.lua | 13 |
 | test_skin_holders.lua | 6 |
 | test_skin_hud.lua | 11 |
@@ -1081,4 +1082,4 @@ Total.
 | test_lizard_sighted.lua | 9 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **831** |
+| **Total** | **832** |

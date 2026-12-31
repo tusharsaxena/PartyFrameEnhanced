@@ -32,6 +32,9 @@ local function row(t)
 end
 
 local function healthOff() return NS.GetSetting("general.updateHealth") ~= true end
+-- The three reaction colors are read by nothing while the coloring is off, so they dim: a palette swatch,
+-- not one a skin or a class color stands in for (options-ui-§17).
+local function reactionOff() return ElementRows.PanelGet(P .. "colorReaction") ~= true end
 local function totOff() return ElementRows.PanelGet(P .. "showToT") ~= true end
 
 local TOT_SIDES = { BOTTOM = L["Below the bar"], TOP = L["Above the bar"] }
@@ -57,18 +60,19 @@ ElementRows.Append(rows, ElementRows.Position(PAGE, P, D, {
 }))
 
 ElementRows.Append(rows, ElementRows.Bar(PAGE, P, D))
-rows[#rows + 1] = row{ path = "colorReaction", group = L["Bar"], subgroup = L["Reaction colors"],
+rows[#rows + 1] = NS.WithDefault(row{ path = "colorReaction", group = L["Bar"], subgroup = L["Reaction colors"],
                        order = 60, type = "bool", label = L["Color NPCs by reaction"],
                        desc = L["Color a non-player target by how it feels about you. When the game hides that, the hostile color is used."],
-                       default = D.colorReaction }
+                       default = D.colorReaction })
 for i, spec in ipairs({
-    { "hostileColor", L["Hostile color"], L["Bar color for a hostile NPC. Needs Color NPCs by reaction."] },
-    { "neutralColor", L["Neutral color"], L["Bar color for a neutral NPC. Needs Color NPCs by reaction."] },
-    { "friendlyColor", L["Friendly color"], L["Bar color for a friendly NPC. Needs Color NPCs by reaction."] },
+    { "hostileColor", L["Hostile color"], L["The color the bar is drawn in for a hostile NPC. Needs Color NPCs by reaction."] },
+    { "neutralColor", L["Neutral color"], L["The color the bar is drawn in for a neutral NPC. Needs Color NPCs by reaction."] },
+    { "friendlyColor", L["Friendly color"], L["The color the bar is drawn in for a friendly NPC. Needs Color NPCs by reaction."] },
 }) do
     rows[#rows + 1] = row{ path = spec[1], group = L["Bar"], subgroup = L["Reaction colors"],
                            order = 60 + i * 10, type = "color", hasAlpha = true,
-                           label = spec[2], desc = spec[3], default = D[spec[1]] }
+                           label = spec[2], desc = spec[3], default = D[spec[1]],
+                           disabledIf = reactionOff }
 end
 ElementRows.Append(rows, ElementRows.Background(PAGE, P, D, 110))
 

@@ -197,16 +197,16 @@ local PINNED = {
   ["target.fontFlags"] = "target|string|@skin|nil|nil|nil|,@skin,MONOCHROME,OUTLINE,OUTLINE, MONOCHROME,THICKOUTLINE|false|onChange=false|dim=false|shown=nil",
   ["target.fontShadow"] = "target|bool|false|nil|nil|nil|nil|false|onChange=false|dim=true|shown=nil",
   ["target.fontSize"] = "target|number|10|6|32|1|nil|false|onChange=false|dim=false|shown=nil",
-  ["target.friendlyColor"] = "target|color|{a=1,b=0.25,g=0.75,r=0.25}|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
+  ["target.friendlyColor"] = "target|color|{a=1,b=0.25,g=0.75,r=0.25}|nil|nil|nil|nil|false|onChange=false|dim=true|shown=nil",
   ["target.growth"] = "target|string|DOWN|nil|nil|nil|DOWN,LEFT,RIGHT,UP|false|onChange=false|dim=false|shown={equals=free,path=target.anchorMode}",
   ["target.height"] = "target|number|20|8|60|1|nil|false|onChange=false|dim=false|shown=nil",
-  ["target.hostileColor"] = "target|color|{a=1,b=0.2,g=0.2,r=0.85}|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
+  ["target.hostileColor"] = "target|color|{a=1,b=0.2,g=0.2,r=0.85}|nil|nil|nil|nil|false|onChange=false|dim=true|shown=nil",
   ["target.markerOffsetX"] = "target|number|0|-100|100|1|nil|false|onChange=false|dim=true|shown=nil",
   ["target.markerOffsetY"] = "target|number|0|-100|100|1|nil|false|onChange=false|dim=true|shown=nil",
   ["target.markerSize"] = "target|number|0|0|64|1|nil|false|onChange=false|dim=true|shown=nil",
   ["target.markerPoint"] = "target|string|TOP|nil|nil|nil|BOTTOM,BOTTOMLEFT,BOTTOMRIGHT,CENTER,LEFT,RIGHT,TOP,TOPLEFT,TOPRIGHT|false|onChange=false|dim=true|shown=nil",
   ["target.matchWidth"] = "target|bool|false|nil|nil|nil|nil|false|onChange=false|dim=true|shown=nil",
-  ["target.neutralColor"] = "target|color|{a=1,b=0.2,g=0.8,r=0.9}|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
+  ["target.neutralColor"] = "target|color|{a=1,b=0.2,g=0.8,r=0.9}|nil|nil|nil|nil|false|onChange=false|dim=true|shown=nil",
   ["target.offsetX"] = "target|number|4|-200|200|1|nil|false|onChange=false|dim=false|shown={equals=attached,path=target.anchorMode}",
   ["target.offsetY"] = "target|number|0|-200|200|1|nil|false|onChange=false|dim=false|shown={equals=attached,path=target.anchorMode}",
   ["target.point"] = "target|string|TOPLEFT|nil|nil|nil|BOTTOM,BOTTOMLEFT,BOTTOMRIGHT,CENTER,LEFT,RIGHT,TOP,TOPLEFT,TOPRIGHT|false|onChange=false|dim=false|shown={equals=attached,path=target.anchorMode}",
@@ -552,6 +552,28 @@ for page, w in pairs({
   says("spacing", ("Gap between the %s in the stack, in pixels. Default: 4 px."):format(w.many))
 end
 
+-- D-8: Bar. A swatch has no default sentence: it shows its own.
+local CLASS_FIRST = " is not read while this is on, and Use class color comes first. Default: on."
+for _, page in ipairs({ "castbar", "target", "pet" }) do
+  WORDS[page .. ".barColorFromSkin"] = "Draw the fill in the skin's color. "
+    .. (page == "castbar" and "Normal cast color" or "Bar color") .. CLASS_FIRST
+  WORDS[page .. ".bgColorFromSkin"] = "Draw the background in the skin's color. Background color" .. CLASS_FIRST
+  WORDS[page .. ".borderColorFromSkin"] = "Draw the border in the skin's color. Border color" .. CLASS_FIRST
+end
+WORDS["castbar.showSpark"] = "Show a bright edge where the fill ends. Default: on."
+WORDS["castbar.showEmpowerStages"] = "Show a thin mark at the end of each stage of an empowered spell (Evoker). "
+  .. "Default: on."
+WORDS["castbar.channelColor"] = "The color the bar is drawn in while channeling."
+WORDS["castbar.empowerColor"] = "The color the bar is drawn in while charging an empowered spell."
+WORDS["castbar.uninterruptibleColor"] = "The color the bar is drawn in for a cast that cannot be interrupted."
+WORDS["castbar.failedColor"] = "The color the bar is drawn in while an interrupted or failed cast is held."
+WORDS["target.colorReaction"] = "Color a non-player target by how it feels about you. When the game hides that, the "
+  .. "hostile color is used. Default: on."
+for _, kind in ipairs({ "hostile", "neutral", "friendly" }) do
+  WORDS["target." .. kind .. "Color"] = ("The color the bar is drawn in for a %s NPC. Needs Color NPCs by reaction.")
+    :format(kind)
+end
+
 -- What the maker draws for `row`: its words, with the default put in at the hover.
 local function read(row)
   return T.mocks.LibStub("LibKa0s-Options-1.0").__withDefault(row, tip(row))
@@ -592,6 +614,30 @@ test("layout: the target update interval dims only when neither reader wants it"
   NS.SetByPath("target.showToT", d.target.showToT)
   NS.SetByPath("general.updateHealth", d.general.updateHealth)
   T.mocks.__fireTimers()
+  if not ok then error(err, 0) end
+end)
+
+-- D-8: a swatch nothing reads is grayed (options-ui-§32); every other swatch stays live (options-ui-§17).
+test("layout: the three reaction colors dim with Color NPCs by reaction off, for the unit on screen", function()
+  local US = NS.UnitStyle
+  local path = "target.colorReaction"
+  local function each(want, why)
+    for _, key in ipairs({ "hostileColor", "neutralColor", "friendlyColor" }) do
+      assertEqual(NS.FindSchemaRow("target." .. key).disabledIf() == true, want, key .. ": " .. why)
+    end
+  end
+  local ok, err = pcall(function()
+    each(false, "live while the coloring is on")
+    NS.SetByPath(path, false)
+    -- red under: the three left live, as they were (the review's SR-13).
+    each(true, "nothing reads it")
+    US.SetEditing("target", "party2")
+    NS.SetByPath(path, true, US.EditingFor(path))
+    each(false, "party2's own style has the coloring on")
+  end)
+  US.ClearAll("target")
+  US.SetEditing("target", nil)
+  NS.SetByPath(path, NS.defaults.profile.target.colorReaction)
   if not ok then error(err, 0) end
 end)
 

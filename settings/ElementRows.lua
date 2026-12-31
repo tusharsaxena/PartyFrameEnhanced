@@ -101,7 +101,7 @@ end
 --- A companion of a color or of the shadow, for a block's `extra`. Its tooltip is `desc`, which names
 --- the row it governs and says that row is not read while this is on. The composer places it.
 local function fromSkinRow(path, label, desc)
-    return { path = path, type = "bool", label = label, desc = desc, default = true }
+    return NS.WithDefault{ path = path, type = "bool", label = label, desc = desc, default = true }
 end
 
 --- The canonical border block (options-ui-§16), with its Show border toggle: the last subsection of
@@ -112,7 +112,7 @@ function ElementRows.Border(page, prefix, D)
         prefix = prefix, page = page, group = L["Bar"], subgroup = L["Border"], order = 140, show = true,
         classColor = UNIT_CLASS, fromSkin = "bar",
         extra = { fromSkinRow(prefix .. "borderColorFromSkin", L["Use the skin's color"],
-            L["Draw the border in the skin's color. Border color is not read while this is on."]) },
+            L["Draw the border in the skin's color. Border color is not read while this is on, and Use class color comes first."]) },
         defaults = {
             borderShow = D.borderShow, borderStyle = D.borderStyle, borderStyleFromSkin = D.borderStyleFromSkin,
             borderSize = D.borderSize,
@@ -147,9 +147,10 @@ end
 --- is the page's own fill rows, appended after the block by the composer (Cast Bars' Show spark).
 --- From order 0: with its two skin companions the block is six rows (0-50), so Show spark (60) still
 --- closes it before the page's own rows from 60/70.
-function ElementRows.Bar(page, prefix, D, labels, extra)
-    local rows = { fromSkinRow(prefix .. "barColorFromSkin", L["Use the skin's color"],
-        L["Draw the fill in the skin's color. The bar color is not read while this is on."]) }
+--- `labels.barColor` (optional) renames the fill's swatch, and `skinDesc` then names it so too.
+function ElementRows.Bar(page, prefix, D, labels, extra, skinDesc)
+    local rows = { fromSkinRow(prefix .. "barColorFromSkin", L["Use the skin's color"], skinDesc
+        or L["Draw the fill in the skin's color. Bar color is not read while this is on, and Use class color comes first."]) }
     for _, row in ipairs(extra or {}) do rows[#rows + 1] = row end
     return H.BarGroup({
         prefix = prefix, page = page, group = L["Bar"], subgroup = L["Fill"], order = 0,
@@ -168,7 +169,7 @@ function ElementRows.Background(page, prefix, D, order)
         key = "bgColor", companionKey = "useClassColorBg", label = L["Background color"],
         classColor = UNIT_CLASS,
         extra = { fromSkinRow(prefix .. "bgColorFromSkin", L["Use the skin's color"],
-            L["Draw the background in the skin's color. Background color is not read while this is on."]) },
+            L["Draw the background in the skin's color. Background color is not read while this is on, and Use class color comes first."]) },
         defaults = { bgColor = D.bgColor, useClassColorBg = D.useClassColorBg },
     })
 end

@@ -75,20 +75,22 @@ ElementRows.Append(rows, ElementRows.Position(PAGE, P, D, {
 }))
 
 ElementRows.Append(rows, ElementRows.Bar(PAGE, P, D, { barColor = L["Normal cast color"] }, {
-    { path = P .. "showSpark", type = "bool", label = L["Show spark"],
-      desc = L["A bright edge riding the fill."], default = D.showSpark },
-    { path = P .. "showEmpowerStages", type = "bool", label = L["Show empower stages"],
-      desc = L["A thin mark at the end of each stage of an empowered spell (Evoker), so you can see which stage it has reached."],
+    NS.WithDefault{ path = P .. "showSpark", type = "bool", label = L["Show spark"],
+      desc = L["Show a bright edge where the fill ends."], default = D.showSpark },
+    NS.WithDefault{ path = P .. "showEmpowerStages", type = "bool", label = L["Show empower stages"],
+      desc = L["Show a thin mark at the end of each stage of an empowered spell (Evoker)."],
       default = D.showEmpowerStages, clients = EMPOWER_CLIENTS },
-}))
+}, L["Draw the fill in the skin's color. Normal cast color is not read while this is on, and Use class color comes first."]))
 -- Orders 75 to 90: after the bar block's extras (Show empower stages is 70) and before Background's 110.
 -- table.sort is not stable, so an order shared across two sections can split a heading in two.
 for i, spec in ipairs({
-    { "channelColor", L["Channel color"], L["Fill color while channeling."] },
-    { "empowerColor", L["Empowered color"], L["Fill color while charging an empowered spell."], EMPOWER_CLIENTS },
+    { "channelColor", L["Channel color"], L["The color the bar is drawn in while channeling."] },
+    { "empowerColor", L["Empowered color"], L["The color the bar is drawn in while charging an empowered spell."],
+      EMPOWER_CLIENTS },
     { "uninterruptibleColor", L["Can't be interrupted color"],
-      L["Fill color for a cast that cannot be interrupted."] },
-    { "failedColor", L["Interrupted color"], L["Fill color while an interrupted or failed cast is held."] },
+      L["The color the bar is drawn in for a cast that cannot be interrupted."] },
+    { "failedColor", L["Interrupted color"],
+      L["The color the bar is drawn in while an interrupted or failed cast is held."] },
 }) do
     rows[#rows + 1] = row{ path = spec[1], group = L["Bar"], subgroup = L["Cast state colors"],
                            order = 70 + i * 5, type = "color", hasAlpha = true,

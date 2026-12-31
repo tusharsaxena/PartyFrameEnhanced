@@ -15,7 +15,8 @@ local _, NS = ...
 --   section  the CONFIG payload for the row: "master", "general", "castbar", "target", "pet".
 --            Derived from the path's first segment when absent; flat paths are "master".
 --
--- NO ROW CARRIES `disabledIf` on a color (options-ui-§17, anti-pattern #74).
+-- NO SWATCH THAT A CLASS COLOR OR A SKIN STANDS IN FOR CARRIES `disabledIf` (options-ui-§17, anti-pattern
+-- #74). The target frames' three reaction colors do: nothing reads them while Color NPCs by reaction is off.
 
 NS.Schema = NS.Schema or {}
 

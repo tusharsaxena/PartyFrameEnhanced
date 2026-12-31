@@ -179,7 +179,8 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   the three *Use the skin's …* companions, PF-03; by FS-PF-FLIP: the color and shadow companions; and by FS-PF-GATE: Show border off by default, the None rows live.) Result:
 - **PANEL-9. Target Frames layout.** Target Frames → five tabs: General, Size and position, Bar, Text,
   Marker. Bar: *Fill*, *Reaction colors*, *Background*, *Border*; hover *Hostile color* → the tooltip
-  ends *Needs Color NPCs by reaction.* Text: *Shown text* (*Show name* · *Show health percent* · *Show
+  ends *Needs Color NPCs by reaction.*; untick *Color NPCs by reaction* → the three reaction colors gray out, tick it →
+  they are live again. Text: *Shown text* (*Show name* · *Show health percent* · *Show
   target of target* · *Target of target position*) above *Font*; hover *Show health percent* → it ends
   *Needs Update health (the General page > All elements).* Fill, Border and Font each carry their *Use
   the skin's …* box, as on Cast Bars (PANEL-8). Marker: *Show raid marker* / *Bar anchor point* ·

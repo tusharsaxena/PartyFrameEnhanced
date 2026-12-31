@@ -252,7 +252,7 @@ As on Cast Bars.
 | Subgroup | Controls → path |
 |---|---|
 | Fill | Bar texture · Bar opacity · Bar color · Use class color (a **player** target's class) · Use the skin's texture |
-| Reaction colors | Color NPCs by reaction → `colorReaction` · Hostile · Neutral · Friendly (palette: no companion; each swatch's tooltip ends *Needs Color NPCs by reaction.*) |
+| Reaction colors | Color NPCs by reaction → `colorReaction` · Hostile · Neutral · Friendly (palette: no companion; the three dim while Color NPCs by reaction is off, and each tooltip ends *Needs Color NPCs by reaction.*) |
 | Background | Background color · Use class color |
 | Border | the border block, as on Cast Bars |
 

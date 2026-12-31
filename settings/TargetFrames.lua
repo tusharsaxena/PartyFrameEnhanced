@@ -78,22 +78,24 @@ ElementRows.Append(rows, ElementRows.Background(PAGE, P, D, 110))
 
 ElementRows.Append(rows, ElementRows.Border(PAGE, P, D))
 
-rows[#rows + 1] = row{ path = "showName", group = L["Text"], subgroup = L["Shown text"], order = 10,
-                       type = "bool", label = L["Show name"], desc = L["The unit's name."],
-                       default = D.showName }
-rows[#rows + 1] = row{ path = "showPercent", group = L["Text"], subgroup = L["Shown text"], order = 20,
+rows[#rows + 1] = NS.WithDefault(row{ path = "showName", group = L["Text"], subgroup = L["Shown text"], order = 10,
+                       type = "bool", label = L["Show name"], desc = L["Show the target's name on the bar."],
+                       default = D.showName })
+rows[#rows + 1] = NS.WithDefault(row{ path = "showPercent", group = L["Text"], subgroup = L["Shown text"], order = 20,
                        type = "bool", label = L["Show health percent"],
-                       desc = L["The unit's health as a percentage, at the right end. Needs Update health (the General page > All elements)."],
-                       default = D.showPercent, disabledIf = healthOff }
-rows[#rows + 1] = row{ path = "showToT", group = L["Text"], subgroup = L["Shown text"], order = 24,
+                       desc = L["Show the target's health as a percentage, at the bar's right end."],
+                       tail = L["Needs Update health (the General page > All elements)."],
+                       default = D.showPercent, disabledIf = healthOff })
+rows[#rows + 1] = NS.WithDefault(row{ path = "showToT", group = L["Text"], subgroup = L["Shown text"], order = 24,
                        type = "bool", label = L["Show target of target"],
-                       desc = L["Who the target is targeting, on a line of its own, in their class color when the game says."],
-                       default = D.showToT }
-rows[#rows + 1] = row{ path = "totPoint", group = L["Text"], subgroup = L["Shown text"], order = 26,
+                       desc = L["Show who the target is targeting, on a line of its own, in their class color when the game says."],
+                       default = D.showToT })
+rows[#rows + 1] = NS.WithDefault(row{ path = "totPoint", group = L["Text"], subgroup = L["Shown text"], order = 26,
                        type = "string", label = L["Target of target position"],
-                       desc = L["Whether the line sits below or above the bar. Needs Show target of target."],
+                       desc = L["Whether the line sits below or above the bar."],
+                       tail = L["Needs Show target of target."],
                        default = D.totPoint, values = TOT_SIDES, sorting = { "BOTTOM", "TOP" },
-                       disabledIf = totOff }
+                       disabledIf = totOff })
 ElementRows.Append(rows, ElementRows.Font(PAGE, P, D))
 
 ElementRows.Append(rows, ElementRows.Marker(PAGE, P, D, L["The target's raid marker, when it has one."]))

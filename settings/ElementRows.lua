@@ -131,7 +131,7 @@ function ElementRows.Font(page, prefix, D)
         classColor = UNIT_CLASS, fromSkin = true, flagsFromSkin = true,
         extra = {
             fromSkinRow(prefix .. "fontColorFromSkin", L["Use the skin's color"],
-                L["Draw the text in the skin's color. Font color is not read while this is on."]),
+                L["Draw the text in the skin's color. Font color is not read while this is on, and Use class color comes first."]),
             fromSkinRow(prefix .. "fontShadowFromSkin", L["Use the skin's shadow"],
                 L["Draw the skin's text shadow. Font shadow is not read while this is on."]),
         },

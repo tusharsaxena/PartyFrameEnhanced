@@ -18,7 +18,7 @@ for _, s in ipairs({
     "Draw the fill in the skin's color. Bar color is not read while this is on, and Use class color comes first.",
     "Draw the background in the skin's color. Background color is not read while this is on, and Use class color comes first.",
     "Draw the border in the skin's color. Border color is not read while this is on, and Use class color comes first.",
-    "Draw the text in the skin's color. Font color is not read while this is on.",
+    "Draw the text in the skin's color. Font color is not read while this is on, and Use class color comes first.",
     "Draw the skin's text shadow. Font shadow is not read while this is on.",
 }) do L[s] = s end
 
@@ -132,10 +132,10 @@ for _, key in ipairs({
     "Empowered color", "The color the bar is drawn in while charging an empowered spell.",
     "Can't be interrupted color", "The color the bar is drawn in for a cast that cannot be interrupted.",
     "Interrupted color", "The color the bar is drawn in while an interrupted or failed cast is held.",
-    "Shown text", "Show spell name", "The spell's name on the bar.",
+    "Shown text", "Show spell name", "Show the spell's name on the bar.",
     "Show cast target",
-    "Who the spell is aimed at, after its name (Flash Heal \194\187 Tank), in their class color when the game says. Nothing shows for a spell with no target.",
-    "Show time left", "Seconds left on the cast, at the bar's right end.",
+    "Show who the spell is aimed at, after its name (Flash Heal \194\187 Tank), in their class color when the game says. Nothing shows for a spell with no target.",
+    "Show time left", "Show the seconds left on the cast, at the bar's right end.",
     "Show spell icon", "The spell's icon at one end of the bar.",
     "Icon side", "Which end of the bar the icon sits at. Needs Show spell icon.",
     "Show shield", "A small shield on a cast that cannot be interrupted.",
@@ -159,9 +159,11 @@ for _, key in ipairs({
     "Hostile color", "The color the bar is drawn in for a hostile NPC. Needs Color NPCs by reaction.",
     "Neutral color", "The color the bar is drawn in for a neutral NPC. Needs Color NPCs by reaction.",
     "Friendly color", "The color the bar is drawn in for a friendly NPC. Needs Color NPCs by reaction.",
-    "Show name", "The unit's name.",
+    "Show name", "Show the target's name on the bar.", "Show the pet's name on the bar.",
     "Show health percent",
-    "The unit's health as a percentage, at the right end. Needs Update health (the General page > All elements).",
+    "Show the target's health as a percentage, at the bar's right end.",
+    "Show the pet's health as a percentage, at the bar's right end.",
+    "Needs Update health (the General page > All elements).",
     "Marker", "Show raid marker", "The target's raid marker, when it has one.",
     "Restore every Target Frames setting on this profile to its default: every tab, and each unit's own style.",
     "Enable pet frames", "Turn pet frames on: one for each party member's pet, and for yours when your own row is included. While it is off, none are shown and no pets are followed.",
@@ -171,8 +173,8 @@ for _, key in ipairs({
     "Preview target", "Preview target with a long name", "Preview pet",
     -- PFE#7: the target of target line.
     "Above the bar", "Below the bar",
-    "Show target of target", "Who the target is targeting, on a line of its own, in their class color when the game says.",
-    "Target of target position", "Whether the line sits below or above the bar. Needs Show target of target.",
+    "Show target of target", "Show who the target is targeting, on a line of its own, in their class color when the game says.",
+    "Target of target position", "Whether the line sits below or above the bar.", "Needs Show target of target.",
     "Preview target of target",
 }) do L[key] = key end
 

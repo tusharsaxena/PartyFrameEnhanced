@@ -100,17 +100,17 @@ ElementRows.Append(rows, ElementRows.Background(PAGE, P, D, 110))
 
 ElementRows.Append(rows, ElementRows.Border(PAGE, P, D))
 
-rows[#rows + 1] = row{ path = "showName", group = L["Text"], subgroup = L["Shown text"], order = 10,
+rows[#rows + 1] = NS.WithDefault(row{ path = "showName", group = L["Text"], subgroup = L["Shown text"], order = 10,
                        type = "bool", label = L["Show spell name"],
-                       desc = L["The spell's name on the bar."], default = D.showName }
+                       desc = L["Show the spell's name on the bar."], default = D.showName })
 -- The cast's target (PFE#6) stays live while Show spell name is off: the target then draws alone.
-rows[#rows + 1] = row{ path = "showTarget", group = L["Text"], subgroup = L["Shown text"], order = 15,
+rows[#rows + 1] = NS.WithDefault(row{ path = "showTarget", group = L["Text"], subgroup = L["Shown text"], order = 15,
                        type = "bool", label = L["Show cast target"],
-                       desc = L["Who the spell is aimed at, after its name (Flash Heal \194\187 Tank), in their class color when the game says. Nothing shows for a spell with no target."],
-                       default = D.showTarget }
-rows[#rows + 1] = row{ path = "showTime", group = L["Text"], subgroup = L["Shown text"], order = 20,
+                       desc = L["Show who the spell is aimed at, after its name (Flash Heal \194\187 Tank), in their class color when the game says. Nothing shows for a spell with no target."],
+                       default = D.showTarget })
+rows[#rows + 1] = NS.WithDefault(row{ path = "showTime", group = L["Text"], subgroup = L["Shown text"], order = 20,
                        type = "bool", label = L["Show time left"],
-                       desc = L["Seconds left on the cast, at the bar's right end."], default = D.showTime }
+                       desc = L["Show the seconds left on the cast, at the bar's right end."], default = D.showTime })
 ElementRows.Append(rows, ElementRows.Font(PAGE, P, D))
 
 for i, spec in ipairs({

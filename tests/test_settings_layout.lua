@@ -574,6 +574,26 @@ for _, kind in ipairs({ "hostile", "neutral", "friendly" }) do
     :format(kind)
 end
 
+-- D-9: Text.
+for _, page in ipairs({ "castbar", "target", "pet" }) do
+  WORDS[page .. ".fontColorFromSkin"] = "Draw the text in the skin's color. Font color" .. CLASS_FIRST
+  WORDS[page .. ".fontShadowFromSkin"] = "Draw the skin's text shadow. Font shadow is not read while this is on. "
+    .. "Default: on."
+end
+WORDS["castbar.showName"] = "Show the spell's name on the bar. Default: on."
+WORDS["castbar.showTarget"] = "Show who the spell is aimed at, after its name (Flash Heal \194\187 Tank), in their "
+  .. "class color when the game says. Nothing shows for a spell with no target. Default: off."
+WORDS["castbar.showTime"] = "Show the seconds left on the cast, at the bar's right end. Default: on."
+for page, percent in pairs({ target = "on", pet = "off" }) do
+  WORDS[page .. ".showName"] = ("Show the %s's name on the bar. Default: on."):format(page)
+  WORDS[page .. ".showPercent"] = ("Show the %s's health as a percentage, at the bar's right end. Default: %s. Needs "
+    .. "Update health (the General page > All elements)."):format(page, percent)
+end
+WORDS["target.showToT"] = "Show who the target is targeting, on a line of its own, in their class color when the game "
+  .. "says. Default: off."
+WORDS["target.totPoint"] = "Whether the line sits below or above the bar. Default: Below the bar. Needs Show target "
+  .. "of target."
+
 -- What the maker draws for `row`: its words, with the default put in at the hover.
 local function read(row)
   return T.mocks.LibStub("LibKa0s-Options-1.0").__withDefault(row, tip(row))

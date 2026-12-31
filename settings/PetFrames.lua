@@ -50,13 +50,14 @@ ElementRows.Append(rows, ElementRows.Position(PAGE, P, D, {
 ElementRows.Append(rows, ElementRows.Bar(PAGE, P, D))
 ElementRows.Append(rows, ElementRows.Background(PAGE, P, D, 60))
 ElementRows.Append(rows, ElementRows.Border(PAGE, P, D))
-rows[#rows + 1] = row{ path = "showName", group = L["Text"], subgroup = L["Shown text"], order = 10,
-                       type = "bool", label = L["Show name"], desc = L["The unit's name."],
-                       default = D.showName }
-rows[#rows + 1] = row{ path = "showPercent", group = L["Text"], subgroup = L["Shown text"], order = 20,
+rows[#rows + 1] = NS.WithDefault(row{ path = "showName", group = L["Text"], subgroup = L["Shown text"], order = 10,
+                       type = "bool", label = L["Show name"], desc = L["Show the pet's name on the bar."],
+                       default = D.showName })
+rows[#rows + 1] = NS.WithDefault(row{ path = "showPercent", group = L["Text"], subgroup = L["Shown text"], order = 20,
                        type = "bool", label = L["Show health percent"],
-                       desc = L["The unit's health as a percentage, at the right end. Needs Update health (the General page > All elements)."],
-                       default = D.showPercent, disabledIf = healthOff }
+                       desc = L["Show the pet's health as a percentage, at the bar's right end."],
+                       tail = L["Needs Update health (the General page > All elements)."],
+                       default = D.showPercent, disabledIf = healthOff })
 ElementRows.Append(rows, ElementRows.Font(PAGE, P, D))
 
 ElementRows.Append(rows, ElementRows.Marker(PAGE, P, D, L["The pet's raid marker, when it has one."]))

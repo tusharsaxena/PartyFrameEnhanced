@@ -672,6 +672,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "DEAD:settings/Schema.lua:NS.ResolvePath",
+      "asked_by": "docs",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should NS.ResolvePath, which no shipped file calls, be removed?",
+      "evidence": "settings/Schema.lua:338",
+      "before": "NS.ResolvePath = SchemaLib.Read is published; only one case in tests/test_schema.lua calls it.",
+      "after": "The line is gone, and so is its half of that test. The library tests the reader itself, and nothing changes in game.",
+      "recommendation": "Yes. It is left over from before the settings code moved to the shared library.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "DEAD:settings/Schema.lua:NS.SetPath",
+      "asked_by": "docs",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should NS.SetPath, which no shipped file calls, be removed?",
+      "evidence": "settings/Schema.lua:339",
+      "before": "NS.SetPath = SchemaLib.Write is published; only one case in tests/test_schema.lua calls it.",
+      "after": "The line is gone, and so is its half of that test. Every settings write still goes through NS.SetByPath, and nothing changes in game.",
+      "recommendation": "Yes. It writes a setting without the checks NS.SetByPath makes, so leaving it published invites a mistake.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

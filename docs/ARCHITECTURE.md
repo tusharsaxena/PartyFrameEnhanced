@@ -33,10 +33,11 @@ launcher. The addon consumes fourteen LibKa0s majors through one setup file each
 (`core/LifecycleSetup.lua`), Perf (`core/PerfSetup.lua`), DebugLog (`core/DebugLogSetup.lua`),
 Launcher (`core/LauncherSetup.lua`), Widgets for the window fade alone (`core/FadeSetup.lua`,
 [§ Window fade](#window-fade)), Schema (`settings/Schema.lua`), Slash (`settings/Slash.lua`)
-and Options (`settings/OptionsSetup.lua`). **Sim is read for its data only**: `modules/TargetFrames.lua`
-takes the first sample protagonist from `Sim.Sample()` for party4's preview target (preview-mode,
-*Sample characters*; nil without the library, and the frame draws an NPC placeholder), but secure unit
-frames cannot show made-up units, so there is no simulator (LibKa0s#54). **Tooltip is read for one call**:
+and Options (`settings/OptionsSetup.lua`). **Sim is read for its data only**, the preview's
+sample people (preview-mode, *Sample characters*): `modules/TargetFrames.lua` takes the first from `Sim.Sample()` for
+party4's target, `modules/CastBars.lua` the same one for the cast target, `modules/TargetOfTarget.lua` the second, and
+`modules/StandIn.lua` the sample "you" (`Sim.SampleYouAs`) for the stand-in's name. Each has its own fallback without the
+library. Secure unit frames cannot show made-up units, so there is no simulator (LibKa0s#54). **Tooltip is read for one call**:
 `modules/Anchor.lua` gives the free-placement stacks' settings mark its hover title (`AttachTitleTip`; without the
 library there is no mark). **Every other major (Pool,
 Item, Glow and the rest) is vendored, not wired**: no element churns, no item is handled,
@@ -126,7 +127,9 @@ Figures: [performance.md](performance.md#frame-budgets-performance-13-libka0s149
 - **Structural registries:** none. The player creates and deletes nothing.
 - **Named non-setting state:** `castbar.position`, `target.position` and `pet.position` — each
   feature's free-placement anchor, written only by a drag. Owner: `modules/Anchor.lua`; writers: its
-  drag-stop handler and `Anchor.ResetPositions` (the *Reset position* button, `/pfe resetposition`).
+  drag-stop handler and `Anchor.ResetPositions` (the *Reset position* button, `/pfe resetposition`). And
+  `global.skinNotice`, the skin-notice version this account has seen, owned and written by `core/SkinSetup.lua`
+  ([schema.md](schema.md#named-non-setting-state-architecture-5)).
 - **Session-only rows:** `state.debugConsole` (the console window's visibility), the only one:
   unlocking is the preview, so there is no Test mode row (options-ui-§15).
 - **Global rows:** `global.minimap.shown` (the launcher's minimap button), in the **account-wide**

@@ -243,7 +243,7 @@ pointer:
 | Verb | How it writes |
 |---|---|
 | `/pfe status` | `NS.DebugLog:Report("Status", "status", …)` in `settings/Slash.lua`: a `/pfe status` header and the summary under the `[Status]` tag, through the **ungated** append, so it lands with logging off and leaves the flag as it was. The console opens if it is hidden, and chat gets exactly one line, *status: N lines written to the debug console. Use Copy to share it.* (`REPORT_WRITTEN`, through `NS.L`). It takes no argument and has no refusal of its own. |
-| `/pfe diagnostics` | The diagnostics report below, through its own helper and its own pointer line (§14). |
+| `/pfe diagnostics` | The diagnostics report above, through its own helper and its own pointer line (§14). |
 
 Without LibKa0s the stub's `Report` prints the report's lines in chat with no pointer: the player asked
 for it, and chat is the only place left. Everything else stays in chat: acknowledgments, refusals,

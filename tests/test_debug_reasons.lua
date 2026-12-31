@@ -1,5 +1,5 @@
 -- tests/test_debug_reasons.lua — the lines that say why (debug-logging-§8): the refusals, the dead
--- ends and the login facts of docs/debug-coverage/2026-12-30/, one case per row (DC-1 to DC-17),
+-- ends and the login facts of docs/debug-coverage/2026-12-30/ (DC-1 to DC-17) and 2026-12-31-2/, one case per row,
 -- each with its quiet half (§9) and what the path builds with logging off (§4).
 -- tests/test_debug_coverage.lua carries the main flows.
 
@@ -82,6 +82,12 @@ local function case(name, fn)
     world(NS.defaults.profile.general.includePlayer)
     if not ok then error(err, 0) end
   end)
+end
+
+--- An error object that counts how often it is made into text.
+local function countingError(text)
+  local seen = { n = 0 }
+  return setmetatable({}, { __tostring = function() seen.n = seen.n + 1; return text end }), seen
 end
 
 local function readFile(path)
@@ -247,13 +253,45 @@ case("reasons: a hidden cast bar gives each reason once, however many casts it h
   said(lines, "Cast party1 is casting but hidden: General visibility", 2, "a shown bar brings the line back")
 end)
 
--- ── login, the party frames and refusals of the client (DC-2, DC-3, DC-4, DC-7, DC-11) ────────
+case("reasons: an empowered cast with no stage marks says that the client refused them or gave none", function()
+  -- red under: the client's error dropped, and an unusable answer read as nothing at all, so the
+  -- log said that the bar shows and never why it has no marks (debug-coverage/2026-12-31-2/, DC-1).
+  local bar = NS.CastBars.__bars.party1
+  local answer
+  local function empower()
+    mocks.__casts.party1 = { kind = "empower", name = "Fire Breath", remaining = 1, total = 2 }
+    bar:__fire("OnEvent", "UNIT_SPELLCAST_EMPOWER_START", "party1")
+    mocks.__casts.party1 = nil
+    bar:__fire("OnEvent", "UNIT_SPELLCAST_EMPOWER_STOP", "party1")
+  end
+  local function hundred() for _ = 1, 100 do empower() end end
+  local REFUSED = "Cast empower stages refused (party1): coverage: no stages"
+  local NOT_GIVEN = "Cast empower stages not given (party1): no stage marks"
+  mocks.UnitEmpoweredStagePercentages = function() return answer() end
+  local ok, err = pcall(function()
+    answer = function() error("coverage: no stages", 0) end
+    local lines = trace(hundred)
+    said(lines, REFUSED, 1, "one line for 100 casts")
+    said(lines, NOT_GIVEN, 0)
+    local given = { nil, {}, 0.5, { 0.5, "0.5" } }
+    for i = 1, 4 do
+      answer = function() return given[i] end
+      lines = trace(hundred)
+      said(lines, NOT_GIVEN, 1, "one line for 100 casts")
+      said(lines, REFUSED, 0)
+    end
+    answer = function() return { 0.5, 0.5 } end
+    said(trace(empower), "Cast empower stages", 0, "marks drawn, nothing to say")
+    local refusal, seen = countingError("coverage: counted")
+    answer = function() error(refusal, 0) end
+    assertEqual(silent(hundred), 0)
+    assertEqual(seen.n, 0, "nothing is made into text with logging off")
+  end)
+  mocks.UnitEmpoweredStagePercentages = nil
+  if not ok then error(err, 0) end
+end)
 
---- An error object that counts how often it is made into text.
-local function countingError(text)
-  local seen = { n = 0 }
-  return setmetatable({}, { __tostring = function() seen.n = seen.n + 1; return text end }), seen
-end
+-- ── login, the party frames and refusals of the client (DC-2, DC-3, DC-4, DC-7, DC-11) ────────
 
 --- What turning logging on writes now: the console's held lines and their bracket.
 local function atEnable()
@@ -316,6 +354,71 @@ case("reasons: a refused follow builds no text with logging off, and the report 
   NS.State.followRefused, NS.State.followRefusedWhy = savedN, savedWhy
   if not ok then error(raised, 0) end
   assertTrue(not table.concat(report(), "\n"):find("refused=0 (", 1, true), "no refusal, no reason")
+end)
+
+case("reasons: a follow the client will not take off names the client, not another addon", function()
+  -- red under: the unwrap's error dropped and the frame counted under "another wrap is outermost"
+  -- (debug-coverage/2026-12-31-2/, DC-2).
+  local header = mocks.CreateFrame("Frame", "ERFPartyHeader")
+  header:Show()
+  for i, unit in ipairs({ "party1", "party2" }) do
+    local frame = mocks.CreateFrame("Button")
+    rawset(frame, "unit", unit)
+    rawset(frame, "IsProtected", function() return true end)
+    frame:Show()
+    header[i] = frame
+  end
+  local realUnwrap, savedAddOns = mocks.SecureHandlerUnwrapScript, mocks.C_AddOns
+  local function power(on) NS.SetByPath("enabled", on); settle() end
+  local function standDown() power(false) end
+  local REFUSED, OUTER = "the client refused (coverage: unwrap)", "another wrap is outermost"
+  local function kept(lines, why)
+    for _, line in ipairs(lines) do
+      local n = line:match("^Follow (%d+) wrap%(s%) left attached and gated off: ")
+      if n and line:find(why, 1, true) then return tonumber(n) end
+    end
+    return 0
+  end
+  local ok, err = pcall(function()
+    -- Frames an earlier suite left wrapped are let go first, so the counts are this case's own.
+    standDown()
+    local wrapped = NS.SecureFollow.__wrapped
+    for frame in pairs(wrapped) do wrapped[frame] = nil end
+    mocks.ERFPartyHeader = header
+    mocks.C_AddOns = { IsAddOnLoaded = function(name) return name == "EllesmereUIRaidFrames" end }
+    power(true)
+    mocks.SecureHandlerUnwrapScript = function() error("coverage: unwrap", 0) end
+    local lines = trace(standDown)
+    assertEqual(kept(lines, REFUSED), 2, table.concat(lines, " | "))
+    assertEqual(kept(lines, OUTER), 0, "no other addon is blamed")
+    power(true)
+    -- One of each cause: a line for each.
+    local other = mocks.CreateFrame("Frame", nil, mocks.UIParent, "SecureHandlerBaseTemplate")
+    mocks.SecureHandlerWrapScript(header[2], "OnAttributeChanged", other, "-- theirs")
+    mocks.SecureHandlerUnwrapScript = function(frame, script)
+      if frame == header[1] then error("coverage: unwrap", 0) end
+      return realUnwrap(frame, script)
+    end
+    lines = trace(standDown)
+    assertEqual(kept(lines, REFUSED), 1, table.concat(lines, " | "))
+    assertEqual(kept(lines, OUTER), 1, table.concat(lines, " | "))
+    power(true)
+    local refusal, seen = countingError("coverage: counted")
+    mocks.SecureHandlerUnwrapScript = function() error(refusal, 0) end
+    assertEqual(silent(standDown), 0)
+    assertEqual(seen.n, 0, "nothing is made into text with logging off")
+    power(true)
+    -- Only the other addon's wrap in the way: the line it always had, and no refusal.
+    mocks.SecureHandlerUnwrapScript = realUnwrap
+    lines = trace(standDown)
+    assertEqual(kept(lines, OUTER), 1, table.concat(lines, " | "))
+    assertEqual(kept(lines, "the client refused"), 0)
+  end)
+  mocks.SecureHandlerUnwrapScript, mocks.C_AddOns, mocks.ERFPartyHeader = realUnwrap, savedAddOns, nil
+  power(true)
+  NS.Providers.Resolve()
+  settle()
+  if not ok then error(err, 0) end
 end)
 
 case("reasons: a refused event at the stand-up is joined into a line only with logging on", function()

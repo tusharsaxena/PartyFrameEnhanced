@@ -198,21 +198,31 @@ end
 -- That re-wrap is guarded like Wrap's own: a raise goes to the client's error handler (never
 -- discarded) and the unwrap pass goes on to the next frame. A closure, because Lua 5.1's xpcall
 -- passes no arguments; this runs once per wrapped frame on a stand-down, not on a hot path.
+-- Answers whether ours came off, then whether the client refused the unwrap and its error.
 local function unwrapFrame(frame)
     local ok, h, pre, post = pcall(SecureHandlerUnwrapScript, frame, SCRIPT)
-    if not ok then return false end
+    if not ok then return false, true, h end
     if h == header or h == nil then
         wrapped[frame] = nil
         return true
     end
     xpcall(function() SecureHandlerWrapScript(frame, SCRIPT, h, pre, post) end, geterrorhandler())
-    return false
+    return false, false
 end
 
 local function unwrapAll()
-    local kept = 0
+    local kept, held, why = 0, 0, nil
     for frame in pairs(wrapped) do
-        if not unwrapFrame(frame) then kept = kept + 1 end
+        local off, clientRefused, err = unwrapFrame(frame)
+        if clientRefused then
+            held = held + 1
+            if why == nil then why = err end
+        elseif not off then
+            kept = kept + 1
+        end
+    end
+    if held > 0 then
+        NS.Debug("Follow", "%d wrap(s) left attached and gated off: the client refused (%s)", held, why)
     end
     if kept > 0 then
         NS.Debug("Follow", "%d wrap(s) left attached and gated off: another wrap is outermost", kept)

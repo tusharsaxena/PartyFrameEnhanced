@@ -179,20 +179,30 @@ end
 
 -- ── empowered stage pips (PFE#4) ─────────────────────────────────────────────────────────────
 
+local function stagesNotGiven(unit)
+    NS.DebugOnce("Cast:stagesNotGiven", "Cast", "empower stages not given (%s): no stage marks", unit)
+    return nil
+end
+
 --- The unit's stage shares as the client's own plain table, or nil. FAIL CLOSED: a secret table or
 --- any secret entry answers nil (no pips) before a single share meets arithmetic, because whether
 --- these returns are secret for a party member is unmeasured (docs/midnight-quirks.md, Empowered
---- casts). Logged once to the debug console.
+--- casts). An empowered cast left without marks says why in the debug console, once per reason: the
+--- call raised, the client gave nothing usable, or a value is secret.
 local function readStages(unit)
     local fn = UnitEmpoweredStagePercentages
     if type(fn) ~= "function" then return nil end
     local ok, shares = pcall(fn, unit)
-    if not ok or shares == nil then return nil end
+    if not ok then
+        NS.DebugOnce("Cast:stagesRefused", "Cast", "empower stages refused (%s): %s", unit, shares)
+        return nil
+    end
     if Compat.IsSecret(shares) then
         NS.DebugOnce("Cast:stagesSecret", "Cast", "empower stages are secret (%s): no stage marks", unit)
         return nil
     end
-    if type(shares) ~= "table" then return nil end
+    -- No answer, an answer of another shape and an empty table all leave the bar without marks.
+    if type(shares) ~= "table" or shares[1] == nil then return stagesNotGiven(unit) end
     for i = 1, MAX_PIPS + 1 do
         local v = shares[i]
         if v == nil then break end
@@ -200,7 +210,7 @@ local function readStages(unit)
             NS.DebugOnce("Cast:stagesSecret", "Cast", "empower stages are secret (%s): no stage marks", unit)
             return nil
         end
-        if type(v) ~= "number" then return nil end
+        if type(v) ~= "number" then return stagesNotGiven(unit) end
     end
     return shares
 end

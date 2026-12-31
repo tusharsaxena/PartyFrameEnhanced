@@ -1111,6 +1111,13 @@ game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out du
   profile made new (`/pfe profile new Smoke`) → one `[Skin] picker held: in combat` line, and the picker opens
   when combat ends. Delete the profile after. *Failure:* no line, a line that repeats, or a picker opened in
   combat. Result:
+- **DIAG-28. Missing stage marks and a wrap that stays say why.** Retail, `/pfe debug on`, with an Evoker in the
+  party (yours or a member's): charge Fire Breath a few times, in and out of combat → the bar has its stage marks
+  and there is no `[Cast] empower stages` line, or it has none and one line says why: `secret`, `not given`, or
+  `refused` with the client's words. **Record which.** Then, on both clients, with EllesmereUI or raid-style party
+  frames in a party, `/pfe disable` out of combat → no `[Follow] … wrap(s) left attached` line, unless another
+  addon wraps the same frames. `/pfe enable` after. *Failure:* a bar without marks and no line, a line per
+  cast, or `the client refused` on a healthy client. Result:
 
 ## Skins
 
@@ -1903,7 +1910,8 @@ The 2026-12-31 settings review, second pass ([settings/2026-12-31-2/](settings/2
 default of *Frame strata* to the end of its tooltip (LAYER-5), new and owed.
 
 The 2026-12-31 debug-logging work ([debug-coverage/2026-12-30/](debug-coverage/2026-12-30/04_PLAN.md)) adds DIAG-22
-to DIAG-27, new and owed.
+to DIAG-27, new and owed. Its second check ([debug-coverage/2026-12-31-2/](debug-coverage/2026-12-31-2/04_PLAN.md)) adds
+DIAG-28, new and owed.
 
 ## Release load check
 

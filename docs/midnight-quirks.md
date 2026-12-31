@@ -457,7 +457,8 @@ cast's STOP.
 (`UNIT_SPELLCAST_EMPOWER_*`) decides otherwise. Empowered casts fill (ElapsedTime), channels drain
 (RemainingTime). Stage marks (PFE-4, issue #4) come from `UnitEmpoweredStagePercentages`, read at each
 start of an empowered cast and **failing closed**: a secret table, or any secret entry, draws no marks
-and logs one `[Cast]` debug line, checked before a single share is summed or compared. Whether the
+and logs one `[Cast]` debug line, checked before a single share is summed or compared. A call that
+raises, or an answer that is not a filled table, draws none either and has its own line. Whether the
 returns are secret for a party member in combat is unmeasured; smoke check CAST-11 records what the
 client does. The marks are placed at each stage's running sum times the bar's width, re-placed on the
 bar's `OnSizeChanged`, and the last share (the hold at full charge, which ends at the bar's end) draws

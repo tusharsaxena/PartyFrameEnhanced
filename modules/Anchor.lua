@@ -476,7 +476,10 @@ function Anchor.SavePosition(key)
     local spec = features[key]
     if not spec then return end
     local point, _, _, x, y = spec.holder:GetPoint(1)
-    if type(point) ~= "string" then return end
+    if type(point) ~= "string" then
+        NS.Debug("Anchor", "%s drop not saved: no position to read", key)
+        return
+    end
     local cfg = spec.config()
     cfg.position = { point = point, x = math.floor((x or 0) + 0.5), y = math.floor((y or 0) + 0.5) }
     NS.Debug("Anchor", "%s dragged to %s %d, %d", key, point, cfg.position.x, cfg.position.y)

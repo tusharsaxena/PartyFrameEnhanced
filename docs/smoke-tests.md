@@ -25,7 +25,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | LAYER-1 – 4 | Frame layering | the free-placement plate under its bars, texts and marks over the border, the stand-in's strata, the strata tooltip |
 | LAUNCH-1 – 8 | Minimap button and broker | the logo, the tooltip, both clicks, the broker object, the account-wide row |
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
-| DIAG-1 – 24 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture, the console's fold, the [TIMING] lines, the windows' titles bounded, why a target or pet frame is not shown, what the console says of cast bars, why no party frames were found and what login held for the console |
+| DIAG-1 – 27 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture, the console's fold, the [TIMING] lines, the windows' titles bounded, why a target or pet frame is not shown, what the console says of cast bars, why no party frames were found and what login held for the console, what a player's own act was refused, each unit's fade and own style in the report |
 | SKIN-1 – 47 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode), Font shadow dimmed while the skin's shadow draws, the stand-in's (test) mark following the skin, the picker's faces and every font loaded in idle time, the cast icon cropped 0.08 |
 | FOREVER-1 – 30 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, the empowered-cast settings absent, Show cast target, your own row on the classic party frames, Own range check by spell rank, target of target, per-unit style, the 2026-12-13 batch's preview data, the window fade, the stand-in's fade through combat and a join or a leave, the 2026-12-19 perf run, the 2026-12-21 icon crop and kept-tab run, the 2026-12-30 settings review |
 | LOC-1 – 4 | Non-English client | load, class colors, spell names and detection on deDE or frFR |
@@ -1092,6 +1092,21 @@ game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out du
   no `[Provider] EditMode.Exit` or `[Follow] no SecureHandlerWrapScript` line on a client that has both. In a
   party, on both clients → no `frame on screen without a readable unit` line. *Failure:* `none` with no cause,
   a line that repeats while nothing changes, or one of the login lines on a healthy client. Result:
+- **DIAG-25. An act that did nothing says why.** `/pfe debug on`. `/pfe profile copy Nope` → the chat line, and
+  `[Cmd] refused profile copy: not found` on the console. Give party1 a cast bar size of its own (**Cast Bars →
+  Style for → party1**), then press the page's **Defaults** → `[Set] castbar: 1 unit back to the shared style`.
+  Put the Cast Bars on free placement, unlock and drag the stack → `[Anchor] castbar dragged to …`, never
+  `drop not saved`. *Failure:* a refusal with no console line, or a drop that is not saved. Result:
+- **DIAG-26. Out-of-range fade in the console and the report.** In a party with one member far away,
+  `/pfe debug on`. *Copy party frame*: `/pfe diagnostics` → `fade now:` gives the far member the opacity you see
+  and the others 1, or `<secret>` in combat, with no error. *Own range check* → the `[Fade] own` line names the
+  heal and the resurrect spell of your class, or says that it has none, and `fade now, castbar/target/pet:` gives
+  three values per unit. With party1 on a style of its own → `units: castbar party1 …` in the report. Run it on both
+  clients. *Failure:* a Lua error, a wrong spell, or a value that does not match the screen. Result:
+- **DIAG-27. A skin picker held for combat.** With debug on, start combat on a training dummy and switch to a
+  profile made new (`/pfe profile new Smoke`) → one `[Skin] picker held: in combat` line, and the picker opens
+  when combat ends. Delete the profile after. *Failure:* no line, a line that repeats, or a picker opened in
+  combat. Result:
 
 ## Skins
 
@@ -1879,6 +1894,9 @@ out on WoW Forever. PANEL-21 reads the tooltips of every tab. PANEL-21, CAST-15,
 UNIT-19 and FOREVER-30 are new and owed. PANEL-8, PANEL-9, PANEL-10 (the new rows on the
 Cast Bars, Target Frames and Pet Frames pages), FOREVER-19 (now an absence check), PANEL-3, PANEL-12 and UNIT-10 (*Target health update interval*, its
 new name and when it grays out, and the new tooltip words) are rewritten and reopened.
+
+The 2026-12-31 debug-logging work ([debug-coverage/2026-12-30/](debug-coverage/2026-12-30/04_PLAN.md)) adds DIAG-22
+to DIAG-27, new and owed.
 
 ## Release load check
 

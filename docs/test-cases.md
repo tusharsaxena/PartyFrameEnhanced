@@ -500,7 +500,7 @@ Total.
 - coverage quiet: previewing out of a party, a roster burst re-logs no unchanged stand-in
 - coverage quiet: the range fade logs its mode on change, not on every LAYOUT
 
-### test_debug_reasons.lua (13)
+### test_debug_reasons.lua (21)
 
 - reasons: the target line names a plain, a secret and a missing target, and tests no name bare
 - reasons: a target or pet frame that is not allowed to show says why, once per feature
@@ -515,6 +515,14 @@ Total.
 - reasons: two login facts wait for logging to be turned on
 - reasons: a resolve that finds no party frames names the cause, once
 - reasons: a party frame on screen whose unit cannot be read is counted, once
+- reasons: a page's Defaults says how many units lost a style of their own
+- reasons: a refused profile command names its guard on the console
+- reasons: a drop whose position the client does not give says that it was not saved
+- reasons: a skin picker or notice held for combat says so, once per hold
+- reasons: Own range check names the spells it uses, or that it has none
+- reasons: a copied opacity the client refuses is said once
+- reasons: the report lists the styles a unit has of its own
+- reasons: the report gives each unit's fade now, a secret one as the sentinel
 
 ### test_library_lines.lua (13)
 
@@ -1068,7 +1076,7 @@ Total.
 | test_class_color_preview.lua | 9 |
 | test_sample_names.lua | 3 |
 | test_debug_coverage.lua | 13 |
-| test_debug_reasons.lua | 13 |
+| test_debug_reasons.lua | 21 |
 | test_library_lines.lua | 13 |
 | test_perf_buckets.lua | 3 |
 | test_prose.lua | 16 |
@@ -1100,4 +1108,4 @@ Total.
 | test_lizard_sighted.lua | 9 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **846** |
+| **Total** | **854** |

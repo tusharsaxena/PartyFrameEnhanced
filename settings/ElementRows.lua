@@ -292,7 +292,11 @@ end
 function ElementRows.RestoreDefaults(page, ctx)
     -- The library refuses its own reset in combat; asked first, so no own style is dropped either.
     if H.RefuseInCombat and H.RefuseInCombat("defaults", page) then return end
-    local cleared = NS.UnitStyle.ClearAll(page) > 0
+    local units = NS.UnitStyle.ClearAll(page)
+    local cleared = units > 0
+    if cleared then
+        NS.Debug("Set", "%s: %d unit%s back to the shared style", page, units, units == 1 and "" or "s")
+    end
     if cleared then announce(page) end
     H.RestoreDefaults(page, ctx)
     -- The banner marks the units with a style of their own: redraw it once they have none.

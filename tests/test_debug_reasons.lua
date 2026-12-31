@@ -416,3 +416,192 @@ case("reasons: a party frame on screen whose unit cannot be read is counted, onc
   said(lines, "Provider 1 frame on screen without a readable unit", 1)
   said(lines, "Provider Blizzard (classic): party1", 1)
 end)
+
+-- ── what a player did, and did not get (DC-8, DC-9, DC-10, DC-15) ─────────────────────────────
+
+case("reasons: a page's Defaults says how many units lost a style of their own", function()
+  -- red under: the units' styles dropped with no line, where Same as others writes one.
+  local ctx = NS.Helpers.__panelFor("castbar")
+  local function defaults() NS.ElementRows.RestoreDefaults("castbar", ctx); settle() end
+  NS.SetByPath("castbar.barAlpha", 0.5, "party1")
+  NS.SetByPath("castbar.fontSize", 14, "party2")
+  local lines = trace(defaults)
+  said(lines, "Set castbar: 2 units back to the shared style", 1)
+  said(trace(defaults), "Set castbar: ", 0, "nothing was dropped")
+  NS.SetByPath("castbar.barAlpha", 0.5, "party1")
+  said(trace(defaults), "Set castbar: 1 unit back to the shared style", 1)
+  NS.SetByPath("castbar.barAlpha", 0.5, "party1")
+  assertEqual(silent(defaults), 0)
+  world()   -- the page's rows are at their defaults now, the placement included
+end)
+
+case("reasons: a refused profile command names its guard on the console", function()
+  -- red under: chat only, so a copied log shows a command that did nothing.
+  local current = NS.db:GetCurrentProfile()
+  local function slash(line) return function() NS.Slash:OnSlash(line) end end
+  for _, row in ipairs({
+    { "profile new", "new: usage" }, { "profile new " .. current, "new: already exists" },
+    { "profile copy", "copy: usage" }, { "profile copy " .. current, "copy: current profile" },
+    { "profile copy Nope", "copy: not found" }, { "profile delete", "delete: usage" },
+    { "profile delete " .. current, "delete: current profile" }, { "profile delete Nope", "delete: not found" },
+    { "profile use", "use: usage" },
+  }) do
+    said(trace(slash(row[1])), "Cmd refused profile " .. row[2], 1)
+    assertEqual(silent(slash(row[1])), 0)
+  end
+end)
+
+case("reasons: a drop whose position the client does not give says that it was not saved", function()
+  -- red under: SavePosition returning without a word, and the stack jumping back at the next pass.
+  local holder = NS.Anchor.__features.castbar.holder
+  rawset(holder, "GetPoint", function() return nil end)
+  local ok, lines = pcall(trace, function() NS.Anchor.SavePosition("castbar") end)
+  local off = silent(function() NS.Anchor.SavePosition("castbar") end)
+  rawset(holder, "GetPoint", nil)
+  assertTrue(ok, tostring(lines))
+  assertEqual(table.concat(lines, " | "), "Anchor castbar drop not saved: no position to read")
+  assertEqual(off, 0)
+end)
+
+case("reasons: a skin picker or notice held for combat says so, once per hold", function()
+  -- red under: the picker simply not there after a profile change in combat.
+  local O, g = NS.Helpers, NS.db.global
+  local seen, noticed = NS.GetSetting("skin.pickerSeen"), g.skinNotice
+  local savedArm = O.SkinNotice
+  NS.HideSkinPicker()
+  NS.db.profile.skin.pickerSeen = false
+  O.SkinNotice = function() return nil, "combat" end
+  mocks.InCombatLockdown = function() return true end
+  local ok, lines = pcall(trace, function()
+    for _ = 1, 3 do NS.MaybeShowSkinPicker() end
+  end)
+  local off = silent(function() NS.HideSkinPicker(); NS.MaybeShowSkinPicker() end)
+  NS.HideSkinPicker()
+  O.SkinNotice = savedArm
+  mocks.InCombatLockdown = function() return false end
+  NS.db.profile.skin.pickerSeen, g.skinNotice = seen, noticed
+  assertTrue(ok, tostring(lines))
+  assertEqual(table.concat(lines, " | "), "Skin notice held: in combat | Skin picker held: in combat")
+  assertEqual(off, 0)
+end)
+
+-- ── the range fade and the units' own styles (DC-12, DC-13, DC-14) ────────────────────────────
+
+--- Runs `fn` as a player of `class` who knows the spells in `known`, on Own range check.
+local function asClass(class, known, fn)
+  local savedClass, savedBook, savedSpell = mocks.__context.classToken, mocks.C_SpellBook, mocks.C_Spell
+  mocks.__context.classToken = class
+  mocks.C_SpellBook = { IsSpellKnown = function(id) return known[id] == true end }
+  mocks.C_Spell = {
+    GetSpellInfo = function(id) return { name = "spell" .. id, spellID = tonumber(id) } end,
+    IsSpellInRange = function(_, unit) return unit ~= "party1" end,
+  }
+  NS.RangeFade.ResolveSpells()
+  local ok, err = pcall(fn, known)
+  mocks.__context.classToken, mocks.C_SpellBook, mocks.C_Spell = savedClass, savedBook, savedSpell
+  NS.SetByPath("general.rangeFadeMode", "copy")
+  NS.RangeFade.ResolveSpells()
+  if not ok then error(err, 0) end
+end
+
+local function ownMode() NS.SetByPath("general.rangeFadeMode", "own") end
+
+case("reasons: Own range check names the spells it uses, or that it has none", function()
+  -- red under: `own, listening yes`, the same line whether it measures with a spell or with none.
+  asClass("PRIEST", { [2061] = true, [2006] = true }, function(known)
+    local lines = trace(ownMode)
+    said(lines, "Fade own, listening yes, 0 frame(s) hooked", 0)
+    assertTrue(table.concat(lines, "\n"):find("spells: heal 2061, resurrect 2006", 1, true) ~= nil,
+      table.concat(lines, " | "))
+    lines = trace(function()
+      for _ = 1, 20 do mocks.__fireEvent("SPELLS_CHANGED") end
+      known[2006] = nil
+      for _ = 1, 20 do mocks.__fireEvent("SPELLS_CHANGED") end
+    end)
+    said(lines, "Fade own", 2, "one line, and one more when a spell went")
+    known[2061] = nil
+    assertTrue(table.concat(trace(function() mocks.__fireEvent("SPELLS_CHANGED") end), "\n")
+      :find("spells: none known", 1, true) ~= nil)
+  end)
+  asClass("WARRIOR", {}, function()
+    assertTrue(table.concat(trace(ownMode), "\n"):find("spells: none for this class", 1, true) ~= nil)
+  end)
+end)
+
+case("reasons: a copied opacity the client refuses is said once", function()
+  -- red under: the flag, or full opacity, taking over with nothing to say that it did.
+  local SECRET = T.secret(0.4)
+  local restore = T.installSecretValue(mocks)
+  local frame = mocks.CreateFrame("Button")
+  rawset(frame, "unit", "party1")
+  rawset(frame, "GetAlpha", function() return SECRET end)
+  rawset(frame, "outOfRange", true)
+  frame:Show()
+  local cpf = mocks.CreateFrame("Frame", "CompactPartyFrame")
+  cpf:Show()
+  cpf.memberUnitFrames = { frame }
+  mocks.CompactPartyFrame = cpf
+  mocks.EditModeManagerFrame = { UseRaidStylePartyFrames = function() return true end }
+  local fade = NS.RangeFade.Parent("party1")
+  local savedSet = rawget(fade, "SetAlpha")
+  local plainSet = fade.SetAlpha
+  rawset(fade, "SetAlpha", function(self, a)
+    if rawequal(a, SECRET) then error("secret refused", 0) end
+    return plainSet(self, a)
+  end)
+  local ok, lines = pcall(trace, function()
+    NS.Providers.Resolve()
+    for _ = 1, 10 do NS.PublishVisibility() end
+  end)
+  local waits
+  if ok then
+    rawset(frame, "outOfRange", nil)
+    ok, waits = pcall(trace, NS.PublishVisibility)
+  end
+  rawset(fade, "SetAlpha", savedSet)
+  mocks.CompactPartyFrame, mocks.EditModeManagerFrame = nil, nil
+  restore()
+  NS.Providers.Resolve()
+  assertTrue(ok, tostring(waits or lines))
+  said(lines, "Fade copied opacity refused: using the frame's own flag", 1)
+  said(waits, "Fade copied opacity refused: full opacity until the frame's next change", 1)
+end)
+
+case("reasons: the report lists the styles a unit has of its own", function()
+  -- red under: only the settings off their defaults, so one bar that looks different has no cause.
+  assertTrue(table.concat(report(), "\n"):find("Set units: none", 1, true) ~= nil)
+  NS.SetByPath("castbar.barAlpha", 0.5, "party2")
+  NS.SetByPath("castbar.fontSize", 14, "party2")
+  NS.SetByPath("pet.fontSize", 9, "party1")
+  local text = table.concat(report(), "\n")
+  assertTrue(text:find("Set units: castbar party2 barAlpha=0.5, fontSize=14", 1, true) ~= nil, text)
+  assertTrue(text:find("Set units: pet party1 fontSize=9", 1, true) ~= nil, text)
+  assertTrue(not text:find("units: none", 1, true))
+end)
+
+case("reasons: the report gives each unit's fade now, a secret one as the sentinel", function()
+  -- red under: how the fade works and nothing of who is faded.
+  local text = table.concat(report(), "\n")
+  assertTrue(text:find("Fade fade now: player=1, party1=1, party2=1, party3=1, party4=1", 1, true) ~= nil, text)
+  local SECRET = T.secret(0.4)
+  local restore = T.installSecretValue(mocks)
+  local fades = { NS.RangeFade.Parent("party1"), NS.RangeFade.Parent("party2"), NS.RangeFade.Parent("party3") }
+  rawset(fades[1], "GetAlpha", function() return 0.40000000596 end)
+  rawset(fades[2], "GetAlpha", function() return SECRET end)
+  rawset(fades[3], "GetAlpha", function() error("refused") end)
+  local ok, lines = pcall(report)
+  for _, f in ipairs(fades) do rawset(f, "GetAlpha", nil) end
+  restore()
+  assertTrue(ok, tostring(lines))
+  text = table.concat(lines, "\n")
+  assertTrue(text:find("party1=0.4, party2=<secret>, party3=unreadable", 1, true) ~= nil, text)
+  asClass("PRIEST", { [2061] = true }, function()
+    mocks.__units.party1 = {}
+    NS.SetByPath("general.rangeAlphaPet", 0.2)
+    ownMode()
+    local own = table.concat(report(), "\n")
+    NS.SetByPath("general.rangeAlphaPet", NS.defaults.profile.general.rangeAlphaPet)
+    mocks.__units.party1 = nil
+    assertTrue(own:find("Fade fade now, castbar/target/pet: player=1/1/1, party1=0.5/0.5/0.2", 1, true) ~= nil, own)
+  end)
+end)

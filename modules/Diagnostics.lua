@@ -17,8 +17,9 @@ local _, NS = ...
 -- compared, concatenated or tested first: an element field can hold a secret the client handed a
 -- paint call.
 --
--- WHAT IT NEVER READS (DX-PF): a party member's cast (UnitCastingInfo / UnitChannelInfo), a fade
--- frame's alpha, UnitIsUnit on a compound token, or GetPoint on a Blizzard or EllesmereUI frame.
+-- WHAT IT NEVER READS (DX-PF): a party member's cast (UnitCastingInfo / UnitChannelInfo), UnitIsUnit
+-- on a compound token, or GetPoint on a Blizzard or EllesmereUI frame. A fade frame's alpha comes
+-- through RangeFade.AlphaNow, which reads our own frames under pcall and may answer a secret.
 -- Positions come from the stored config and from Anchor's own memo of what it last applied; a
 -- frame is reported by NAME.
 
@@ -98,6 +99,34 @@ end
 local function settings(out)
     out:nonDefaults(NS.Schema, function(row) return NS.GetSetting(row.path) end, nil,
         function(row, v) return NS.FormatSchemaValue(row, v) end, { always = ALWAYS })
+end
+
+-- One feature's units with a style of their own, a line per unit: `castbar party2 barAlpha=0.5`.
+-- Answers how many lines it wrote.
+local function unitStyles(out, section)
+    local n = 0
+    for _, unit in ipairs(NS.Units.LIST) do
+        local own = NS.UnitStyle.Overrides(section, unit)
+        if own then
+            n = n + 1
+            local keys, parts = {}, {}
+            for key in pairs(own) do keys[#keys + 1] = key end
+            table.sort(keys)
+            for i, key in ipairs(keys) do
+                local row = NS.FindSchemaRow(section .. "." .. key)
+                parts[i] = key .. "=" .. out:str(row and NS.FormatSchemaValue(row, own[key]) or own[key])
+            end
+            out:joined("Set", "units: " .. section .. " " .. unit, parts)
+        end
+    end
+    return n
+end
+
+-- The styles units have of their own, which no schema row's value shows.
+local function unitSettings(out)
+    local n = 0
+    for _, section in ipairs(NS.Anchor.__order) do n = n + unitStyles(out, section) end
+    if n == 0 then out:add("Set", "units: none") end
 end
 
 -- The party the addon sees: class tokens only, which are never secret for a party member. No
@@ -188,6 +217,21 @@ local function elements(out)
     end
 end
 
+-- What each unit is faded to now. Own range check fades each feature by itself, so it prints three.
+local function fadeNow(out, RF)
+    local own, parts = RF.Setting() == "own", {}
+    for i, unit in ipairs(NS.Units.LIST) do
+        local text = out:str(RF.AlphaNow(unit))
+        if own then
+            local each = {}
+            for j, feature in ipairs(RF.FEATURES) do each[j] = out:str(RF.AlphaNow(unit, feature)) end
+            text = table.concat(each, "/")
+        end
+        parts[i] = unit .. "=" .. text
+    end
+    out:joined("Fade", own and ("fade now, " .. table.concat(RF.FEATURES, "/") .. ":") or "fade now:", parts)
+end
+
 -- The range fade: what it is doing, how many frames it hooked, and the unit map its hooks read.
 local function rangeFade(out)
     local RF = NS.RangeFade
@@ -204,6 +248,7 @@ local function rangeFade(out)
         parts[#parts + 1] = unit .. "=" .. out:str(frameName(map[unit]))
     end
     out:joined("Fade", "fade map:", parts)
+    fadeNow(out, RF)
 end
 
 -- The deferred secure-write queue and the one listener a stood-down addon keeps for it.
@@ -251,6 +296,7 @@ function Diagnostics.Sections()
     return {
         { "identity",  identity },
         { "settings",  settings },
+        { "units",     unitSettings },
         { "party",     party },
         { "frames",    frames },
         { "placement", placement },

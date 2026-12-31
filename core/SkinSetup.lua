@@ -377,6 +377,7 @@ function NS.MaybeShowSkinPicker()
             dropPickerDeferral()
             NS.MaybeShowSkinPicker()
         end, NS.RejectedEvents)
+        NS.Debug("Skin", "picker held: in combat")
         return nil
     end
     return O.SkinPicker(NS.SkinPickerSpec())
@@ -416,7 +417,12 @@ function NS.MaybeShowSkinNotice()
         isStoodDown = function() return NS.IsStoodDown ~= nil and NS.IsStoodDown() == true end,
         schedule = scheduleRetry, cancel = cancelRetry,
     })
-    return notice.Ask()
+    -- The library's retry asks by itself, so a hold is said here once: when the ask that began it is
+    -- the one that armed the retry.
+    local held = notice.Pending()
+    local frame, why = notice.Ask()
+    if why == "combat" and not held then NS.Debug("Skin", "notice held: in combat") end
+    return frame, why
 end
 
 local pickerFirstRun = NS.MaybeShowSkinPicker

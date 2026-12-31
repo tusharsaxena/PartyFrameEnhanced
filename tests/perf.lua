@@ -469,6 +469,8 @@ end
 -- row before them turns it on for the session. They run with it off now, as the client does unless a
 -- player asks, so a trace line no longer costs a transition's budget, and their ceilings came down to
 -- the new figures by the same rule (previewStart, for one, 38500 -> 16600 bytes).
+-- reportDiagnostics' line ceiling moved with them, 99 -> 101: the report gained two lines, the units'
+-- own styles and what each unit is faded to now (it prints 100; its bytes and calls stayed under).
 local BUDGET_CEIL = {
   debugConsoleFirstOpen          = { bytes = 292200, api = 60, widgets = 0, frames = 18 },
   debugConsoleReopen             = { bytes = 250, api = 0, widgets = 0, frames = 0 },
@@ -514,7 +516,7 @@ local BUDGET_CEIL = {
   petFramesTabGeneral            = { bytes = 26100, api = 5, widgets = 0, frames = 0 },
   petFramesBannerUnit            = { bytes = 612300, api = 22, widgets = 46, frames = 0 },
   petFramesBannerAll             = { bytes = 42000, api = 20, widgets = 1, frames = 0 },
-  reportDiagnostics              = { bytes = 220200, api = 116, widgets = 0, frames = 1, lines = 99 },
+  reportDiagnostics              = { bytes = 220200, api = 116, widgets = 0, frames = 1, lines = 101 },
   reportList                     = { bytes = 124900, api = 0, widgets = 0, frames = 0, lines = 179 },
   reportStatus                   = { bytes = 7100, api = 10, widgets = 0, frames = 0, lines = 8 },
   reportProfileList              = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },

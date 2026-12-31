@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-826%2F826_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-827%2F827_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Party Frame Enhanced: Cast bars, targets and pets for your party](https://media.forgecdn.net/attachments/2505/273/partyframeenhanced-showcase-webp.webp)
 

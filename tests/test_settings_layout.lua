@@ -421,6 +421,37 @@ test("layout: the Cast Bars words, and Show spark rides the Fill block", functio
   assertEqual(paths(byTab[L["Icon"]], "castbar."), "showIcon,iconSide,showShield")
 end)
 
+-- D-4 of docs/settings/2026-12-30/: no spell is empowered on WoW Forever, so its two settings are absent
+-- there (clients-§4), not present and doing nothing.
+local CLIENT = dofile("tests/_kit/mock_client.lua").current()
+
+test("layout: the two empower settings exist on Retail alone, on the page, its Defaults and every verb", function()
+  local mocks, cfg = T.mocks, NS.db.profile.castbar
+  local lib = mocks.LibStub("LibKa0s-Options-1.0")
+  local retail = CLIENT ~= "forever"
+  local function said(msg)
+    local before = #mocks.__chat
+    NS.Slash:OnSlash(msg)
+    return table.concat(mocks.__chat, "\n", before + 1)
+  end
+  local drawnPaths = {}
+  for _, row in ipairs(lib.__GateClients(NS.SchemaForPage("castbar"))) do drawnPaths[row.path or ""] = true end
+  assertTrue(drawnPaths["castbar.channelColor"], "a row with no declaration is drawn on both")
+  for _, key in ipairs({ "showEmpowerStages", "empowerColor" }) do
+    local path = "castbar." .. key
+    -- red under: a row with no `clients`, or one whose declaration the composer's copy dropped.
+    assertEqual(drawnPaths[path] == true, retail, path .. " on the page")
+    assertEqual(said("get " .. path):find("Setting not found", 1, true) == nil, retail, "/pfe get " .. path)
+  end
+  cfg.showEmpowerStages = false
+  said("set castbar.showEmpowerStages true")
+  assertEqual(cfg.showEmpowerStages, retail, "/pfe set writes on Retail alone")
+  cfg.showEmpowerStages = false
+  NS.Helpers.RestoreDefaults("castbar", NS.Helpers.__panelFor("castbar"))
+  assertEqual(cfg.showEmpowerStages, retail, "the page's Defaults leaves a stored value it does not show")
+  cfg.showEmpowerStages = NS.defaults.profile.castbar.showEmpowerStages
+end)
+
 test("layout: dependants say what they need, and the marker's point names the bar", function()
   local L = NS.L
   for _, page in ipairs({ "target", "pet" }) do

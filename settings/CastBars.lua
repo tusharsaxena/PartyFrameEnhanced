@@ -8,8 +8,8 @@ local _, NS = ...
 --                        [Fade out when a cast ends] [Cast fade duration (seconds)] (dims while it is off)
 --     Size and position  settings/ElementRows.lua's Size and position rows
 --     Bar   -- Fill --              the canonical bar block (Normal cast color), then Show spark and
---                                   Show empower stages
---           -- Cast state colors -- Channel · Empowered / Can't be interrupted · Interrupted
+--                                   Show empower stages (Retail)
+--           -- Cast state colors -- Channel · Empowered (Retail) / Can't be interrupted · Interrupted
 --           -- Background --        the background swatch, its class-color and skin companions
 --           -- Border --            the canonical border block
 --     Text  -- Shown text --        Show spell name · Show cast target · Show time left
@@ -60,27 +60,32 @@ local rows = {
          default = D.fadeDuration, min = 0.1, max = 2, step = 0.1, disabledIf = fadeOff }),
 }
 
+-- The two empower settings are Retail's: no spell is empowered on WoW Forever (forever-quirks-§2). The
+-- library leaves a declared row out of the page, its Defaults and every slash verb on the other client
+-- (clients-§4). The rows stay in NS.Schema, and a stored value stays in the profile.
+local EMPOWER_CLIENTS = { "retail" }
+
 ElementRows.Append(rows, ElementRows.Position(PAGE, P, D))
 
 ElementRows.Append(rows, ElementRows.Bar(PAGE, P, D, { barColor = L["Normal cast color"] }, {
     { path = P .. "showSpark", type = "bool", label = L["Show spark"],
       desc = L["A bright edge riding the fill."], default = D.showSpark },
     { path = P .. "showEmpowerStages", type = "bool", label = L["Show empower stages"],
-      desc = L["A thin mark at the end of each stage of an empowered spell (Evoker), so you can see which stage it has reached. Retail only."],
-      default = D.showEmpowerStages },
+      desc = L["A thin mark at the end of each stage of an empowered spell (Evoker), so you can see which stage it has reached."],
+      default = D.showEmpowerStages, clients = EMPOWER_CLIENTS },
 }))
 -- Orders 75 to 90: after the bar block's extras (Show empower stages is 70) and before Background's 110.
 -- table.sort is not stable, so an order shared across two sections can split a heading in two.
 for i, spec in ipairs({
     { "channelColor", L["Channel color"], L["Fill color while channeling."] },
-    { "empowerColor", L["Empowered color"], L["Fill color while charging an empowered spell."] },
+    { "empowerColor", L["Empowered color"], L["Fill color while charging an empowered spell."], EMPOWER_CLIENTS },
     { "uninterruptibleColor", L["Can't be interrupted color"],
       L["Fill color for a cast that cannot be interrupted."] },
     { "failedColor", L["Interrupted color"], L["Fill color while an interrupted or failed cast is held."] },
 }) do
     rows[#rows + 1] = row{ path = spec[1], group = L["Bar"], subgroup = L["Cast state colors"],
                            order = 70 + i * 5, type = "color", hasAlpha = true,
-                           label = spec[2], desc = spec[3], default = D[spec[1]] }
+                           label = spec[2], desc = spec[3], default = D[spec[1]], clients = spec[4] }
 end
 ElementRows.Append(rows, ElementRows.Background(PAGE, P, D, 110))
 

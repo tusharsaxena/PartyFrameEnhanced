@@ -27,16 +27,16 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
 | DIAG-1 – 21 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture, the console's fold, the [TIMING] lines, the windows' titles bounded |
 | SKIN-1 – 47 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode), Font shadow dimmed while the skin's shadow draws, the stand-in's (test) mark following the skin, the picker's faces and every font loaded in idle time, the cast icon cropped 0.08 |
-| FOREVER-1 – 30 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames, Own range check by spell rank, target of target, per-unit style, the 2026-12-13 batch's preview data, the window fade, the stand-in's fade through combat and a join or a leave, the 2026-12-19 perf run, the 2026-12-21 icon crop and kept-tab run, the 2026-12-30 settings review |
+| FOREVER-1 – 30 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, the empowered-cast settings absent, Show cast target, your own row on the classic party frames, Own range check by spell rank, target of target, per-unit style, the 2026-12-13 batch's preview data, the window fade, the stand-in's fade through combat and a join or a leave, the 2026-12-19 perf run, the 2026-12-21 icon crop and kept-tab run, the 2026-12-30 settings review |
 | LOC-1 – 4 | Non-English client | load, class colors, spell names and detection on deDE or frFR |
 
 ## Before you start
 
 - **Clients (clients-§6).** The addon serves Retail and WoW Forever. Every check outside the WoW
   Forever section runs on **Retail**, where its recorded result was taken. The **WoW Forever** section
-  names the checks to re-run on a live **Forever** client; no feature in this addon is absent on either
-  client, so there is no absence check. The one per-client difference is preview data: your own cast
-  bar's placeholder is an empowered cast on Retail (PREV-10) and a plain cast on Forever (FOREVER-17).
+  names the checks to re-run on a live **Forever** client. Two settings are Retail's alone, the ones for
+  empowered casts, and FOREVER-19 checks that they are absent there. The other per-client difference is
+  preview data: your own cast bar's placeholder is an empowered cast on Retail (PREV-10) and a plain cast on Forever (FOREVER-17).
 - Turn on Lua errors: `/console scriptErrors 1`, or BugSack. "Zero Lua errors" means nothing reaches
   the error frame or BugSack during the check. Watch chat for the cyan `[PFE]` prefix.
 - "In combat" means hitting a target dummy.
@@ -164,7 +164,8 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   renders exactly as before. This addon has no item list, so no help mark is drawn and the console
   shows no `[Cfg] help art:` line. Result: pass (owner-marked 2026-10-10)
 - **PANEL-8. Cast Bars layout.** Cast Bars → five tabs: General, Size and position, Bar, Text, Icon
-  (no Border tab). General: *Enable cast bars* / *Fade out when a cast ends*. Bar: a *Fill* heading
+  (no Border tab). General: *Enable cast bars* / *Interrupt hold duration (seconds)* / *Fade out
+  when a cast ends* · *Cast fade duration (seconds)*. Bar: a *Fill* heading
   over *Bar texture* · *Bar opacity* / *Normal cast color* · *Use class color* / *Use the skin's
   texture* · *Use the skin's color* · *Show spark*, then *Cast state colors* (Channel · Empowered / Can't be interrupted ·
   Interrupted), *Background* (with its own *Use the skin's color*), and *Border* last (*Show border*, unticked, then style, thickness, color, *Use the
@@ -174,23 +175,23 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   and *Match party frame width* → each tooltip says when it is dimmed. Change one row on each tab,
   `/reload` → every value kept; the page's **Defaults** still resets the border rows. *Failure:* a row
   missing or duplicated, or a value that moved. (Amended by PF-05 of the 2026-10-29 skinning rollout:
-  the three *Use the skin's …* companions, PF-03; by FS-PF-FLIP: the color and shadow companions; and by FS-PF-GATE: Show border off by default, the None rows live.) Result: Passed (owner, 2026-11-02)
+  the three *Use the skin's …* companions, PF-03; by FS-PF-FLIP: the color and shadow companions; and by FS-PF-GATE: Show border off by default, the None rows live.) Result:
 - **PANEL-9. Target Frames layout.** Target Frames → five tabs: General, Size and position, Bar, Text,
   Marker. Bar: *Fill*, *Reaction colors*, *Background*, *Border*; hover *Hostile color* → the tooltip
   ends *Needs Color NPCs by reaction.* Text: *Shown text* (*Show name* · *Show health percent* · *Show
   target of target* · *Target of target position*) above *Font*; hover *Show health percent* → it ends
   *Needs Update health (the General page > All elements).* Fill, Border and Font each carry their *Use
-  the skin's …* box, as on Cast Bars (PANEL-8). Marker: *Show raid marker* / *Bar anchor point* / *X
-  offset (px)* · *Y offset (px)*. Hover *Target of target position* with the line off → its tooltip
+  the skin's …* box, as on Cast Bars (PANEL-8). Marker: *Show raid marker* / *Bar anchor point* ·
+  *Marker size (px, 0 = bar height)* / *X offset (px)* · *Y offset (px)*. Hover *Target of target position* with the line off → its tooltip
   ends *Needs Show target of target.* Change one row on each tab, `/reload` → every value kept. *Failure:* a row missing, or a value that
   moved. (Amended by PF-05 of the 2026-10-29 skinning rollout: the companions; by PFE-7 of the
-  2026-12-13 issue batch: the two target-of-target rows; by PFE-7b: the Auras tab removed.) Result: pass (owner-marked 2026-12-16)
+  2026-12-13 issue batch: the two target-of-target rows; by PFE-7b: the Auras tab removed.) Result:
 - **PANEL-10. Pet Frames layout.** Pet Frames → five tabs: General, Size and position, Bar, Text,
   Marker. Bar: *Fill*,
   *Background*, *Border*. Text and Marker as on Target Frames, with the same *Show health percent*
   tooltip and *Bar anchor point*, and the three *Use the skin's …* boxes. Change one row on each tab,
   `/reload` → every value kept. *Failure:* a row missing, or a value that moved. (Amended by PF-05 of
-  the 2026-10-29 skinning rollout: the companions.) Result: pass (owner-marked 2026-10-30)
+  the 2026-10-29 skinning rollout: the companions.) Result:
 - **PANEL-11. The one media picker (LibKa0s#73).** Cast Bars → **Text** → open **Font** → the skinned
   `Ka0sMedia_Font` pullout: rows in their own faces, wearing the current skin, and a pick lands on the
   bar. Cast Bars → **Bar** → open the **Border** style → each row beside its swatch, sitting level with
@@ -1507,11 +1508,13 @@ and a target dummy.
   "you" Ka0s test modes use) and the gray *(test)* mark, never your own first name or surname; on the
   raid-style look (72 px wide) it is cut with an ellipsis inside the frame. The bar keeps your own
   class color. `/pfe lock` → it goes. Result: pass (owner-marked 2026-12-16)
-- **FOREVER-19. Show empower stages is inert on WoW Forever (PFE-4).** Cast Bars → Bar → *Fill* shows
-  *Show empower stages* after *Show spark*. Tick and untick it with `/pfe unlock` on and off, and watch
-  a party member's casts and channels → no stage mark ever draws (Forever has no empowered casts), and
-  zero Lua errors. *Failure:* a mark on any bar, or a Lua error naming `UnitEmpoweredStagePercentages`.
-  Result: pass (owner-marked 2026-12-16)
+- **FOREVER-19. No empowered-cast settings on WoW Forever (PFE-4, ST-04 of docs/settings/2026-12-30/).** Cast
+  Bars → Bar → *Fill* ends with *Show spark*, with no *Show empower stages*, and *Cast state colors* holds
+  three swatches, *Channel*, *Can't be interrupted* and *Interrupted*, with no *Empowered color*. `/pfe list`
+  names neither, and `/pfe set castbar.showEmpowerStages true` → the setting is not found. Watch a party
+  member's casts and channels, `/pfe unlock` on and off → no stage mark ever draws. *Failure:* either row on
+  the page or in the list, a mark on any bar, or a Lua error naming `UnitEmpoweredStagePercentages`.
+  Result:
 - **FOREVER-20. Show cast target on WoW Forever (PFE-6).** In a party, tick Cast Bars → Text → *Show
   cast target*, and have a member cast a heal on another → **record what the bar shows:** *Spell »
   Target* with the target class-colored, the target uncolored, or the spell's name alone (the client
@@ -1838,8 +1841,9 @@ The 2026-12-30 audit's PFE-39 puts a settings mark beside each free-placement st
 from it or from a right-click (PREV-14), new and owed.
 
 The 2026-12-30 settings review ([settings/2026-12-30/](settings/2026-12-30/04_PLAN.md)) adds two sliders for how long
-an ended cast stays up (CAST-15) and a size for the raid marker (UNIT-19). CAST-15, UNIT-19 and FOREVER-30 are new
-and owed.
+an ended cast stays up (CAST-15) and a size for the raid marker (UNIT-19), and leaves the two empowered-cast settings
+out on WoW Forever. CAST-15, UNIT-19 and FOREVER-30 are new and owed. PANEL-8, PANEL-9, PANEL-10 (the new rows on the
+Cast Bars, Target Frames and Pet Frames pages) and FOREVER-19 (now an absence check) are rewritten and reopened.
 
 ## Release load check
 

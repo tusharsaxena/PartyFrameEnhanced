@@ -690,7 +690,7 @@ Total.
 - optionssetup: in combat, the confirmation's Yes resets nothing and claims no reset
 - optionssetup: out of combat, the confirmation's Yes resets
 
-### test_settings_layout.lua (13)
+### test_settings_layout.lua (14)
 
 - layout: every stored path, its page, default, range, values and wiring are unchanged
 - layout: General has four tabs; All elements holds Party frames, Out-of-range fade, then Health updates
@@ -702,6 +702,7 @@ Total.
 - layout: every pixel row's label carries (px)
 - layout: General's Defaults tooltip says what it resets, and what it leaves
 - layout: the Cast Bars words, and Show spark rides the Fill block
+- layout: the two empower settings exist on Retail alone, on the page, its Defaults and every verb
 - layout: dependants say what they need, and the marker's point names the bar
 - layout: Cast Bars Icon side dims with Show spell icon off; Show shield stays live
 - layout: every media row is a Ka0sMedia picker, font and border among them
@@ -1054,7 +1055,7 @@ Total.
 | test_launcher.lua | 31 |
 | test_launcher_skin_entry.lua | 1 |
 | test_optionssetup.lua | 17 |
-| test_settings_layout.lua | 13 |
+| test_settings_layout.lua | 14 |
 | test_skinsetup.lua | 13 |
 | test_skin_holders.lua | 6 |
 | test_skin_hud.lua | 11 |
@@ -1076,4 +1077,4 @@ Total.
 | test_lizard_sighted.lua | 9 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **826** |
+| **Total** | **827** |

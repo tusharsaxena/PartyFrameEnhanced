@@ -62,8 +62,15 @@ whose order is the settings sidebar's; the TOC comments each one and
 ### Per-client features
 
 The addon serves Retail and WoW Forever (clients-§1; the roster's Clients value is `Retail · Forever`).
-**All features serve both clients.** No module, settings page or tab, slash verb, launcher entry, key
-binding or event registration carries a `clients` declaration. The one client question is
+Every module, settings page and tab, slash verb, launcher entry, key binding and event registration
+serves both clients. Two settings do not:
+
+| Feature | Client | Gated in |
+|---|---|---|
+| *Show empower stages* (`castbar.showEmpowerStages`) and *Empowered color* (`castbar.empowerColor`), on Cast Bars > Bar | Retail: WoW Forever has no empowered spells (forever-quirks-§2) | `settings/CastBars.lua`, `clients = { "retail" }` on each row |
+
+On WoW Forever the library leaves both out of the page, its **Defaults** and `/pfe list`, `get`, `set` and
+`reset`; a stored value stays in the profile, unread. The one client question the addon's own code asks is
 `NS.Compat.ClientKey()`, read only to pick the player's row of the cast bars' preview data (the empowered
 cast placeholder is Retail's; a per-client table, not a feature, TS-1 of
 [test-sim/2026-12-09/](test-sim/2026-12-09/04_PLAN.md)). It ships no seed list (clients-§5). The headless suite runs under both kit profiles (clients-§6),
@@ -299,7 +306,7 @@ companions, the schema steps onto the skin, the picker, and what stays unskinned
 ## Known Limitations
 
 - **Retail and WoW Forever** (Interface 120107, 16001), one codebase and no client branching: every
-  feature serves both clients ([Per-client features](#per-client-features)). No Classic flavor.
+  feature serves both clients but the two empowered-cast settings, which are Retail's ([Per-client features](#per-client-features)). No Classic flavor.
 - A unit's own style (PFE#5) is set from the settings panel only: `/pfe set` and `/pfe get` address
   the shared style every unit draws ([schema.md](schema.md#per-unit-style-overrides-pfe5)).
 - Party only, by design: solo or in a raid of any size nothing shows (`/pfe unlock` previews it). Arena

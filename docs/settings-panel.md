@@ -193,8 +193,8 @@ refuses in combat).
 
 | Subgroup | Controls → path |
 |---|---|
-| Fill | Bar texture · Bar opacity · Normal cast color (`barColor`) · Use class color · Use the skin's texture → `barTextureFromSkin` · Use the skin's color → `barColorFromSkin` · Show spark → `showSpark` · Show empower stages → `showEmpowerStages` (the bar block's `extra` rows: the spark rides the fill, the stage marks divide it; Retail only in practice) |
-| Cast state colors | Channel · Empowered · Can't be interrupted · Interrupted (palette: no companion) |
+| Fill | Bar texture · Bar opacity · Normal cast color (`barColor`) · Use class color · Use the skin's texture → `barTextureFromSkin` · Use the skin's color → `barColorFromSkin` · Show spark → `showSpark` · Show empower stages → `showEmpowerStages` (the bar block's `extra` rows: the spark rides the fill, the stage marks divide it, and the row is on Retail alone) |
+| Cast state colors | Channel · Empowered (Retail alone) · Can't be interrupted · Interrupted (palette: no companion) |
 | Background | Background color → `bgColor` · Use class color → `useClassColorBg` · Use the skin's color → `bgColorFromSkin` |
 | Border | Show border (off by default; a skin's real style draws regardless) · Border style · Border thickness (px) · Border color · Use class color · Use the skin's border → `borderStyleFromSkin` · Use the skin's color → `borderColorFromSkin` (order 140, after Background) |
 

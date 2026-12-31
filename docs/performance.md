@@ -107,7 +107,7 @@ scenarios at 5000 iterations read 0.1 / 0.1 / 0.2 and at 20000 read 0.0 / 0.0 / 
 ~600 bytes per measured run (about 1.2 KB with capture on) spread over N, the same shape as the
 first-cast warm-up below. All three sit well under their 24-byte ceilings, and the table reports the
 1000-iteration figures as the runner prints them.
-Re-measured on 2026-12-31 at LibKa0s v1.151.1 under both kit profiles: every API and bytes figure in the table held.
+Re-measured on 2026-12-31 at LibKa0s v1.152.0 under both kit profiles: every API and bytes figure in the table held.
 Every ceiling is the figure measured plus 24 bytes — less than the 64 bytes one extra table costs, so
 the smallest allocation added to a hot path fails the run. Each was set on 2026-09-15 (`followSyncUnchanged`'s on 2026-10-01, when the scenario was added); `castStartStop`'s
 was re-derived on 2026-10-01 from 41 (16.6 + 24) to 24 (0 + 24), for the reason below.

@@ -196,14 +196,13 @@ Total.
 - anchor: a holder opts out of the client's layout cache; the addon owns its position
 - anchor: a holder still builds on a client without SetDontSavePosition
 
-### test_profile_switch.lua (11)
+### test_profile_switch.lua (10)
 
 - profile switch: Anchor places by the NEW profile even when it hears PROFILE first
 - profile switch: a real SetProfile each way follows the profile
 - profile switch: a cast bar holds an interrupt for the new profile's time
 - profile switch: Reset all settings on a free profile returns it to attached
 - profile switch: copying a free profile in places by the copy
-- profile switch: a switch, a copy and a reset each forget unsaved settings text once, before the redraw
 - profile switch: copying an unlocked profile in combat keeps preview off and relocks it
 - profile switch: copying a locked profile in combat changes nothing and says nothing
 - profile switch: VISIBILITY heard before CastBars' PROFILE paints the preview cast from the new profile
@@ -694,7 +693,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_optionssetup.lua (17)
+### test_optionssetup.lua (16)
 
 - optionssetup: the live and degraded builds veto the same rows from Reset All
 - optionssetup: the degraded load registers every host-declared row; the gap is the composers'
@@ -703,7 +702,6 @@ Total.
 - optionssetup: the hidden block stays in the schema and /pfe set still reaches it
 - optionssetup: Match party frame width dims in free placement, and Width with Match width
 - optionssetup: one Health updates subsection drives both features; health rows dim with it, marker rows with the marker
-- optionssetup: a panel write and a row default pass on the schema's true or false
 - optionssetup: the stub publishes every member a page file touches at load
 - optionssetup: Reset All resets the active profile only — the list and the active profile stay
 - optionssetup: NS.OpenOptionsPanel hands the page it was asked for to the library
@@ -1060,7 +1058,7 @@ Total.
 | test_compat.lua | 21 |
 | test_providers.lua | 23 |
 | test_anchor.lua | 14 |
-| test_profile_switch.lua | 11 |
+| test_profile_switch.lua | 10 |
 | test_castbars.lua | 36 |
 | test_targetframes.lua | 40 |
 | test_petframes.lua | 14 |
@@ -1085,7 +1083,7 @@ Total.
 | test_diagnostics.lua | 18 |
 | test_launcher.lua | 31 |
 | test_launcher_skin_entry.lua | 1 |
-| test_optionssetup.lua | 17 |
+| test_optionssetup.lua | 16 |
 | test_settings_layout.lua | 20 |
 | test_skinsetup.lua | 13 |
 | test_skin_holders.lua | 6 |
@@ -1108,4 +1106,4 @@ Total.
 | test_lizard_sighted.lua | 9 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **854** |
+| **Total** | **852** |

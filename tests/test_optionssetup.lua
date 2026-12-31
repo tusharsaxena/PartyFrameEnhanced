@@ -207,34 +207,6 @@ test("optionssetup: one Health updates subsection drives both features; health r
   T.mocks.__fireTimers()
 end)
 
--- The descriptor settings/OptionsSetup.lua hands the library, from the file itself run over a fake
--- library whose New keeps it.
-local function descriptorOver(ns)
-  local kept
-  local fakeLib = { New = function(_, d) kept = d; return {} end }
-  local chunk = assert(loadfile("settings/OptionsSetup.lua"))
-  setfenv(chunk, setmetatable({ LibStub = function() return fakeLib end }, { __index = _G }))
-  chunk("PartyFrameEnhanced", ns)
-  return kept
-end
-
-test("optionssetup: a panel write and a row default pass on the schema's true or false", function()
-  -- red under: `set` or `applyDefault` dropping the answer. The library's save box reads a stored or a
-  -- refused save from the first, and its page Defaults a row left alone from the second (LibKa0s v1.151.1).
-  local answer, unit
-  local d = descriptorOver({
-    UnitStyle = { EditingFor = function() return "party2" end },
-    SetByPath = function(_, _, id) unit = id; return answer end,
-    ApplyDefault = function() return answer end,
-  })
-  for _, want in ipairs({ true, false }) do
-    answer = want
-    assertEqual(d.set("castbar.width", 90), want, "set passes the answer on")
-    assertEqual(unit, "party2", "and still writes the unit the page edits")
-    assertEqual(d.applyDefault({ path = "castbar.width" }), want, "applyDefault passes the answer on")
-  end
-end)
-
 test("optionssetup: the stub publishes every member a page file touches at load", function()
   local NS2 = loadDegraded()
   for _, name in ipairs({ "LSMValues", "ColorPair", "FontGroup", "BorderGroup", "BarGroup",

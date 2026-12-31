@@ -54,7 +54,7 @@ Ids are stable. One commit carries each group.
 | ST-03 | D-3 | the raid marker's size | built | `SETTINGS ST-03` |
 | ST-04 | D-4 | the empower rows, Retail only | built | `SETTINGS ST-04` |
 | ST-05 | D-5 | General > All elements | built | `SETTINGS ST-05` |
-| ST-06 | D-6 | the feature pages' General tabs | to do | |
+| ST-06 | D-6 | the feature pages' General tabs | built | `SETTINGS ST-06` |
 | ST-07 | D-7 | Size and position | to do | |
 | ST-08 | D-8 | Bar | to do | |
 | ST-09 | D-9 | Text | to do | |

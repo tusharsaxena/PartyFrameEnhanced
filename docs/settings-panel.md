@@ -54,7 +54,7 @@ The two reset rows above, and each page's **Defaults** header button.
 - **Defaults** (header button, per page): that page's rows only, one `[Set] reset <page>: N rows` line.
   Each tooltip says what it resets. General's reads *Restore every General setting on this profile to its default: Master
   controls, All elements, Window and the Skin tab. Minimap button is not changed.* (options-ui-§13);
-  each feature page's reads *Restore every <page> setting on this profile to its addon default, each unit's own style included.*
+  each feature page's reads *Restore every <page> setting on this profile to its default: every tab, and each unit's own style.*
 - **Reset all settings** / `/pfe resetall`: a **profile reset** of the active profile — the same act as
   Profiles → Reset Profile. The popup text is the collection's one wording, verbatim. The button's press and
   the popup's **Yes** each refuse in combat through the library's `O.RefuseInCombat("defaults", "all")`

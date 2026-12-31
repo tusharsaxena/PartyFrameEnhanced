@@ -37,14 +37,14 @@ local function totOff() return ElementRows.PanelGet(P .. "showToT") ~= true end
 local TOT_SIDES = { BOTTOM = L["Below the bar"], TOP = L["Above the bar"] }
 
 local rows = {
-    row{ path = "enabled", group = L["General"], order = 10, type = "bool", solo = true,
+    NS.WithDefault(row{ path = "enabled", group = L["General"], order = 10, type = "bool", solo = true,
          label = L["Enable target frames"],
-         desc = L["Show what each party member is targeting, beside their party frame."],
-         default = D.enabled },
-    row{ path = "clickToTarget", group = L["General"], order = 20, type = "bool",
+         desc = L["Turn target frames on: one for each party member's target, and for yours when your own row is included. While it is off, none are shown and no targets are followed."],
+         default = D.enabled }),
+    NS.WithDefault(row{ path = "clickToTarget", group = L["General"], order = 20, type = "bool",
          label = L["Click to target"],
          desc = L["Left-click a target frame to target that unit yourself. Applied out of combat."],
-         default = D.clickToTarget },
+         default = D.clickToTarget }),
 }
 
 ElementRows.Append(rows, ElementRows.Position(PAGE, P, D))
@@ -92,5 +92,5 @@ NS.RegisterSchemaRows(ElementRows.Finish(PAGE, rows))
 if NS.RegisterOptionsPage then
     NS.RegisterOptionsPage(PAGE, "Target Frames", ElementRows.BuildPage(PAGE,
         "PartyFrameEnhancedTargetFramesPanel", "Target Frames",
-        L["Restore every Target Frames setting on this profile to its addon default, each unit's own style included."]))
+        L["Restore every Target Frames setting on this profile to its default: every tab, and each unit's own style."]))
 end

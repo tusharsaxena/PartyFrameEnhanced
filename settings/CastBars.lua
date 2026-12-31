@@ -41,18 +41,18 @@ local function iconOff() return ElementRows.PanelGet(P .. "showIcon") ~= true en
 local function fadeOff() return NS.GetSetting(P .. "fadeOut") ~= true end
 
 local rows = {
-    row{ path = "enabled", group = L["General"], order = 10, type = "bool", solo = true,
+    NS.WithDefault(row{ path = "enabled", group = L["General"], order = 10, type = "bool", solo = true,
          label = L["Enable cast bars"],
-         desc = L["Show a cast bar for each party member (and for you, when your own row is included)."],
-         default = D.enabled },
+         desc = L["Turn cast bars on: one for each party member, and for you when your own row is included. While it is off, none are shown and no casts are followed."],
+         default = D.enabled }),
     NS.WithDefault(row{ path = "holdDuration", group = L["General"], order = 15, type = "number", solo = true,
          label = L["Interrupt hold duration (seconds)"],
          desc = L["How long an interrupted or failed cast stays on its bar. 0 hides or fades it at once."],
          default = D.holdDuration, min = 0, max = 3, step = 0.1 }),
-    row{ path = "fadeOut", group = L["General"], order = 20, type = "bool",
+    NS.WithDefault(row{ path = "fadeOut", group = L["General"], order = 20, type = "bool",
          label = L["Fade out when a cast ends"],
          desc = L["Fade the bar out when a cast ends, including after an interrupted cast's hold, instead of hiding it at once."],
-         default = D.fadeOut },
+         default = D.fadeOut }),
     NS.WithDefault(row{ path = "fadeDuration", group = L["General"], order = 25, type = "number",
          label = L["Cast fade duration (seconds)"],
          desc = L["How long a cast bar takes to fade out when a cast ends."],
@@ -120,5 +120,5 @@ NS.RegisterSchemaRows(ElementRows.Finish(PAGE, rows))
 if NS.RegisterOptionsPage then
     NS.RegisterOptionsPage(PAGE, "Cast Bars", ElementRows.BuildPage(PAGE,
         "PartyFrameEnhancedCastBarsPanel", "Cast Bars",
-        L["Restore every Cast Bars setting on this profile to its addon default, each unit's own style included."]))
+        L["Restore every Cast Bars setting on this profile to its default: every tab, and each unit's own style."]))
 end

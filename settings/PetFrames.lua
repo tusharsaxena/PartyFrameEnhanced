@@ -29,13 +29,14 @@ end
 local function healthOff() return NS.GetSetting("general.updateHealth") ~= true end
 
 local rows = {
-    row{ path = "enabled", group = L["General"], order = 10, type = "bool", solo = true,
+    NS.WithDefault(row{ path = "enabled", group = L["General"], order = 10, type = "bool", solo = true,
          label = L["Enable pet frames"],
-         desc = L["Show each party member's pet, beside their party frame."], default = D.enabled },
-    row{ path = "clickToTarget", group = L["General"], order = 20, type = "bool",
+         desc = L["Turn pet frames on: one for each party member's pet, and for yours when your own row is included. While it is off, none are shown and no pets are followed."],
+         default = D.enabled }),
+    NS.WithDefault(row{ path = "clickToTarget", group = L["General"], order = 20, type = "bool",
          label = L["Click to target"],
          desc = L["Left-click a pet frame to target that pet. Applied out of combat."],
-         default = D.clickToTarget },
+         default = D.clickToTarget }),
 }
 
 ElementRows.Append(rows, ElementRows.Position(PAGE, P, D))
@@ -58,5 +59,5 @@ NS.RegisterSchemaRows(ElementRows.Finish(PAGE, rows))
 if NS.RegisterOptionsPage then
     NS.RegisterOptionsPage(PAGE, "Pet Frames", ElementRows.BuildPage(PAGE,
         "PartyFrameEnhancedPetFramesPanel", "Pet Frames",
-        L["Restore every Pet Frames setting on this profile to its addon default, each unit's own style included."]))
+        L["Restore every Pet Frames setting on this profile to its default: every tab, and each unit's own style."]))
 end

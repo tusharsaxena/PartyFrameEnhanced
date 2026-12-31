@@ -403,12 +403,23 @@ test("layout: General's Defaults tooltip says what it resets, and what it leaves
     .. "Master controls, All elements, Window and the Skin tab. Minimap button is not changed.")
 end)
 
+-- D-6 of docs/settings/2026-12-30/.
+test("layout: each feature page's Defaults tooltip says it resets every tab and each unit's own style", function()
+  local H, createPanel, got = NS.Helpers, NS.Helpers.CreatePanel, {}
+  -- red under: the wording before the glossary's (options-ui-§33).
+  H.CreatePanel = function(_, _, opts) got[opts.pageKey] = opts.defaultsTooltip; error("stop", 0) end
+  for _, p in ipairs(H.__pages()) do pcall(p.builder, {}) end
+  H.CreatePanel = createPanel
+  for page, title in pairs({ castbar = "Cast Bars", target = "Target Frames", pet = "Pet Frames" }) do
+    assertEqual(got[page], ("Restore every %s setting on this profile to its default: every tab, and each unit's own "
+      .. "style."):format(title))
+  end
+end)
+
 test("layout: the Cast Bars words, and Show spark rides the Fill block", function()
   local L = NS.L
   local rows = byPath("castbar")
   assertEqual(rows["castbar.fadeOut"].label, L["Fade out when a cast ends"])
-  assertEqual(tip(rows["castbar.fadeOut"]), "Fade the bar out when a cast ends, including after an "
-    .. "interrupted cast's hold, instead of hiding it at once.")
   assertEqual(rows["castbar.barColor"].label, L["Normal cast color"])
   assertEqual(rows["castbar.channelColor"].subgroup, L["Cast state colors"])
   local _, byTab = drawn("castbar")
@@ -503,6 +514,19 @@ local WORDS = {
     .. "0, the bar's height. Needs Show raid marker." .. SCALED,
 }
 WORDS["pet.markerSize"] = WORDS["target.markerSize"]
+
+-- D-6: the feature pages' General tabs.
+WORDS["castbar.enabled"] = "Turn cast bars on: one for each party member, and for you when your own row is included. "
+  .. "While it is off, none are shown and no casts are followed. Default: on."
+WORDS["target.enabled"] = "Turn target frames on: one for each party member's target, and for yours when your own row "
+  .. "is included. While it is off, none are shown and no targets are followed. Default: on."
+WORDS["pet.enabled"] = "Turn pet frames on: one for each party member's pet, and for yours when your own row is "
+  .. "included. While it is off, none are shown and no pets are followed. Default: on."
+WORDS["castbar.fadeOut"] = "Fade the bar out when a cast ends, including after an interrupted cast's hold, instead of "
+  .. "hiding it at once. Default: on."
+WORDS["target.clickToTarget"] = "Left-click a target frame to target that unit yourself. Applied out of combat. "
+  .. "Default: on."
+WORDS["pet.clickToTarget"] = "Left-click a pet frame to target that pet. Applied out of combat. Default: on."
 
 -- What the maker draws for `row`: its words, with the default put in at the hover.
 local function read(row)

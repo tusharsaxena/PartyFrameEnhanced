@@ -105,7 +105,7 @@ for _, key in ipairs({
 
 -- Cast bars (settings/CastBars.lua, modules/CastBars.lua)
 for _, key in ipairs({
-    "Enable cast bars", "Show a cast bar for each party member (and for you, when your own row is included).",
+    "Enable cast bars", "Turn cast bars on: one for each party member, and for you when your own row is included. While it is off, none are shown and no casts are followed.",
     "Fade out when a cast ends",
     "Fade the bar out when a cast ends, including after an interrupted cast's hold, instead of hiding it at once.",
     "Interrupt hold duration (seconds)",
@@ -127,7 +127,7 @@ for _, key in ipairs({
     "Show spark", "A bright edge riding the fill.",
     "Show empower stages",
     "A thin mark at the end of each stage of an empowered spell (Evoker), so you can see which stage it has reached.",
-    "Restore every Cast Bars setting on this profile to its addon default, each unit's own style included.",
+    "Restore every Cast Bars setting on this profile to its default: every tab, and each unit's own style.",
     -- Fallbacks for the client's own localized INTERRUPTED / FAILED globals.
     "Interrupted", "Failed",
     "Preview cast", "Preview cast with a long spell name", "Preview channel", "Preview empower",
@@ -135,7 +135,7 @@ for _, key in ipairs({
 
 -- Target and pet frames (settings/TargetFrames.lua, settings/PetFrames.lua, the modules)
 for _, key in ipairs({
-    "Enable target frames", "Show what each party member is targeting, beside their party frame.",
+    "Enable target frames", "Turn target frames on: one for each party member's target, and for yours when your own row is included. While it is off, none are shown and no targets are followed.",
     "Click to target", "Left-click a target frame to target that unit yourself. Applied out of combat.",
     "Target health update interval (seconds)",
     "Reaction colors", "Color NPCs by reaction",
@@ -147,11 +147,11 @@ for _, key in ipairs({
     "Show health percent",
     "The unit's health as a percentage, at the right end. Needs Update health (the General page > All elements).",
     "Marker", "Show raid marker", "The target's raid marker, when it has one.",
-    "Restore every Target Frames setting on this profile to its addon default, each unit's own style included.",
-    "Enable pet frames", "Show each party member's pet, beside their party frame.",
+    "Restore every Target Frames setting on this profile to its default: every tab, and each unit's own style.",
+    "Enable pet frames", "Turn pet frames on: one for each party member's pet, and for yours when your own row is included. While it is off, none are shown and no pets are followed.",
     "Left-click a pet frame to target that pet. Applied out of combat.",
     "The pet's raid marker, when it has one.",
-    "Restore every Pet Frames setting on this profile to its addon default, each unit's own style included.",
+    "Restore every Pet Frames setting on this profile to its default: every tab, and each unit's own style.",
     "Preview target", "Preview target with a long name", "Preview pet",
     -- PFE#7: the target of target line.
     "Above the bar", "Below the bar",

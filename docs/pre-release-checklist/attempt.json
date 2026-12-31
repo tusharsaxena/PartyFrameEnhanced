@@ -640,6 +640,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "DEBUG:missing:modules/CastBars.lua:readStages",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "DC-1: log why an empowered cast shows no stage marks when the client refuses or does not answer?",
+      "evidence": "modules/CastBars.lua:189 (docs/debug-coverage/2026-12-31-2/03_FIX_LIST.md, DC-1)",
+      "before": "When the client's stage call fails, or answers nothing, the bar shows without marks and no line says why. Only a secret value has a line.",
+      "after": "\"[Cast] empower stages refused (party1): <the client's words>\", or \"[Cast] empower stages not given (party1): no stage marks\", once each. Retail only.",
+      "recommendation": "Yes. Nobody has measured yet whether the game answers this for party members, so a first report would have nothing to go on.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "DEBUG:missing:modules/SecureFollow.lua:unwrapFrame",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "DC-2: name the real cause when the in-combat follow cannot be taken off a party frame as the addon is switched off?",
+      "evidence": "modules/SecureFollow.lua:203 (docs/debug-coverage/2026-12-31-2/03_FIX_LIST.md, DC-2)",
+      "before": "When the client refuses, the log says \"5 wrap(s) left attached and gated off: another wrap is outermost\", which blames another addon, and the client's reason is dropped.",
+      "after": "\"[Follow] 5 wrap(s) left attached and gated off: the client refused (<its words>)\". The present line stays for frames another addon wrapped.",
+      "recommendation": "Yes. Today the log gives the wrong cause.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

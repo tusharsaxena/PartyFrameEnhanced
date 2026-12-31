@@ -157,8 +157,8 @@
       "recommendation": "Yes, fix. It is the one row of the panel whose default is out of the standard's order (options-ui-§32), and it is a one-line change with a test.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -637,8 +637,8 @@
       "recommendation": "yes: the count is right today, but the next added file makes it wrong and no test catches it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -653,8 +653,8 @@
       "recommendation": "Yes. Nobody has measured yet whether the game answers this for party members, so a first report would have nothing to go on.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -669,8 +669,8 @@
       "recommendation": "Yes. Today the log gives the wrong cause.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -685,8 +685,8 @@
       "recommendation": "Yes. It is left over from before the settings code moved to the shared library.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -701,8 +701,8 @@
       "recommendation": "Yes. It writes a setting without the checks NS.SetByPath makes, so leaving it published invites a mistake.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],

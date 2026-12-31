@@ -454,3 +454,26 @@ function Element.VisibilityAllows()
     if mode == "outOfCombat" then return NS.State.inCombat ~= true end
     return true
 end
+
+--- Which rung keeps a feature's elements off the screen for every unit, in words, or nil. The words
+--- are one set for all three features, in the debug trace (debug-logging-§8, the not-shown decision)
+--- and the diagnostics report. Mirrors the show decisions and decides nothing itself. `off` is what to
+--- say when the feature's own switch is off.
+function Element.WhyNone(cfg, off)
+    if NS.Perf.suspended then return "suspended by a perf run" end
+    if NS.GetSetting("enabled") ~= true then return "addon disabled" end
+    if not cfg.enabled then return off end
+    if NS.State.preview then return nil end
+    if not NS.Units.InParty() then return "not in a party" end
+    if not Element.VisibilityAllows() then return "General visibility" end
+    return nil
+end
+
+--- The same for one unit: the feature's rung, or the unit's own.
+function Element.WhyNot(cfg, unit, off)
+    local why = Element.WhyNone(cfg, off)
+    if why then return why end
+    if not NS.Units.IsIncluded(unit) then return "unit not included" end
+    if cfg.anchorMode ~= "free" and not NS.Providers.FrameFor(unit) then return "no party frame for the unit" end
+    return nil
+end

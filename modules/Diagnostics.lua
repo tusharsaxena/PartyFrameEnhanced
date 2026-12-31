@@ -157,12 +157,21 @@ local function placement(out)
     end
 end
 
-local function elementLine(out, key, unit, el, fields)
+local function elementLine(out, key, unit, el, fields, why)
     local parts = { "shown=" .. out:str(shown(el)) }
     for _, field in ipairs(fields) do
         parts[#parts + 1] = field[1] .. "=" .. out:str(el[field[2]])
     end
+    if why then parts[#parts + 1] = "why=" .. out:str(why) end
     out:joined("Elem", "elem " .. key .. " " .. unit .. ":", parts)
+end
+
+--- Why a button is not shown, in the trace's own words (Element.WhyNot), or nil. A cast bar carries
+--- its own (`hiddenWhy`), because only a cast makes the question worth asking.
+local function whyNot(key, spec, unit)
+    local off = NS.UnitButtons.OFF[key]
+    if not off or (spec.elements[unit].__allowed and NS.Element.VisibilityAllows()) then return nil end
+    return NS.Element.WhyNot(spec.config(), unit, off)
 end
 
 -- Per feature per unit, the element's own state. A stand-down leaves these behind, so they print
@@ -173,7 +182,8 @@ local function elements(out)
         local spec = A.__features[key]
         local fields = spec.secure and BUTTON_FIELDS or CAST_FIELDS
         for _, unit in ipairs(NS.Units.LIST) do
-            out:section(key .. " " .. unit, elementLine, key, unit, spec.elements[unit], fields)
+            out:section(key .. " " .. unit, elementLine, key, unit, spec.elements[unit], fields,
+                whyNot(key, spec, unit))
         end
     end
 end

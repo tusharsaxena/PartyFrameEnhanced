@@ -465,6 +465,10 @@ end
 -- reportList prints the four new rows (174 -> 178 lines). On WoW Forever the library copies Cast Bars' row
 -- list without the two Retail rows at every draw (clients-§4), about 1.2 KB: castBarsTabGeneral
 -- (26986 bytes) and castBarsTabBarRevisit (30678) moved for it.
+-- The seven preview rows were measured with logging on until 2026-12-31, by accident: the diagnostics
+-- row before them turns it on for the session. They run with it off now, as the client does unless a
+-- player asks, so a trace line no longer costs a transition's budget, and their ceilings came down to
+-- the new figures by the same rule (previewStart, for one, 38500 -> 16600 bytes).
 local BUDGET_CEIL = {
   debugConsoleFirstOpen          = { bytes = 292200, api = 60, widgets = 0, frames = 18 },
   debugConsoleReopen             = { bytes = 250, api = 0, widgets = 0, frames = 0 },
@@ -514,13 +518,13 @@ local BUDGET_CEIL = {
   reportList                     = { bytes = 124900, api = 0, widgets = 0, frames = 0, lines = 179 },
   reportStatus                   = { bytes = 7100, api = 10, widgets = 0, frames = 0, lines = 8 },
   reportProfileList              = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
-  previewStart                   = { bytes = 38500, api = 460, widgets = 0, frames = 0 },
-  previewStartStandInFirst       = { bytes = 88900, api = 390, widgets = 0, frames = 3 },
-  previewStartStandIn            = { bytes = 43200, api = 352, widgets = 0, frames = 0 },
-  previewStartPanelOpen          = { bytes = 32600, api = 460, widgets = 0, frames = 0 },
-  previewStop                    = { bytes = 25500, api = 612, widgets = 0, frames = 0 },
-  previewStopStandIn             = { bytes = 22300, api = 339, widgets = 0, frames = 0 },
-  previewStopPanelOpen           = { bytes = 28000, api = 612, widgets = 0, frames = 0 },
+  previewStart                   = { bytes = 16600, api = 446, widgets = 0, frames = 0 },
+  previewStartStandInFirst       = { bytes = 58700, api = 363, widgets = 0, frames = 3 },
+  previewStartStandIn            = { bytes = 13800, api = 342, widgets = 0, frames = 0 },
+  previewStartPanelOpen          = { bytes = 19000, api = 446, widgets = 0, frames = 0 },
+  previewStop                    = { bytes = 11200, api = 598, widgets = 0, frames = 0 },
+  previewStopStandIn             = { bytes = 10600, api = 329, widgets = 0, frames = 0 },
+  previewStopPanelOpen           = { bytes = 13600, api = 598, widgets = 0, frames = 0 },
 }
 
 local PB = dofile("tests/_kit/perf_budget.lua")
@@ -707,6 +711,8 @@ do
 
   -- ── mode starts (performance-§13: a test mode start is a transition) ──
   -- The preview: `/pfe unlock` from locked paints every enabled element's placeholder.
+  -- With logging off, as at every login: the diagnostics report above turned it on.
+  NS.State.debug = false
   local function lock() slash("lock"); settle() end
   B:transition("previewStart", function() slash("unlock") end, spec("previewStart", {
     iters = 10, setup = lock }))

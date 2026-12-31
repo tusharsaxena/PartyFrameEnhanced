@@ -182,8 +182,9 @@ The ceilings were measured on 2026-12-20 under both kit profiles. Each is the la
 2%, and a byte ceiling is never below 200. The byte figures are deterministic within a profile but can
 differ between the two, where a table rehash falls at another point; `previewStart` also varies by about
 1 KB between runs (the open timer's console line), so its ceiling takes the larger run. Four were re-pinned on
-2026-12-28 for LibKa0s v1.148.0, which added the Tool window scale row (`tests/perf.lua` names them). Nothing measures
-over budget offline.
+2026-12-28 for LibKa0s v1.148.0, which added the Tool window scale row (`tests/perf.lua` names them). The seven preview
+rows run with debug logging off since 2026-12-31, as the client does unless a player turns it on, and their ceilings came
+down with them. Nothing measures over budget offline.
 
 ### What the 2026-12-19 perf run changed (PL-R-PartyFrameEnhanced)
 

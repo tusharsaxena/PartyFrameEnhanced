@@ -103,6 +103,8 @@ local function flushSecure()
             if xpcall(fn, handler) then n = n + 1 else raised = raised + 1 end
         end
     end
+    -- The button drivers among them, one line per feature (modules/UnitButtons.lua).
+    if NS.UnitButtons then NS.UnitButtons.LogDrivers() end
     NS.Debug("Secure", "flushed %d deferred write(s), %d raised", n, raised)
 end
 

@@ -25,7 +25,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | LAYER-1 – 4 | Frame layering | the free-placement plate under its bars, texts and marks over the border, the stand-in's strata, the strata tooltip |
 | LAUNCH-1 – 8 | Minimap button and broker | the logo, the tooltip, both clicks, the broker object, the account-wide row |
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
-| DIAG-1 – 21 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture, the console's fold, the [TIMING] lines, the windows' titles bounded |
+| DIAG-1 – 22 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture, the console's fold, the [TIMING] lines, the windows' titles bounded, why a target or pet frame is not shown |
 | SKIN-1 – 47 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode), Font shadow dimmed while the skin's shadow draws, the stand-in's (test) mark following the skin, the picker's faces and every font loaded in idle time, the cast icon cropped 0.08 |
 | FOREVER-1 – 30 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, the empowered-cast settings absent, Show cast target, your own row on the classic party frames, Own range check by spell rank, target of target, per-unit style, the 2026-12-13 batch's preview data, the window fade, the stand-in's fade through combat and a join or a leave, the 2026-12-19 perf run, the 2026-12-21 icon crop and kept-tab run, the 2026-12-30 settings review |
 | LOC-1 – 4 | Non-English client | load, class colors, spell names and detection on deDE or frFR |
@@ -1071,6 +1071,13 @@ game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out du
   under the header's controls (Clear, Copy, the minimize mark, the gear, the close x). Fold the console → its
   fold mark sits right after the title text. Widen again → the whole title, centered. *Failure:* a title that
   overlaps a control, is cut mid-letter with no ellipsis, or stays off-center at full width. Result: owner reported pass (2026-12-25)
+- **DIAG-22. Why a target or pet frame is not shown.** `/pfe debug on`, then join a party → one `[Secure]
+  Target: N driver(s) set, ...` line and one for `Pet`, never a line per member. Leave the party → `[Target]
+  all not shown: not in a party` and the same for `[Pet]`, once each. In a party, turn **Target Frames →
+  Enable** off → `[Target] all not shown: target frames off`; turn it on again. Fight one pull inside a
+  dungeon while the party changes targets → each `[Target]` line names the target or reads `<secret>`, with
+  no Lua error. `/pfe diagnostics` → a button that may not show ends in `why=` and the same words. *Failure:*
+  ten driver lines at a join, a hidden frame with no reason, or an error from a target line. Result:
 
 ## Skins
 

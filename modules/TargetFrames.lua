@@ -299,6 +299,7 @@ end
 local function refreshAll()
     rebind()
     for _, unit in ipairs(Units.LIST) do refresh(buttons[unit]) end
+    UnitButtons.LogPass("Target", cfg, buttons)
     TargetFrames.UpdateTicker()
 end
 
@@ -311,7 +312,9 @@ end
 -- per UNIT_TARGET otherwise.
 local function logTarget(btn)
     if not NS.State.debug then return end
-    local label = NS.SafeToString(Compat.UnitCharacterName(btn.token) or "nothing")
+    -- Compared with nil, never truth-tested: the name may be secret (docs/midnight-quirks.md §2).
+    local name = Compat.UnitCharacterName(btn.token)
+    local label = name ~= nil and NS.SafeToString(name) or "nothing"
     NS.DebugChanged("Target:" .. btn.unit, "Target", "%s targets %s", btn.unit, label)
 end
 

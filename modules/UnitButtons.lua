@@ -38,6 +38,7 @@ function UnitButtons.Create(feature, unit, token)
     Element.Build(btn, { marker = true })
     btn:Hide()
     btn.unit, btn.token, btn.__key = unit, token, feature .. ":" .. unit
+    btn.__feature = feature
     return btn
 end
 
@@ -54,6 +55,88 @@ function UnitButtons.Driver(token, allowed, preview)
     return exists
 end
 
+-- ── the trace (debug-logging-§8, §9) ─────────────────────────────────────────────────────────
+--
+-- A pass writes five drivers per feature, and one line for them. Each write adds to its feature's
+-- tally while logging is on; the pass (LogPass) or, for writes held through combat, the queue's
+-- flush (core/PartyFrameEnhanced.lua) writes it out. Each button's own driver is in the report.
+
+-- One tally per feature, made here and reset as it is written, so a traced pass builds no table.
+local TALLIES = {
+    { feature = "Target", set = 0, hide = 0, released = 0 },
+    { feature = "Pet",    set = 0, hide = 0, released = 0 },
+}
+for _, t in ipairs(TALLIES) do TALLIES[t.feature] = t end
+
+local function tally(btn, driver)
+    if not NS.State.debug then return end
+    local t = TALLIES[btn.__feature]
+    if not driver then t.released = t.released + 1 return end
+    t.set = t.set + 1
+    if driver == "hide" then t.hide = t.hide + 1 else t.driver = t.driver or driver end
+end
+
+--- Write out the open tallies, one line per feature: how many drivers were set, the first of them, and
+--- how many of the rest are "hide".
+function UnitButtons.LogDrivers()
+    for _, t in ipairs(TALLIES) do
+        local set, hide, released, driver = t.set, t.hide, t.released, t.driver
+        t.set, t.hide, t.released, t.driver = 0, 0, 0, nil
+        if released > 0 then NS.Debug("Secure", "%s: %d driver(s) released", t.feature, released) end
+        if set > 0 and driver and hide > 0 then
+            NS.Debug("Secure", "%s: %d driver(s) set, %s (%d of them hide)", t.feature, set, driver, hide)
+        elseif set > 0 then
+            NS.Debug("Secure", "%s: %d driver(s) set, %s", t.feature, set, driver or "hide")
+        end
+    end
+end
+
+--- What a feature, by its settings key, says when its own switch is off.
+UnitButtons.OFF = { target = "target frames off", pet = "pet frames off" }
+
+-- The change gate's key per feature.
+local HIDDEN = { Target = "Target:hidden", Pet = "Pet:hidden" }
+
+-- "party3, party4 not shown: <why>; player not shown: <why>", or "all not shown: <why>" when one
+-- reason covers every unit.
+local function hiddenText(cfg, off)
+    local none = Element.WhyNone(cfg, off)
+    if none then return "all not shown: " .. none end
+    local order, units = {}, {}
+    for _, unit in ipairs(NS.Units.LIST) do
+        local why = Element.WhyNot(cfg, unit, off)
+        if why and not units[why] then
+            order[#order + 1], units[why] = why, {}
+        end
+        if why then table.insert(units[why], unit) end
+    end
+    for i, why in ipairs(order) do
+        local all = #units[why] == #NS.Units.LIST
+        order[i] = (all and "all" or table.concat(units[why], ", ")) .. " not shown: " .. why
+    end
+    return table.concat(order, "; ")
+end
+
+local function allShow(buttons)
+    if not (NS.State.preview or Element.VisibilityAllows()) then return false end
+    for _, unit in ipairs(NS.Units.LIST) do
+        if not buttons[unit].__allowed then return false end
+    end
+    return true
+end
+
+--- After a feature's refresh pass: its driver line, and why any of its frames may not show, when that
+--- changed. Stood down, the library's Lifecycle line has said why already.
+function UnitButtons.LogPass(feature, cfg, buttons)
+    if not NS.State.debug then return end
+    UnitButtons.LogDrivers()
+    if NS.IsStoodDown() or allShow(buttons) then
+        NS.DebugForget(HIDDEN[feature])   -- the next reason is news
+    else
+        NS.DebugChanged(HIDDEN[feature], feature, "%s", hiddenText(cfg, UnitButtons.OFF[feature:lower()]))
+    end
+end
+
 --- Install `driver` unless it is already the requested one. `__driverWant` is the last request
 --- (set now), `__driver` the installed driver (set when the write runs).
 function UnitButtons.ApplyDriver(btn, driver)
@@ -62,7 +145,7 @@ function UnitButtons.ApplyDriver(btn, driver)
     NS.RunSecure("driver:" .. btn.__key, function()
         btn.__driver = driver
         RegisterStateDriver(btn, "visibility", driver)
-        NS.Debug("Secure", "%s driver: %s", btn.__key, driver)
+        tally(btn, driver)
     end)
 end
 
@@ -76,8 +159,8 @@ function UnitButtons.Release(btn)
     NS.RunSecure("driver:" .. btn.__key, function()
         UnregisterStateDriver(btn, "visibility")
         btn:Hide()
+        if btn.__driver then tally(btn, nil) end
         btn.__driver = nil
-        NS.Debug("Secure", "%s driver released", btn.__key)
     end)
 end
 

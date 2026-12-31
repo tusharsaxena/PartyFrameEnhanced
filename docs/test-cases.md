@@ -500,6 +500,13 @@ Total.
 - coverage quiet: previewing out of a party, a roster burst re-logs no unchanged stand-in
 - coverage quiet: the range fade logs its mode on change, not on every LAYOUT
 
+### test_debug_reasons.lua (4)
+
+- reasons: the target line names a plain, a secret and a missing target, and tests no name bare
+- reasons: a target or pet frame that is not allowed to show says why, once per feature
+- reasons: the report's button lines give the same reason
+- reasons: a pass over five buttons writes one driver line per feature, held or not
+
 ### test_library_lines.lua (13)
 
 - library lines: an unknown verb writes one [Cmd] refusal to this addon's console
@@ -1052,6 +1059,7 @@ Total.
 | test_class_color_preview.lua | 9 |
 | test_sample_names.lua | 3 |
 | test_debug_coverage.lua | 13 |
+| test_debug_reasons.lua | 4 |
 | test_library_lines.lua | 13 |
 | test_perf_buckets.lua | 3 |
 | test_prose.lua | 16 |
@@ -1083,4 +1091,4 @@ Total.
 | test_lizard_sighted.lua | 9 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **833** |
+| **Total** | **837** |

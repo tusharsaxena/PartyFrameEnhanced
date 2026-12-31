@@ -461,6 +461,8 @@ end
 -- rows carry the default sentence's stamp (429426 -> 432546). The four are re-pinned by the same rule.
 -- Re-measured 2026-12-31 for the settings review of 2026-12-30, each row with the change that moved it:
 -- castBarsPageFirstOpen draws two more sliders (364325 -> 401941 bytes, 9 -> 13 widgets).
+-- The two Marker tabs draw Marker size (126282 -> 136722 and 126014 -> 136454 bytes, 10 -> 11 widgets), and
+-- reportList prints the four new rows (174 -> 178 lines).
 local BUDGET_CEIL = {
   debugConsoleFirstOpen          = { bytes = 292200, api = 60, widgets = 0, frames = 18 },
   debugConsoleReopen             = { bytes = 250, api = 0, widgets = 0, frames = 0 },
@@ -492,7 +494,7 @@ local BUDGET_CEIL = {
   targetFramesTabBar             = { bytes = 553000, api = 21, widgets = 56, frames = 0 },
   targetFramesTabBarRevisit      = { bytes = 30100, api = 18, widgets = 0, frames = 0 },
   targetFramesTabText            = { bytes = 351800, api = 9, widgets = 34, frames = 0 },
-  targetFramesTabMarker          = { bytes = 128400, api = 5, widgets = 11, frames = 0 },
+  targetFramesTabMarker          = { bytes = 139500, api = 5, widgets = 12, frames = 0 },
   targetFramesTabGeneral         = { bytes = 26300, api = 5, widgets = 0, frames = 0 },
   targetFramesBannerUnit         = { bytes = 884500, api = 22, widgets = 58, frames = 0 },
   targetFramesBannerAll          = { bytes = 44300, api = 20, widgets = 1, frames = 0 },
@@ -502,12 +504,12 @@ local BUDGET_CEIL = {
   petFramesTabBar                = { bytes = 441200, api = 21, widgets = 44, frames = 0 },
   petFramesTabBarRevisit         = { bytes = 28400, api = 18, widgets = 0, frames = 0 },
   petFramesTabText               = { bytes = 307700, api = 9, widgets = 30, frames = 0 },
-  petFramesTabMarker             = { bytes = 128200, api = 5, widgets = 11, frames = 0 },
+  petFramesTabMarker             = { bytes = 139200, api = 5, widgets = 12, frames = 0 },
   petFramesTabGeneral            = { bytes = 26100, api = 5, widgets = 0, frames = 0 },
   petFramesBannerUnit            = { bytes = 612300, api = 22, widgets = 46, frames = 0 },
   petFramesBannerAll             = { bytes = 42000, api = 20, widgets = 1, frames = 0 },
   reportDiagnostics              = { bytes = 220200, api = 116, widgets = 0, frames = 1, lines = 99 },
-  reportList                     = { bytes = 124900, api = 0, widgets = 0, frames = 0, lines = 177 },
+  reportList                     = { bytes = 126900, api = 0, widgets = 0, frames = 0, lines = 179 },
   reportStatus                   = { bytes = 7100, api = 10, widgets = 0, frames = 0, lines = 8 },
   reportProfileList              = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
   previewStart                   = { bytes = 38500, api = 460, widgets = 0, frames = 0 },

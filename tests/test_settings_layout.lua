@@ -144,6 +144,7 @@ local PINNED = {
   ["pet.height"] = "pet|number|14|8|60|1|nil|false|onChange=false|dim=false|shown=nil",
   ["pet.markerOffsetX"] = "pet|number|0|-100|100|1|nil|false|onChange=false|dim=true|shown=nil",
   ["pet.markerOffsetY"] = "pet|number|0|-100|100|1|nil|false|onChange=false|dim=true|shown=nil",
+  ["pet.markerSize"] = "pet|number|0|0|64|1|nil|false|onChange=false|dim=true|shown=nil",   -- D-3 of docs/settings/2026-12-30/
   ["pet.markerPoint"] = "pet|string|TOP|nil|nil|nil|BOTTOM,BOTTOMLEFT,BOTTOMRIGHT,CENTER,LEFT,RIGHT,TOP,TOPLEFT,TOPRIGHT|false|onChange=false|dim=true|shown=nil",
   ["pet.matchWidth"] = "pet|bool|false|nil|nil|nil|nil|false|onChange=false|dim=true|shown=nil",
   ["pet.offsetX"] = "pet|number|4|-200|200|1|nil|false|onChange=false|dim=false|shown={equals=attached,path=pet.anchorMode}",
@@ -202,6 +203,7 @@ local PINNED = {
   ["target.hostileColor"] = "target|color|{a=1,b=0.2,g=0.2,r=0.85}|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["target.markerOffsetX"] = "target|number|0|-100|100|1|nil|false|onChange=false|dim=true|shown=nil",
   ["target.markerOffsetY"] = "target|number|0|-100|100|1|nil|false|onChange=false|dim=true|shown=nil",
+  ["target.markerSize"] = "target|number|0|0|64|1|nil|false|onChange=false|dim=true|shown=nil",
   ["target.markerPoint"] = "target|string|TOP|nil|nil|nil|BOTTOM,BOTTOMLEFT,BOTTOMRIGHT,CENTER,LEFT,RIGHT,TOP,TOPLEFT,TOPRIGHT|false|onChange=false|dim=true|shown=nil",
   ["target.matchWidth"] = "target|bool|false|nil|nil|nil|nil|false|onChange=false|dim=true|shown=nil",
   ["target.neutralColor"] = "target|color|{a=1,b=0.2,g=0.8,r=0.9}|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
@@ -233,7 +235,7 @@ test("layout: every stored path, its page, default, range, values and wiring are
     end
   end
   for path in pairs(PINNED) do assertTrue(seen[path], path .. " is still a setting") end
-  assertEqual(count, 171, "the set of settings")
+  assertEqual(count, 173, "the set of settings")
 end)
 
 -- ── the layout ───────────────────────────────────────────────────────────────────────────────

@@ -19,8 +19,8 @@ Notes line and the slash command list, with no tabs. Under it are five pages:
 |---|---|
 | General | **Master controls**: enable, general visibility, master scale / opacity, lock, debug console, minimap button, reset position, reset all<br>**All elements**, what the three features share: *Party frames* (which frame system elements attach to; whether your own row is included; the frame strata), *Out-of-range fade* (Off, Copy party frame or Own range check, and an opacity per feature), then *Health updates* (one *Update health* switch and the *Target health refresh* pace, shared by target and pet frames)<br>**Window**: the window fade (LibKa0s#98), *Fade windows and displays*, *Fade-in duration (s)*, *Fade-out duration (s)*, and *Tool window scale* (LibKa0s#167)<br>**Skin** (the library's tab, last): the skin source, the nine skins, the Font and texture overrides, the Scope, *Copy to every Ka0s addon…* |
 | Cast Bars | **General**: enable, how long an interrupted cast stays up, fade out when a cast ends and how long that takes<br>**Size and position**: size (width, height), then anchor mode, match width, the attached pin (points, offsets), the free stack (growth, spacing); only the block the anchor mode uses is drawn (`shownWhen`, LibKa0s v1.45.0)<br>**Bar**: the fill block, the spark and the empowered cast's stage marks, the cast-state palette, the background, the border block with *Show border*<br>**Text**: the shown text (spell name, cast target, time left), then the font block<br>**Icon**: spell icon and its side, the shield |
-| Target Frames | **General**: enable, click to target<br>**Size and position**: as Cast Bars<br>**Bar**: the fill block, NPC reaction colors, the background, the border block<br>**Text**: the shown text (name, health percent, target of target and its position), then the font block<br>**Marker**: the target's raid marker, its point on the bar, X/Y offsets |
-| Pet Frames | **General**: enable, click to target<br>**Size and position**: as Cast Bars<br>**Bar**: the fill block (*Use class color* = the owner's class), the background, the border block<br>**Text**: the shown text (name, health percent), then the font block<br>**Marker**: the pet's raid marker, its point on the bar, X/Y offsets |
+| Target Frames | **General**: enable, click to target<br>**Size and position**: as Cast Bars<br>**Bar**: the fill block, NPC reaction colors, the background, the border block<br>**Text**: the shown text (name, health percent, target of target and its position), then the font block<br>**Marker**: the target's raid marker, its point on the bar, its size, X/Y offsets |
+| Pet Frames | **General**: enable, click to target<br>**Size and position**: as Cast Bars<br>**Bar**: the fill block (*Use class color* = the owner's class), the background, the border block<br>**Text**: the shown text (name, health percent), then the font block<br>**Marker**: the pet's raid marker, its point on the bar, its size, X/Y offsets |
 | Profiles | AceDBOptions: create, switch, copy, reset, delete profiles |
 
 ## General
@@ -261,7 +261,7 @@ As on Cast Bars.
 
 | Subgroup | Controls → path |
 |---|---|
-| — | Show raid marker → `showMarker` · Bar anchor point → `markerPoint` · X offset (px) / Y offset (px) → `markerOffsetX`/`markerOffsetY` (the last three dimmed while the marker is off; each tooltip ends *Needs Show raid marker.*) |
+| — | Show raid marker → `showMarker` · Bar anchor point → `markerPoint` · Marker size (px, 0 = bar height) → `markerSize` (0 to 64, default 0: as tall as the bar; a size of its own is multiplied by Master scale) · X offset (px) / Y offset (px) → `markerOffsetX`/`markerOffsetY` (the last four dimmed while the marker is off; each tooltip ends *Needs Show raid marker.*) |
 
 The marker's center sits on *Bar anchor point* of the bar; the default, *Top*, is half over the bar's top edge, centered.
 

@@ -183,6 +183,10 @@ for _, key in ipairs({
     "Track health on target and pet frames. Off: their bars stay full with no percent, and no health updates run.",
     "How often a shown target frame's health updates. Lower is smoother and costs more. Pet frames update on the game's own health events. Needs Update health.",
     "The point on the bar the marker's center sits on. Needs Show raid marker.",
+    "Marker size (px, 0 = bar height)",
+    "Width and height of the raid marker, in pixels. 0 keeps it as tall as the bar.",
+    "0, the bar's height", "Needs Show raid marker.",
+    "Multiplied by Master scale on the General page > Master controls.",
     "Horizontal nudge of the marker, in pixels. Needs Show raid marker.",
     "Vertical nudge of the marker, in pixels. Needs Show raid marker.",
 }) do L[key] = key end

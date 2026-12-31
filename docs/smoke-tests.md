@@ -19,7 +19,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | STATE-1 – 9 | Enable, disable and stand-down | the live surface, refusals, the total stand-down |
 | PREV-1 – 14 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states and the target reactions in the preview, the stand-in's sample name, your row on the player frame in the solo preview, the settings mark and right-click on a free-placement stack |
 | CAST-1 – 15 | Cast bars | placement per member, channels, interrupts, the frame-system switch, settings, a profile switch from preview, the preview's class color, a roster change repainting the text, the empowered cast's stage marks live and in the preview, the cast's target live and in the preview, how long an interrupted cast stays up and a bar takes to fade |
-| UNIT-1 – 18 | Target and pet frames | placement, health, colors, raid markers, health updates, click to target, your own row on the classic party frames, the target of target and in the preview, the target auras gone (PFE-7b; UNIT-13 – 15 retired) |
+| UNIT-1 – 19 | Target and pet frames | placement, health, colors, raid markers, health updates, click to target, your own row on the classic party frames, the target of target and in the preview, the target auras gone (PFE-7b; UNIT-13 – 15 retired), the raid marker's own size |
 | FADE-1 – 11 | Out-of-range fade | EllesmereUI, Blizzard raid-style and classic, the mode and preview, frame strata, Own range check: the mode row and its migration, per-feature opacity, short reach, a dead member and combat, a class with no spell, party4 out of range in the preview |
 | WIN-1 – 13 | Window fade | the General → Window tab, the stand-in fading in and out, a reversal by a quick second toggle, 0 s and the switch off, the library's windows following the setting, a profile switch, combat starting while the stand-in is up or fading in, a join or a leave while it fades, Tool window scale (RV-PF), the default a composed row's tooltip says (RV-PF), the windows Tool window scale's tooltip names (R2-PF) |
 | LAYER-1 – 4 | Frame layering | the free-placement plate under its bars, texts and marks over the border, the stand-in's strata, the strata tooltip |
@@ -636,6 +636,13 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   `PartyFrameEnhancedDB` still holds any `showAuras`, `auraDispellable`, `auraCount`, `auraSize` or
   `auraPoint` key after a `/reload` (the v8 migration deletes them; it should hold none). *Failure:* an
   aura icon, an Auras tab, a stored aura key, or a Lua error. Result: pass (owner-marked 2026-12-16)
+- **UNIT-19. The raid marker's own size (ST-03, docs/settings/2026-12-30/).** `/pfe unlock` (every target and pet
+  placeholder shows a marker). Target Frames → **Marker** → *Marker size (px, 0 = bar height)* sits beside *Bar
+  anchor point* and reads 0, and the marker is as tall as the bar. Set it to 32 → every target frame's marker
+  grows at once around the same point; back to 0 → as tall as the bar again. Pick *Party 1* under *Style for* and
+  set 48 → Party 1's marker alone grows (attached and solo, that is the stand-in's); *Same as others* → it goes
+  back. Untick *Show raid marker* → the slider grays out with the rest. Repeat on Pet Frames. *Failure:* a marker
+  that moves or stretches, a size that waits for a `/reload`, or one member's size on the others. Result:
 
 ## Out-of-range fade
 
@@ -1552,8 +1559,8 @@ and a target dummy.
   INSTALL-4, PANEL-19, PANEL-20, DIAG-21 and SKIN-47 on a live WoW Forever client → the same as on Retail.
   The addon lists no `LibKa0sForever.xml`, so no ForeverDB file loads (`/pfe diagnostics` has no large-load
   line). *Failure:* as for each of the five. Result: owner reported pass (2026-12-25)
-- **FOREVER-30. The 2026-12-30 settings review on WoW Forever.** Run CAST-15 on a live WoW Forever client →
-  the same as on Retail. *Failure:* as for the check. Result:
+- **FOREVER-30. The 2026-12-30 settings review on WoW Forever.** Run CAST-15 and UNIT-19 on a live WoW
+  Forever client → the same as on Retail. *Failure:* as for each check. Result:
 
 ## Non-English client
 
@@ -1831,7 +1838,8 @@ The 2026-12-30 audit's PFE-39 puts a settings mark beside each free-placement st
 from it or from a right-click (PREV-14), new and owed.
 
 The 2026-12-30 settings review ([settings/2026-12-30/](settings/2026-12-30/04_PLAN.md)) adds two sliders for how long
-an ended cast stays up (CAST-15). CAST-15 and FOREVER-30 are new and owed.
+an ended cast stays up (CAST-15) and a size for the raid marker (UNIT-19). CAST-15, UNIT-19 and FOREVER-30 are new
+and owed.
 
 ## Release load check
 

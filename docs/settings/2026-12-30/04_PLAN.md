@@ -51,7 +51,7 @@ Ids are stable. One commit carries each group.
 |---|---|---|---|---|
 | ST-01 | D-1 | the fixed-by-design register | done by the fixes step before this one | see `docs/settings-panel.md` |
 | ST-02 | D-2 | the two cast-end times | built | `SETTINGS ST-02` |
-| ST-03 | D-3 | the raid marker's size | to do | |
+| ST-03 | D-3 | the raid marker's size | built | `SETTINGS ST-03` |
 | ST-04 | D-4 | the empower rows, Retail only | to do | |
 | ST-05 | D-5 | General > All elements | to do | |
 | ST-06 | D-6 | the feature pages' General tabs | to do | |

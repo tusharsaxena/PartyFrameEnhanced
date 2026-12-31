@@ -14,7 +14,7 @@ local _, NS = ...
 --     Text             -- Shown text --  Show name · Show health percent
 --                                        Show target of target · Target of target position (PFE#7)
 --                      -- Font --        the canonical font block
---     Marker           Show raid marker (solo) / Bar anchor point (solo) / X offset · Y offset
+--     Marker           Show raid marker (solo) / Bar anchor point · Marker size / X offset · Y offset
 --
 -- The reaction colors are a palette (one color per reaction), so they carry no class-color companion
 -- (options-ui-§17's exemption).
@@ -32,7 +32,6 @@ local function row(t)
 end
 
 local function healthOff() return NS.GetSetting("general.updateHealth") ~= true end
-local function markerOff() return ElementRows.PanelGet(P .. "showMarker") ~= true end
 local function totOff() return ElementRows.PanelGet(P .. "showToT") ~= true end
 
 local TOT_SIDES = { BOTTOM = L["Below the bar"], TOP = L["Above the bar"] }
@@ -86,22 +85,7 @@ rows[#rows + 1] = row{ path = "totPoint", group = L["Text"], subgroup = L["Shown
                        disabledIf = totOff }
 ElementRows.Append(rows, ElementRows.Font(PAGE, P, D))
 
-rows[#rows + 1] = row{ path = "showMarker", group = L["Marker"], order = 10, type = "bool", solo = true,
-                       label = L["Show raid marker"],
-                       desc = L["The target's raid marker, when it has one."], default = D.showMarker }
-rows[#rows + 1] = row{ path = "markerPoint", group = L["Marker"], order = 20, type = "string",
-                       solo = true, label = L["Bar anchor point"],
-                       desc = L["The point on the bar the marker's center sits on. Needs Show raid marker."],
-                       default = D.markerPoint, values = ElementRows.POINT_LABELS,
-                       sorting = NS.Constants.POINTS, disabledIf = markerOff }
-rows[#rows + 1] = row{ path = "markerOffsetX", group = L["Marker"], order = 30, type = "number",
-                       label = L["X offset (px)"], desc = L["Horizontal nudge of the marker, in pixels. Needs Show raid marker."],
-                       default = D.markerOffsetX, min = -100, max = 100, step = 1,
-                       disabledIf = markerOff }
-rows[#rows + 1] = row{ path = "markerOffsetY", group = L["Marker"], order = 40, type = "number",
-                       label = L["Y offset (px)"], desc = L["Vertical nudge of the marker, in pixels. Needs Show raid marker."],
-                       default = D.markerOffsetY, min = -100, max = 100, step = 1,
-                       disabledIf = markerOff }
+ElementRows.Append(rows, ElementRows.Marker(PAGE, P, D, L["The target's raid marker, when it has one."]))
 
 NS.RegisterSchemaRows(ElementRows.Finish(PAGE, rows))
 

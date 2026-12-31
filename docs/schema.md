@@ -85,7 +85,7 @@ target.bgColor = {0, 0, 0, 0.6}  useClassColorBg = false  bgColorFromSkin = true
 target.borderShow = false  borderStyle  borderStyleFromSkin = true  borderSize = 8  borderColor  useClassColorBorder = false  borderColorFromSkin = true
 target.font  fontFromSkin = true  fontSize = 10  fontColor  fontColorFromSkin = true  useClassColorFont = false  fontFlags = "@skin"  fontShadow = false  fontShadowFromSkin = true
 target.showName = true  showPercent = true  showMarker = true
-target.markerPoint = "TOP"  markerOffsetX = 0  markerOffsetY = 0
+target.markerPoint = "TOP"  markerOffsetX = 0  markerOffsetY = 0  markerSize = 0   (0 = the bar's height; added 2026-12-31, no migration)
 target.showToT = false  totPoint = "BOTTOM"   (PFE#7)
 
 pet.enabled = true  pet.clickToTarget = true
@@ -94,7 +94,7 @@ pet.matchWidth = false  width = 80  height = 14  growth = "DOWN"  spacing = 4  p
 pet.barTexture  barTextureFromSkin  barAlpha  barColor = {0.35, 0.70, 0.35, 1}  useClassColorBar = false  barColorFromSkin = true   (the OWNER's class)
 pet.bgColor  useClassColorBg  pet.border…  pet.font…  (as target, but fontSize = 9)
 pet.showName = true  showPercent = false  showMarker = true
-pet.markerPoint = "TOP"  markerOffsetX = 0  markerOffsetY = 0
+pet.markerPoint = "TOP"  markerOffsetX = 0  markerOffsetY = 0  markerSize = 0   (0 = the bar's height; added 2026-12-31, no migration)
 ```
 
 **The HUD style that follows the skin** (skinning-§6). Each section's `barTextureFromSkin`,

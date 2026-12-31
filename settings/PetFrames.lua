@@ -12,7 +12,7 @@ local _, NS = ...
 --                      -- Border --      the canonical border block
 --     Text             -- Shown text --  Show name · Show health percent
 --                      -- Font --        the canonical font block
---     Marker           Show raid marker (solo) / Bar anchor point (solo) / X offset · Y offset
+--     Marker           Show raid marker (solo) / Bar anchor point · Marker size / X offset · Y offset
 
 local L = NS.L
 local ElementRows = NS.ElementRows
@@ -27,7 +27,6 @@ local function row(t)
 end
 
 local function healthOff() return NS.GetSetting("general.updateHealth") ~= true end
-local function markerOff() return ElementRows.PanelGet(P .. "showMarker") ~= true end
 
 local rows = {
     row{ path = "enabled", group = L["General"], order = 10, type = "bool", solo = true,
@@ -52,22 +51,7 @@ rows[#rows + 1] = row{ path = "showPercent", group = L["Text"], subgroup = L["Sh
                        default = D.showPercent, disabledIf = healthOff }
 ElementRows.Append(rows, ElementRows.Font(PAGE, P, D))
 
-rows[#rows + 1] = row{ path = "showMarker", group = L["Marker"], order = 10, type = "bool", solo = true,
-                       label = L["Show raid marker"],
-                       desc = L["The pet's raid marker, when it has one."], default = D.showMarker }
-rows[#rows + 1] = row{ path = "markerPoint", group = L["Marker"], order = 20, type = "string",
-                       solo = true, label = L["Bar anchor point"],
-                       desc = L["The point on the bar the marker's center sits on. Needs Show raid marker."],
-                       default = D.markerPoint, values = ElementRows.POINT_LABELS,
-                       sorting = NS.Constants.POINTS, disabledIf = markerOff }
-rows[#rows + 1] = row{ path = "markerOffsetX", group = L["Marker"], order = 30, type = "number",
-                       label = L["X offset (px)"], desc = L["Horizontal nudge of the marker, in pixels. Needs Show raid marker."],
-                       default = D.markerOffsetX, min = -100, max = 100, step = 1,
-                       disabledIf = markerOff }
-rows[#rows + 1] = row{ path = "markerOffsetY", group = L["Marker"], order = 40, type = "number",
-                       label = L["Y offset (px)"], desc = L["Vertical nudge of the marker, in pixels. Needs Show raid marker."],
-                       default = D.markerOffsetY, min = -100, max = 100, step = 1,
-                       disabledIf = markerOff }
+ElementRows.Append(rows, ElementRows.Marker(PAGE, P, D, L["The pet's raid marker, when it has one."]))
 
 NS.RegisterSchemaRows(ElementRows.Finish(PAGE, rows))
 

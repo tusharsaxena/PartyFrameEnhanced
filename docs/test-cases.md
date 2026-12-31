@@ -309,7 +309,7 @@ Total.
 - preview: the pet placeholders carry the skull, and none with Show raid marker off
 - petframes: a secret pet name and health go to the widgets untouched
 
-### test_unitstyle.lua (10)
+### test_unitstyle.lua (11)
 
 - unitstyle: a unit with no style of its own draws the section itself
 - unitstyle: a unit's override wins, every other key reads through to the base
@@ -318,6 +318,7 @@ Total.
 - unitstyle: a page editing one unit draws its per-unit rows alone; a reset reaches every row
 - unitstyle: Same as others drops the unit's style and repaints its bar
 - unitstyle: a target frame and a pet frame paint each unit with its own style
+- unitstyle: the raid marker is the bar's height at 0, its own size otherwise, one unit's size its own
 - unitstyle: the page's Defaults drops every unit's own style with the base rows
 - unitstyle: the banner lists All units and each unit, marking a unit with its own style
 - unitstyle: a profile reset drops every unit's own style
@@ -1032,7 +1033,7 @@ Total.
 | test_castbars.lua | 36 |
 | test_targetframes.lua | 40 |
 | test_petframes.lua | 14 |
-| test_unitstyle.lua | 10 |
+| test_unitstyle.lua | 11 |
 | test_securefollow.lua | 23 |
 | test_rangefade.lua | 23 |
 | test_layers.lua | 5 |
@@ -1075,4 +1076,4 @@ Total.
 | test_lizard_sighted.lua | 9 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **825** |
+| **Total** | **826** |

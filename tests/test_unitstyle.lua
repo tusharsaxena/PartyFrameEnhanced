@@ -149,6 +149,54 @@ test("unitstyle: a target frame and a pet frame paint each unit with its own sty
   end)
 end)
 
+-- D-3 of docs/settings/2026-12-30/: the marker was always as tall as the bar.
+test("unitstyle: the raid marker is the bar's height at 0, its own size otherwise, one unit's size its own", function()
+  guarded(function()
+    local d = NS.defaults.profile
+    local spied = {}
+    local ok, err = pcall(function()
+      for section, buttons in pairs({ target = NS.TargetFrames.__buttons, pet = NS.PetFrames.__buttons }) do
+        local got = {}
+        for _, unit in ipairs({ "party1", "party2" }) do
+          local marker = buttons[unit].marker
+          spied[marker] = marker.SetSize
+          rawset(marker, "SetSize", function(_, w, h) got[unit] = { w, h } end)
+        end
+        local function size(unit) return got[unit][1] end
+        -- red under: a default or a 0 that draws anything but the size drawn before the setting.
+        for _, h in ipairs({ 30, d[section].height }) do
+          for _, scale in ipairs({ 1.5, 1 }) do
+            NS.SetByPath(section .. ".height", h)
+            NS.SetByPath("scale", scale)
+            assertEqual(size("party1"), h * scale, ("%s: height %s at scale %s"):format(section, h, scale))
+            assertEqual(got.party1[2], h * scale, section .. ": square")
+          end
+        end
+        -- red under: markerSize left out of structureSignature (a write that moves nothing), or unscaled.
+        NS.SetByPath(section .. ".markerSize", 32)
+        assertEqual(size("party1"), 32, section)
+        NS.SetByPath("scale", 1.5)
+        assertEqual(size("party1"), 48, section .. ": 32 at Master scale 1.5")
+        NS.SetByPath("scale", 1)
+        US.SetEditing(section, "party2")
+        panelSet(section .. ".markerSize", 50)
+        assertEqual(size("party2"), 50, section .. ": party2's own size")
+        assertEqual(size("party1"), 32, section .. ": party1 keeps the shared one")
+        US.SetEditing(section, nil)
+        NS.SetByPath(section .. ".markerSize", 0)
+        assertEqual(size("party1"), d[section].height, section .. ": back to the bar's height")
+      end
+    end)
+    for marker, orig in pairs(spied) do rawset(marker, "SetSize", orig) end
+    NS.SetByPath("scale", d.scale)
+    for _, section in ipairs({ "target", "pet" }) do
+      NS.SetByPath(section .. ".height", d[section].height)
+      NS.SetByPath(section .. ".markerSize", d[section].markerSize)
+    end
+    if not ok then error(err, 0) end
+  end)
+end)
+
 test("unitstyle: the page's Defaults drops every unit's own style with the base rows", function()
   guarded(function()
     US.SetEditing("pet", "party1")

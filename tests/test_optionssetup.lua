@@ -67,8 +67,8 @@ test("optionssetup: the degraded load registers every host-declared row; the gap
   local NS2 = loadDegraded()
   local composed = 0
   for _, n in pairs(COMPOSED) do composed = composed + n end
-  assertEqual(#NS.Schema, 171, "the fully loaded schema")
-  assertEqual(#NS2.Schema, 83, "the library-absent schema")
+  assertEqual(#NS.Schema, 173, "the fully loaded schema")
+  assertEqual(#NS2.Schema, 85, "the library-absent schema")
   assertEqual(#NS.Schema - #NS2.Schema, composed, "the gap is exactly the hollow composers' rows")
 end)
 
@@ -199,7 +199,7 @@ test("optionssetup: one Health updates subsection drives both features; health r
   T.assertFalse(dimmed(pet, "pet.showPercent"))
 
   NS.SetByPath("target.showMarker", false)
-  for _, path in ipairs({ "target.markerPoint", "target.markerOffsetX", "target.markerOffsetY" }) do
+  for _, path in ipairs({ "target.markerPoint", "target.markerSize", "target.markerOffsetX", "target.markerOffsetY" }) do
     T.assertTrue(dimmed(target, path), path .. " dims with the marker off")
   end
   NS.SetByPath("target.showMarker", true)

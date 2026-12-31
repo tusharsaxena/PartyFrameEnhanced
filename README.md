@@ -75,8 +75,9 @@ setting things up goes the same on each.
 - Place each feature on its **Size and position** tab. Attached, it sits on each party frame, and
   the anchor points and X and Y offsets nudge it into place. Switch **Anchor mode** to **Free
   placement** and all five go in one stack you drag wherever you want, with a growth direction and
-  spacing; `/pfe resetposition` puts every stack back in its default spot. The tab only shows the
-  settings for the mode you picked.
+  spacing; `/pfe resetposition` puts every stack back in its default spot. While unlocked, each
+  stack has a small gear beside its name; click it, or right-click the name, to open that feature's
+  settings page. The tab only shows the settings for the mode you picked.
 
 The **Profiles** page keeps separate setups, and `/pfe profile` lists them or switches to one by name.
 
@@ -188,7 +189,8 @@ rather than in comments. That list is the addon's whole backlog, so anything you
 
 ## Credits
 
-The close, copy, clear, minimize and expand marks on the debug console, the perf panel's close mark, the skin picker's settings
-and preview marks, and the small marks beside skinned controls, come from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury,
-under the MIT license. Only the icons the addon draws are shipped, with the set's license text
-beside them.
+The close, copy, clear, minimize and expand marks on the debug console, the perf panel's close mark,
+the skin picker's settings and preview marks, the gear on the free-placement stacks, and the small
+marks beside skinned controls, come from [Open Iconic](https://github.com/iconic/open-iconic) by
+Waybury, under the MIT license. Only the icons the addon draws are shipped, with the set's license
+text beside them.

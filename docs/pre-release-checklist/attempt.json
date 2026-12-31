@@ -704,6 +704,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": true
+    },
+    {
+      "id": "DOCS:tests/perf.lua:settingsDrag bytes",
+      "asked_by": "docs",
+      "apply_in": "docs",
+      "kind": "docs",
+      "question": "Should the comment in tests/perf.lua that gives settingsDrag as 925.9 bytes be brought up to date, or left for this release?",
+      "evidence": "tests/perf.lua:367 against docs/performance.md:93",
+      "before": "288 of its 925.9 bytes are the kit mock's own garbage",
+      "after": "most of its bytes are the kit mock's own garbage",
+      "recommendation": "Leave it for this release. It is a comment in a test file on a figure nothing asserts, docs/performance.md already has the measured 1885.8, and any edit under tests/ means running the release battery again.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

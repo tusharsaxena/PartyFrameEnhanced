@@ -334,8 +334,6 @@ NS.SetByPath     = inst.Set
 NS.ApplyDefault  = inst.ApplyDefault
 NS.Bulk = { Begin = inst.BulkBegin, End = inst.BulkEnd, Run = inst.BulkRun }
 
-NS.SetPath = SchemaLib.Write
-
 --- Read a setting: the row's own get, else the profile, else the shipped default (which is also
 --- the answer before the db opens). With `unit` (the panel editing one unit, PFE#5), that unit's
 --- stored override comes first, and the base answers a key it does not override.

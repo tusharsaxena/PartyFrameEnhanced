@@ -29,7 +29,7 @@ Total.
 - loadorder: every TOC-listed authored file opens on the namespace bootstrap
 - loadorder: the loaded library registered — NS.Perf is the lib, not the stub
 
-### test_schema.lua (21)
+### test_schema.lua (20)
 
 - schema: validates with no shape errors and no unresolved paths
 - schema: the minimap row's STORAGE default is pinned where the validator no longer looks
@@ -40,7 +40,6 @@ Total.
 - schema: the session-only debug console row publishes nothing and stores nothing
 - schema: GetSetting falls back to the shipped default when the profile lacks the key
 - schema: ApplyDefault writes a COPY of a table default
-- schema: SetPath walks dotted paths and leaves flat keys flat
 - schema: a write stores, logs one [Set] line, reacts, then publishes CONFIG, once each
 - schema: a refused write stores nothing, logs nothing, reacts to nothing and publishes nothing
 - schema: a write to a path no row declares is refused and not stored
@@ -1046,7 +1045,7 @@ Total.
 | Suite | Cases |
 |-------|------:|
 | test_loadorder.lua | 18 |
-| test_schema.lua | 21 |
+| test_schema.lua | 20 |
 | test_database.lua | 9 |
 | test_coresetup.lua | 7 |
 | test_envsetup.lua | 3 |
@@ -1106,4 +1105,4 @@ Total.
 | test_lizard_sighted.lua | 9 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **852** |
+| **Total** | **851** |

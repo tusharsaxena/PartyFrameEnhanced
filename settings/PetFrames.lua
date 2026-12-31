@@ -39,7 +39,14 @@ local rows = {
          default = D.clickToTarget }),
 }
 
-ElementRows.Append(rows, ElementRows.Position(PAGE, P, D))
+ElementRows.Append(rows, ElementRows.Position(PAGE, P, D, {
+    width = L["Width of each pet frame, in pixels. Not read while Match party frame width stretches it."],
+    height = L["Height of each pet frame, in pixels."],
+    match = L["Stretch each pet frame across its party frame, edge to edge. Width (px) is not read while this does."],
+    point = L["The point of each pet frame pinned to its party frame."],
+    growth = L["Which way new pet frames are added to the stack."],
+    spacing = L["Gap between the pet frames in the stack, in pixels."],
+}))
 ElementRows.Append(rows, ElementRows.Bar(PAGE, P, D))
 ElementRows.Append(rows, ElementRows.Background(PAGE, P, D, 60))
 ElementRows.Append(rows, ElementRows.Border(PAGE, P, D))

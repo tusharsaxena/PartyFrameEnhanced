@@ -47,7 +47,14 @@ local rows = {
          default = D.clickToTarget }),
 }
 
-ElementRows.Append(rows, ElementRows.Position(PAGE, P, D))
+ElementRows.Append(rows, ElementRows.Position(PAGE, P, D, {
+    width = L["Width of each target frame, in pixels. Not read while Match party frame width stretches it."],
+    height = L["Height of each target frame, in pixels."],
+    match = L["Stretch each target frame across its party frame, edge to edge. Width (px) is not read while this does."],
+    point = L["The point of each target frame pinned to its party frame."],
+    growth = L["Which way new target frames are added to the stack."],
+    spacing = L["Gap between the target frames in the stack, in pixels."],
+}))
 
 ElementRows.Append(rows, ElementRows.Bar(PAGE, P, D))
 rows[#rows + 1] = row{ path = "colorReaction", group = L["Bar"], subgroup = L["Reaction colors"],

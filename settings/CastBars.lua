@@ -65,7 +65,14 @@ local rows = {
 -- (clients-§4). The rows stay in NS.Schema, and a stored value stays in the profile.
 local EMPOWER_CLIENTS = { "retail" }
 
-ElementRows.Append(rows, ElementRows.Position(PAGE, P, D))
+ElementRows.Append(rows, ElementRows.Position(PAGE, P, D, {
+    width = L["Width of each cast bar, in pixels. Not read while Match party frame width stretches it."],
+    height = L["Height of each cast bar, in pixels."],
+    match = L["Stretch each cast bar across its party frame, edge to edge. Width (px) is not read while this does."],
+    point = L["The point of each cast bar pinned to its party frame."],
+    growth = L["Which way new cast bars are added to the stack."],
+    spacing = L["Gap between the cast bars in the stack, in pixels."],
+}))
 
 ElementRows.Append(rows, ElementRows.Bar(PAGE, P, D, { barColor = L["Normal cast color"] }, {
     { path = P .. "showSpark", type = "bool", label = L["Show spark"],

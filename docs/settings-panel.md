@@ -179,8 +179,8 @@ composers, and every companion there resolves to the **tracked unit's** class
 
 | Subgroup | Controls → path |
 |---|---|
-| Size | Width (px) → `width` (dimmed while attached with *Match party frame width* on; its tooltip says so) · Height (px) → `height` |
-| Position | Anchor mode → `anchorMode` · Match party frame width → `matchWidth` (dimmed in free placement; its tooltip says so) |
+| Size | Width (px) → `width` (dimmed while attached with *Match party frame width* on; its tooltip says it is not read then) · Height (px) → `height` |
+| Position | Anchor mode → `anchorMode` · Match party frame width → `matchWidth` (dimmed in free placement; its tooltip ends *Needs Anchor mode set to Attach to party frames.*) |
 | Attached to party frames | Anchor point → `point` · Party frame point → `relativePoint` · X offset (px) / Y offset (px) → `offsetX`/`offsetY` (drawn only while attached) |
 | Free placement | Growth direction → `growth` · Spacing (px) → `spacing` (drawn only in free placement) |
 
@@ -188,7 +188,8 @@ Only the block the current anchor mode uses is drawn (the library's `shownWhen`)
 mode redraws the tab once, on the next frame. The hidden block's rows stay in the schema, keep their
 stored values, and `/pfe set` still writes them. *Width* and *Match party frame width* are dimmed
 instead (`disabledIf`), as their tooltips say. Every pixel row's label carries "(px)"
-(options-ui-§21).
+(options-ui-§21). The tooltips that name the display (*Width of each cast bar, …*) are the page's own words,
+handed to the shared row set.
 
 While unlocked in free placement, the settings mark beside a stack's name opens that feature's page, and so does a
 right-click on the name or the plate (`modules/Anchor.lua`, through `NS.OpenOptionsPanel(page)`, which the library

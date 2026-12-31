@@ -172,7 +172,8 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   skin's border*, *Use the skin's color*). Text: *Shown text* (*Show spell name* · *Show cast target* · *Show time left*) above *Font*, whose block
   ends with *Use the skin's font*, *Use the skin's color* and *Use the skin's shadow*. In a new profile every *Use the skin's …* box is ticked and
   *Bar texture* and *Font* are grayed, while no color swatch is; *Border style* and *Border thickness* are grayed while Show border is off, and go live when it is ticked under a skin whose border is None. Icon: *Show spell icon* · *Icon side* / *Show shield*. Hover *Width (px)*
-  and *Match party frame width* → each tooltip says when it is dimmed. Change one row on each tab,
+  → *Not read while Match party frame width stretches it.*, then its default; *Match party frame width* → it ends
+  *Needs Anchor mode set to Attach to party frames.* Change one row on each tab,
   `/reload` → every value kept; the page's **Defaults** still resets the border rows. *Failure:* a row
   missing or duplicated, or a value that moved. (Amended by PF-05 of the 2026-10-29 skinning rollout:
   the three *Use the skin's …* companions, PF-03; by FS-PF-FLIP: the color and shadow companions; and by FS-PF-GATE: Show border off by default, the None rows live.) Result:

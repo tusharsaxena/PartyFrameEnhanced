@@ -356,9 +356,8 @@ test("layout: Size and position keeps Size first, and its tooltips say why a row
   for _, page in ipairs({ "castbar", "target", "pet" }) do
     local rows = byPath(page)
     assertEqual(rows[page .. ".width"].group, L["Size and position"])
-    assertTrue(endsWith(tip(rows[page .. ".width"]), "Dimmed while attached with Match party frame width on."))
-    assertEqual(tip(rows[page .. ".matchWidth"]), "Attached only (dimmed in free placement): stretch each "
-      .. "element across its party frame, edge to edge. Width is then ignored.")
+    assertTrue(tip(rows[page .. ".width"]):find("Not read while Match party frame width stretches it.", 1, true) ~= nil)
+    assertTrue(endsWith(tip(rows[page .. ".matchWidth"]), "Needs Anchor mode set to Attach to party frames."), page)
   end
 end)
 
@@ -527,6 +526,31 @@ WORDS["castbar.fadeOut"] = "Fade the bar out when a cast ends, including after a
 WORDS["target.clickToTarget"] = "Left-click a target frame to target that unit yourself. Applied out of combat. "
   .. "Default: on."
 WORDS["pet.clickToTarget"] = "Left-click a pet frame to target that pet. Applied out of combat. Default: on."
+
+-- D-7: Size and position. One row set for the three pages, each naming its own display.
+for page, w in pairs({
+  castbar = { one = "cast bar", many = "cast bars", width = 140, height = 16, match = "on", point = "Top",
+    rel = "Top", x = 0, y = 0 },
+  target = { one = "target frame", many = "target frames", width = 110, height = 20, match = "off",
+    point = "Top left", rel = "Top right", x = 4, y = 0 },
+  pet = { one = "pet frame", many = "pet frames", width = 80, height = 14, match = "off",
+    point = "Top left", rel = "Top right", x = 4, y = -20 },
+}) do
+  local function says(key, text) WORDS[page .. "." .. key] = text end
+  says("width", ("Width of each %s, in pixels. Not read while Match party frame width stretches it. Default: %d px.")
+    :format(w.one, w.width) .. SCALED)
+  says("height", ("Height of each %s, in pixels. Default: %d px."):format(w.one, w.height) .. SCALED)
+  says("anchorMode", "Attach each element to its party member's frame, or keep all five in one stack you place "
+    .. "yourself. Default: Attach to party frames.")
+  says("matchWidth", ("Stretch each %s across its party frame, edge to edge. Width (px) is not read while this does. "
+    .. "Default: %s. Needs Anchor mode set to Attach to party frames."):format(w.one, w.match))
+  says("point", ("The point of each %s pinned to its party frame. Default: %s."):format(w.one, w.point))
+  says("relativePoint", ("The point on the party frame it is pinned to. Default: %s."):format(w.rel))
+  says("offsetX", ("Horizontal offset from the anchor, in pixels. Default: %d px."):format(w.x))
+  says("offsetY", ("Vertical offset from the anchor, in pixels. Default: %d px."):format(w.y))
+  says("growth", ("Which way new %s are added to the stack. Default: Down."):format(w.many))
+  says("spacing", ("Gap between the %s in the stack, in pixels. Default: 4 px."):format(w.many))
+end
 
 -- What the maker draws for `row`: its words, with the default put in at the hover.
 local function read(row)

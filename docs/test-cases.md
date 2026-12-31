@@ -40,7 +40,7 @@ Total.
 - schema: the session-only debug console row publishes nothing and stores nothing
 - schema: GetSetting falls back to the shipped default when the profile lacks the key
 - schema: ApplyDefault writes a COPY of a table default
-- schema: ResolvePath and SetPath walk dotted paths and leave flat keys flat
+- schema: SetPath walks dotted paths and leaves flat keys flat
 - schema: a write stores, logs one [Set] line, reacts, then publishes CONFIG, once each
 - schema: a refused write stores nothing, logs nothing, reacts to nothing and publishes nothing
 - schema: a write to a path no row declares is refused and not stored

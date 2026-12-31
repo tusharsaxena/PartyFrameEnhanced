@@ -334,13 +334,13 @@ NS.SetByPath     = inst.Set
 NS.ApplyDefault  = inst.ApplyDefault
 NS.Bulk = { Begin = inst.BulkBegin, End = inst.BulkEnd, Run = inst.BulkRun }
 
--- Allocation-free on a warm path: tests/perf.lua's resolveUnchanged measures 0 bytes/iter, under a 24-byte ceiling.
-NS.ResolvePath = SchemaLib.Read
-NS.SetPath     = SchemaLib.Write
+NS.SetPath = SchemaLib.Write
 
 --- Read a setting: the row's own get, else the profile, else the shipped default (which is also
 --- the answer before the db opens). With `unit` (the panel editing one unit, PFE#5), that unit's
 --- stored override comes first, and the base answers a key it does not override.
+--- Allocation-free without `unit`: tests/perf.lua's resolveUnchanged measures 0 bytes/iter, under a
+--- 24-byte ceiling.
 function NS.GetSetting(path, unit)
     if unit ~= nil then
         local section, key = path:match("^(%a+)%.([^%.]+)$")

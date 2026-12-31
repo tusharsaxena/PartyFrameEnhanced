@@ -48,7 +48,7 @@ local followTimers = {}       -- the current burst's 0.1 s and 0.5 s follow-ups
 local function cancelTimer(t)
     if t and type(t.Cancel) == "function" then t:Cancel() end
 end
-local standIn                 -- test mode's stand-in party frame (modules/StandIn.lua), or nil
+local standIn                 -- preview's stand-in party frame (modules/StandIn.lua), or nil
 local unreadable = 0          -- frames on screen the last resolve could read no unit from (the trace)
 local stale = false           -- the map was edited while suspended; the next resolve re-sends LAYOUT
 
@@ -278,7 +278,7 @@ local function resolveChanged(p)
     return false
 end
 
--- Test mode's stand-in fills party1 when no real frame does, asleep or not: a real frame wins.
+-- Preview's stand-in fills party1 when no real frame does, asleep or not: a real frame wins.
 -- With no provider (solo, asleep) the stand-in dressed as the classic layout also pins the player's
 -- row to PlayerFrame, through that provider's own SelfFrame (the same Include my own row gate,
 -- visibility check and hook), so PFE-8's placement can be seen and arranged solo (TS-2,
@@ -347,9 +347,9 @@ function Providers.ResolveState()
     return { suspended = suspended, scheduled = scheduled, stale = stale }
 end
 
--- ── test mode's stand-in (docs/superpowers/specs/2026-09-15-test-mode-design.md §3) ─────────────
+-- ── preview's stand-in (docs/superpowers/specs/2026-09-15-test-mode-design.md §3) ───────────────
 
---- Put test mode's stand-in in party1's place (a real frame still wins), or remove it with nil.
+--- Put preview's stand-in in party1's place (a real frame still wins), or remove it with nil.
 --- Resolves NOW rather than next frame: a stop at PLAYER_REGEN_DISABLED must land its anchor writes
 --- before lockdown begins.
 function Providers.SetStandIn(frame)
@@ -426,7 +426,7 @@ local ELLESMERE_ADDONS = { EllesmereUI = true, EllesmereUIRaidFrames = true }
 local BURST_EVENTS = { "PLAYER_ENTERING_WORLD", "EDIT_MODE_LAYOUTS_UPDATED" }
 
 -- A roster change bursts only in a party, or while the map still holds a frame: the flip out of a
--- party, whose resolve empties it (or test mode's stand-in, which a resolve keeps). Solo or in a
+-- party, whose resolve empties it (or preview's stand-in, which a resolve keeps). Solo or in a
 -- steady raid the map is empty and a resolve would only find itself asleep, so a raid's stream of
 -- roster updates arms nothing (PFE-11).
 local function onRoster()

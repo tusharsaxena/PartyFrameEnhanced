@@ -624,6 +624,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "PFE-43",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should the hub's undated count \"Forty-four files load\" become a rule with no number (05_EXECUTION_PLAN.md row 1, documentation-§6 SHOULD, Low)?",
+      "evidence": "docs/ARCHITECTURE.md:51",
+      "before": "Forty-four files load, in the fixed folder order.",
+      "after": "Every file PartyFrameEnhanced.toc lists loads in the fixed folder order.",
+      "recommendation": "yes: the count is right today, but the next added file makes it wrong and no test catches it.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

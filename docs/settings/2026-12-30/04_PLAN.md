@@ -1,4 +1,4 @@
-Status: building
+Status: closed
 Lenses: coverage, layout, words
 
 # Settings review 2026-12-30: plan
@@ -45,7 +45,7 @@ No heading is added or dropped, and every tab stays inside options-ui-§34's den
 
 ## Ledger
 
-Ids are stable. One commit carries each group.
+Ids are stable. One commit carries each group, and the *Commit* column gives the start of its subject.
 
 | Id | Decision | What | Status | Commit |
 |---|---|---|---|---|
@@ -60,3 +60,8 @@ Ids are stable. One commit carries each group.
 | ST-09 | D-9 | Text | built | `SETTINGS ST-09` |
 | ST-10 | D-10 | Cast Bars > Icon | built | `SETTINGS ST-10` |
 | ST-11 | D-11 | Marker | built | `SETTINGS ST-11` |
+| ST-12 | all | the sweep: a case that every row says its default, the README's settings lines, the module map, the WoW Forever byte ceilings and their deviation row | built | `SETTINGS ST-12` |
+
+Coverage after: no gap is left open. The three `—` marks of SC-1 and SC-2 are settings now, and the rest are rows of
+`## Fixed by design`. Six offline ceilings moved with the new rows; `docs/ARCHITECTURE.md`, *Documented deviations*, holds
+the figures. The time budgets did not move.

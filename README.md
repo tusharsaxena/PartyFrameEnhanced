@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-832%2F832_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-833%2F833_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Party Frame Enhanced: Cast bars, targets and pets for your party](https://media.forgecdn.net/attachments/2505/273/partyframeenhanced-showcase-webp.webp)
 
@@ -84,9 +84,10 @@ The **Profiles** page keeps separate setups, and `/pfe profile` lists them or sw
 Start with a skin on the **General** page's **Skin** tab, which sets the texture, border, font, text
 shadow and most colors for everything. Then the **Bar** tab holds the fill, colors, background and
 border, and the **Text** tab chooses which text is shown and its font. Untick a **Use the skin's**
-box there to use your own pick instead. Cast bars get a color for each kind of cast and an **Icon**
-tab for the spell icon and the shield, target frames can color NPCs by how they feel about you, and
-target and pet frames have a **Marker** tab for the raid marker.
+box there to use your own pick instead. Cast bars get a color for each kind of cast, an **Icon** tab
+for the spell icon and the shield, and two sliders on their **General** tab for how long an
+interrupted cast stays up and how long a bar takes to fade out. Target frames can color NPCs by how
+they feel about you, and target and pet frames have a **Marker** tab for the raid marker and its size.
 
 Give one member a look of their own. **Style for**, above the tabs on each page, picks **All
 units** or one member. Pick one and the style tabs change that member alone, and the list marks

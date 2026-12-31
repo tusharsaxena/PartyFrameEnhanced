@@ -629,6 +629,18 @@ test("layout: the reviewed tooltips read as they were ruled, the default in its 
   end
 end)
 
+test("layout: every drawn row of the feature pages and All elements says its default, once", function()
+  -- red under: a new row registered without NS.WithDefault (options-ui-§32). A swatch shows its own.
+  for _, page in ipairs({ "general", "castbar", "target", "pet" }) do
+    for _, row in ipairs(NS.SchemaForPage(page)) do
+      if row.type ~= "color" and (page ~= "general" or row.group == NS.L["All elements"]) then
+        local _, n = read(row):gsub("Default: ", "")
+        assertEqual(n, 1, row.path .. ": " .. read(row))
+      end
+    end
+  end
+end)
+
 -- D-5: the pace is read by the health updates and by the target of target line.
 test("layout: the target update interval dims only when neither reader wants it", function()
   local dim = NS.FindSchemaRow("general.tickInterval").disabledIf

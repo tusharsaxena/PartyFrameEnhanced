@@ -22,9 +22,10 @@ of the three can live in its own movable stack instead.
   interrupted, and flash red when someone interrupts it. On Retail, an Evoker's empowered spell
   shows a thin mark at the end of each stage. Turn on **Show cast target** (Cast Bars, **Text** tab)
   to see who a spell is aimed at, as in *Flash Heal » Tank*.
-- Target frames show the target's name, health and raid marker. Players are colored by class and
-  everything else by hostility. Click one to target that unit. Turn on **Show target of target**
-  (Target Frames, **Text** tab) for a line saying who the target is targeting.
+- Target frames show the target's name, health and raid marker. NPCs are colored by hostility; turn
+  on **Use class color** (Target Frames, **Bar** tab) to color players by class. Click a frame to
+  target that unit. **Show target of target** (Target Frames, **Text** tab) adds a line saying who
+  the target is targeting.
 - Pet frames show the pet's name, health and raid marker, and clicking one targets the pet.
 - Nine skins change the look of every bar, frame and line of text in one pick.
 
@@ -108,7 +109,8 @@ range with one of your own spells (a heal, a rogue's Shadowstep, or a resurrect 
 about 40 yards when you have no spell that fits), and gives cast bars, target frames and pet frames
 an opacity each; **Off** never dims them. The stand-in party frame and the addon's windows, such as
 the debug console, fade in and out; the **General** page's **Window** tab sets how fast, or turns the
-fade off.
+fade off. The same tab's **Tool window scale** makes the debug console, the skin picker and the
+addon's other tool windows bigger or smaller.
 
 ### The minimap button
 

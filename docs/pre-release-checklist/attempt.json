@@ -591,7 +591,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "README:Tool window scale",
@@ -607,6 +607,22 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
+      "applied": true
+    },
+    {
+      "id": "README:gear on free-placement stacks",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Should the README mention the new gear beside each unlocked free-placement stack, and the right-click that does the same?",
+      "evidence": "README.md:77 against modules/Anchor.lua:300",
+      "before": "The settings pages section says a free-placement stack can be dragged anywhere. The gear beside the stack's name and the right-click on the name, both new since 2.2.0, are not mentioned.",
+      "after": "One sentence after the free-placement one: While unlocked, each stack has a small gear beside its name; click it, or right-click the name, to open that feature's settings page.",
+      "recommendation": "Yes, add the sentence. The section stays under its word limit.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
       "applied": false
     }
   ],

@@ -693,6 +693,8 @@ do
 
   -- ── report verbs ──
   -- Each into an emptied console, so every iteration is the same report. `lines` is what it wrote.
+  -- Logging goes on first, so what login held for the console lands here and not in the first of them.
+  NS.DebugLog:SetEnabled(true)
   local diagLines = 0
   B:frame("reportDiagnostics", function()
     diagLines = diagLines + (NS.DebugLog:RunDiagnostics() or 0)

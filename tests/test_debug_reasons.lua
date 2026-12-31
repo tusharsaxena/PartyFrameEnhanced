@@ -246,3 +246,173 @@ case("reasons: a hidden cast bar gives each reason once, however many casts it h
   end)
   said(lines, "Cast party1 is casting but hidden: General visibility", 2, "a shown bar brings the line back")
 end)
+
+-- ── login, the party frames and refusals of the client (DC-2, DC-3, DC-4, DC-7, DC-11) ────────
+
+--- An error object that counts how often it is made into text.
+local function countingError(text)
+  local seen = { n = 0 }
+  return setmetatable({}, { __tostring = function() seen.n = seen.n + 1; return text end }), seen
+end
+
+--- What turning logging on writes now: the console's held lines and their bracket.
+local function atEnable()
+  local saved = NS.State.debug
+  NS.State.debug = false
+  local before = #NS.DebugLog.buffer
+  NS.DebugLog:SetEnabled(true)
+  local out = {}
+  for i = before + 1, #NS.DebugLog.buffer do out[#out + 1] = NS.DebugLog.buffer[i] end
+  NS.State.debug = saved
+  return table.concat(out, "\n")
+end
+
+local function occurrences(text, needle)
+  local n, at = 0, 1
+  while true do
+    local i, j = text:find(needle, at, true)
+    if not i then return n end
+    n, at = n + 1, j + 1
+  end
+end
+
+--- EllesmereUI's header with one protected child whose wrap the client refuses with `err`.
+local function refusedWrap(err)
+  local frame = mocks.CreateFrame("Button")
+  rawset(frame, "unit", "party1")
+  rawset(frame, "IsProtected", function() return true end)
+  frame:Show()
+  local header = mocks.CreateFrame("Frame", "ERFPartyHeader")
+  header:Show()
+  header[1] = frame
+  local savedWrap, savedAddOns = mocks.SecureHandlerWrapScript, mocks.C_AddOns
+  mocks.ERFPartyHeader = header
+  mocks.C_AddOns = { IsAddOnLoaded = function(name) return name == "EllesmereUIRaidFrames" end }
+  mocks.SecureHandlerWrapScript = function() error(err, 0) end
+  local ok, raised = pcall(function() NS.Providers.Resolve(); settle() end)
+  mocks.ERFPartyHeader, mocks.SecureHandlerWrapScript, mocks.C_AddOns = nil, savedWrap, savedAddOns
+  NS.Providers.Resolve()
+  settle()
+  if not ok then error(raised, 0) end
+end
+
+case("reasons: a refused follow builds no text with logging off, and the report keeps the first reason", function()
+  -- red under: tostring(err) and the gate's key built before the gate, and the reason then lost.
+  local savedN, savedWhy = NS.State.followRefused, NS.State.followRefusedWhy
+  NS.State.followRefused, NS.State.followRefusedWhy = 0, nil
+  local err, seen = countingError("coverage: counted")
+  local ok, raised = pcall(function()
+    assertEqual(silent(function() refusedWrap(err) end), 0)
+    assertEqual(NS.State.followRefused, 1, "the refusal is counted")
+    assertEqual(seen.n, 0, "nothing is made into text with logging off")
+    NS.State.followRefusedWhy = nil
+    refusedWrap("coverage: protected call")
+    refusedWrap("coverage: a later reason")
+    local text = table.concat(report(), "\n")
+    assertTrue(text:find("refused=3 (coverage: protected call)", 1, true) ~= nil, text)
+    local lines = trace(function() refusedWrap("coverage: said") end)
+    said(lines, "Follow wrap refused, that frame keeps the fade: coverage: said", 1)
+  end)
+  NS.State.followRefused, NS.State.followRefusedWhy = savedN, savedWhy
+  if not ok then error(raised, 0) end
+  assertTrue(not table.concat(report(), "\n"):find("refused=0 (", 1, true), "no refusal, no reason")
+end)
+
+case("reasons: a refused event at the stand-up is joined into a line only with logging on", function()
+  -- red under: table.concat over the refused names, logging on or off.
+  local rejected = { "event:COVERAGE_EVENT", "event:COVERAGE_OTHER" }
+  local savedUp, savedConcat, savedList = NS.busRecord.StandUp, table.concat, NS.RejectedEvents
+  local joined = 0
+  NS.RejectedEvents = {}
+  NS.busRecord.StandUp = function() return 0, rejected end
+  rawset(table, "concat", function(t, ...)
+    if t == rejected then joined = joined + 1 end
+    return savedConcat(t, ...)
+  end)
+  local ok, lines = pcall(function()
+    silent(NS.BusStandUp)
+    assertEqual(joined, 0, "joins with logging off")
+    assertEqual(#NS.RejectedEvents, 2, "the report still names them")
+    return trace(NS.BusStandUp)
+  end)
+  NS.busRecord.StandUp, NS.RejectedEvents = savedUp, savedList
+  rawset(table, "concat", savedConcat)
+  if not ok then error(lines, 0) end
+  said(lines, "Bus rejected on stand-up: event:COVERAGE_EVENT, event:COVERAGE_OTHER", 1)
+end)
+
+case("reasons: a settings upgrade at login is held and written when logging goes on, once", function()
+  -- red under: the success line through the gated sink at login, when logging is always off.
+  local g, p = NS.db.global, NS.db.profile
+  local stamp = g.schemaVersion
+  atEnable()
+  g.schemaVersion = 6
+  silent(function() NS:RunMigrations() end)
+  local first, second = atEnable(), atEnable()
+  assertEqual(occurrences(first, "[Migrate] v6 \226\134\146 v7 ("), 1, first)
+  assertEqual(occurrences(first, "[Migrate] v7 \226\134\146 v8 ("), 1, first)
+  assertEqual(occurrences(second, "[Migrate]"), 0, "and not again")
+  -- A profile that never met the ladder is moved by the check after it.
+  g.schemaVersion = stamp
+  p.skin.fullSkinReset = nil
+  silent(function() NS:RunMigrations() end)
+  assertEqual(occurrences(atEnable(), "[Migrate] profile 'Default' moved onto the skin"), 1)
+  silent(function() NS:RunMigrations() end)
+  assertEqual(occurrences(atEnable(), "[Migrate]"), 0, "a current store holds nothing")
+end)
+
+case("reasons: two login facts wait for logging to be turned on", function()
+  -- red under: Edit Mode's refusal and the missing secure wrap going to the gated sink at login.
+  atEnable()
+  local registry, savedWrap = mocks.EventRegistry, mocks.SecureHandlerWrapScript
+  local savedRegister = registry.RegisterCallback
+  registry.RegisterCallback = function() error("coverage: refused at login", 0) end
+  mocks.SecureHandlerWrapScript = nil
+  silent(function()
+    NS.Providers:Suspend()
+    NS.Providers:Resume()
+    NS.SecureFollow:OnEnable()
+  end)
+  registry.RegisterCallback, mocks.SecureHandlerWrapScript = savedRegister, savedWrap
+  NS.Providers:Suspend()
+  NS.Providers:Resume()
+  settle()
+  local text = atEnable()
+  assertEqual(occurrences(text, "[Provider] EditMode.Exit register failed: coverage: refused at login"), 1, text)
+  assertEqual(occurrences(text, "[Follow] no SecureHandlerWrapScript: in-combat follow off, the fade stays"), 1, text)
+end)
+
+case("reasons: a resolve that finds no party frames names the cause, once", function()
+  -- red under: `none: no party frames`, whatever the cause.
+  local function resolves(n) for _ = 1, n do NS.Providers.Resolve() end; settle() end
+  local lines = trace(function() resolves(100) end)
+  said(lines, "Provider none: no party frames on screen", 1)
+  lines = trace(function() party(false); resolves(3) end)
+  said(lines, "Provider none: not in a party", 1)
+  party(true)
+  lines = trace(function() NS.SetByPath("general.provider", "ellesmere"); resolves(3) end)
+  said(lines, "Provider none: ellesmere is chosen but not loaded", 1)
+  NS.db.profile.enabled = false
+  lines = trace(function() resolves(3) end)
+  NS.db.profile.enabled = true
+  said(lines, "Provider none: addon disabled", 1)
+end)
+
+case("reasons: a party frame on screen whose unit cannot be read is counted, once", function()
+  -- red under: the frame skipped without a word, which reads like a frame that is not there.
+  local pf = mocks.CreateFrame("Frame", "PartyFrame")
+  pf:Show()
+  local good, bad = mocks.CreateFrame("Button"), mocks.CreateFrame("Button")
+  rawset(good, "unit", "party1")
+  rawset(bad, "GetAttribute", function() return nil end)
+  good:Show()
+  bad:Show()
+  pf.MemberFrame1, pf.MemberFrame2 = good, bad
+  mocks.PartyFrame = pf
+  local ok, lines = pcall(trace, function() for _ = 1, 10 do NS.Providers.Resolve() end end)
+  mocks.PartyFrame = nil
+  NS.Providers.Resolve()
+  assertTrue(ok, tostring(lines))
+  said(lines, "Provider 1 frame on screen without a readable unit", 1)
+  said(lines, "Provider Blizzard (classic): party1", 1)
+end)

@@ -500,7 +500,7 @@ Total.
 - coverage quiet: previewing out of a party, a roster burst re-logs no unchanged stand-in
 - coverage quiet: the range fade logs its mode on change, not on every LAYOUT
 
-### test_debug_reasons.lua (7)
+### test_debug_reasons.lua (13)
 
 - reasons: the target line names a plain, a secret and a missing target, and tests no name bare
 - reasons: a target or pet frame that is not allowed to show says why, once per feature
@@ -509,6 +509,12 @@ Total.
 - reasons: a cast bar that shows says so once per unit, and again after it was hidden
 - reasons: a cast event with no cast to read says so, once until one is read
 - reasons: a hidden cast bar gives each reason once, however many casts it hides
+- reasons: a refused follow builds no text with logging off, and the report keeps the first reason
+- reasons: a refused event at the stand-up is joined into a line only with logging on
+- reasons: a settings upgrade at login is held and written when logging goes on, once
+- reasons: two login facts wait for logging to be turned on
+- reasons: a resolve that finds no party frames names the cause, once
+- reasons: a party frame on screen whose unit cannot be read is counted, once
 
 ### test_library_lines.lua (13)
 
@@ -1062,7 +1068,7 @@ Total.
 | test_class_color_preview.lua | 9 |
 | test_sample_names.lua | 3 |
 | test_debug_coverage.lua | 13 |
-| test_debug_reasons.lua | 7 |
+| test_debug_reasons.lua | 13 |
 | test_library_lines.lua | 13 |
 | test_perf_buckets.lua | 3 |
 | test_prose.lua | 16 |
@@ -1094,4 +1100,4 @@ Total.
 | test_lizard_sighted.lua | 9 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **840** |
+| **Total** | **846** |

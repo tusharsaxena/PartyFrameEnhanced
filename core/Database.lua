@@ -251,7 +251,9 @@ function NS:RunMigrations()
                 NS.Print(L["Settings migration to v%d failed; your settings were left as they were"]:format(step.to))
                 return
             end
-            NS.Debug("Migrate", "v%d \226\134\146 v%d (%d profiles)", stamp, step.to, result)
+            -- Held until logging is turned on (debug-logging-§8): the ladder runs at login, when it
+            -- never is.
+            NS.DebugAtEnable("Migrate", "v%d \226\134\146 v%d (%d profiles)", stamp, step.to, result)
             stamp = step.to
             g.schemaVersion = stamp
         end
@@ -259,5 +261,8 @@ function NS:RunMigrations()
     if stamp < NS.SCHEMA_VERSION then g.schemaVersion = NS.SCHEMA_VERSION end
     -- Past the ladder the v4 step's own gate still answers for the active profile, one that arrived
     -- with no record: restored from a backup, or new since the stamp moved.
-    NS.ResetProfileToSkin(db.profile)
+    if NS.ResetProfileToSkin(db.profile) then
+        NS.DebugAtEnable("Migrate", "profile '%s' moved onto the skin",
+            db.GetCurrentProfile and db:GetCurrentProfile() or "?")
+    end
 end

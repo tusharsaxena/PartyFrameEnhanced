@@ -49,6 +49,7 @@ local function cancelTimer(t)
     if t and type(t.Cancel) == "function" then t:Cancel() end
 end
 local standIn                 -- test mode's stand-in party frame (modules/StandIn.lua), or nil
+local unreadable = 0          -- frames on screen the last resolve could read no unit from (the trace)
 local stale = false           -- the map was edited while suspended; the next resolve re-sends LAYOUT
 
 local hookedFrames = setmetatable({}, { __mode = "k" })
@@ -196,6 +197,7 @@ local function collect(frame)
     -- Only the five tracked tokens map. A raidN token means a raid-shaped group, which the
     -- party-only rule excludes.
     local unit = Compat.FrameUnit(frame)
+    if unit == nil then unreadable = unreadable + 1 end
     if unit and Units.INDEX[unit] and scratch[unit] == nil then scratch[unit] = frame end
 end
 
@@ -223,14 +225,40 @@ local function asleep()
     return not Units.InParty() or NS.GetSetting("enabled") ~= true
 end
 
-local function logResolve(p)
-    if not NS.State.debug then return end
+-- Why a resolve found no frame system, in words.
+local function whyNone()
+    if NS.GetSetting("enabled") ~= true then return "addon disabled" end
+    if not Units.InParty() then return "not in a party" end
+    if NS.GetSetting("general.provider") == ELLESMERE.family and not ELLESMERE.IsAvailable() then
+        return "ellesmere is chosen but not loaded"
+    end
+    return "no party frames on screen"
+end
+
+local function foundUnits()
     local found = {}
     for _, unit in ipairs(UNITS) do
         if map[unit] then found[#found + 1] = unit end
     end
-    NS.Debug("Provider", "%s: %s", p and p.label or "none",
-        #found > 0 and table.concat(found, ", ") or "no party frames")
+    return #found > 0 and table.concat(found, ", ") or nil
+end
+
+-- What a resolve found, called on every one of them while logging is on. A frame system is said when
+-- the resolve changed something. None, with its cause, and the frames whose unit cannot be read go
+-- through the console's change gate, because either can change with the map staying as it was.
+local function logResolve(p, changed)
+    if p == nil then
+        NS.DebugChanged("Provider:none", "Provider", "none: %s", foundUnits() or whyNone())
+    elseif changed then
+        NS.DebugForget("Provider:none")
+        NS.Debug("Provider", "%s: %s", p.label, foundUnits() or "no party frames on screen")
+    end
+    if unreadable > 0 then
+        NS.DebugChanged("Provider:unreadable", "Provider", "%d frame%s on screen without a readable unit",
+            unreadable, unreadable == 1 and "" or "s")
+    else
+        NS.DebugForget("Provider:unreadable")
+    end
 end
 
 --- Did this resolve turn up anything a consumer would see differently — a different provider, or a
@@ -270,6 +298,7 @@ function Providers.Resolve()
     if suspended then return end
     local t0 = Perf.on and debugprofilestop()
     for unit in pairs(scratch) do scratch[unit] = nil end
+    unreadable = 0
     local p = nil
     if not asleep() then
         p = pick()
@@ -285,10 +314,8 @@ function Providers.Resolve()
     if changed then map, scratch = scratch, map end
     -- Noted BEFORE the send, so the consumers' anchor work is not billed to this bucket.
     if t0 then Perf.Note("resolve", debugprofilestop() - t0) end
-    if changed then
-        logResolve(p)
-        NS.bus:SendMessage(NS.MSG.LAYOUT)
-    end
+    if NS.State.debug then logResolve(p, changed) end
+    if changed then NS.bus:SendMessage(NS.MSG.LAYOUT) end
 end
 
 -- ── what consumers read ───────────────────────────────────────────────────────────────────────
@@ -427,7 +454,7 @@ end
 -- (slash-commands-§7): one callback per owner, so a second registration replaces the first.
 -- A refusal is caught and logged once per distinct message (debug-logging-§8, Diagnosis), through the
 -- console's gate: without the callback an Edit Mode exit re-resolves nothing, and a stand-up retries
--- it every time.
+-- it every time. With logging off, as at every login, the line is held until logging is turned on.
 
 local function editModeCallback(on)
     if not (EventRegistry and type(EventRegistry.RegisterCallback) == "function") then return end
@@ -437,10 +464,14 @@ local function editModeCallback(on)
     else
         ok, err = pcall(EventRegistry.UnregisterCallback, EventRegistry, "EditMode.Exit", Providers)
     end
-    if ok or not NS.State.debug then return end
+    if ok then return end
+    local what = on and "register" or "unregister"
+    if not NS.State.debug then
+        NS.DebugAtEnable("Provider", "EditMode.Exit %s failed: %s", what, err)
+        return
+    end
     local msg = tostring(err)
-    NS.DebugOnce("Provider:editmode:" .. msg, "Provider", "EditMode.Exit %s failed: %s",
-        on and "register" or "unregister", msg)
+    NS.DebugOnce("Provider:editmode:" .. msg, "Provider", "EditMode.Exit %s failed: %s", what, msg)
 end
 
 function Providers:OnEnable()

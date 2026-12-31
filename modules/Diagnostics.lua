@@ -214,8 +214,13 @@ local function secure(out)
     out:add("Secure", "blocked actions this session: %s", NS.BlockedActionCount())
     -- The in-combat follow (#3): a frame that faded where COMBAT-6 expected a jump is either not
     -- wrapped (the count) or refused by the client (the refusals).
-    local built, wrapped, refused = NS.SecureFollow.Status()
-    out:add("Secure", "follow: header=%s wrapped=%d refused=%d", built and "yes" or "no", wrapped, refused)
+    local built, wrapped, refused, why = NS.SecureFollow.Status()
+    if why == nil then
+        out:add("Secure", "follow: header=%s wrapped=%d refused=%d", built and "yes" or "no", wrapped, refused)
+    else
+        out:add("Secure", "follow: header=%s wrapped=%d refused=%d (%s)", built and "yes" or "no", wrapped,
+            refused, why)
+    end
 end
 
 local function degradedArms()

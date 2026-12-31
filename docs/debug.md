@@ -81,7 +81,7 @@ writes no copy of any of them, and `tests/test_library_lines.lua` pins each land
 | `Anchor` | `modules/Anchor.lua` | A placement pass that moved, faded or followed something (`moved N, no frame N, faded N, followed N`; a pass that changed nothing is silent). `followed` counts the secure elements an in-combat pass left to `modules/SecureFollow.lua`'s snippet instead of fading; a free-placement stack dropped after a drag, with its stored position; every stack reset to default |
 | `Follow` | `modules/SecureFollow.lua` | The in-combat follow (#3): how many member frames a pass wrapped and for which provider (`wrapped N ellesmere frame(s) …`, silent when it wrapped none); a wrap the client refused, **once per distinct error**; how many wraps a stand-down left attached and gated off because another addon's wrap is outermost; at enable, that the client has no `SecureHandlerWrapScript` and the fade stays |
 | `Fade` | `modules/RangeFade.lua` | The out-of-range fade's mode (`off`, `idle`, `range`, `copy`, `own`), whether it listens and how many frames it hooked, **change-gated**; and per unit, the strata and level its elements stack at (`party1 stacks at LOW 13`), written only when they change |
-| `Cast` | `modules/CastBars.lua` | A cast bar hidden while its unit casts, **change-gated** per unit (once per reason, re-armed when the bar shows); an interrupted or failed cast; how many units it listens for, when that changes |
+| `Cast` | `modules/CastBars.lua` | A unit's cast bar showing (`party1 bar shows (cast)`), once per unit until it was hidden for a reason; a cast bar hidden while its unit casts, **change-gated** per unit (once per reason until the bar shows); a cast event for which the client gives no cast, once per unit until one is read; an interrupted or failed cast; how many units it listens for, when that changes |
 | `Target` | `modules/TargetFrames.lua`, `modules/UnitButtons.lua` | Who each member targets, **change-gated** per button; which target frames may not show and why, **change-gated** (`party3 not shown: no party frame for the unit`, `all not shown: not in a party`); the health ticker starting and stopping |
 | `Pet` | `modules/PetFrames.lua`, `modules/UnitButtons.lua` | A member's pet appearing or going, **change-gated** per button; which pet frames may not show and why, as for the target frames |
 | `Preview` | `modules/Preview.lua`, `settings/Slash.lua` | Preview on and off; the stand-in's look and size, **change-gated** (once per raise); an unlock refused, naming the guard (`in combat`, `addon disabled`, `perf run suspended`); the lock toggle refused while disabled |
@@ -121,6 +121,14 @@ The repeating paths, and why each is quiet when nothing changed:
   secret. The value they would have logged is the secret itself.
 - **Restriction and spec edges.** The addon does not react to `ADDON_RESTRICTION_STATE_CHANGED` or
   a spec change, so there is no edge to log.
+
+## Not traced on purpose
+
+Ruled with the rows of [debug-coverage/2026-12-30/](debug-coverage/2026-12-30/03_FIX_LIST.md).
+
+| Flow | Why it has no line | Ruled |
+|---|---|---|
+| Each cast that shows as it should | One line per cast would fill the console in a fight. The unit's first shown bar has a line (`Cast`), and the end-of-combat line counts casts | 2026-12-31 |
 
 ## The diagnostics report
 

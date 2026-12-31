@@ -123,32 +123,29 @@ local function shouldShow(el)
     return el.state ~= "idle"
 end
 
--- Which rung hid a casting bar, for the debug trace (debug-logging-§8: the not-shown decision is a
--- flow worth tracing). Mirrors shouldShow; reached only while debug logging is on.
-local function hiddenReason(el)
-    if NS.Perf.suspended then return "suspended by a perf run" end
-    if NS.GetSetting("enabled") ~= true then return "addon disabled" end
-    if not cfg.enabled then return "cast bars off" end
-    if not Units.InParty() then return "not in a party" end
-    if not Element.VisibilityAllows() then return "General visibility" end
-    if not Units.IsIncluded(el.unit) then return "unit not included" end
-    return "no party frame for the unit"
+-- What the trace says of a casting bar (debug-logging-§8): that it shows, or which rung hides it.
+-- Both on change per unit, never per cast (§9): the shown line once until the bar was hidden for a
+-- reason, the reason once until the bar shows. The end of a cast re-arms neither. `__hiddenWhy` is
+-- the state the diagnostics report prints. Reached only while logging is on.
+local function traceShown(el, show)
+    if el.state ~= "casting" or el.__previewing then el.__hiddenWhy = nil return end
+    local shows, hidden = "Cast:shows:" .. el.unit, "Cast:hidden:" .. el.unit
+    if show then
+        el.__hiddenWhy = nil
+        if NS.DebugOnce(shows, "Cast", "%s bar shows (%s)", el.unit, el.kind) then NS.DebugForget(hidden) end
+        return
+    end
+    local why = Element.WhyNot(cfg, el.unit, "cast bars off") or "addon stood down"
+    el.__hiddenWhy = why
+    if NS.DebugChanged(hidden, "Cast", "%s is casting but hidden: %s", el.unit, why) then
+        NS.DebugForget(shows)
+    end
 end
 
 local function refreshShown(el)
     local show = shouldShow(el)
     if show then el:Show() else el:Hide() end
-    if show or el.state ~= "casting" then
-        if el.__hiddenWhy then NS.DebugForget("Cast:hidden:" .. el.unit) end
-        el.__hiddenWhy = nil
-    elseif NS.State.debug then
-        -- Once per reason, not once per event: a cast held hidden would otherwise log every update.
-        -- The console's change gate holds the repeat; `__hiddenWhy` is the state the diagnostics
-        -- report prints.
-        local why = hiddenReason(el)
-        el.__hiddenWhy = why
-        NS.DebugChanged("Cast:hidden:" .. el.unit, "Cast", "%s is casting but hidden: %s", el.unit, why)
-    end
+    if NS.State.debug then traceShown(el, show) else el.__hiddenWhy = nil end
 end
 
 -- ── painting ──────────────────────────────────────────────────────────────────────────────────
@@ -466,12 +463,23 @@ end
 
 -- ── events ────────────────────────────────────────────────────────────────────────────────────
 
+-- The other end of a cast event: the client gave no cast to show. Once per unit until one is read.
+local function traceRead(el)
+    local key = "Cast:unread:" .. el.unit
+    if el.state == "casting" then
+        NS.DebugForget(key)
+    else
+        NS.DebugOnce(key, "Cast", "%s cast event, but the client gives no cast", el.unit)
+    end
+end
+
 local function render(el, hint)
     local t1 = Perf.on and debugprofilestop()
     start(el, hint)
     if el.state == "casting" then
         NS.CombatStats.castsStarted = (NS.CombatStats.castsStarted or 0) + 1
     end
+    if NS.State.debug then traceRead(el) end
     if t1 then Perf.Note("castRender", debugprofilestop() - t1, "castEvent") end
 end
 

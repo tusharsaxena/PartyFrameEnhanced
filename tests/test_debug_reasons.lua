@@ -188,3 +188,61 @@ case("reasons: a pass over five buttons writes one driver line per feature, held
   said(lines, "Target all not shown", 0, "the Lifecycle line already says it")
   assertEqual(silent(function() NS.SetByPath("enabled", true); settle() end), 0)
 end)
+
+-- ── the cast bars (DC-5, DC-17) ───────────────────────────────────────────────────────────────
+
+--- One cast by `unit`, from its start to a plain stop and the end of the fade.
+local function castOnce(unit, kind)
+  local bar = NS.CastBars.__bars[unit]
+  mocks.__casts[unit] = { kind = kind or "cast", name = "Heal", remaining = 1, total = 2 }
+  bar:__fire("OnEvent", kind == "channel" and "UNIT_SPELLCAST_CHANNEL_START" or "UNIT_SPELLCAST_START", unit)
+  mocks.__casts[unit] = nil
+  bar:__fire("OnEvent", "UNIT_SPELLCAST_STOP", unit)
+  local up = bar:GetScript("OnUpdate")
+  for _ = 1, 4 do if up then up(bar, 1) end end
+end
+
+case("reasons: a cast bar that shows says so once per unit, and again after it was hidden", function()
+  -- red under: a shown bar leaving no line, so one that never shows has nothing to be compared with.
+  local lines = trace(function()
+    for _ = 1, 100 do castOnce("party1") end
+    castOnce("party1", "channel")
+  end)
+  said(lines, "Cast ", 1, "one line for 101 casts")
+  said(lines, "Cast party1 bar shows (cast)", 1)
+  lines = trace(function()
+    castOnce("party2")
+    NS.db.profile.visibility = "never"
+    castOnce("party2")
+    NS.db.profile.visibility = "always"
+    castOnce("party2")
+  end)
+  said(lines, "Cast party2 bar shows (cast)", 2)
+  said(lines, "Cast party2 is casting but hidden: General visibility", 1)
+  assertEqual(silent(function() castOnce("party1") end), 0)
+end)
+
+case("reasons: a cast event with no cast to read says so, once until one is read", function()
+  -- red under: the bar going idle without a word, which reads like an event that never came.
+  local bar = NS.CastBars.__bars.party1
+  local function unread() bar:__fire("OnEvent", "UNIT_SPELLCAST_START", "party1") end
+  local lines = trace(function() for _ = 1, 100 do unread() end end)
+  said(lines, "Cast party1 cast event, but the client gives no cast", 1)
+  lines = trace(function() unread(); castOnce("party1"); unread() end)
+  said(lines, "Cast party1 cast event, but the client gives no cast", 2, "a cast that was read re-arms it")
+end)
+
+case("reasons: a hidden cast bar gives each reason once, however many casts it hides", function()
+  -- red under: the end of each cast forgetting the reason, so 100 hidden casts gave 100 lines.
+  NS.db.profile.visibility = "never"
+  local lines = trace(function() for _ = 1, 100 do castOnce("party1") end end)
+  said(lines, "Cast party1 is casting but hidden: General visibility", 1)
+  lines = trace(function()
+    castOnce("party1")
+    NS.db.profile.visibility = "always"
+    castOnce("party1")
+    NS.db.profile.visibility = "never"
+    castOnce("party1")
+  end)
+  said(lines, "Cast party1 is casting but hidden: General visibility", 2, "a shown bar brings the line back")
+end)

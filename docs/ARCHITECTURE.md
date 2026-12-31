@@ -49,8 +49,8 @@ this addon adopted from it is recorded per tag under [revendor/](revendor/).
 
 ## Module Map
 
-Forty-four files load, in the fixed folder order `libs → locales → core → defaults → modules →
-settings`. The load-bearing positions are Namespace (publishes `NS.PREFIX`), MediaSetup before
+Every file `PartyFrameEnhanced.toc` lists loads in the fixed folder order `libs → locales → core →
+defaults → modules → settings`. The load-bearing positions are Namespace (publishes `NS.PREFIX`), MediaSetup before
 Constants (`FONT_MONO`), CoreSetup before anything that prints, SkinSetup after CoreSetup and before
 PerfSetup, DebugLogSetup, every module and General (it registers the skin owner at file load and
 publishes `NS.Skin` and the skin rows' values), LifecycleSetup before PerfSetup (which requires the latch),

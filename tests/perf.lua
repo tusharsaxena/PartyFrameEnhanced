@@ -459,6 +459,8 @@ end
 -- 7 -> 8 widgets), and the library applies that scale on each show of the console, 144 bytes, which
 -- debugConsoleReopen and reportStatus (it opens the console) both carry. petFramesTabBar's composed
 -- rows carry the default sentence's stamp (429426 -> 432546). The four are re-pinned by the same rule.
+-- Re-measured 2026-12-31 for the settings review of 2026-12-30, each row with the change that moved it:
+-- castBarsPageFirstOpen draws two more sliders (364325 -> 401941 bytes, 9 -> 13 widgets).
 local BUDGET_CEIL = {
   debugConsoleFirstOpen          = { bytes = 292200, api = 60, widgets = 0, frames = 18 },
   debugConsoleReopen             = { bytes = 250, api = 0, widgets = 0, frames = 0 },
@@ -474,7 +476,7 @@ local BUDGET_CEIL = {
   generalTabSkin                 = { bytes = 528800, api = 5, widgets = 49, frames = 0 },
   generalTabMastercontrols       = { bytes = 22600, api = 5, widgets = 0, frames = 0 },
   generalTabSkinRevisit          = { bytes = 23300, api = 4, widgets = 0, frames = 0 },
-  castBarsPageFirstOpen          = { bytes = 371200, api = 12, widgets = 10, frames = 7 },
+  castBarsPageFirstOpen          = { bytes = 410000, api = 12, widgets = 14, frames = 7 },
   castBarsPageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
   castBarsTabSizeandposition     = { bytes = 349300, api = 5, widgets = 26, frames = 0 },
   castBarsTabBar                 = { bytes = 592000, api = 21, widgets = 60, frames = 0 },

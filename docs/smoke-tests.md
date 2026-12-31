@@ -18,7 +18,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | PROFILE-1 – 11 | Profiles | the Profiles page, the `profile` verb and its sub-verbs, Reset all settings, and its refusal in combat |
 | STATE-1 – 9 | Enable, disable and stand-down | the live surface, refusals, the total stand-down |
 | PREV-1 – 14 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states and the target reactions in the preview, the stand-in's sample name, your row on the player frame in the solo preview, the settings mark and right-click on a free-placement stack |
-| CAST-1 – 14 | Cast bars | placement per member, channels, interrupts, the frame-system switch, settings, a profile switch from preview, the preview's class color, a roster change repainting the text, the empowered cast's stage marks live and in the preview, the cast's target live and in the preview |
+| CAST-1 – 15 | Cast bars | placement per member, channels, interrupts, the frame-system switch, settings, a profile switch from preview, the preview's class color, a roster change repainting the text, the empowered cast's stage marks live and in the preview, the cast's target live and in the preview, how long an interrupted cast stays up and a bar takes to fade |
 | UNIT-1 – 18 | Target and pet frames | placement, health, colors, raid markers, health updates, click to target, your own row on the classic party frames, the target of target and in the preview, the target auras gone (PFE-7b; UNIT-13 – 15 retired) |
 | FADE-1 – 11 | Out-of-range fade | EllesmereUI, Blizzard raid-style and classic, the mode and preview, frame strata, Own range check: the mode row and its migration, per-feature opacity, short reach, a dead member and combat, a class with no spell, party4 out of range in the preview |
 | WIN-1 – 13 | Window fade | the General → Window tab, the stand-in fading in and out, a reversal by a quick second toggle, 0 s and the switch off, the library's windows following the setting, a profile switch, combat starting while the stand-in is up or fading in, a join or a leave while it fades, Tool window scale (RV-PF), the default a composed row's tooltip says (RV-PF), the windows Tool window scale's tooltip names (R2-PF) |
@@ -27,7 +27,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
 | DIAG-1 – 21 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture, the console's fold, the [TIMING] lines, the windows' titles bounded |
 | SKIN-1 – 47 | Skins | the one-time HUD reset's visible change under Ka0s Default and that it runs once, the Skin tab, every skin live on the HUD, a companion off, the holders, the settings pages and the Profiles tree, the tool windows, the Font and texture overrides, what stays unskinned, EllesmereUI on and off and the reload back, copy to every Ka0s addon, profiles, combat, the first-run picker (login, preview, Apply, close, the eye, the gear, profiles, the stand-down, across Ka0s addons), Ignore fonts on the HUD and the tool windows, Show border under Ka0s Default, the Font outline, Font flags From skin, the HUD's and the windows' width in every skin, a stored pick of the deleted Friz, the cast icon's black HUD edge, the skin list's outside-press close, the tool windows' header band, the picker's preview (unlock mode), Font shadow dimmed while the skin's shadow draws, the stand-in's (test) mark following the skin, the picker's faces and every font loaded in idle time, the cast icon cropped 0.08 |
-| FOREVER-1 – 29 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames, Own range check by spell rank, target of target, per-unit style, the 2026-12-13 batch's preview data, the window fade, the stand-in's fade through combat and a join or a leave, the 2026-12-19 perf run, the 2026-12-21 icon crop and kept-tab run |
+| FOREVER-1 – 30 | WoW Forever | the checks re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel, both Blizzard layouts and Edit Mode, two-word names on the target and pet frames and the stand-in, range fade, cast bars, profiles across a full restart, the default skin, the launcher, diagnostics, combat, the unlock preview's placeholders, the stand-in's sample name, Show empower stages inert, Show cast target, your own row on the classic party frames, Own range check by spell rank, target of target, per-unit style, the 2026-12-13 batch's preview data, the window fade, the stand-in's fade through combat and a join or a leave, the 2026-12-19 perf run, the 2026-12-21 icon crop and kept-tab run, the 2026-12-30 settings review |
 | LOC-1 – 4 | Non-English client | load, class colors, spell names and detection on deDE or frFR |
 
 ## Before you start
@@ -549,6 +549,14 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   ellipsis at the default width and may hide the target; the interrupted bar reads *Interrupted*
   alone. Untick it → the labels alone. `/pfe lock`, and set the anchor mode back. *Failure:* your own name as the target, or a target on the
   interrupted bar. Result:
+- **CAST-15. How long an ended cast stays up (ST-02, docs/settings/2026-12-30/).** Cast Bars → **General**
+  shows *Interrupt hold duration (seconds)* at 0.5 on a line of its own, then *Fade out when a cast ends*
+  beside *Cast fade duration (seconds)* at 0.3. Set the hold to 2 and interrupt a party member's cast (your
+  own will do, with *Include my own row* on) → the *Interrupted* bar stays about 2 seconds, then fades.
+  Set *Cast fade duration* to 1 and let a cast finish → the bar takes about a second to fade out. Untick
+  *Fade out when a cast ends* → *Cast fade duration* grays out and the next bar goes at once. Set the hold
+  to 0 → an interrupted bar goes at once. Page **Defaults** → 0.5, on and 0.3 again. *Failure:* a bar that
+  keeps the old time, one that never goes, or the slider live while the fade is off. Result:
 
 ## Target and pet frames
 
@@ -1544,6 +1552,8 @@ and a target dummy.
   INSTALL-4, PANEL-19, PANEL-20, DIAG-21 and SKIN-47 on a live WoW Forever client → the same as on Retail.
   The addon lists no `LibKa0sForever.xml`, so no ForeverDB file loads (`/pfe diagnostics` has no large-load
   line). *Failure:* as for each of the five. Result: owner reported pass (2026-12-25)
+- **FOREVER-30. The 2026-12-30 settings review on WoW Forever.** Run CAST-15 on a live WoW Forever client →
+  the same as on Retail. *Failure:* as for the check. Result:
 
 ## Non-English client
 
@@ -1819,6 +1829,9 @@ FOREVER-17 and FOREVER-25 (which runs CAST-14) say so, and are reopened: their R
 
 The 2026-12-30 audit's PFE-39 puts a settings mark beside each free-placement stack's name and opens the feature's page
 from it or from a right-click (PREV-14), new and owed.
+
+The 2026-12-30 settings review ([settings/2026-12-30/](settings/2026-12-30/04_PLAN.md)) adds two sliders for how long
+an ended cast stays up (CAST-15). CAST-15 and FOREVER-30 are new and owed.
 
 ## Release load check
 

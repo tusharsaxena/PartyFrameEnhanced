@@ -50,7 +50,7 @@ Ids are stable. One commit carries each group.
 | Id | Decision | What | Status | Commit |
 |---|---|---|---|---|
 | ST-01 | D-1 | the fixed-by-design register | done by the fixes step before this one | see `docs/settings-panel.md` |
-| ST-02 | D-2 | the two cast-end times | to do | |
+| ST-02 | D-2 | the two cast-end times | built | `SETTINGS ST-02` |
 | ST-03 | D-3 | the raid marker's size | to do | |
 | ST-04 | D-4 | the empower rows, Retail only | to do | |
 | ST-05 | D-5 | General > All elements | to do | |

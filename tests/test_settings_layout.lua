@@ -66,6 +66,9 @@ local PINNED = {
   ["castbar.empowerColor"] = "castbar|color|{a=1,b=1,g=0.5,r=0.8}|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.enabled"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.fadeOut"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
+  -- The two times a cast bar lingers (settings review 2026-12-30, D-2): meant to be added.
+  ["castbar.fadeDuration"] = "castbar|number|0.3|0.1|2|0.1|nil|false|onChange=false|dim=true|shown=nil",
+  ["castbar.holdDuration"] = "castbar|number|0.5|0|3|0.1|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.failedColor"] = "castbar|color|{a=1,b=0.2,g=0.2,r=0.9}|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
   ["castbar.font"] = "castbar|string|Ka0s Prototype|nil|nil|nil|fn|false|onChange=false|dim=true|shown=nil",
   ["castbar.fontFromSkin"] = "castbar|bool|true|nil|nil|nil|nil|false|onChange=false|dim=false|shown=nil",
@@ -230,7 +233,7 @@ test("layout: every stored path, its page, default, range, values and wiring are
     end
   end
   for path in pairs(PINNED) do assertTrue(seen[path], path .. " is still a setting") end
-  assertEqual(count, 169, "the set of settings")
+  assertEqual(count, 171, "the set of settings")
 end)
 
 -- ── the layout ───────────────────────────────────────────────────────────────────────────────

@@ -45,8 +45,6 @@ local STARTS = {
 local FAILS = { UNIT_SPELLCAST_INTERRUPTED = "interrupted", UNIT_SPELLCAST_FAILED = "failed" }
 
 local TICK      = 0.1    -- time text and stale check, seconds
-local HOLD_TIME = 0.5    -- an interrupted/failed bar stays up this long
-local FADE_TIME = 0.3
 local FALLBACK_ICON = 136243
 
 -- Placeholder content for preview mode (preview-mode): one cast state per unit, each drawn full so the
@@ -87,6 +85,9 @@ local TARGET_SEP, TARGET_LEAD = " \194\187 ", "\194\187 "
 local bars = {}          -- unit → element
 CastBars.__bars = bars
 local cfg                -- NS.db.profile.castbar, re-bound by rebind() (below)
+-- Interrupt hold duration and Cast fade duration, seconds. Read on the bar's OnUpdate, so taken here
+-- once per rebind() (options-ui-§29) and copied onto a bar as its cast ends.
+local holdTime, fadeTime
 local suspended = false
 
 -- The section the `cfg` upvalue holds, re-bound to the LIVE profile at every bulk entry (refreshAll,
@@ -96,7 +97,10 @@ local suspended = false
 -- the enable latch's Resume can reach a bar first, and a preview cast filled from the stale table read
 -- nil for `uninterruptibleColor` (R6-PF1). Nil until OnEnable, which every entry's guard relies on.
 local function rebind()
-    if cfg then cfg = NS.db.profile.castbar end
+    if cfg then
+        cfg = NS.db.profile.castbar
+        holdTime, fadeTime = cfg.holdDuration, cfg.fadeDuration
+    end
     return cfg
 end
 
@@ -385,13 +389,19 @@ local function paintHeld(el, reason)
     el.text2:SetText("")
 end
 
+--- Begin the fade. The bar keeps the length it started with, so a slider moved mid-fade waits for
+--- the next cast that ends.
+local function beginFade(el)
+    el.state, el.fade, el.fadeLength = "fading", fadeTime, fadeTime
+end
+
 --- End the current cast: plainly (hide or fade), or as interrupted/failed (hold in the failed
 --- color with the client's own localized word, then fade).
 local function stop(el, reason)
     if el.state ~= "casting" then return end
     el.kind, el.duration, el.notInterruptible = nil, nil, nil
     if reason then
-        el.state, el.hold = "holding", HOLD_TIME
+        el.state, el.hold = "holding", holdTime
         paintHeld(el, reason)
         NS.CombatStats.castsInterrupted = (NS.CombatStats.castsInterrupted or 0) + 1
         NS.Debug("Cast", "%s %s", el.unit, reason)
@@ -401,7 +411,7 @@ local function stop(el, reason)
     el.shield:SetAlpha(0)
     clearPips(el)
     if cfg.fadeOut then
-        el.state, el.fade = "fading", FADE_TIME
+        beginFade(el)
         return
     end
     idle(el)
@@ -431,7 +441,7 @@ end
 local function tickHolding(el, elapsed)
     el.hold = el.hold - elapsed
     if el.hold > 0 then return end
-    if cfg.fadeOut then el.state, el.fade = "fading", FADE_TIME else idle(el) end
+    if cfg.fadeOut then beginFade(el) else idle(el) end
 end
 
 -- Fading out: alpha down to nothing, then idle.
@@ -441,7 +451,7 @@ local function tickFading(el, elapsed)
         idle(el)
         return
     end
-    el:SetAlpha((el.__alpha or 1) * el.fade / FADE_TIME)
+    el:SetAlpha((el.__alpha or 1) * el.fade / el.fadeLength)
 end
 
 -- Built once at file load; the handler only looks a step up.
@@ -611,6 +621,7 @@ end
 
 function CastBars:OnEnable()
     cfg = NS.db.profile.castbar
+    rebind()
     for _, unit in ipairs(Units.LIST) do
         -- Parented to the unit's cast bar fade frame, which dims it when the member is out of range
         -- (modules/RangeFade.lua).

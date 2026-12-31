@@ -317,6 +317,17 @@ NS.__schema, NS.__schemaLib = inst, SchemaLib
 -- ── the host names, bound onto the instance ──────────────────────────────────────────────────
 
 function NS.RegisterSchemaRows(rows) inst.AddRows(rows) end
+
+--- A row this addon writes itself, given the library's default sentence (options-ui-§32): `desc` is
+--- what the row changes, and the hover adds "Default: <value>." right after it, worked out from the
+--- row's own default (LibKa0s OptionsDefaultLine: `defaultAfter`, and `defaultText` where the row
+--- names its default in words). `tail` is what follows, the fixed "Needs ..." and "Multiplied by ..."
+--- sentences. A palette swatch has no sentence: its default is a table, and the swatch shows it.
+function NS.WithDefault(row)
+    row.defaultAfter = row.desc
+    if row.tail then row.desc, row.tail = row.desc .. " " .. row.tail, nil end
+    return row
+end
 NS.FindSchemaRow = inst.FindRow
 NS.SetByPath     = inst.Set
 NS.ApplyDefault  = inst.ApplyDefault

@@ -115,8 +115,9 @@ NS.defaults.profile = {
         -- Empowered casts' stage marks (PFE#4): Retail only, inert on Forever.
         showEmpowerStages = true,
 
-        -- Behavior
-        fadeOut = true,
+        -- Behavior, in seconds: how long an interrupted or failed cast stays up, and how long a bar
+        -- takes to fade out while fadeOut is on (modules/CastBars.lua).
+        fadeOut = true, holdDuration = 0.5, fadeDuration = 0.3,
     },
 
     target = {

@@ -4,7 +4,8 @@ local _, NS = ...
 --
 --     [ General ][ Size and position ][ Bar ][ Text ][ Icon ]
 --
---     General            [Enable cast bars] (solo) / [Fade out when a cast ends]
+--     General            [Enable cast bars] (solo) / [Interrupt hold duration (seconds)] (solo)
+--                        [Fade out when a cast ends] [Cast fade duration (seconds)] (dims while it is off)
 --     Size and position  settings/ElementRows.lua's Size and position rows
 --     Bar   -- Fill --              the canonical bar block (Normal cast color), then Show spark and
 --                                   Show empower stages
@@ -36,15 +37,27 @@ end
 -- settings/TargetFrames.lua). Show shield stays live: the shield does not depend on the icon.
 local function iconOff() return ElementRows.PanelGet(P .. "showIcon") ~= true end
 
+-- Nothing reads the fade's length while the fade is off.
+local function fadeOff() return NS.GetSetting(P .. "fadeOut") ~= true end
+
 local rows = {
     row{ path = "enabled", group = L["General"], order = 10, type = "bool", solo = true,
          label = L["Enable cast bars"],
          desc = L["Show a cast bar for each party member (and for you, when your own row is included)."],
          default = D.enabled },
+    NS.WithDefault(row{ path = "holdDuration", group = L["General"], order = 15, type = "number", solo = true,
+         label = L["Interrupt hold duration (seconds)"],
+         desc = L["How long an interrupted or failed cast stays on its bar. 0 hides or fades it at once."],
+         default = D.holdDuration, min = 0, max = 3, step = 0.1 }),
     row{ path = "fadeOut", group = L["General"], order = 20, type = "bool",
          label = L["Fade out when a cast ends"],
          desc = L["Fade the bar out when a cast ends, including after an interrupted cast's hold, instead of hiding it at once."],
          default = D.fadeOut },
+    NS.WithDefault(row{ path = "fadeDuration", group = L["General"], order = 25, type = "number",
+         label = L["Cast fade duration (seconds)"],
+         desc = L["How long a cast bar takes to fade out when a cast ends."],
+         tail = L["Needs Fade out when a cast ends."],
+         default = D.fadeDuration, min = 0.1, max = 2, step = 0.1, disabledIf = fadeOff }),
 }
 
 ElementRows.Append(rows, ElementRows.Position(PAGE, P, D))
@@ -56,6 +69,8 @@ ElementRows.Append(rows, ElementRows.Bar(PAGE, P, D, { barColor = L["Normal cast
       desc = L["A thin mark at the end of each stage of an empowered spell (Evoker), so you can see which stage it has reached. Retail only."],
       default = D.showEmpowerStages },
 }))
+-- Orders 75 to 90: after the bar block's extras (Show empower stages is 70) and before Background's 110.
+-- table.sort is not stable, so an order shared across two sections can split a heading in two.
 for i, spec in ipairs({
     { "channelColor", L["Channel color"], L["Fill color while channeling."] },
     { "empowerColor", L["Empowered color"], L["Fill color while charging an empowered spell."] },
@@ -64,7 +79,7 @@ for i, spec in ipairs({
     { "failedColor", L["Interrupted color"], L["Fill color while an interrupted or failed cast is held."] },
 }) do
     rows[#rows + 1] = row{ path = spec[1], group = L["Bar"], subgroup = L["Cast state colors"],
-                           order = 60 + i * 10, type = "color", hasAlpha = true,
+                           order = 70 + i * 5, type = "color", hasAlpha = true,
                            label = spec[2], desc = spec[3], default = D[spec[1]] }
 end
 ElementRows.Append(rows, ElementRows.Background(PAGE, P, D, 110))

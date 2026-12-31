@@ -58,6 +58,7 @@ Scope and the overrides, at load and on every profile event; the write seam stor
 
 ```text
 castbar.enabled = true                       castbar.fadeOut = true
+castbar.holdDuration = 0.5  castbar.fadeDuration = 0.3   (seconds: an interrupted cast's hold, a bar's fade-out; added 2026-12-31, no migration)
 castbar.anchorMode = "attached"              "attached" | "free"
 castbar.point = "TOP"  castbar.relativePoint = "TOP"  castbar.offsetX = 0  castbar.offsetY = 0
 castbar.matchWidth = true  castbar.width = 140  castbar.height = 16

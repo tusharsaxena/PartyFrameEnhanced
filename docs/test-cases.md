@@ -196,10 +196,11 @@ Total.
 - anchor: a holder opts out of the client's layout cache; the addon owns its position
 - anchor: a holder still builds on a client without SetDontSavePosition
 
-### test_profile_switch.lua (10)
+### test_profile_switch.lua (11)
 
 - profile switch: Anchor places by the NEW profile even when it hears PROFILE first
 - profile switch: a real SetProfile each way follows the profile
+- profile switch: a cast bar holds an interrupt for the new profile's time
 - profile switch: Reset all settings on a free profile returns it to attached
 - profile switch: copying a free profile in places by the copy
 - profile switch: a switch, a copy and a reset each forget unsaved settings text once, before the redraw
@@ -209,7 +210,7 @@ Total.
 - profile switch: leaving preview for a profile on another skin repaints the cast bars without an error
 - profile switch: the skin step's reskin applies the NEW profile's click-to-target, never the old one's
 
-### test_castbars.lua (33)
+### test_castbars.lua (36)
 
 - castbars: each included unit's bar registers exactly the cast events, for its own unit
 - castbars: nothing in the addon registers a UNIT_SPELLCAST event globally
@@ -219,6 +220,9 @@ Total.
 - castbars: a channel drains, and without the engine timer the bar is driven from the same object
 - castbars: the time text shows seconds left, refreshed at most ten times a second
 - castbars: an interrupt holds the bar in the failed color with the client's word, then hides
+- castbars: an untouched profile holds an interrupt 0.5 seconds and fades over 0.3
+- castbars: Interrupt hold duration and Cast fade duration reach the next cast that ends
+- castbars: the two times keep their bounds on /pfe set
 - castbars: a stop that arrives after the next cast began keeps the bar on the new cast
 - castbars: a stop the client never sent is caught by the tick
 - castbars: a secret notInterruptible picks the fill and the shield on the C side
@@ -1024,8 +1028,8 @@ Total.
 | test_compat.lua | 21 |
 | test_providers.lua | 23 |
 | test_anchor.lua | 14 |
-| test_profile_switch.lua | 10 |
-| test_castbars.lua | 33 |
+| test_profile_switch.lua | 11 |
+| test_castbars.lua | 36 |
 | test_targetframes.lua | 40 |
 | test_petframes.lua | 14 |
 | test_unitstyle.lua | 10 |
@@ -1071,4 +1075,4 @@ Total.
 | test_lizard_sighted.lua | 9 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **821** |
+| **Total** | **825** |

@@ -594,6 +594,11 @@ WORDS["target.showToT"] = "Show who the target is targeting, on a line of its ow
 WORDS["target.totPoint"] = "Whether the line sits below or above the bar. Default: Below the bar. Needs Show target "
   .. "of target."
 
+-- D-10: Cast Bars > Icon.
+WORDS["castbar.showIcon"] = "Show the spell's icon at one end of the bar. Default: on."
+WORDS["castbar.iconSide"] = "Which end of the bar the icon sits at. Default: Left. Needs Show spell icon."
+WORDS["castbar.showShield"] = "Show a small shield on a cast that cannot be interrupted. Default: on."
+
 -- What the maker draws for `row`: its words, with the default put in at the hover.
 local function read(row)
   return T.mocks.LibStub("LibKa0s-Options-1.0").__withDefault(row, tip(row))

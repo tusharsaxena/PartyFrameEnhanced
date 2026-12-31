@@ -114,14 +114,14 @@ rows[#rows + 1] = NS.WithDefault(row{ path = "showTime", group = L["Text"], subg
 ElementRows.Append(rows, ElementRows.Font(PAGE, P, D))
 
 for i, spec in ipairs({
-    { "showIcon", "bool", L["Show spell icon"], L["The spell's icon at one end of the bar."] },
-    { "iconSide", "string", L["Icon side"], L["Which end of the bar the icon sits at. Needs Show spell icon."],
-      { LEFT = L["Left"], RIGHT = L["Right"] }, { "LEFT", "RIGHT" }, iconOff },
-    { "showShield", "bool", L["Show shield"], L["A small shield on a cast that cannot be interrupted."] },
+    { "showIcon", "bool", L["Show spell icon"], L["Show the spell's icon at one end of the bar."] },
+    { "iconSide", "string", L["Icon side"], L["Which end of the bar the icon sits at."],
+      { LEFT = L["Left"], RIGHT = L["Right"] }, { "LEFT", "RIGHT" }, iconOff, L["Needs Show spell icon."] },
+    { "showShield", "bool", L["Show shield"], L["Show a small shield on a cast that cannot be interrupted."] },
 }) do
-    rows[#rows + 1] = row{ path = spec[1], group = L["Icon"], order = i * 10, type = spec[2],
-                           label = spec[3], desc = spec[4], default = D[spec[1]],
-                           values = spec[5], sorting = spec[6], disabledIf = spec[7] }
+    rows[#rows + 1] = NS.WithDefault(row{ path = spec[1], group = L["Icon"], order = i * 10, type = spec[2],
+                           label = spec[3], desc = spec[4], tail = spec[8], default = D[spec[1]],
+                           values = spec[5], sorting = spec[6], disabledIf = spec[7] })
 end
 
 NS.RegisterSchemaRows(ElementRows.Finish(PAGE, rows))

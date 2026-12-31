@@ -24,7 +24,9 @@ where a name is cut before the time or the percent shows
 of range, its cast bar, target frame and pet frame at their three opacities. Solo in attached mode only
 party1's set shows, on the stand-in party frame, plus your own row beside your player frame on the
 classic look with *Include my own row* on; free placement shows all five
-([test-sim/2026-12-14/](test-sim/2026-12-14/04_PLAN.md)). The stand-in fades in on unlock and out on lock by
+([test-sim/2026-12-14/](test-sim/2026-12-14/04_PLAN.md)). Each free-placement stack shows its name and a gear
+beside it while unlocked; the gear, or a right-click on the name or the plate behind the stack, opens that
+feature's settings page. The stand-in fades in on unlock and out on lock by
 General > **Window**, while the placeholders on it appear and leave at once; a join, a leave or a combat start
 moves them at once too, and the stand-in fades on its own ([test-sim/2026-12-16/](test-sim/2026-12-16/04_PLAN.md)).
 

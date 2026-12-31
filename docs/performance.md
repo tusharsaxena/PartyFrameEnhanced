@@ -107,6 +107,7 @@ scenarios at 5000 iterations read 0.1 / 0.1 / 0.2 and at 20000 read 0.0 / 0.0 / 
 ~600 bytes per measured run (about 1.2 KB with capture on) spread over N, the same shape as the
 first-cast warm-up below. All three sit well under their 24-byte ceilings, and the table reports the
 1000-iteration figures as the runner prints them.
+Re-measured on 2026-12-31 at LibKa0s v1.151.1 under both kit profiles: every API and bytes figure in the table held.
 Every ceiling is the figure measured plus 24 bytes — less than the 64 bytes one extra table costs, so
 the smallest allocation added to a hot path fails the run. Each was set on 2026-09-15 (`followSyncUnchanged`'s on 2026-10-01, when the scenario was added); `castStartStop`'s
 was re-derived on 2026-10-01 from 41 (16.6 + 24) to 24 (0 + 24), for the reason below.
@@ -184,7 +185,9 @@ differ between the two, where a table rehash falls at another point; `previewSta
 1 KB between runs (the open timer's console line), so its ceiling takes the larger run. Four were re-pinned on
 2026-12-28 for LibKa0s v1.148.0, which added the Tool window scale row (`tests/perf.lua` names them). The seven preview
 rows run with debug logging off since 2026-12-31, as the client does unless a player turns it on, and their ceilings came
-down with them. Nothing measures over budget offline.
+down with them. Six others rose that day for the settings review's four new rows (the `options-ui-§29` row under
+[Documented deviations](ARCHITECTURE.md#documented-deviations)), and the diagnostics report's line ceiling went from 99 to
+101 for its two new lines. Nothing measures over budget offline.
 
 ### What the 2026-12-19 perf run changed (PL-R-PartyFrameEnhanced)
 

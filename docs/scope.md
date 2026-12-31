@@ -42,7 +42,8 @@ checks COMBAT-6 and COMBAT-9 to COMBAT-12 passed in the client on 2026-10-02); a
 `PLAYER_REGEN_ENABLED`.
 
 It runs on **Retail Midnight and WoW Forever** (Interface 120107, 16001), from one codebase; every
-feature serves both clients. English only.
+feature serves both clients but the empowered cast's stage marks and color, which are Retail's
+([ARCHITECTURE.md](ARCHITECTURE.md#per-client-features)). English only.
 
 ## What it deliberately does not do
 

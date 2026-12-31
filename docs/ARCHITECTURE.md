@@ -36,7 +36,9 @@ Launcher (`core/LauncherSetup.lua`), Widgets for the window fade alone (`core/Fa
 and Options (`settings/OptionsSetup.lua`). **Sim is read for its data only**: `modules/TargetFrames.lua`
 takes the first sample protagonist from `Sim.Sample()` for party4's preview target (preview-mode,
 *Sample characters*; nil without the library, and the frame draws an NPC placeholder), but secure unit
-frames cannot show made-up units, so there is no simulator (LibKa0s#54). **Every other major (Pool,
+frames cannot show made-up units, so there is no simulator (LibKa0s#54). **Tooltip is read for one call**:
+`modules/Anchor.lua` gives the free-placement stacks' settings mark its hover title (`AttachTitleTip`; without the
+library there is no mark). **Every other major (Pool,
 Item, Glow and the rest) is vendored, not wired**: no element churns, no item is handled,
 and nothing is reordered or glows.
 
@@ -263,7 +265,7 @@ window, performance panel and skin picker), and publishes `NS.Fade.Show` / `Hide
 - **Not routed, by design (call C8):** the cast bars show and hide per cast event and keep their own cast-end fade
   (Cast Bars → *Fade out*); the target and pet frames are secure buttons the client's state driver shows; the
   per-unit fade frames and the free-placement holders are containers that parent secure buttons and whose alpha is
-  the out-of-range fade's (possibly secret, never read back). Hiding them on a stand-down stays immediate.
+  the out-of-range fade's (possibly secret; read back only for the diagnostics report, `RangeFade.AlphaNow`). Hiding them on a stand-down stays immediate.
 - This addon has no folded window, so the fold's mode marker (WidgetsHeader minor 6) does not apply.
 
 ## Frame layering
@@ -383,13 +385,13 @@ the port, is fixed by the vendored Ace3 (CheckBox v27); smoke check FOREVER-4 is
 | `slash-dispatch.md` | Present | 19 commands in `NS.COMMANDS` (trigger: eight or more) |
 | `profiles.md` | Present | A profile control ships (`settings/Profiles.lua`) |
 | `midnight-quirks.md` | Present | Clients `Retail · Forever` includes Retail (client-quirks-§1): the vendored client-quirks catalog (client-quirks-§1), plus the cast bars' and providers' secret-value workarounds |
-| `forever-quirks.md` | Present | The addon ships on WoW Forever (Clients `Retail · Forever`): the vendored Forever quirks catalog (forever-quirks-§1); its own section holds none yet |
+| `forever-quirks.md` | Present | The addon ships on WoW Forever (Clients `Retail · Forever`): the vendored Forever quirks catalog (forever-quirks-§1); its own section records no quirk yet and holds two Open entries (FOREVER-20, FOREVER-23) |
 | `compat-layer.md` | Present | `core/Compat.lua` publishes 17 shims (the standard's grep over `core/Compat.lua`, `grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.' core/Compat.lua`), plus `IsSecret`, `UnitCharacterName` and `ClientKey` routed from `LibKa0s-Compat-1.0`, which are the library's and are not counted (trigger: three or more) |
 | `message-bus.md` | Not applicable | 4 messages (trigger: more than ten) |
 | `debug.md` | Present | The diagnostics report is a debug surface (`/pfe diagnostics`, `modules/Diagnostics.lua`) |
 | `known-limitations.md` | Not applicable | `## Known Limitations` here is 58 lines (trigger: roughly 60) |
 | `taint.md` | Present | `## Taint Notes` spilled at 60 lines (trigger: roughly 60) |
-| `forever-probes.md` | Not applicable | Clients includes Forever, but no unanswered Forever probe is recorded (trigger: a Forever port carries an unanswered probe) |
+| `forever-probes.md` | Not applicable | Clients includes Forever, but no Forever probe waits to be run: the two Open entries in `forever-quirks.md` have passed smoke checks (FOREVER-20, FOREVER-23), and what the client answered is still to be written there (trigger: a Forever port carries an unanswered probe) |
 
 ### Verification and record (documentation-§3)
 

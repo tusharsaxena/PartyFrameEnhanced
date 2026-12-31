@@ -251,9 +251,9 @@ As on Cast Bars.
 
 | Subgroup | Controls → path |
 |---|---|
-| Fill | Bar texture · Bar opacity · Bar color · Use class color (a **player** target's class) · Use the skin's texture |
+| Fill | Bar texture · Bar opacity · Bar color · Use class color (a **player** target's class) · Use the skin's texture · Use the skin's color |
 | Reaction colors | Color NPCs by reaction → `colorReaction` · Hostile · Neutral · Friendly (palette: no companion; the three dim while Color NPCs by reaction is off, and each tooltip ends *Needs Color NPCs by reaction.*) |
-| Background | Background color · Use class color |
+| Background | Background color · Use class color · Use the skin's color |
 | Border | the border block, as on Cast Bars |
 
 ### Text
@@ -292,8 +292,8 @@ As on Cast Bars.
 
 | Subgroup | Controls → path |
 |---|---|
-| Fill | Bar texture · Bar opacity · Bar color · Use class color (the **owner's** class) · Use the skin's texture |
-| Background | Background color · Use class color |
+| Fill | Bar texture · Bar opacity · Bar color · Use class color (the **owner's** class) · Use the skin's texture · Use the skin's color |
+| Background | Background color · Use class color · Use the skin's color |
 | Border | the border block, as on Cast Bars |
 
 ### Text
@@ -307,7 +307,7 @@ As on Cast Bars.
 
 | Subgroup | Controls → path |
 |---|---|
-| — | as on Target Frames: Show raid marker → `showMarker` · Bar anchor point → `markerPoint` · X offset (px) / Y offset (px) → `markerOffsetX`/`markerOffsetY` |
+| — | as on Target Frames: Show raid marker → `showMarker` · Bar anchor point → `markerPoint` · Marker size (px, 0 = bar height) → `markerSize` · X offset (px) / Y offset (px) → `markerOffsetX`/`markerOffsetY` |
 
 ## Profiles
 

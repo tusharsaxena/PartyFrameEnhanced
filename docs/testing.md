@@ -56,7 +56,8 @@ the anchor engine, the three features, preview mode (with the 2026-12-13 batch's
 and the library-absent sample fallbacks in `tests/test_castbars.lua` and `tests/test_targetframes.lua`, which also hold party3's long
 names, [test-sim/2026-12-30/](test-sim/2026-12-30/04_PLAN.md)), the
 diagnostics report's sections
-(`tests/test_diagnostics.lua`), perf-bucket coverage, and the skin seam: the owner and its rows
+(`tests/test_diagnostics.lua`), the console's reason lines (`tests/test_debug_reasons.lua`: why a frame is not shown,
+what was refused, what login held), perf-bucket coverage, and the skin seam: the owner and its rows
 (`tests/test_skinsetup.lua`), the holders' paint (`tests/test_skin_holders.lua`), the HUD's media
 and the v2 reset (`tests/test_skin_hud.lua`), the HUD's Font flags and sizes under LibKa0s v1.82.0 and
 the v3 migration (`tests/test_skin_fonts.lua`), the colors, shadow, border, gloss, icon edge and v4 and v5 steps

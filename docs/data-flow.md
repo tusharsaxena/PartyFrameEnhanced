@@ -60,7 +60,7 @@ Cast bar      UNIT_SPELLCAST_* (RegisterUnitEvent per unit)
                 → duration object → StatusBar:SetTimerDuration   (never Lua arithmetic on a secret)
                 → stop / interrupted / failed from the event, not from the clock
               empowered cast (PFE#4) → UnitEmpoweredStagePercentages → one mark per stage
-                (none when a share is secret)
+                (none when a share is secret, or the client refuses or gives none; the console says which)
               Show cast target (PFE#6) → UnitSpellTargetName / UnitSpellTargetClass
                 → SetFormattedText after the spell's name (class color only when plain)
 Target frame  UNIT_TARGET (per owner) / PLAYER_TARGET_CHANGED (the player's own)
@@ -159,7 +159,8 @@ mid-capture and silently ruin the run. There is no `:StandUp()` member to call.
    wrapped the same script after it, that wrap is restored and ours stays attached, gated off (the
    `slash-commands-§7` row under [Documented deviations](ARCHITECTURE.md#documented-deviations)). That restoring re-wrap runs through
    `xpcall` with `geterrorhandler()`, as the wrap itself is guarded: a refusal is reported, never
-   discarded, and the unwrap pass goes on to the next frame;
+   discarded, and the unwrap pass goes on to the next frame. A frame whose unwrap the client itself
+   refuses stays wrapped and gated off the same way, and the `[Follow]` line says so with its words;
 3. `VISIBILITY` is published, so every element's show ladder re-decides and answers no **at the
    source** — a hidden frame comes back on a combat transition or a settings change, so hiding
    imperatively is not enough;

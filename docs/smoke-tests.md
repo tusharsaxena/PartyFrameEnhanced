@@ -22,7 +22,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 | UNIT-1 – 19 | Target and pet frames | placement, health, colors, raid markers, health updates, click to target, your own row on the classic party frames, the target of target and in the preview, the target auras gone (PFE-7b; UNIT-13 – 15 retired), the raid marker's own size |
 | FADE-1 – 11 | Out-of-range fade | EllesmereUI, Blizzard raid-style and classic, the mode and preview, frame strata, Own range check: the mode row and its migration, per-feature opacity, short reach, a dead member and combat, a class with no spell, party4 out of range in the preview |
 | WIN-1 – 13 | Window fade | the General → Window tab, the stand-in fading in and out, a reversal by a quick second toggle, 0 s and the switch off, the library's windows following the setting, a profile switch, combat starting while the stand-in is up or fading in, a join or a leave while it fades, Tool window scale (RV-PF), the default a composed row's tooltip says (RV-PF), the windows Tool window scale's tooltip names (R2-PF) |
-| LAYER-1 – 4 | Frame layering | the free-placement plate under its bars, texts and marks over the border, the stand-in's strata, the strata tooltip |
+| LAYER-1 – 5 | Frame layering | the free-placement plate under its bars, texts and marks over the border, the stand-in's strata, the strata tooltip and its default |
 | LAUNCH-1 – 8 | Minimap button and broker | the logo, the tooltip, both clicks, the broker object, the account-wide row |
 | COMBAT-1 – 12 | Combat | the panel refusal and lock, the combat re-lock, unlock refusal, visibility, the in-combat follow through a re-sort (join, leave, EllesmereUI, disabled, a placement changed in combat), toggles and moves |
 | DIAG-1 – 27 | Debug console, diagnostics and perf | the console, the `[Init]` line, perf runs, the diagnostics report, resizing the three windows, the Diagnostics link, diagnostics turning logging on, the library's slash refusals and stand-down edges in the console, the launcher's login line, feature verbs under a capture, the console's fold, the [TIMING] lines, the windows' titles bounded, why a target or pet frame is not shown, what the console says of cast bars, why no party frames were found and what login held for the console, what a player's own act was refused, each unit's fade and own style in the report |
@@ -752,6 +752,10 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   first sentences about the cast bars, target frames and pet frames, then explains the layers once and
   says Dialog and above also cover confirmation dialogs, this addon's debug console and the Settings
   window. The choices and the default (*Match party frames*) are unchanged. Result: pass (owner, 2026-10-24)
+- **LAYER-5. The strata tooltip ends with its default (SR-1, docs/settings/2026-12-31-2/).** On Retail and on WoW
+  Forever, hover General → All elements → *Frame strata* → *Default: Match party frames.* is the last sentence, after
+  the ones that explain the layers. The value shown is what it was before the update. *Failure:* the default in the
+  middle of the tooltip, said twice or missing. Result:
 
 ## Window fade
 
@@ -1894,6 +1898,9 @@ out on WoW Forever. PANEL-21 reads the tooltips of every tab. PANEL-21, CAST-15,
 UNIT-19 and FOREVER-30 are new and owed. PANEL-8, PANEL-9, PANEL-10 (the new rows on the
 Cast Bars, Target Frames and Pet Frames pages), FOREVER-19 (now an absence check), PANEL-3, PANEL-12 and UNIT-10 (*Target health update interval*, its
 new name and when it grays out, and the new tooltip words) are rewritten and reopened.
+
+The 2026-12-31 settings review, second pass ([settings/2026-12-31-2/](settings/2026-12-31-2/04_PLAN.md)), moves the
+default of *Frame strata* to the end of its tooltip (LAYER-5), new and owed.
 
 The 2026-12-31 debug-logging work ([debug-coverage/2026-12-30/](debug-coverage/2026-12-30/04_PLAN.md)) adds DIAG-22
 to DIAG-27, new and owed.

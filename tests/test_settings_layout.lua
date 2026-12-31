@@ -623,10 +623,11 @@ test("layout: the reviewed tooltips read as they were ruled, the default in its 
     assertEqual(read(row), want, path)
   end
   -- The rows whose words are pinned elsewhere, or are long: the default alone.
-  for path, want in pairs({ ["general.strata"] = "Default: Match party frames. ",
-    ["general.rangeFadeMode"] = "Off never fades them. Default: Copy party frame." }) do
-    assertTrue(read(NS.FindSchemaRow(path)):find(want, 1, true) ~= nil, path .. ": " .. want)
-  end
+  local fade = "Off never fades them. Default: Copy party frame."
+  assertTrue(read(NS.FindSchemaRow("general.rangeFadeMode")):find(fade, 1, true) ~= nil, "rangeFadeMode: " .. fade)
+  -- red under: the default between the row's own words and the library's layer sentences (the review's SR-1).
+  local strata, last = read(NS.FindSchemaRow("general.strata")), " Default: Match party frames."
+  assertEqual(strata:sub(-#last), last, "Frame strata ends with its default")
 end)
 
 test("layout: every drawn row of the feature pages and All elements says its default, once", function()

@@ -38,7 +38,8 @@ local PARTY_SUB = L["Party frames"]
 
 -- Frame strata's values. Its tooltip is the library's strata tooltip (frame-layering-§1, a MUST for
 -- a player strata row), handed the client names the row offers so it adds what Dialog covers: Dialog
--- shipped before the BACKGROUND-to-HIGH rule and keeps its stored value.
+-- shipped before the BACKGROUND-to-HIGH rule and keeps its stored value. It joins `desc`, not `tail`:
+-- the default goes after everything that says what the row changes (options-ui-§32).
 local STRATA_VALUES = {
     auto = L["Match party frames"], background = L["Background"], low = L["Low"],
     medium = L["Medium"], high = L["High"], dialog = L["Dialog"],
@@ -211,8 +212,8 @@ NS.RegisterSchemaRows({
         order   = 40,
         type    = "string",
         label   = L["Frame strata"],
-        desc    = L["Which layer the cast bars, target frames and pet frames draw on. Match party frames puts them on your party frames' layer, just above them, so windows that cover your party frames cover these too. Pick a higher layer if something hides them."],
-        tail    = strataTooltip(),
+        desc    = L["Which layer the cast bars, target frames and pet frames draw on. Match party frames puts them on your party frames' layer, just above them, so windows that cover your party frames cover these too. Pick a higher layer if something hides them."]
+            .. " " .. strataTooltip(),
         default = D.general.strata,
         values  = STRATA_VALUES,
         sorting = { "auto", "background", "low", "medium", "high", "dialog" },

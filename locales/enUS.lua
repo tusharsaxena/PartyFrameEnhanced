@@ -164,11 +164,11 @@ for _, key in ipairs({
     "Show the target's health as a percentage, at the bar's right end.",
     "Show the pet's health as a percentage, at the bar's right end.",
     "Needs Update health (the General page > All elements).",
-    "Marker", "Show raid marker", "The target's raid marker, when it has one.",
+    "Marker", "Show raid marker", "Show the target's raid marker, when it has one.",
     "Restore every Target Frames setting on this profile to its default: every tab, and each unit's own style.",
     "Enable pet frames", "Turn pet frames on: one for each party member's pet, and for yours when your own row is included. While it is off, none are shown and no pets are followed.",
     "Left-click a pet frame to target that pet. Applied out of combat.",
-    "The pet's raid marker, when it has one.",
+    "Show the pet's raid marker, when it has one.",
     "Restore every Pet Frames setting on this profile to its default: every tab, and each unit's own style.",
     "Preview target", "Preview target with a long name", "Preview pet",
     -- PFE#7: the target of target line.
@@ -203,13 +203,11 @@ for _, key in ipairs({
     "Track health on target and pet frames. Off: their bars stay full with no percent, and no health updates run.",
     "How often a shown target frame's health is updated. Also the pace of Show target of target. A lower value is smoother and costs more. Pet frames follow the game's own health events.",
     "Needs Update health or Show target of target (Target Frames > Text).",
-    "The point on the bar the marker's center sits on. Needs Show raid marker.",
+    "The point on the bar the marker's center sits on.",
     "Marker size (px, 0 = bar height)",
     "Width and height of the raid marker, in pixels. 0 keeps it as tall as the bar.",
     "0, the bar's height", "Needs Show raid marker.",
     "Multiplied by Master scale on the General page > Master controls.",
-    "Horizontal nudge of the marker, in pixels. Needs Show raid marker.",
-    "Vertical nudge of the marker, in pixels. Needs Show raid marker.",
 }) do L[key] = key end
 
 -- Slash surface, chat replies and unit labels (settings/Slash.lua, settings/About.lua, core/Units.lua)

@@ -469,9 +469,9 @@ test("layout: dependants say what they need, and the marker's point names the ba
     assertTrue(endsWith(tip(rows[page .. ".showPercent"]),
       "Needs Update health (the General page > All elements)."), page)
     assertEqual(rows[page .. ".markerPoint"].label, L["Bar anchor point"], page)
-    for _, key in ipairs({ "markerPoint", "markerOffsetX", "markerOffsetY" }) do
+    for _, key in ipairs({ "markerPoint", "markerSize", "markerOffsetX", "markerOffsetY" }) do
       -- red under: a Marker dependent whose tooltip does not name its switch (options-ui-§21)
-      assertTrue(endsWith(tip(rows[page .. "." .. key]), "Needs Show raid marker."), page .. "." .. key)
+      assertTrue(tip(rows[page .. "." .. key]):find("Needs Show raid marker.", 1, true) ~= nil, page .. "." .. key)
     end
   end
   assertTrue(endsWith(tip(byPath("castbar")["castbar.iconSide"]), "Needs Show spell icon."), "iconSide")
@@ -598,6 +598,17 @@ WORDS["target.totPoint"] = "Whether the line sits below or above the bar. Defaul
 WORDS["castbar.showIcon"] = "Show the spell's icon at one end of the bar. Default: on."
 WORDS["castbar.iconSide"] = "Which end of the bar the icon sits at. Default: Left. Needs Show spell icon."
 WORDS["castbar.showShield"] = "Show a small shield on a cast that cannot be interrupted. Default: on."
+
+-- D-11: Marker.
+for _, page in ipairs({ "target", "pet" }) do
+  WORDS[page .. ".showMarker"] = ("Show the %s's raid marker, when it has one. Default: on."):format(page)
+  WORDS[page .. ".markerPoint"] = "The point on the bar the marker's center sits on. Default: Top. Needs Show raid "
+    .. "marker."
+  WORDS[page .. ".markerOffsetX"] = "Horizontal offset from the anchor, in pixels. Default: 0 px. Needs Show raid "
+    .. "marker." .. SCALED
+  WORDS[page .. ".markerOffsetY"] = "Vertical offset from the anchor, in pixels. Default: 0 px. Needs Show raid "
+    .. "marker." .. SCALED
+end
 
 -- What the maker draws for `row`: its words, with the default put in at the hover.
 local function read(row)

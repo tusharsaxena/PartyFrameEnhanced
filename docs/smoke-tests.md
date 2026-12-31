@@ -14,7 +14,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 |---|---|---|
 | INSTALL-1 – 4 | Install and load | fresh install, `/reload`, the AddOn-list logo, a clean load on the vendored LibKa0s |
 | SLASH-1 – 7 | Slash commands | help, the long alias, unknown verbs, version, list, set and reset, `/pfe skin` |
-| PANEL-1 – 20 | Settings panel | the landing page, the General tabs, the Defaults button, Size and position, every page after the descriptor names the addon, the 2026-10-24 layout of the Cast Bars, Target Frames and Pet Frames pages, the 2026-12-09 settings-rework words, Icon side's dimming, the per-unit style banner, one member's own style, Same as others and the resets, kept tabs, unlocking with a page open, a first visit drawn above the fold, kept tabs through a profile change and a unit switch |
+| PANEL-1 – 21 | Settings panel | the landing page, the General tabs, the Defaults button, Size and position, every page after the descriptor names the addon, the 2026-10-24 layout of the Cast Bars, Target Frames and Pet Frames pages, the 2026-12-09 settings-rework words, Icon side's dimming, the per-unit style banner, one member's own style, Same as others and the resets, kept tabs, unlocking with a page open, a first visit drawn above the fold, kept tabs through a profile change and a unit switch, every tooltip with its default and fitting on screen |
 | PROFILE-1 – 11 | Profiles | the Profiles page, the `profile` verb and its sub-verbs, Reset all settings, and its refusal in combat |
 | STATE-1 – 9 | Enable, disable and stand-down | the live surface, refusals, the total stand-down |
 | PREV-1 – 14 | Preview, placement and status | unlock, free placement, `/pfe status`, the party-only rule, the stand-in, the cast states and the target reactions in the preview, the stand-in's sample name, your row on the player frame in the solo preview, the settings mark and right-click on a free-placement stack |
@@ -208,7 +208,8 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   *Y offset (px)*. Hover Cast Bars → Icon → *Icon side* → the tooltip ends *Needs Show spell icon.*;
   General → All elements → *Target health update interval (seconds)* → *Needs Update health or Show target
   of target (Target Frames > Text).*; each Marker
-  row under *Show raid marker* → *Needs Show raid marker.* *Failure:* a bare *Width* or *X offset*,
+  row under *Show raid marker* → *Needs Show raid marker.*, followed on the size and the two offsets by
+  *Multiplied by Master scale on the General page > Master controls.* *Failure:* a bare *Width* or *X offset*,
   a *Placement* heading, or a label cut off by its slider. Result:
 - **PANEL-13. Icon side dims with Show spell icon (PFE-16, issue #16).** Cast Bars → **Icon** → untick
   *Show spell icon* → *Icon side* grays out at once and cannot be changed, while *Show shield* stays
@@ -277,6 +278,13 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   Party 3's. Pick a skin on General → Skin, back to a feature page's visited tab → it wears the new skin.
   *Failure:* a tab showing the old profile's, another unit's or the old skin's value, a tab drawn empty or
   twice, or a Lua error. Result: owner reported pass (2026-12-25)
+- **PANEL-21. Every tooltip says its default (ST-05 to ST-11, docs/settings/2026-12-30/).** On General → All
+  elements, and on every tab of Cast Bars, Target Frames and Pet Frames, hover each control → the tooltip says what
+  the setting changes, then *Default: …*, then what it needs and what multiplies it. Color swatches and buttons say
+  no default. On Size and position the words name the page's own display (*Width of each cast bar*, *of each target
+  frame*, *of each pet frame*). Read the longest ones, *Out-of-range fade* and *Frame strata*, with the panel at the
+  bottom of the screen → each fits on screen, whole. *Failure:* a default that is not what page **Defaults** gives, a
+  default said twice, *element* where a cast bar is meant, or a tooltip cut by the screen's edge. Result:
 
 ## Profiles
 
@@ -1566,7 +1574,7 @@ and a target dummy.
   INSTALL-4, PANEL-19, PANEL-20, DIAG-21 and SKIN-47 on a live WoW Forever client → the same as on Retail.
   The addon lists no `LibKa0sForever.xml`, so no ForeverDB file loads (`/pfe diagnostics` has no large-load
   line). *Failure:* as for each of the five. Result: owner reported pass (2026-12-25)
-- **FOREVER-30. The 2026-12-30 settings review on WoW Forever.** Run CAST-15 and UNIT-19 on a live WoW
+- **FOREVER-30. The 2026-12-30 settings review on WoW Forever.** Run PANEL-21, CAST-15 and UNIT-19 on a live WoW
   Forever client → the same as on Retail. *Failure:* as for each check. Result:
 
 ## Non-English client
@@ -1846,7 +1854,8 @@ from it or from a right-click (PREV-14), new and owed.
 
 The 2026-12-30 settings review ([settings/2026-12-30/](settings/2026-12-30/04_PLAN.md)) adds two sliders for how long
 an ended cast stays up (CAST-15) and a size for the raid marker (UNIT-19), and leaves the two empowered-cast settings
-out on WoW Forever. CAST-15, UNIT-19 and FOREVER-30 are new and owed. PANEL-8, PANEL-9, PANEL-10 (the new rows on the
+out on WoW Forever. PANEL-21 reads the tooltips of every tab. PANEL-21, CAST-15,
+UNIT-19 and FOREVER-30 are new and owed. PANEL-8, PANEL-9, PANEL-10 (the new rows on the
 Cast Bars, Target Frames and Pet Frames pages), FOREVER-19 (now an absence check), PANEL-3, PANEL-12 and UNIT-10 (*Target health update interval*, its
 new name and when it grays out, and the new tooltip words) are rewritten and reopened.
 

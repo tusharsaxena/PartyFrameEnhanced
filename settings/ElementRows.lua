@@ -177,28 +177,29 @@ end
 --- The Marker tab of Target Frames and Pet Frames: the switch alone, then the three placements it
 --- dims. `showDesc` is the switch's tooltip, which names whose marker it is.
 function ElementRows.Marker(page, prefix, D, showDesc)
+    local needs = L["Needs Show raid marker."]
     local function markerOff() return ElementRows.PanelGet(prefix .. "showMarker") ~= true end
     local function row(t)
         t.page, t.group = page, L["Marker"]
         t.path = prefix .. t.path
-        return t
+        return NS.WithDefault(t)
     end
     return {
         row{ path = "showMarker", order = 10, type = "bool", solo = true, label = L["Show raid marker"],
              desc = showDesc, default = D.showMarker },
         row{ path = "markerPoint", order = 20, type = "string", label = L["Bar anchor point"],
-             desc = L["The point on the bar the marker's center sits on. Needs Show raid marker."],
+             desc = L["The point on the bar the marker's center sits on."], tail = needs,
              default = D.markerPoint, values = POINT_LABELS, sorting = C.POINTS, disabledIf = markerOff },
-        NS.WithDefault(row{ path = "markerSize", order = 25, type = "number",
+        row{ path = "markerSize", order = 25, type = "number",
              label = L["Marker size (px, 0 = bar height)"],
              desc = L["Width and height of the raid marker, in pixels. 0 keeps it as tall as the bar."],
-             defaultText = L["0, the bar's height"], tail = L["Needs Show raid marker."] .. " " .. SCALED,
-             default = D.markerSize, min = 0, max = 64, step = 1, disabledIf = markerOff }),
+             defaultText = L["0, the bar's height"], tail = needs .. " " .. SCALED,
+             default = D.markerSize, min = 0, max = 64, step = 1, disabledIf = markerOff },
         row{ path = "markerOffsetX", order = 30, type = "number", label = L["X offset (px)"],
-             desc = L["Horizontal nudge of the marker, in pixels. Needs Show raid marker."],
+             desc = L["Horizontal offset from the anchor, in pixels."], tail = needs .. " " .. SCALED,
              default = D.markerOffsetX, min = -100, max = 100, step = 1, disabledIf = markerOff },
         row{ path = "markerOffsetY", order = 40, type = "number", label = L["Y offset (px)"],
-             desc = L["Vertical nudge of the marker, in pixels. Needs Show raid marker."],
+             desc = L["Vertical offset from the anchor, in pixels."], tail = needs .. " " .. SCALED,
              default = D.markerOffsetY, min = -100, max = 100, step = 1, disabledIf = markerOff },
     }
 end

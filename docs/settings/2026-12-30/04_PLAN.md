@@ -59,4 +59,4 @@ Ids are stable. One commit carries each group.
 | ST-08 | D-8 | Bar | built | `SETTINGS ST-08` |
 | ST-09 | D-9 | Text | built | `SETTINGS ST-09` |
 | ST-10 | D-10 | Cast Bars > Icon | built | `SETTINGS ST-10` |
-| ST-11 | D-11 | Marker | to do | |
+| ST-11 | D-11 | Marker | built | `SETTINGS ST-11` |

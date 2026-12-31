@@ -98,7 +98,7 @@ rows[#rows + 1] = NS.WithDefault(row{ path = "totPoint", group = L["Text"], subg
                        disabledIf = totOff })
 ElementRows.Append(rows, ElementRows.Font(PAGE, P, D))
 
-ElementRows.Append(rows, ElementRows.Marker(PAGE, P, D, L["The target's raid marker, when it has one."]))
+ElementRows.Append(rows, ElementRows.Marker(PAGE, P, D, L["Show the target's raid marker, when it has one."]))
 
 NS.RegisterSchemaRows(ElementRows.Finish(PAGE, rows))
 

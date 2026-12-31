@@ -60,7 +60,7 @@ rows[#rows + 1] = NS.WithDefault(row{ path = "showPercent", group = L["Text"], s
                        default = D.showPercent, disabledIf = healthOff })
 ElementRows.Append(rows, ElementRows.Font(PAGE, P, D))
 
-ElementRows.Append(rows, ElementRows.Marker(PAGE, P, D, L["The pet's raid marker, when it has one."]))
+ElementRows.Append(rows, ElementRows.Marker(PAGE, P, D, L["Show the pet's raid marker, when it has one."]))
 
 NS.RegisterSchemaRows(ElementRows.Finish(PAGE, rows))
 

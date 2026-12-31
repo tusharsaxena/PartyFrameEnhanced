@@ -267,7 +267,7 @@ As on Cast Bars.
 
 | Subgroup | Controls → path |
 |---|---|
-| — | Show raid marker → `showMarker` · Bar anchor point → `markerPoint` · Marker size (px, 0 = bar height) → `markerSize` (0 to 64, default 0: as tall as the bar; a size of its own is multiplied by Master scale) · X offset (px) / Y offset (px) → `markerOffsetX`/`markerOffsetY` (the last four dimmed while the marker is off; each tooltip ends *Needs Show raid marker.*) |
+| — | Show raid marker → `showMarker` · Bar anchor point → `markerPoint` · Marker size (px, 0 = bar height) → `markerSize` (0 to 64, default 0: as tall as the bar; a size of its own is multiplied by Master scale) · X offset (px) / Y offset (px) → `markerOffsetX`/`markerOffsetY` (the last four dimmed while the marker is off; each tooltip says *Needs Show raid marker.*) |
 
 The marker's center sits on *Bar anchor point* of the bar; the default, *Top*, is half over the bar's top edge, centered.
 

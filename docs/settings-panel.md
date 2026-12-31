@@ -17,11 +17,16 @@ Notes line and the slash command list, with no tabs. Under it are five pages:
 
 | Page | Covers |
 |---|---|
-| General | **Master controls**: enable, general visibility, master scale / opacity, lock, debug console, minimap button, reset position, reset all<br>**All elements**, what the three features share: *Party frames* (which frame system elements attach to; whether your own row is included; the frame strata), *Out-of-range fade* (Off, Copy party frame or Own range check, and an opacity per feature), then *Health updates* (one *Update health* switch and the *Target health refresh* pace, shared by target and pet frames)<br>**Window**: the window fade (LibKa0s#98), *Fade windows and displays*, *Fade-in duration (s)*, *Fade-out duration (s)*, and *Tool window scale* (LibKa0s#167)<br>**Skin** (the library's tab, last): the skin source, the nine skins, the Font and texture overrides, the Scope, *Copy to every Ka0s addon…* |
+| General | **Master controls**: enable, general visibility, master scale / opacity, lock, debug console, minimap button, reset position, reset all<br>**All elements**, what the three features share: *Party frames* (which frame system elements attach to; whether your own row is included; the frame strata), *Out-of-range fade* (Off, Copy party frame or Own range check, and an opacity per feature), then *Health updates* (one *Update health* switch and the *Target health update interval*, shared by target and pet frames)<br>**Window**: the window fade (LibKa0s#98), *Fade windows and displays*, *Fade-in duration (s)*, *Fade-out duration (s)*, and *Tool window scale* (LibKa0s#167)<br>**Skin** (the library's tab, last): the skin source, the nine skins, the Font and texture overrides, the Scope, *Copy to every Ka0s addon…* |
 | Cast Bars | **General**: enable, how long an interrupted cast stays up, fade out when a cast ends and how long that takes<br>**Size and position**: size (width, height), then anchor mode, match width, the attached pin (points, offsets), the free stack (growth, spacing); only the block the anchor mode uses is drawn (`shownWhen`, LibKa0s v1.45.0)<br>**Bar**: the fill block, the spark and the empowered cast's stage marks, the cast-state palette, the background, the border block with *Show border*<br>**Text**: the shown text (spell name, cast target, time left), then the font block<br>**Icon**: spell icon and its side, the shield |
 | Target Frames | **General**: enable, click to target<br>**Size and position**: as Cast Bars<br>**Bar**: the fill block, NPC reaction colors, the background, the border block<br>**Text**: the shown text (name, health percent, target of target and its position), then the font block<br>**Marker**: the target's raid marker, its point on the bar, its size, X/Y offsets |
 | Pet Frames | **General**: enable, click to target<br>**Size and position**: as Cast Bars<br>**Bar**: the fill block (*Use class color* = the owner's class), the background, the border block<br>**Text**: the shown text (name, health percent), then the font block<br>**Marker**: the pet's raid marker, its point on the bar, its size, X/Y offsets |
 | Profiles | AceDBOptions: create, switch, copy, reset, delete profiles |
+
+A tooltip says what the setting changes, then its default, then what it needs and what multiplies it
+(options-ui-§32). The library puts the default in at the hover, from the row's own: `NS.WithDefault`
+(`settings/Schema.lua`) stamps the rows this addon writes, and the composers stamp theirs. A color has
+no default sentence, since its swatch shows it.
 
 ## General
 
@@ -47,8 +52,8 @@ free-placement stacks are movable, so every row applies.
 The two reset rows above, and each page's **Defaults** header button.
 
 - **Defaults** (header button, per page): that page's rows only, one `[Set] reset <page>: N rows` line.
-  Each tooltip says what it resets. General's reads *Restore Master controls, All elements, Window and the
-  Skin tab on this profile to their addon defaults. Minimap button is not changed.* (options-ui-§13);
+  Each tooltip says what it resets. General's reads *Restore every General setting on this profile to its default: Master
+  controls, All elements, Window and the Skin tab. Minimap button is not changed.* (options-ui-§13);
   each feature page's reads *Restore every <page> setting on this profile to its addon default, each unit's own style included.*
 - **Reset all settings** / `/pfe resetall`: a **profile reset** of the active profile — the same act as
   Profiles → Reset Profile. The popup text is the collection's one wording, verbatim. The button's press and
@@ -86,7 +91,7 @@ on the other two modes (`modules/RangeFade.lua`).
 | Control | Schema path | Behavior |
 |---|---|---|
 | Out-of-range fade (solo) | `general.rangeFadeMode` | **Copy party frame** (default): each unit's cast bar, target frame and pet frame take its party frame's own out-of-range alpha, copied from EllesmereUI's and Blizzard raid-style's own fade, or on Blizzard classic (which does not fade) a ~40-yard `UnitInRange` check at 0.5. **Own range check**: the addon measures the range itself with the class's friendly spell (a heal; Living Flame, Shadowstep) or, for a dead member, its resurrect, through `C_Spell.IsSpellInRange`, falling back to `UnitInRange`, and fades each feature to its opacity below. **Off**: every fade frame at full alpha. v7 moved the old *Fade with party frames* off here as Off |
-| Cast bar opacity | `general.rangeAlphaCast` | 0-1, step 0.05, default 0.5: a cast bar's opacity while its member is out of range. Dims off Own range check |
+| Cast bar opacity | `general.rangeAlphaCast` | 0% to 100% in 5% steps, default 50% (stored 0 to 1): a cast bar's opacity while its member is out of range, multiplied by Master opacity. Dims off Own range check |
 | Target frame opacity | `general.rangeAlphaTarget` | the same for target frames; the range is to the party member, not to their target (the owner's ruling) |
 | Pet frame opacity | `general.rangeAlphaPet` | the same for pet frames |
 
@@ -97,7 +102,7 @@ One switch and one pace for both unit-button features, so target and pet frames 
 | Control | Schema path | Behavior |
 |---|---|---|
 | Update health | `general.updateHealth` | off: target and pet bars are drawn full with no percent; the target ticker runs only to repaint a target that had not resolved yet, and no pet health event is registered. *Show health percent* on both Text tabs dims with it |
-| Target health refresh (seconds) | `general.tickInterval` | the target health ticker's pace (0.1–1.0); a new pace restarts a running ticker. Pets update from the game's own health events, so it does not apply to them. Dimmed while *Update health* is off; its tooltip ends *Needs Update health.* |
+| Target health update interval (seconds) | `general.tickInterval` | the target health ticker's pace (0.1–1.0), which repaints *Show target of target* too; a new pace restarts a running ticker. Pets update from the game's own health events, so it does not apply to them. Dimmed while *Update health* is off and no unit shows the target of target; its tooltip ends *Needs Update health or Show target of target (Target Frames > Text).* |
 
 ### Window
 
@@ -254,7 +259,7 @@ As on Cast Bars.
 
 | Subgroup | Controls → path |
 |---|---|
-| Shown text | Show name → `showName` · Show health percent → `showPercent` (dimmed while Update health is off; its tooltip ends *Needs Update health (the General page > All elements).*) · Show target of target → `showToT` (off by default; a line of its own, *» Name*, in the class color when the game answers the class plainly) · Target of target position → `totPoint` (*Below the bar*, the default, or *Above the bar*; dimmed while the line is off). The line refreshes on the target health ticker (*Target health refresh*), which runs while it is on, in combat too |
+| Shown text | Show name → `showName` · Show health percent → `showPercent` (dimmed while Update health is off; its tooltip ends *Needs Update health (the General page > All elements).*) · Show target of target → `showToT` (off by default; a line of its own, *» Name*, in the class color when the game answers the class plainly) · Target of target position → `totPoint` (*Below the bar*, the default, or *Above the bar*; dimmed while the line is off). The line refreshes on the target health ticker (*Target health update interval*), which runs while it is on, in combat too |
 | Font | the font block |
 
 ### Marker

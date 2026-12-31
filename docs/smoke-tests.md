@@ -139,12 +139,12 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 - **PANEL-3. General → All elements.** The **All elements** tab → a *Party frames* heading over
   *Frame system* (Automatic / Blizzard / EllesmereUI) · *Include my own row* / *Frame strata*, then an
   *Out-of-range fade* heading over *Out-of-range fade* (alone on its line) then *Cast bar opacity* ·
-  *Target frame opacity* / *Pet frame opacity*, then a *Health updates* heading over *Update health* · *Target health refresh
-  (seconds)*. Note every value, `/reload`, reopen → every value is as it was, and `/pfe list` shows the
+  *Target frame opacity* / *Pet frame opacity*, then a *Health updates* heading over *Update health* · *Target health
+  update interval (seconds)*. The three opacities read 50%, not 0.5. Note every value, `/reload`, reopen → every value is as it was, and `/pfe list` shows the
   same `general.*` paths as before the layout change, except `general.rangeFadeMode` and the three
   `general.rangeAlpha*` paths in place of `general.rangeFade` (PFE-13). *Failure:* a tab other than Master controls,
   All elements and Skin, a row missing, or a value that moved. (Amended by PF-05 of the 2026-10-29
-  skinning rollout: Skin is the third tab.) Result: pass (owner-marked 2026-12-16)
+  skinning rollout: Skin is the third tab.) Result:
 - **PANEL-4. The Defaults button.** It renders in the dark/gold options style, not as a red stone
   button (it is built on first show, after any UI skin loaded). Result: pass (owner-marked 2026-10-10)
 - **PANEL-5. Page Defaults.** `/pfe debug on`. Change *Master scale* and *Frame system*, then press
@@ -199,14 +199,15 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   it wears the new skin. *Failure:* a stock SharedMedia pullout, a blank list, or a Lua error at login
   now that AceGUI-3.0-SharedMediaWidgets is gone. Result:
 - **PANEL-12. The settings-rework words (2026-12-09).** Hover General's **Defaults** → *Restore
-  Master controls, All elements and the Skin tab on this profile to their addon defaults. Minimap
-  button is not changed.* On Cast Bars, Target Frames and Pet Frames → Size and position, the second
+  every General setting on this profile to its default: Master controls, All elements, Window and the
+  Skin tab. Minimap button is not changed.* On Cast Bars, Target Frames and Pet Frames → Size and position, the second
   heading reads *Position*, and every pixel row reads *Width (px)*, *Height (px)*, *X offset (px)*,
   *Y offset (px)* or *Spacing (px)*; on Target Frames and Pet Frames → Marker, *X offset (px)* and
   *Y offset (px)*. Hover Cast Bars → Icon → *Icon side* → the tooltip ends *Needs Show spell icon.*;
-  General → All elements → *Target health refresh (seconds)* → *Needs Update health.*; each Marker
+  General → All elements → *Target health update interval (seconds)* → *Needs Update health or Show target
+  of target (Target Frames > Text).*; each Marker
   row under *Show raid marker* → *Needs Show raid marker.* *Failure:* a bare *Width* or *X offset*,
-  a *Placement* heading, or a label cut off by its slider. Result: pass (owner-marked 2026-12-10)
+  a *Placement* heading, or a label cut off by its slider. Result:
 - **PANEL-13. Icon side dims with Show spell icon (PFE-16, issue #16).** Cast Bars → **Icon** → untick
   *Show spell icon* → *Icon side* grays out at once and cannot be changed, while *Show shield* stays
   live. Tick it again → *Icon side* is live again and keeps the side it had. Hover the grayed *Icon side*
@@ -590,13 +591,14 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   target → the skull draws on top of the border's edge. Repeat on Pet Frames. *Failure:* the border's
   line cuts across the skull. Result: Passed (owner, 2026-11-02)
 - **UNIT-10. Health updates off.** General → All elements → Health updates: untick *Update health* →
-  *Target health refresh* grays out, and so does Text → *Show health percent* on both Target Frames and Pet Frames.
+  *Target health update interval* grays out, and so does Text → *Show health percent* on both Target Frames and Pet Frames.
   With a member targeting a mob, its bar sits full with no percent while the mob takes damage, and a
   pet's bar does the same while the pet takes damage. `/pfe debug on` shows no `[Target] health ticker
   started` line (one followed at once by `health ticker stopped` is the unresolved-target repaint, and
   is expected). Tick it back → the real health and percent return at once on both. With a target up,
-  drag *Target health refresh* to 1 → the bar updates about once a second straight away, with no need to
-  retarget. Result: pass (owner-marked 2026-10-10)
+  drag *Target health update interval* to 1 → the bar updates about once a second straight away, with no need to
+  retarget. Untick *Update health* and tick Target Frames → Text → *Show target of target* → the interval
+  is live again, and the line follows its pace. Result:
 - **UNIT-11. Click to target.** Click a target frame → you target that unit, in combat too. Click a pet
   frame → you target the pet. Out of combat, untick *Click to target* on Target Frames → clicks pass
   through; tick it back → clicks target again (toggling it in combat, through `/pfe set`, is
@@ -1843,7 +1845,8 @@ from it or from a right-click (PREV-14), new and owed.
 The 2026-12-30 settings review ([settings/2026-12-30/](settings/2026-12-30/04_PLAN.md)) adds two sliders for how long
 an ended cast stays up (CAST-15) and a size for the raid marker (UNIT-19), and leaves the two empowered-cast settings
 out on WoW Forever. CAST-15, UNIT-19 and FOREVER-30 are new and owed. PANEL-8, PANEL-9, PANEL-10 (the new rows on the
-Cast Bars, Target Frames and Pet Frames pages) and FOREVER-19 (now an absence check) are rewritten and reopened.
+Cast Bars, Target Frames and Pet Frames pages), FOREVER-19 (now an absence check), PANEL-3, PANEL-12 and UNIT-10 (*Target health update interval*, its
+new name and when it grays out, and the new tooltip words) are rewritten and reopened.
 
 ## Release load check
 

@@ -48,9 +48,11 @@ for _, str in ipairs({
     "Out-of-range fade", "Off", "Copy party frame", "Own range check",
     "Cast bar opacity", "Target frame opacity", "Pet frame opacity",
     "How each party member's cast bar, target frame and pet frame fade when the member is out of range. Copy party frame draws them as faded as their party frame; Blizzard's classic party frames don't fade, so there they fade to half opacity past about 40 yards. Own range check measures the range with one of your own spells (a heal, or a resurrect for a dead member) and fades each kind of element to its own opacity. Off never fades them.",
-    "How opaque a party member's cast bar is while they are out of your range. Needs Out-of-range fade set to Own range check.",
-    "How opaque a party member's target frame is while the party member is out of your range (the range to the member, not to their target). Needs Out-of-range fade set to Own range check.",
-    "How opaque a party member's pet frame is while the party member is out of your range. Needs Out-of-range fade set to Own range check.",
+    "Opacity of a party member's cast bar while they are out of your range.",
+    "Opacity of a party member's target frame while the member is out of your range. The range is to the member, not to their target.",
+    "Opacity of a party member's pet frame while the member is out of your range.",
+    "Needs Out-of-range fade set to Own range check.",
+    "Multiplied by Master opacity on the General page > Master controls.",
 }) do L[str] = str end
 
 -- The Skin tab's rows (settings/General.lua) and the skin seam (core/SkinSetup.lua). The tab's own
@@ -135,7 +137,7 @@ for _, key in ipairs({
 for _, key in ipairs({
     "Enable target frames", "Show what each party member is targeting, beside their party frame.",
     "Click to target", "Left-click a target frame to target that unit yourself. Applied out of combat.",
-    "Target health refresh (seconds)",
+    "Target health update interval (seconds)",
     "Reaction colors", "Color NPCs by reaction",
     "Color a non-player target by how it feels about you. When the game hides that, the hostile color is used.",
     "Hostile color", "Bar color for a hostile NPC. Needs Color NPCs by reaction.",
@@ -181,7 +183,8 @@ for _, key in ipairs({
 for _, key in ipairs({
     "Size and position", "Update health", "Health updates", "Bar anchor point",
     "Track health on target and pet frames. Off: their bars stay full with no percent, and no health updates run.",
-    "How often a shown target frame's health updates. Lower is smoother and costs more. Pet frames update on the game's own health events. Needs Update health.",
+    "How often a shown target frame's health is updated. Also the pace of Show target of target. A lower value is smoother and costs more. Pet frames follow the game's own health events.",
+    "Needs Update health or Show target of target (Target Frames > Text).",
     "The point on the bar the marker's center sits on. Needs Show raid marker.",
     "Marker size (px, 0 = bar height)",
     "Width and height of the raid marker, in pixels. 0 keeps it as tall as the bar.",
@@ -244,8 +247,8 @@ L["Reset this profile to the addon's defaults? Everything you have configured or
     "Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded \226\128\148 your other profiles are not affected."
 L["Yes"] = "Yes"
 L["No"] = "No"
-L["Restore Master controls, All elements, Window and the Skin tab on this profile to their addon defaults. Minimap button is not changed."] =
-    "Restore Master controls, All elements, Window and the Skin tab on this profile to their addon defaults. Minimap button is not changed."
+L["Restore every General setting on this profile to its default: Master controls, All elements, Window and the Skin tab. Minimap button is not changed."] =
+    "Restore every General setting on this profile to its default: Master controls, All elements, Window and the Skin tab. Minimap button is not changed."
 
 -- Frame-system labels (modules/Providers.lua; "EllesmereUI" is listed with the General page above)
 L["Blizzard (raid-style)"] = "Blizzard (raid-style)"

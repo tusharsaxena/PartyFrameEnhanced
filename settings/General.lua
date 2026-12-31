@@ -14,7 +14,7 @@ local addonName, NS = ...
 --                      -- Out-of-range fade -- [Out-of-range fade] (solo)
 --                                              [Cast bar opacity]        [Target frame opacity]
 --                                              [Pet frame opacity]       (the three dim off Own range check)
---                      -- Health updates --    [Update health]           [Target health refresh (seconds)]
+--                      -- Health updates --    [Update health]           [Target health update interval (seconds)]
 --     Window           [Fade windows and displays]
 --                      [Fade-in duration (s)]   [Fade-out duration (s)]    (the two dim while it is off)
 --                      [Tool window scale]
@@ -179,7 +179,7 @@ end
 NS.RegisterSchemaRows(masterRows)
 
 NS.RegisterSchemaRows({
-    {
+    NS.WithDefault{
         path    = "general.provider",
         page    = PAGE,
         group   = SHARED_GROUP,
@@ -192,7 +192,7 @@ NS.RegisterSchemaRows({
         values  = { auto = L["Automatic"], blizzard = L["Blizzard"], ellesmere = L["EllesmereUI"] },
         sorting = { "auto", "blizzard", "ellesmere" },
     },
-    {
+    NS.WithDefault{
         path    = "general.includePlayer",
         page    = PAGE,
         group   = SHARED_GROUP,
@@ -203,7 +203,7 @@ NS.RegisterSchemaRows({
         desc    = L["Show a cast bar, target frame and pet frame for yourself too, wherever your party frames show you (and always in free placement)."],
         default = D.general.includePlayer,
     },
-    {
+    NS.WithDefault{
         path    = "general.strata",
         page    = PAGE,
         group   = SHARED_GROUP,
@@ -211,8 +211,8 @@ NS.RegisterSchemaRows({
         order   = 40,
         type    = "string",
         label   = L["Frame strata"],
-        desc    = L["Which layer the cast bars, target frames and pet frames draw on. Match party frames puts them on your party frames' layer, just above them, so windows that cover your party frames cover these too. Pick a higher layer if something hides them."]
-            .. " " .. strataTooltip(),
+        desc    = L["Which layer the cast bars, target frames and pet frames draw on. Match party frames puts them on your party frames' layer, just above them, so windows that cover your party frames cover these too. Pick a higher layer if something hides them."],
+        tail    = strataTooltip(),
         default = D.general.strata,
         values  = STRATA_VALUES,
         sorting = { "auto", "background", "low", "medium", "high", "dialog" },
@@ -224,8 +224,11 @@ NS.RegisterSchemaRows({
 local FADE_SUB = L["Out-of-range fade"]
 local function notOwn() return NS.RangeFade == nil or NS.RangeFade.Setting() ~= "own" end
 
+local OPACITY_TAIL = L["Needs Out-of-range fade set to Own range check."] .. " "
+    .. L["Multiplied by Master opacity on the General page > Master controls."]
+
 local function opacityRow(path, order, label, desc)
-    return {
+    return NS.WithDefault{
         path       = path,
         page       = PAGE,
         group      = SHARED_GROUP,
@@ -234,7 +237,9 @@ local function opacityRow(path, order, label, desc)
         type       = "number",
         label      = label,
         desc       = desc,
+        tail       = OPACITY_TAIL,
         default    = D.general[path:match("[^.]+$")],
+        isPercent  = true,
         min        = 0,
         max        = 1,
         step       = 0.05,
@@ -243,7 +248,7 @@ local function opacityRow(path, order, label, desc)
 end
 
 NS.RegisterSchemaRows({
-    {
+    NS.WithDefault{
         path    = "general.rangeFadeMode",
         page    = PAGE,
         group   = SHARED_GROUP,
@@ -258,21 +263,31 @@ NS.RegisterSchemaRows({
         sorting = { "off", "copy", "own" },
     },
     opacityRow("general.rangeAlphaCast", 44, L["Cast bar opacity"],
-        L["How opaque a party member's cast bar is while they are out of your range. Needs Out-of-range fade set to Own range check."]),
+        L["Opacity of a party member's cast bar while they are out of your range."]),
     opacityRow("general.rangeAlphaTarget", 46, L["Target frame opacity"],
-        L["How opaque a party member's target frame is while the party member is out of your range (the range to the member, not to their target). Needs Out-of-range fade set to Own range check."]),
+        L["Opacity of a party member's target frame while the member is out of your range. The range is to the member, not to their target."]),
     opacityRow("general.rangeAlphaPet", 48, L["Pet frame opacity"],
-        L["How opaque a party member's pet frame is while the party member is out of your range. Needs Out-of-range fade set to Own range check."]),
+        L["Opacity of a party member's pet frame while the member is out of your range."]),
 })
 
 -- The Health updates subsection: one switch and one pace for both unit-button features, so target and pet
 -- frames can never disagree. Pet frames follow the switch only; their health comes from the game's
 -- own events, so the pace is the target ticker's.
 local HEALTH_SUB = L["Health updates"]
-local function healthOff() return NS.GetSetting("general.updateHealth") ~= true end
+
+-- The target ticker's pace has a second reader: Show target of target, repainted by the same timer
+-- while Update health is off (modules/TargetFrames.lua, tickerWanted). It is a style row, so any one
+-- unit's own style can have it on. Nothing reads the pace only when neither wants the timer.
+local function paceUnread()
+    if NS.GetSetting("general.updateHealth") == true then return false end
+    for _, unit in ipairs(NS.Units.LIST) do
+        if NS.UnitStyle.For("target", unit).showToT then return false end
+    end
+    return true
+end
 
 NS.RegisterSchemaRows({
-    {
+    NS.WithDefault{
         path    = "general.updateHealth",
         page    = PAGE,
         group   = SHARED_GROUP,
@@ -283,20 +298,21 @@ NS.RegisterSchemaRows({
         desc    = L["Track health on target and pet frames. Off: their bars stay full with no percent, and no health updates run."],
         default = D.general.updateHealth,
     },
-    {
+    NS.WithDefault{
         path       = "general.tickInterval",
         page       = PAGE,
         group      = SHARED_GROUP,
         subgroup   = HEALTH_SUB,
         order      = 60,
         type       = "number",
-        label      = L["Target health refresh (seconds)"],
-        desc       = L["How often a shown target frame's health updates. Lower is smoother and costs more. Pet frames update on the game's own health events. Needs Update health."],
+        label      = L["Target health update interval (seconds)"],
+        desc       = L["How often a shown target frame's health is updated. Also the pace of Show target of target. A lower value is smoother and costs more. Pet frames follow the game's own health events."],
+        tail       = L["Needs Update health or Show target of target (Target Frames > Text)."],
         default    = D.general.tickInterval,
         min        = 0.1,
         max        = 1.0,
         step       = 0.05,
-        disabledIf = healthOff,
+        disabledIf = paceUnread,
     },
 })
 
@@ -469,7 +485,7 @@ local function build(mainCategory)
     local ctx = H.CreatePanel("PartyFrameEnhancedGeneralPanel", "General", {
         pageKey         = PAGE,
         defaultsButton  = true,
-        defaultsTooltip = L["Restore Master controls, All elements, Window and the Skin tab on this profile to their addon defaults. Minimap button is not changed."],
+        defaultsTooltip = L["Restore every General setting on this profile to its default: Master controls, All elements, Window and the Skin tab. Minimap button is not changed."],
     })
     -- Parked: the Defaults button is built on first OnShow (options-ui-§5).
     ctx.panel.defaultsOnClick = function() H.RestoreDefaults(PAGE, ctx) end

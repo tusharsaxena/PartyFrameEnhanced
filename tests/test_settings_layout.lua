@@ -303,7 +303,7 @@ test("layout: General has four tabs; All elements holds Party frames, Out-of-ran
     .. "general.updateHealth,general.tickInterval")
   assertEqual(headings(tab), L["Party frames"] .. "," .. L["Out-of-range fade"] .. "," .. L["Health updates"])
   local rows = byPath("general")
-  assertEqual(rows["general.tickInterval"].label, L["Target health refresh (seconds)"])
+  assertEqual(rows["general.tickInterval"].label, "Target health update interval (seconds)")
 end)
 
 test("layout: Lock frame says it is the preview switch, in the library's words and a combat note", function()
@@ -397,10 +397,10 @@ test("layout: General's Defaults tooltip says what it resets, and what it leaves
   H.CreatePanel = function(_, _, opts) captured = opts; error("stop", 0) end
   pcall(page.builder, {})
   H.CreatePanel = createPanel
-  -- red under: the old "Restore every General setting ..." text, which named neither the Skin tab
-  -- nor the Minimap button it leaves alone (options-ui-§13)
-  assertEqual(captured and captured.defaultsTooltip, "Restore Master controls, All elements, Window and the Skin "
-    .. "tab on this profile to their addon defaults. Minimap button is not changed.")
+  -- red under: a text that leaves out the Skin tab, or the Minimap button it does not touch
+  -- (options-ui-§13), or one off the glossary's pattern (options-ui-§33)
+  assertEqual(captured and captured.defaultsTooltip, "Restore every General setting on this profile to its default: "
+    .. "Master controls, All elements, Window and the Skin tab. Minimap button is not changed.")
 end)
 
 test("layout: the Cast Bars words, and Show spark rides the Fill block", function()
@@ -465,10 +465,93 @@ test("layout: dependants say what they need, and the marker's point names the ba
     end
   end
   assertTrue(endsWith(tip(byPath("castbar")["castbar.iconSide"]), "Needs Show spell icon."), "iconSide")
-  assertTrue(endsWith(tip(byPath("general")["general.tickInterval"]), "Needs Update health."), "tickInterval")
   local rows = byPath("target")
   for _, key in ipairs({ "hostileColor", "neutralColor", "friendlyColor" }) do
     assertTrue(endsWith(tip(rows["target." .. key]), "Needs Color NPCs by reaction."), key)
+  end
+end)
+
+-- The settings review of 2026-12-30: each hand-written tooltip as a player reads it, the library's default
+-- sentence included (options-ui-§32, §33).
+local SCALED = " Multiplied by Master scale on the General page > Master controls."
+local OWN_RANGE = " Needs Out-of-range fade set to Own range check. Multiplied by Master opacity on the General "
+  .. "page > Master controls."
+
+local WORDS = {
+  -- D-5: General > All elements.
+  ["general.provider"] = "Which party frames the elements attach to. Automatic uses EllesmereUI's party frames when "
+    .. "they are shown and Blizzard's otherwise. Default: Automatic.",
+  ["general.includePlayer"] = "Show a cast bar, target frame and pet frame for yourself too, wherever your party "
+    .. "frames show you (and always in free placement). Default: on.",
+  ["general.updateHealth"] = "Track health on target and pet frames. Off: their bars stay full with no percent, and "
+    .. "no health updates run. Default: on.",
+  ["general.tickInterval"] = "How often a shown target frame's health is updated. Also the pace of Show target of "
+    .. "target. A lower value is smoother and costs more. Pet frames follow the game's own health events. Default: "
+    .. "0.2 seconds. Needs Update health or Show target of target (Target Frames > Text).",
+  ["general.rangeAlphaCast"] = "Opacity of a party member's cast bar while they are out of your range. Default: 50%."
+    .. OWN_RANGE,
+  ["general.rangeAlphaTarget"] = "Opacity of a party member's target frame while the member is out of your range. "
+    .. "The range is to the member, not to their target. Default: 50%." .. OWN_RANGE,
+  ["general.rangeAlphaPet"] = "Opacity of a party member's pet frame while the member is out of your range. "
+    .. "Default: 50%." .. OWN_RANGE,
+  -- D-2 and D-3: the settings the review added.
+  ["castbar.holdDuration"] = "How long an interrupted or failed cast stays on its bar. 0 hides or fades it at once. "
+    .. "Default: 0.5 seconds.",
+  ["castbar.fadeDuration"] = "How long a cast bar takes to fade out when a cast ends. Default: 0.3 seconds. Needs "
+    .. "Fade out when a cast ends.",
+  ["target.markerSize"] = "Width and height of the raid marker, in pixels. 0 keeps it as tall as the bar. Default: "
+    .. "0, the bar's height. Needs Show raid marker." .. SCALED,
+}
+WORDS["pet.markerSize"] = WORDS["target.markerSize"]
+
+-- What the maker draws for `row`: its words, with the default put in at the hover.
+local function read(row)
+  return T.mocks.LibStub("LibKa0s-Options-1.0").__withDefault(row, tip(row))
+end
+
+test("layout: the reviewed tooltips read as they were ruled, the default in its place", function()
+  -- red under: a row that lost its stamp, a default that moved with no word here, or a changed sentence.
+  for path, want in pairs(WORDS) do
+    local row = NS.FindSchemaRow(path)
+    assertTrue(row ~= nil, path .. " is a setting")
+    assertEqual(read(row), want, path)
+  end
+  -- The rows whose words are pinned elsewhere, or are long: the default alone.
+  for path, want in pairs({ ["general.strata"] = "Default: Match party frames. ",
+    ["general.rangeFadeMode"] = "Off never fades them. Default: Copy party frame." }) do
+    assertTrue(read(NS.FindSchemaRow(path)):find(want, 1, true) ~= nil, path .. ": " .. want)
+  end
+end)
+
+-- D-5: the pace is read by the health updates and by the target of target line.
+test("layout: the target update interval dims only when neither reader wants it", function()
+  local dim = NS.FindSchemaRow("general.tickInterval").disabledIf
+  local US, d = NS.UnitStyle, NS.defaults.profile
+  local ok, err = pcall(function()
+    assertTrue(not dim(), "live with Update health on")
+    NS.SetByPath("general.updateHealth", false)
+    assertTrue(dim(), "nothing reads it")
+    -- red under: a dim that asks Update health alone (the review's SR-2).
+    NS.SetByPath("target.showToT", true)
+    assertTrue(not dim(), "live for Show target of target")
+    NS.SetByPath("target.showToT", false)
+    US.SetEditing("target", "party2")
+    NS.SetByPath("target.showToT", true, US.EditingFor("target.showToT"))
+    assertTrue(not dim(), "live for one unit's own style")
+  end)
+  US.ClearAll("target")
+  US.SetEditing("target", nil)
+  NS.SetByPath("target.showToT", d.target.showToT)
+  NS.SetByPath("general.updateHealth", d.general.updateHealth)
+  T.mocks.__fireTimers()
+  if not ok then error(err, 0) end
+end)
+
+test("layout: every opacity on the panel reads as a percentage", function()
+  for _, row in ipairs(NS.Schema) do
+    if row.path and (row.path:find("[aA]lpha$") or row.path:find("rangeAlpha", 1, true)) then
+      assertEqual(row.isPercent, true, row.path)
+    end
   end
 end)
 

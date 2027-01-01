@@ -43,7 +43,8 @@ local _, NS = ...
 -- A SECRET ALPHA. SetAlphaFromBoolean takes a secret flag by design. A secret NUMBER handed to
 -- SetAlpha is tried under pcall; if the client refuses it, a raid-style frame's own `outOfRange`
 -- flag (possibly secret) goes through SetAlphaFromBoolean instead, and anything else waits at full
--- alpha for the frame's next call. GetAlpha is never read back from a fade frame.
+-- alpha for the frame's next call. GetAlpha is read back from a fade frame for the diagnostics
+-- report alone (RangeFade.AlphaNow), and nothing here acts on it.
 --
 -- Full alpha whenever the fade does not apply: the setting off, the addon or a perf run suspending
 -- it, preview mode, or a unit with no party frame. One exception in preview mode: under Own range
@@ -201,8 +202,10 @@ local function copyAlpha(fade, frame, a)
     local out = frame.outOfRange   -- Blizzard CompactUnitFrame's own flag
     if Compat.IsSecret(out) or type(out) == "boolean" then
         Compat.AlphaFromBool(fade, out, CLASSIC_OUT_OF_RANGE, 1)
+        NS.DebugOnce("Fade:refused:flag", "Fade", "copied opacity refused: using the frame's own flag")
     else
         fade:SetAlpha(1)
+        NS.DebugOnce("Fade:refused:full", "Fade", "copied opacity refused: full opacity until the frame's next change")
     end
 end
 
@@ -290,6 +293,21 @@ function RangeFade.InRange(unit)
     if Compat.IsSecret(checked) then return true end
     return not (checked and not inRange)
 end
+
+--- The alpha `unit`'s fade frame, or its `feature`'s, is drawn at now, for the diagnostics report: a
+--- number to two decimals, a SECRET one as the client gave it, or "unreadable". Nothing acts on it.
+function RangeFade.AlphaNow(unit, feature)
+    local f = fades[unit]
+    if f and feature then f = featureFades[unit] and featureFades[unit][feature] end
+    if not f then return "-" end
+    local ok, a = pcall(f.GetAlpha, f)
+    if not ok then return "unreadable" end
+    if Compat.IsSecret(a) or type(a) ~= "number" then return a end
+    return math.floor(a * 100 + 0.5) / 100
+end
+
+--- The features with a fade frame of their own, in the order the report prints them.
+RangeFade.FEATURES = FEATURES
 
 local SECRET_MARK = {}   -- ownLast's value after a secret flag: never equal to a plain one
 
@@ -403,11 +421,12 @@ local function stopTicker()
     end
 end
 
-local syncEvents
+local syncEvents, logMode
 
 local function onSpellsChanged()
     RangeFade.ResolveSpells()
     syncEvents()
+    logMode()
     if active() and own() then
         for _, unit in ipairs(Units.LIST) do ownAlpha(unit) end
     end
@@ -443,13 +462,25 @@ syncEvents = function()
     end
 end
 
+-- What Own range check measures with. No spell is the UnitInRange path: a class that has none, or a
+-- player who knows none of them yet.
+local function spellsText()
+    if friendlySpell or rezSpell then
+        return (", spells: heal %s, resurrect %s"):format(friendlySpell or "none", rezSpell or "none")
+    end
+    local _, class = UnitClass("player")
+    if FRIENDLY_SPELLS[class] or REZ_SPELLS[class] then return ", spells: none known" end
+    return ", spells: none for this class"
+end
+
 -- What the fade is doing, CHANGE-GATED (debug-logging-§9, quiet steady state) through the console's
 -- gate: update runs on every LAYOUT, VISIBILITY, PROFILE and general CONFIG, and nearly all of them
 -- leave the mode alone.
-local function logMode()
+logMode = function()
     if not NS.State.debug then return end
-    NS.DebugChanged("Fade:mode", "Fade", "%s", ("%s, listening %s, %d frame(s) hooked"):format(
-        RangeFade.Mode(), listening and "yes" or "no", RangeFade.HookedCount()))
+    local mode = RangeFade.Mode()
+    NS.DebugChanged("Fade:mode", "Fade", "%s", ("%s, listening %s, %d frame(s) hooked%s"):format(
+        mode, listening and "yes" or "no", RangeFade.HookedCount(), mode == "own" and spellsText() or ""))
 end
 
 local function update()

@@ -1,4 +1,4 @@
-local _, NS = ...
+local addonName, NS = ...
 
 -- modules/Anchor.lua — where every element goes (design spec §3.2, §6.4). Shared by the three features:
 -- each registers its five elements once, and Anchor places them.
@@ -20,6 +20,7 @@ local _, NS = ...
 -- OWNER of the free-placement positions (`<feature>.position`, named non-setting state,
 -- architecture-§5): written only by SavePosition (a drag) and ResetPositions.
 
+local L     = NS.L
 local Perf  = NS.Perf
 local Units = NS.Units
 
@@ -269,14 +270,64 @@ local function paintPlate(plate)
     end
 end
 
--- A skin switch, an override change or EllesmereUI's looks moving repaints every holder's plate.
--- The caption needs no host repaint: S.Text records it and the library replays it.
+--- Tint a holder's settings mark as the library tints a title bar's: `icon.tint` at rest,
+--- `text.link` under the pointer (standalone-windows, The drag strip's marks).
+local function tintMark(mark, token)
+    local r, g, b = NS.Skin.Color(token)
+    if r then mark.icon:SetVertexColor(r, g, b) end
+end
+
+-- A skin switch, an override change or EllesmereUI's looks moving repaints every holder's plate and
+-- settings mark. The caption needs no host repaint: S.Text records it and the library replays it.
 NS.Skin.OnLooksChanged(function()
     for _, key in ipairs(order) do
         local holder = features[key].holder
         if holder and holder.plate then paintPlate(holder.plate) end
+        if holder and holder.settingsMark then tintMark(holder.settingsMark, "icon.tint") end
     end
 end)
+
+-- ── the holder's settings mark (standalone-windows, The drag strip's marks) ───────────────────
+
+-- The library strip's own mark: a 14 px hit area around 8 px art.
+local MARK_HIT, MARK_ART = 14, 8
+
+--- The settings mark beside a holder's name, and the right-click on its strip (the name and the
+--- plate). Both run ONE function, which opens the feature's own page: a feature's key is its page's
+--- key. A child of the grip, so it shows and hides with it, and a drag begun on it moves the stack.
+--- The elements keep their own clicks. Without the library there is no art, so no mark, and a strip
+--- with no mark registers no right-click.
+local function buildSettingsMark(spec, holder, onDragStart, onDragStop)
+    local art = NS.Icon("settings")
+    if not art then return end
+    -- Resolved at call time; the library refuses it in combat and says so.
+    local function open() NS.OpenOptionsPanel(spec.key) end
+
+    local mark = CreateFrame("Button", nil, holder.grip)
+    mark:SetSize(MARK_HIT, MARK_HIT)
+    mark:SetPoint("LEFT", holder.label, "RIGHT", 4, 0)
+    mark.icon = mark:CreateTexture(nil, "OVERLAY")
+    mark.icon:SetSize(MARK_ART, MARK_ART)
+    mark.icon:SetPoint("CENTER", mark, "CENTER", 0, 0)
+    mark.icon:SetTexture(art)
+    tintMark(mark, "icon.tint")
+    mark:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    mark:SetScript("OnClick", open)
+    mark:RegisterForDrag("LeftButton")
+    mark:SetScript("OnDragStart", onDragStart)
+    mark:SetScript("OnDragStop", onDragStop)
+    mark:SetScript("OnEnter", function(self) tintMark(self, "text.link") end)
+    mark:SetScript("OnLeave", function(self) tintMark(self, "icon.tint") end)
+    local Tip = LibStub("LibKa0s-Tooltip-1.0", true)
+    if Tip then Tip.AttachTitleTip(mark, L["Open settings"], addonName) end
+    holder.settingsMark = mark
+
+    local function onMouseUp(_, button)
+        if button == "RightButton" then open() end
+    end
+    holder.grip:SetScript("OnMouseUp", onMouseUp)
+    holder:SetScript("OnMouseUp", onMouseUp)
+end
 
 -- ── registration and dragging ─────────────────────────────────────────────────────────────────
 
@@ -339,6 +390,7 @@ function Anchor.Register(spec)
     holder.grip:SetScript("OnDragStart", dragHolder)
     holder.grip:SetScript("OnDragStop", dropHolder)
     spec.__drag, spec.__drop = dragHolder, dropHolder
+    buildSettingsMark(spec, holder, dragHolder, dropHolder)
     spec.holder = holder
     -- Its strata and level are its stack's (frame-layering-§2, drag backplate): modules/RangeFade.lua
     -- writes them with the fade frames' and re-stacks now, for a holder built after it first did.
@@ -424,7 +476,10 @@ function Anchor.SavePosition(key)
     local spec = features[key]
     if not spec then return end
     local point, _, _, x, y = spec.holder:GetPoint(1)
-    if type(point) ~= "string" then return end
+    if type(point) ~= "string" then
+        NS.Debug("Anchor", "%s drop not saved: no position to read", key)
+        return
+    end
     local cfg = spec.config()
     cfg.position = { point = point, x = math.floor((x or 0) + 0.5), y = math.floor((y or 0) + 0.5) }
     NS.Debug("Anchor", "%s dragged to %s %d, %d", key, point, cfg.position.x, cfg.position.y)

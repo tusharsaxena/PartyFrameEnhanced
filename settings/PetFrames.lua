@@ -12,7 +12,7 @@ local _, NS = ...
 --                      -- Border --      the canonical border block
 --     Text             -- Shown text --  Show name · Show health percent
 --                      -- Font --        the canonical font block
---     Marker           Show raid marker (solo) / Bar anchor point (solo) / X offset · Y offset
+--     Marker           Show raid marker (solo) / Bar anchor point · Marker size / X offset · Y offset
 
 local L = NS.L
 local ElementRows = NS.ElementRows
@@ -27,52 +27,45 @@ local function row(t)
 end
 
 local function healthOff() return NS.GetSetting("general.updateHealth") ~= true end
-local function markerOff() return ElementRows.PanelGet(P .. "showMarker") ~= true end
 
 local rows = {
-    row{ path = "enabled", group = L["General"], order = 10, type = "bool", solo = true,
+    NS.WithDefault(row{ path = "enabled", group = L["General"], order = 10, type = "bool", solo = true,
          label = L["Enable pet frames"],
-         desc = L["Show each party member's pet, beside their party frame."], default = D.enabled },
-    row{ path = "clickToTarget", group = L["General"], order = 20, type = "bool",
+         desc = L["Turn pet frames on: one for each party member's pet, and for yours when your own row is included. While it is off, none are shown and no pets are followed."],
+         default = D.enabled }),
+    NS.WithDefault(row{ path = "clickToTarget", group = L["General"], order = 20, type = "bool",
          label = L["Click to target"],
          desc = L["Left-click a pet frame to target that pet. Applied out of combat."],
-         default = D.clickToTarget },
+         default = D.clickToTarget }),
 }
 
-ElementRows.Append(rows, ElementRows.Position(PAGE, P, D))
+ElementRows.Append(rows, ElementRows.Position(PAGE, P, D, {
+    width = L["Width of each pet frame, in pixels. Not read while Match party frame width stretches it."],
+    height = L["Height of each pet frame, in pixels."],
+    match = L["Stretch each pet frame across its party frame, edge to edge. Width (px) is not read while this does."],
+    point = L["The point of each pet frame pinned to its party frame."],
+    growth = L["Which way new pet frames are added to the stack."],
+    spacing = L["Gap between the pet frames in the stack, in pixels."],
+}))
 ElementRows.Append(rows, ElementRows.Bar(PAGE, P, D))
 ElementRows.Append(rows, ElementRows.Background(PAGE, P, D, 60))
 ElementRows.Append(rows, ElementRows.Border(PAGE, P, D))
-rows[#rows + 1] = row{ path = "showName", group = L["Text"], subgroup = L["Shown text"], order = 10,
-                       type = "bool", label = L["Show name"], desc = L["The unit's name."],
-                       default = D.showName }
-rows[#rows + 1] = row{ path = "showPercent", group = L["Text"], subgroup = L["Shown text"], order = 20,
+rows[#rows + 1] = NS.WithDefault(row{ path = "showName", group = L["Text"], subgroup = L["Shown text"], order = 10,
+                       type = "bool", label = L["Show name"], desc = L["Show the pet's name on the bar."],
+                       default = D.showName })
+rows[#rows + 1] = NS.WithDefault(row{ path = "showPercent", group = L["Text"], subgroup = L["Shown text"], order = 20,
                        type = "bool", label = L["Show health percent"],
-                       desc = L["The unit's health as a percentage, at the right end. Needs Update health (the General page > All elements)."],
-                       default = D.showPercent, disabledIf = healthOff }
+                       desc = L["Show the pet's health as a percentage, at the bar's right end."],
+                       tail = L["Needs Update health (the General page > All elements)."],
+                       default = D.showPercent, disabledIf = healthOff })
 ElementRows.Append(rows, ElementRows.Font(PAGE, P, D))
 
-rows[#rows + 1] = row{ path = "showMarker", group = L["Marker"], order = 10, type = "bool", solo = true,
-                       label = L["Show raid marker"],
-                       desc = L["The pet's raid marker, when it has one."], default = D.showMarker }
-rows[#rows + 1] = row{ path = "markerPoint", group = L["Marker"], order = 20, type = "string",
-                       solo = true, label = L["Bar anchor point"],
-                       desc = L["The point on the bar the marker's center sits on. Needs Show raid marker."],
-                       default = D.markerPoint, values = ElementRows.POINT_LABELS,
-                       sorting = NS.Constants.POINTS, disabledIf = markerOff }
-rows[#rows + 1] = row{ path = "markerOffsetX", group = L["Marker"], order = 30, type = "number",
-                       label = L["X offset (px)"], desc = L["Horizontal nudge of the marker, in pixels. Needs Show raid marker."],
-                       default = D.markerOffsetX, min = -100, max = 100, step = 1,
-                       disabledIf = markerOff }
-rows[#rows + 1] = row{ path = "markerOffsetY", group = L["Marker"], order = 40, type = "number",
-                       label = L["Y offset (px)"], desc = L["Vertical nudge of the marker, in pixels. Needs Show raid marker."],
-                       default = D.markerOffsetY, min = -100, max = 100, step = 1,
-                       disabledIf = markerOff }
+ElementRows.Append(rows, ElementRows.Marker(PAGE, P, D, L["Show the pet's raid marker, when it has one."]))
 
 NS.RegisterSchemaRows(ElementRows.Finish(PAGE, rows))
 
 if NS.RegisterOptionsPage then
     NS.RegisterOptionsPage(PAGE, "Pet Frames", ElementRows.BuildPage(PAGE,
         "PartyFrameEnhancedPetFramesPanel", "Pet Frames",
-        L["Restore every Pet Frames setting on this profile to its addon default, each unit's own style included."]))
+        L["Restore every Pet Frames setting on this profile to its default: every tab, and each unit's own style."]))
 end

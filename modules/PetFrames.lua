@@ -101,6 +101,7 @@ end
 local function refreshAll()
     rebind()
     for _, unit in ipairs(Units.LIST) do refresh(buttons[unit]) end
+    UnitButtons.LogPass("Pet", cfg, buttons)
 end
 
 -- The owner's pet, CHANGE-GATED per button (debug-logging-§9, quiet steady state): the client can send

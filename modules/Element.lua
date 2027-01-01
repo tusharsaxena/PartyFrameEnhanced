@@ -183,8 +183,8 @@ end
 
 -- The spark, the shield and the raid marker, each anchored ONCE. The spark rides the fill texture's
 -- right edge and is never positioned from the fill, which can be secret (the KickCD lesson). The
--- marker's center sits on the configured point of the bar, nudged by its offsets (target and pet
--- frames).
+-- marker's center sits on the configured point of the bar, nudged by its offsets, at its own size
+-- or the bar's height (target and pet frames).
 local function applyMarks(el, h, cfg, scale)
     local bar = el.bar
     if el.spark then
@@ -199,7 +199,9 @@ local function applyMarks(el, h, cfg, scale)
     end
     if el.marker then
         el.marker:ClearAllPoints()
-        el.marker:SetSize(h, h)
+        local own = cfg.markerSize or 0
+        local side = own > 0 and own * scale or h   -- 0 is the bar's height
+        el.marker:SetSize(side, side)
         el.marker:SetPoint("CENTER", bar, cfg.markerPoint or "LEFT",
             (cfg.markerOffsetX or 0) * scale, (cfg.markerOffsetY or 0) * scale)
     end
@@ -274,13 +276,14 @@ end
 
 local function structureSignature(cfg, look, scale, textureKey, styleKey, fontKey, flags, size, edgeSize,
                                   edgeShown)
-    return ("%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s"):format(
+    return ("%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s"):format(
         tostring(scale), tostring(cfg.width), tostring(cfg.height), tostring(cfg.anchorMode),
         tostring(cfg.matchWidth), tostring(look.showIcon), tostring(look.iconSide),
         tostring(textureKey), tostring(edgeShown), tostring(styleKey),
         tostring(edgeSize), tostring(fontKey), tostring(size),
         tostring(flags), shadowSign(cfg), tostring(cfg.markerPoint),
-        tostring(cfg.markerOffsetX), tostring(cfg.markerOffsetY), tostring(cfg.barTextureFromSkin))
+        tostring(cfg.markerOffsetX), tostring(cfg.markerOffsetY), tostring(cfg.markerSize),
+        tostring(cfg.barTextureFromSkin))
 end
 
 local function applyMasterAlpha(el)
@@ -450,4 +453,27 @@ function Element.VisibilityAllows()
     if mode == "inCombat" then return NS.State.inCombat == true end
     if mode == "outOfCombat" then return NS.State.inCombat ~= true end
     return true
+end
+
+--- Which rung keeps a feature's elements off the screen for every unit, in words, or nil. The words
+--- are one set for all three features, in the debug trace (debug-logging-§8, the not-shown decision)
+--- and the diagnostics report. Mirrors the show decisions and decides nothing itself. `off` is what to
+--- say when the feature's own switch is off.
+function Element.WhyNone(cfg, off)
+    if NS.Perf.suspended then return "suspended by a perf run" end
+    if NS.GetSetting("enabled") ~= true then return "addon disabled" end
+    if not cfg.enabled then return off end
+    if NS.State.preview then return nil end
+    if not NS.Units.InParty() then return "not in a party" end
+    if not Element.VisibilityAllows() then return "General visibility" end
+    return nil
+end
+
+--- The same for one unit: the feature's rung, or the unit's own.
+function Element.WhyNot(cfg, unit, off)
+    local why = Element.WhyNone(cfg, off)
+    if why then return why end
+    if not NS.Units.IsIncluded(unit) then return "unit not included" end
+    if cfg.anchorMode ~= "free" and not NS.Providers.FrameFor(unit) then return "no party frame for the unit" end
+    return nil
 end

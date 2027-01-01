@@ -72,7 +72,8 @@ local function enable(on) NS.SetByPath("enabled", on) settle() end
 -- Brought up ENABLED and unlocked, so there is something on screen to take away: preview is this
 -- addon's only display switch outside a live cast (options-ui-§15), and an addon with an empty
 -- baseline would pass every assertion below trivially.
-local R_on, F_on = {}, {}
+-- `raw_on` holds R_on's registrations themselves, so step 6 can fire each event at its registrant.
+local R_on, F_on, raw_on = {}, {}, {}
 
 --- LET THE SKIN LIBRARY'S LOGIN RETRY SETTLE (LootHistory's tests/test_disabled.lua bringUp). Since
 --- LibKa0s v1.78.0 the first RegisterOwner (core/SkinSetup.lua) makes LibKa0s-Skin-1.0's EllesmereUI
@@ -110,6 +111,7 @@ test("disabled: the baseline — enabled, the addon registers and draws", functi
   mocks.__runStateDrivers()
 
   R_on = regs()
+  raw_on = mocks.__registrations()
   F_on = shownOwn()
   assertTrue(#R_on > 0, "an addon that registers nothing when enabled proves nothing when disabled")
   assertTrue(#F_on > 0, "and it has something on screen to take away")
@@ -201,7 +203,8 @@ test("disabled: no game event produces a write, a line, or a frame", function()
   -- red under: any handler that acts on the disabled state — the collection's live example is an
   -- addon that writes `locked = true` and prints to chat on entering combat WHILE DISABLED, which is
   -- the failure in its purest form, because the absence of that line is the player's evidence that
-  -- the addon is off.
+  -- the addon is off. Here: drop forceLock's `if not NS.State.preview` guard in modules/Preview.lua,
+  -- and onCombat does exactly that.
   mocks.__resetSvWrites()
   mocks.__resetPrinted()
   local shownBefore = #shownOwn()
@@ -224,12 +227,25 @@ test("disabled: no game event produces a write, a line, or a frame", function()
   assertEqual(#shownOwn(), shownBefore, "zero frames shown")
 
   -- THE FALSIFICATION HALF. `__fire` over an empty registry runs nothing, so "no write, no line, no
-  -- frame" is equally true of a harness that lost the ability to dispatch at all. Reach a handler
-  -- the addon still owns but the client can no longer see, and prove it is still there.
-  local bar = F_on[1]
-  assertEqual(mocks.__fireUnconditional(bar, "UNIT_SPELLCAST_START", bar.unit), 1,
-    "the handler is still callable — it is simply no longer reachable from the client")
-  assertEqual(#mocks.__svWrites(), 0, "and even reached directly it wrote nothing")
+  -- frame" is equally true of a harness that lost the ability to dispatch at all. So every client
+  -- event of the baseline is sent straight to each handler that was registered for it, and each send
+  -- has to have REACHED one: counted per event, because a total hides an event that reached nothing.
+  -- Bus messages are left out: they are not client events, and a sender inside the addon is silent.
+  local CLIENT = { event = true, frame = true, unit = true, bucket = true }
+  local reached = {}
+  for _, r in ipairs(raw_on) do
+    if CLIENT[r.kind] then
+      local n = mocks.__fireUnconditional(r.target, r.event, r.unit or "player")
+      assertTrue(n >= 1, r.event .. " reached no handler, so its silence proves nothing")
+      reached[r.event] = (reached[r.event] or 0) + n
+    end
+  end
+  assertTrue((reached.PLAYER_REGEN_DISABLED or 0) >= 1, "combat entry reached its handler, by name")
+  assertTrue((reached.UNIT_SPELLCAST_START or 0) >= 1, "and so did a unit event")
+
+  assertEqual(#mocks.__svWrites(), 0, "reached directly, no handler wrote a saved value")
+  assertEqual(#mocks.__printed(), 0, "or printed a line")
+  assertEqual(#shownOwn(), shownBefore, "or showed a frame")
 end)
 
 test("disabled: the whole reserved surface still answers, and only feature verbs refuse", function()

@@ -25,7 +25,7 @@ general.rangeAlphaTarget = 0.5   Own range check: a target frame's opacity (the 
 general.rangeAlphaPet    = 0.5   Own range check: a pet frame's opacity
 general.strata        = "auto"   "auto" (each unit's party frame's strata, a level above it) | "background" | "low" | "medium" | "high" | "dialog"
 general.updateHealth  = true     health updates on target AND pet frames (General > All elements > Health updates)
-general.tickInterval  = 0.2      the target health ticker's pace, seconds (pets use their own events)
+general.tickInterval  = 0.2      the target health ticker's pace, seconds, which also repaints the target of target (pets use their own events)
 general.fade          = true     the window fade (General > Window, LibKa0s#98): the stand-in and the library's windows fade in and out
 general.fadeIn        = 0.2      fade-in seconds, 0 to 1 in 0.05 steps; 0 is no fade
 general.fadeOut       = 0.2      fade-out seconds, 0 to 1 in 0.05 steps; 0 is no fade
@@ -58,6 +58,7 @@ Scope and the overrides, at load and on every profile event; the write seam stor
 
 ```text
 castbar.enabled = true                       castbar.fadeOut = true
+castbar.holdDuration = 0.5  castbar.fadeDuration = 0.3   (seconds: an interrupted cast's hold, a bar's fade-out; added 2026-12-31, no migration)
 castbar.anchorMode = "attached"              "attached" | "free"
 castbar.point = "TOP"  castbar.relativePoint = "TOP"  castbar.offsetX = 0  castbar.offsetY = 0
 castbar.matchWidth = true  castbar.width = 140  castbar.height = 16
@@ -71,7 +72,7 @@ castbar.borderColor = {0, 0, 0, 1}  castbar.useClassColorBorder = false  borderC
 castbar.font = "Ka0s Prototype"  fontFromSkin = true  fontSize = 11  fontColor = {1, 1, 1, 1}  fontColorFromSkin = true
 castbar.useClassColorFont = false  fontFlags = "@skin"  fontShadow = false  fontShadowFromSkin = true
 castbar.showName = true  showTarget = false  showTime = true  showIcon = true  iconSide = "LEFT"
-castbar.showShield = true  showSpark = true  showEmpowerStages = true
+castbar.showShield = true  showSpark = true  showEmpowerStages = true   (showEmpowerStages and empowerColor: settings on Retail alone, `clients`)
 ```
 
 ```text
@@ -84,7 +85,7 @@ target.bgColor = {0, 0, 0, 0.6}  useClassColorBg = false  bgColorFromSkin = true
 target.borderShow = false  borderStyle  borderStyleFromSkin = true  borderSize = 8  borderColor  useClassColorBorder = false  borderColorFromSkin = true
 target.font  fontFromSkin = true  fontSize = 10  fontColor  fontColorFromSkin = true  useClassColorFont = false  fontFlags = "@skin"  fontShadow = false  fontShadowFromSkin = true
 target.showName = true  showPercent = true  showMarker = true
-target.markerPoint = "TOP"  markerOffsetX = 0  markerOffsetY = 0
+target.markerPoint = "TOP"  markerOffsetX = 0  markerOffsetY = 0  markerSize = 0   (0 = the bar's height; added 2026-12-31, no migration)
 target.showToT = false  totPoint = "BOTTOM"   (PFE#7)
 
 pet.enabled = true  pet.clickToTarget = true
@@ -93,7 +94,7 @@ pet.matchWidth = false  width = 80  height = 14  growth = "DOWN"  spacing = 4  p
 pet.barTexture  barTextureFromSkin  barAlpha  barColor = {0.35, 0.70, 0.35, 1}  useClassColorBar = false  barColorFromSkin = true   (the OWNER's class)
 pet.bgColor  useClassColorBg  pet.border…  pet.font…  (as target, but fontSize = 9)
 pet.showName = true  showPercent = false  showMarker = true
-pet.markerPoint = "TOP"  markerOffsetX = 0  markerOffsetY = 0
+pet.markerPoint = "TOP"  markerOffsetX = 0  markerOffsetY = 0  markerSize = 0   (0 = the bar's height; added 2026-12-31, no migration)
 ```
 
 **The HUD style that follows the skin** (skinning-§6). Each section's `barTextureFromSkin`,

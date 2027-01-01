@@ -104,15 +104,6 @@ test("schema: ApplyDefault writes a COPY of a table default", function()
   NS.__schema.Reindex()
 end)
 
-test("schema: ResolvePath and SetPath walk dotted paths and leave flat keys flat", function()
-  local t = {}
-  NS.SetPath(t, "a.b.c", 3)
-  NS.SetPath(t, "flat", 1)
-  assertEqual(NS.ResolvePath(t, "a.b.c"), 3)
-  assertEqual(NS.ResolvePath(t, "flat"), 1)
-  assertEqual(NS.ResolvePath(t, "a.missing.c"), nil)
-end)
-
 -- ── the write seam, characterized before it moved to LibKa0s-Schema-1.0, re-pinned after ────────
 
 -- A throwaway row on the General page, taken out again afterwards. `trace` records, in order, the

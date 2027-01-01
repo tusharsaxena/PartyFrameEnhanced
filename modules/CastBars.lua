@@ -45,20 +45,19 @@ local STARTS = {
 local FAILS = { UNIT_SPELLCAST_INTERRUPTED = "interrupted", UNIT_SPELLCAST_FAILED = "failed" }
 
 local TICK      = 0.1    -- time text and stale check, seconds
-local HOLD_TIME = 0.5    -- an interrupted/failed bar stays up this long
-local FADE_TIME = 0.3
 local FALLBACK_ICON = 136243
 
 -- Placeholder content for preview mode (preview-mode): one cast state per unit, each drawn full so the
 -- bar's whole size shows (a part-filled one read in game as a bar shorter than its frame), so every
 -- state color on the Cast Bars page shows while unlocked (TS-1 of docs/test-sim/2026-12-09/). party1
 -- keeps the plain cast: it is the one bar the stand-in shows solo. party4 is held interrupted, with no
--- countdown and no fade.
+-- countdown and no fade. party3's spell name is long, so the cut before the time text shows too (TS-1 of
+-- docs/test-sim/2026-12-30/): longer than the bar at the default width and font size.
 local PREVIEW_ICON = 135907
 local PREVIEW = {
     party1 = { kind = "cast",    label = L["Preview cast"] },
     party2 = { kind = "channel", label = L["Preview channel"] },
-    party3 = { kind = "cast",    label = L["Preview cast"], notInterruptible = true },
+    party3 = { kind = "cast",    label = L["Preview cast with a long spell name"], notInterruptible = true },
     party4 = { held = "interrupted" },
     player = { kind = "cast",    label = L["Preview cast"] },
 }
@@ -86,6 +85,9 @@ local TARGET_SEP, TARGET_LEAD = " \194\187 ", "\194\187 "
 local bars = {}          -- unit → element
 CastBars.__bars = bars
 local cfg                -- NS.db.profile.castbar, re-bound by rebind() (below)
+-- Interrupt hold duration and Cast fade duration, seconds. Read on the bar's OnUpdate, so taken here
+-- once per rebind() (options-ui-§29) and copied onto a bar as its cast ends.
+local holdTime, fadeTime
 local suspended = false
 
 -- The section the `cfg` upvalue holds, re-bound to the LIVE profile at every bulk entry (refreshAll,
@@ -95,7 +97,10 @@ local suspended = false
 -- the enable latch's Resume can reach a bar first, and a preview cast filled from the stale table read
 -- nil for `uninterruptibleColor` (R6-PF1). Nil until OnEnable, which every entry's guard relies on.
 local function rebind()
-    if cfg then cfg = NS.db.profile.castbar end
+    if cfg then
+        cfg = NS.db.profile.castbar
+        holdTime, fadeTime = cfg.holdDuration, cfg.fadeDuration
+    end
     return cfg
 end
 
@@ -118,32 +123,29 @@ local function shouldShow(el)
     return el.state ~= "idle"
 end
 
--- Which rung hid a casting bar, for the debug trace (debug-logging-§8: the not-shown decision is a
--- flow worth tracing). Mirrors shouldShow; reached only while debug logging is on.
-local function hiddenReason(el)
-    if NS.Perf.suspended then return "suspended by a perf run" end
-    if NS.GetSetting("enabled") ~= true then return "addon disabled" end
-    if not cfg.enabled then return "cast bars off" end
-    if not Units.InParty() then return "not in a party" end
-    if not Element.VisibilityAllows() then return "General visibility" end
-    if not Units.IsIncluded(el.unit) then return "unit not included" end
-    return "no party frame for the unit"
+-- What the trace says of a casting bar (debug-logging-§8): that it shows, or which rung hides it.
+-- Both on change per unit, never per cast (§9): the shown line once until the bar was hidden for a
+-- reason, the reason once until the bar shows. The end of a cast re-arms neither. `__hiddenWhy` is
+-- the state the diagnostics report prints. Reached only while logging is on.
+local function traceShown(el, show)
+    if el.state ~= "casting" or el.__previewing then el.__hiddenWhy = nil return end
+    local shows, hidden = "Cast:shows:" .. el.unit, "Cast:hidden:" .. el.unit
+    if show then
+        el.__hiddenWhy = nil
+        if NS.DebugOnce(shows, "Cast", "%s bar shows (%s)", el.unit, el.kind) then NS.DebugForget(hidden) end
+        return
+    end
+    local why = Element.WhyNot(cfg, el.unit, "cast bars off") or "addon stood down"
+    el.__hiddenWhy = why
+    if NS.DebugChanged(hidden, "Cast", "%s is casting but hidden: %s", el.unit, why) then
+        NS.DebugForget(shows)
+    end
 end
 
 local function refreshShown(el)
     local show = shouldShow(el)
     if show then el:Show() else el:Hide() end
-    if show or el.state ~= "casting" then
-        if el.__hiddenWhy then NS.DebugForget("Cast:hidden:" .. el.unit) end
-        el.__hiddenWhy = nil
-    elseif NS.State.debug then
-        -- Once per reason, not once per event: a cast held hidden would otherwise log every update.
-        -- The console's change gate holds the repeat; `__hiddenWhy` is the state the diagnostics
-        -- report prints.
-        local why = hiddenReason(el)
-        el.__hiddenWhy = why
-        NS.DebugChanged("Cast:hidden:" .. el.unit, "Cast", "%s is casting but hidden: %s", el.unit, why)
-    end
+    if NS.State.debug then traceShown(el, show) else el.__hiddenWhy = nil end
 end
 
 -- ── painting ──────────────────────────────────────────────────────────────────────────────────
@@ -177,20 +179,30 @@ end
 
 -- ── empowered stage pips (PFE#4) ─────────────────────────────────────────────────────────────
 
+local function stagesNotGiven(unit)
+    NS.DebugOnce("Cast:stagesNotGiven", "Cast", "empower stages not given (%s): no stage marks", unit)
+    return nil
+end
+
 --- The unit's stage shares as the client's own plain table, or nil. FAIL CLOSED: a secret table or
 --- any secret entry answers nil (no pips) before a single share meets arithmetic, because whether
 --- these returns are secret for a party member is unmeasured (docs/midnight-quirks.md, Empowered
---- casts). Logged once to the debug console.
+--- casts). An empowered cast left without marks says why in the debug console, once per reason: the
+--- call raised, the client gave nothing usable, or a value is secret.
 local function readStages(unit)
     local fn = UnitEmpoweredStagePercentages
     if type(fn) ~= "function" then return nil end
     local ok, shares = pcall(fn, unit)
-    if not ok or shares == nil then return nil end
+    if not ok then
+        NS.DebugOnce("Cast:stagesRefused", "Cast", "empower stages refused (%s): %s", unit, shares)
+        return nil
+    end
     if Compat.IsSecret(shares) then
         NS.DebugOnce("Cast:stagesSecret", "Cast", "empower stages are secret (%s): no stage marks", unit)
         return nil
     end
-    if type(shares) ~= "table" then return nil end
+    -- No answer, an answer of another shape and an empty table all leave the bar without marks.
+    if type(shares) ~= "table" or shares[1] == nil then return stagesNotGiven(unit) end
     for i = 1, MAX_PIPS + 1 do
         local v = shares[i]
         if v == nil then break end
@@ -198,7 +210,7 @@ local function readStages(unit)
             NS.DebugOnce("Cast:stagesSecret", "Cast", "empower stages are secret (%s): no stage marks", unit)
             return nil
         end
-        if type(v) ~= "number" then return nil end
+        if type(v) ~= "number" then return stagesNotGiven(unit) end
     end
     return shares
 end
@@ -384,13 +396,19 @@ local function paintHeld(el, reason)
     el.text2:SetText("")
 end
 
+--- Begin the fade. The bar keeps the length it started with, so a slider moved mid-fade waits for
+--- the next cast that ends.
+local function beginFade(el)
+    el.state, el.fade, el.fadeLength = "fading", fadeTime, fadeTime
+end
+
 --- End the current cast: plainly (hide or fade), or as interrupted/failed (hold in the failed
 --- color with the client's own localized word, then fade).
 local function stop(el, reason)
     if el.state ~= "casting" then return end
     el.kind, el.duration, el.notInterruptible = nil, nil, nil
     if reason then
-        el.state, el.hold = "holding", HOLD_TIME
+        el.state, el.hold = "holding", holdTime
         paintHeld(el, reason)
         NS.CombatStats.castsInterrupted = (NS.CombatStats.castsInterrupted or 0) + 1
         NS.Debug("Cast", "%s %s", el.unit, reason)
@@ -400,7 +418,7 @@ local function stop(el, reason)
     el.shield:SetAlpha(0)
     clearPips(el)
     if cfg.fadeOut then
-        el.state, el.fade = "fading", FADE_TIME
+        beginFade(el)
         return
     end
     idle(el)
@@ -430,7 +448,7 @@ end
 local function tickHolding(el, elapsed)
     el.hold = el.hold - elapsed
     if el.hold > 0 then return end
-    if cfg.fadeOut then el.state, el.fade = "fading", FADE_TIME else idle(el) end
+    if cfg.fadeOut then beginFade(el) else idle(el) end
 end
 
 -- Fading out: alpha down to nothing, then idle.
@@ -440,7 +458,7 @@ local function tickFading(el, elapsed)
         idle(el)
         return
     end
-    el:SetAlpha((el.__alpha or 1) * el.fade / FADE_TIME)
+    el:SetAlpha((el.__alpha or 1) * el.fade / el.fadeLength)
 end
 
 -- Built once at file load; the handler only looks a step up.
@@ -455,12 +473,23 @@ end
 
 -- ── events ────────────────────────────────────────────────────────────────────────────────────
 
+-- The other end of a cast event: the client gave no cast to show. Once per unit until one is read.
+local function traceRead(el)
+    local key = "Cast:unread:" .. el.unit
+    if el.state == "casting" then
+        NS.DebugForget(key)
+    else
+        NS.DebugOnce(key, "Cast", "%s cast event, but the client gives no cast", el.unit)
+    end
+end
+
 local function render(el, hint)
     local t1 = Perf.on and debugprofilestop()
     start(el, hint)
     if el.state == "casting" then
         NS.CombatStats.castsStarted = (NS.CombatStats.castsStarted or 0) + 1
     end
+    if NS.State.debug then traceRead(el) end
     if t1 then Perf.Note("castRender", debugprofilestop() - t1, "castEvent") end
 end
 
@@ -610,6 +639,7 @@ end
 
 function CastBars:OnEnable()
     cfg = NS.db.profile.castbar
+    rebind()
     for _, unit in ipairs(Units.LIST) do
         -- Parented to the unit's cast bar fade frame, which dims it when the member is out of range
         -- (modules/RangeFade.lua).

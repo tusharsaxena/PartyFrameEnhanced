@@ -5,7 +5,7 @@ the addon carries a workaround for, where it lives, and what breaks if the worka
 The first part below is the collection's client-quirks catalog, vendored from the standard and
 replaced wholesale on every re-vendor, so never edit inside its markers; this addon's own entries follow it.
 
-<!-- BEGIN VENDORED: quirks catalog v2.153.1 (source: WowAddonStandards) -->
+<!-- BEGIN VENDORED: quirks catalog v2.154.0 (source: WowAddonStandards) -->
 > Part of the **[Ka0s WoW Addon Standard](https://github.com/tusharsaxena/WowAddonStandards/blob/master/standards/STANDARDS.md)** — the split standard. This section is vendored whole into the `docs/midnight-quirks.md` of every addon that ships on Retail (§1), so its links are absolute. Cross-references use the `filename-§N` form (see the index's section map).
 
 ## Client quirks
@@ -426,7 +426,8 @@ member frame and replays them on its own per-unit fade frame:
 - a secret **number** is tried on `SetAlpha` under `pcall`. If the client refuses it, the raid-style
   frame's own `outOfRange` flag (possibly secret too) goes through `SetAlphaFromBoolean` instead.
   Which path runs in an instance is smoke check FADE-2;
-- the fade frame's `GetAlpha` is never read back. After `SetAlphaFromBoolean` it is secret, and it
+- the fade frame's `GetAlpha` is read back for the diagnostics report alone (`RangeFade.AlphaNow`, under
+  `pcall`), and nothing acts on it. After `SetAlphaFromBoolean` it is secret, and it
   never has to be multiplied with anything: the elements are the fade frame's children, so the
   client multiplies the two alphas itself.
 
@@ -457,7 +458,8 @@ cast's STOP.
 (`UNIT_SPELLCAST_EMPOWER_*`) decides otherwise. Empowered casts fill (ElapsedTime), channels drain
 (RemainingTime). Stage marks (PFE-4, issue #4) come from `UnitEmpoweredStagePercentages`, read at each
 start of an empowered cast and **failing closed**: a secret table, or any secret entry, draws no marks
-and logs one `[Cast]` debug line, checked before a single share is summed or compared. Whether the
+and logs one `[Cast]` debug line, checked before a single share is summed or compared. A call that
+raises, or an answer that is not a filled table, draws none either and has its own line. Whether the
 returns are secret for a party member in combat is unmeasured; smoke check CAST-11 records what the
 client does. The marks are placed at each stage's running sum times the bar's width, re-placed on the
 bar's `OnSizeChanged`, and the last share (the hold at full charge, which ends at the bar's end) draws

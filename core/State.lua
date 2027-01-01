@@ -11,6 +11,7 @@ local _, NS = ...
 --   inParty   the last NS.Units.InParty answer, so a roster change republishes only on a flip
 --   followRefused  member frames whose secure wrap the client refused (modules/SecureFollow.lua);
 --             each keeps the in-combat fade
+--   followRefusedWhy  the first of those refusals' error, as the client gave it (the report)
 NS.State = NS.State or {}
 local State = NS.State
 State.debug    = State.debug or false

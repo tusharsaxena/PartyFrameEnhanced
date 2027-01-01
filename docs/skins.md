@@ -92,8 +92,9 @@ collection's first adopter; only the paths, the brand and the preview are this a
   also runs after every `RunMigrations` and first in every profile adopt. Stored colors and picks
   stay for a player who turns a companion off ([schema.md](schema.md#migrations)).
 - **The free-placement holders** (`modules/Anchor.lua`) are the one surface outside the HUD this addon
-  draws: the plate reads `pf.mover`, and the caption takes `S.Text`'s accent role (gold under Ka0s
-  Default, as before, in the skin's body face).
+  draws: the plate reads `pf.mover`, the caption takes `S.Text`'s accent role (gold under Ka0s
+  Default, as before, in the skin's body face), and the settings mark beside it rests in `icon.tint` and
+  lights `text.link` under the pointer.
 - **The first-run skin picker** (O3; X6). `NS.MaybeShowSkinPicker` shows the library's picker
   (`O.SkinPicker`) while the profile's `skin.pickerSeen` is false and the addon stands up: two seconds
   after the login or reload entry, and after every profile event, because a new, copied or reset

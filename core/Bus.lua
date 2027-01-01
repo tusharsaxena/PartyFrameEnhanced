@@ -93,7 +93,8 @@ function NS.BusStandUp()
             for i = 1, #list do seen = seen or list[i] == name end
             if not seen then list[#list + 1] = name end
         end
-        if NS.Debug then NS.Debug("Bus", "rejected on stand-up: %s", table.concat(rejected, ", ")) end
+        -- Joined behind the gate (debug-logging-§4): nothing is built with logging off.
+        if NS.State.debug then NS.Debug("Bus", "rejected on stand-up: %s", table.concat(rejected, ", ")) end
     end
     return replayed
 end

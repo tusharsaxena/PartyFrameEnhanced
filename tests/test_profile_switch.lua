@@ -116,6 +116,35 @@ test("profile switch: a real SetProfile each way follows the profile", case(func
   end
 end))
 
+-- How long party1's interrupted cast is still held `seconds` after the interrupt (true) or not.
+local function heldAfter(seconds)
+  NS.HideSkinPicker()   -- a new profile's first-run picker unlocks, which puts placeholders on the bars
+  settle()
+  local el = NS.CastBars.__bars.party1
+  mocks.__casts.party1 = { kind = "cast", name = "Heal" }
+  el:__fire("OnEvent", "UNIT_SPELLCAST_START", "party1")
+  mocks.__casts.party1 = nil
+  el:__fire("OnEvent", "UNIT_SPELLCAST_INTERRUPTED", "party1")
+  T.assertEqual(el.state, "holding", "the interrupt is held")
+  local step = el:GetScript("OnUpdate")
+  step(el, seconds)
+  local held = el.state == "holding"
+  while el:GetScript("OnUpdate") do step(el, 5) end
+  return held
+end
+
+test("profile switch: a cast bar holds an interrupt for the new profile's time", case(function(_, start)
+  -- red under: the time cached where a profile event does not refresh it (options-ui-§29).
+  NS.SetByPath("castbar.holdDuration", 1.5)
+  assertTrue(heldAfter(1), "this profile's 1.5 seconds")
+  NS.db:SetProfile(FREE)
+  T.assertFalse(heldAfter(1), "the other profile's 0.5 seconds")
+  NS.db:SetProfile(start)
+  assertTrue(heldAfter(1), "back on 1.5 seconds")
+  NS.Helpers.RestoreDefaults("castbar", NS.Helpers.__panelFor("castbar"))
+  T.assertFalse(heldAfter(1), "the page's Defaults: 0.5 seconds")
+end))
+
 test("profile switch: Reset all settings on a free profile returns it to attached", case(function(frames)
   NS.db:SetProfile(FREE)
   settle()

@@ -15,7 +15,8 @@ local _, NS = ...
 --   section  the CONFIG payload for the row: "master", "general", "castbar", "target", "pet".
 --            Derived from the path's first segment when absent; flat paths are "master".
 --
--- NO ROW CARRIES `disabledIf` on a color (options-ui-§17, anti-pattern #74).
+-- NO SWATCH THAT A CLASS COLOR OR A SKIN STANDS IN FOR CARRIES `disabledIf` (options-ui-§17, anti-pattern
+-- #74). The target frames' three reaction colors do: nothing reads them while Color NPCs by reaction is off.
 
 NS.Schema = NS.Schema or {}
 
@@ -317,18 +318,27 @@ NS.__schema, NS.__schemaLib = inst, SchemaLib
 -- ── the host names, bound onto the instance ──────────────────────────────────────────────────
 
 function NS.RegisterSchemaRows(rows) inst.AddRows(rows) end
+
+--- A row this addon writes itself, given the library's default sentence (options-ui-§32): `desc` is
+--- what the row changes, and the hover adds "Default: <value>." right after it, worked out from the
+--- row's own default (LibKa0s OptionsDefaultLine: `defaultAfter`, and `defaultText` where the row
+--- names its default in words). `tail` is what follows, the fixed "Needs ..." and "Multiplied by ..."
+--- sentences. A palette swatch has no sentence: its default is a table, and the swatch shows it.
+function NS.WithDefault(row)
+    row.defaultAfter = row.desc
+    if row.tail then row.desc, row.tail = row.desc .. " " .. row.tail, nil end
+    return row
+end
 NS.FindSchemaRow = inst.FindRow
 NS.SetByPath     = inst.Set
 NS.ApplyDefault  = inst.ApplyDefault
 NS.Bulk = { Begin = inst.BulkBegin, End = inst.BulkEnd, Run = inst.BulkRun }
 
--- Allocation-free on a warm path: tests/perf.lua's resolveUnchanged measures 0 bytes/iter, under a 24-byte ceiling.
-NS.ResolvePath = SchemaLib.Read
-NS.SetPath     = SchemaLib.Write
-
 --- Read a setting: the row's own get, else the profile, else the shipped default (which is also
 --- the answer before the db opens). With `unit` (the panel editing one unit, PFE#5), that unit's
 --- stored override comes first, and the base answers a key it does not override.
+--- Allocation-free without `unit`: tests/perf.lua's resolveUnchanged measures 0 bytes/iter, under a
+--- 24-byte ceiling.
 function NS.GetSetting(path, unit)
     if unit ~= nil then
         local section, key = path:match("^(%a+)%.([^%.]+)$")

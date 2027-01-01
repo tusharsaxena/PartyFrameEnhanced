@@ -213,7 +213,8 @@ local Helpers = NS.Helpers
 
 NS.RegisterOptionsPage = function(key, name, builder) Helpers.RegisterOptionsPage(key, name, builder) end
 NS.CreateOptionsPanel  = function() Helpers.CreateOptionsPanel() end
-NS.OpenOptionsPanel    = function() Helpers.OpenOptionsPanel() end
+-- With a page key, that page (a holder's settings mark, modules/Anchor.lua); with none, the landing page.
+NS.OpenOptionsPanel    = function(pageKey) Helpers.OpenOptionsPanel(pageKey) end
 NS.RefreshOptionsPanel = function() Helpers.RefreshAllPanels() end
 -- The same refresh run as a view switch for every page (LibKa0s#160, OptionsTabbed minor 5): a
 -- profile change and the banner's unit switch move nothing structural, so a kept tab body survives

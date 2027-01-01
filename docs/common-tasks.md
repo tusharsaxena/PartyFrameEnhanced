@@ -11,6 +11,9 @@ Recipes for the changes this addon actually gets. Each ends at the green gate: `
    `type`, `label`, `desc`, `default`. A font, border or bar block comes from `H.FontGroup` /
    `H.BorderGroup` / `H.BarGroup`, never typed out; a color row comes with its class-color companion
    (`H.ColorPair`).
+   Wrap a row you write yourself in `NS.WithDefault`, which puts its default in the tooltip; what the
+   setting needs or is multiplied by goes in `tail`, not in `desc` (options-ui-§32). A setting only one
+   client has carries `clients = { "retail" }` or `{ "forever" }` (clients-§4).
    A row on a feature page's Bar, Text, Icon or Marker tab is stamped `perUnit` by
    `settings/ElementRows.lua`'s `Finish`, so a unit's own style reaches it; the module reads it through
    `NS.UnitStyle.For(section, unit)`, never the section table.

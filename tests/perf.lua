@@ -459,6 +459,18 @@ end
 -- 7 -> 8 widgets), and the library applies that scale on each show of the console, 144 bytes, which
 -- debugConsoleReopen and reportStatus (it opens the console) both carry. petFramesTabBar's composed
 -- rows carry the default sentence's stamp (429426 -> 432546). The four are re-pinned by the same rule.
+-- Re-measured 2026-12-31 for the settings review of 2026-12-30, each row with the change that moved it:
+-- castBarsPageFirstOpen draws two more sliders (364325 -> 401941 bytes, 9 -> 13 widgets).
+-- The two Marker tabs draw Marker size (126282 -> 136722 and 126014 -> 136454 bytes, 10 -> 11 widgets), and
+-- reportList prints the four new rows (174 -> 178 lines). On WoW Forever the library copies Cast Bars' row
+-- list without the two Retail rows at every draw (clients-§4), about 1.2 KB: castBarsTabGeneral
+-- (26986 bytes) and castBarsTabBarRevisit (30678) moved for it.
+-- The seven preview rows were measured with logging on until 2026-12-31, by accident: the diagnostics
+-- row before them turns it on for the session. They run with it off now, as the client does unless a
+-- player asks, so a trace line no longer costs a transition's budget, and their ceilings came down to
+-- the new figures by the same rule (previewStart, for one, 38500 -> 16600 bytes).
+-- reportDiagnostics' line ceiling moved with them, 99 -> 101: the report gained two lines, the units'
+-- own styles and what each unit is faded to now (it prints 100; its bytes and calls stayed under).
 local BUDGET_CEIL = {
   debugConsoleFirstOpen          = { bytes = 292200, api = 60, widgets = 0, frames = 18 },
   debugConsoleReopen             = { bytes = 250, api = 0, widgets = 0, frames = 0 },
@@ -474,14 +486,14 @@ local BUDGET_CEIL = {
   generalTabSkin                 = { bytes = 528800, api = 5, widgets = 49, frames = 0 },
   generalTabMastercontrols       = { bytes = 22600, api = 5, widgets = 0, frames = 0 },
   generalTabSkinRevisit          = { bytes = 23300, api = 4, widgets = 0, frames = 0 },
-  castBarsPageFirstOpen          = { bytes = 371200, api = 12, widgets = 10, frames = 7 },
+  castBarsPageFirstOpen          = { bytes = 410000, api = 12, widgets = 14, frames = 7 },
   castBarsPageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
   castBarsTabSizeandposition     = { bytes = 349300, api = 5, widgets = 26, frames = 0 },
   castBarsTabBar                 = { bytes = 592000, api = 21, widgets = 60, frames = 0 },
-  castBarsTabBarRevisit          = { bytes = 30300, api = 18, widgets = 0, frames = 0 },
+  castBarsTabBarRevisit          = { bytes = 31300, api = 18, widgets = 0, frames = 0 },
   castBarsTabText                = { bytes = 371300, api = 9, widgets = 33, frames = 0 },
   castBarsTabIcon                = { bytes = 108900, api = 5, widgets = 8, frames = 0 },
-  castBarsTabGeneral             = { bytes = 26300, api = 5, widgets = 0, frames = 0 },
+  castBarsTabGeneral             = { bytes = 27600, api = 5, widgets = 0, frames = 0 },
   castBarsBannerUnit             = { bytes = 755600, api = 22, widgets = 62, frames = 0 },
   castBarsBannerAll              = { bytes = 44500, api = 20, widgets = 1, frames = 0 },
   targetFramesPageFirstOpen      = { bytes = 363900, api = 12, widgets = 10, frames = 7 },
@@ -490,7 +502,7 @@ local BUDGET_CEIL = {
   targetFramesTabBar             = { bytes = 553000, api = 21, widgets = 56, frames = 0 },
   targetFramesTabBarRevisit      = { bytes = 30100, api = 18, widgets = 0, frames = 0 },
   targetFramesTabText            = { bytes = 351800, api = 9, widgets = 34, frames = 0 },
-  targetFramesTabMarker          = { bytes = 128400, api = 5, widgets = 11, frames = 0 },
+  targetFramesTabMarker          = { bytes = 139500, api = 5, widgets = 11, frames = 0 },
   targetFramesTabGeneral         = { bytes = 26300, api = 5, widgets = 0, frames = 0 },
   targetFramesBannerUnit         = { bytes = 884500, api = 22, widgets = 58, frames = 0 },
   targetFramesBannerAll          = { bytes = 44300, api = 20, widgets = 1, frames = 0 },
@@ -500,21 +512,21 @@ local BUDGET_CEIL = {
   petFramesTabBar                = { bytes = 441200, api = 21, widgets = 44, frames = 0 },
   petFramesTabBarRevisit         = { bytes = 28400, api = 18, widgets = 0, frames = 0 },
   petFramesTabText               = { bytes = 307700, api = 9, widgets = 30, frames = 0 },
-  petFramesTabMarker             = { bytes = 128200, api = 5, widgets = 11, frames = 0 },
+  petFramesTabMarker             = { bytes = 139200, api = 5, widgets = 11, frames = 0 },
   petFramesTabGeneral            = { bytes = 26100, api = 5, widgets = 0, frames = 0 },
   petFramesBannerUnit            = { bytes = 612300, api = 22, widgets = 46, frames = 0 },
   petFramesBannerAll             = { bytes = 42000, api = 20, widgets = 1, frames = 0 },
-  reportDiagnostics              = { bytes = 220200, api = 116, widgets = 0, frames = 1, lines = 99 },
-  reportList                     = { bytes = 124900, api = 0, widgets = 0, frames = 0, lines = 177 },
+  reportDiagnostics              = { bytes = 220200, api = 116, widgets = 0, frames = 1, lines = 101 },
+  reportList                     = { bytes = 124900, api = 0, widgets = 0, frames = 0, lines = 179 },
   reportStatus                   = { bytes = 7100, api = 10, widgets = 0, frames = 0, lines = 8 },
   reportProfileList              = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
-  previewStart                   = { bytes = 38500, api = 460, widgets = 0, frames = 0 },
-  previewStartStandInFirst       = { bytes = 88900, api = 390, widgets = 0, frames = 3 },
-  previewStartStandIn            = { bytes = 43200, api = 352, widgets = 0, frames = 0 },
-  previewStartPanelOpen          = { bytes = 32600, api = 460, widgets = 0, frames = 0 },
-  previewStop                    = { bytes = 25500, api = 612, widgets = 0, frames = 0 },
-  previewStopStandIn             = { bytes = 22300, api = 339, widgets = 0, frames = 0 },
-  previewStopPanelOpen           = { bytes = 28000, api = 612, widgets = 0, frames = 0 },
+  previewStart                   = { bytes = 16600, api = 446, widgets = 0, frames = 0 },
+  previewStartStandInFirst       = { bytes = 58700, api = 363, widgets = 0, frames = 3 },
+  previewStartStandIn            = { bytes = 13800, api = 342, widgets = 0, frames = 0 },
+  previewStartPanelOpen          = { bytes = 19000, api = 446, widgets = 0, frames = 0 },
+  previewStop                    = { bytes = 11200, api = 598, widgets = 0, frames = 0 },
+  previewStopStandIn             = { bytes = 10600, api = 329, widgets = 0, frames = 0 },
+  previewStopPanelOpen           = { bytes = 13600, api = 598, widgets = 0, frames = 0 },
 }
 
 local PB = dofile("tests/_kit/perf_budget.lua")
@@ -683,6 +695,8 @@ do
 
   -- ── report verbs ──
   -- Each into an emptied console, so every iteration is the same report. `lines` is what it wrote.
+  -- Logging goes on first, so what login held for the console lands here and not in the first of them.
+  NS.DebugLog:SetEnabled(true)
   local diagLines = 0
   B:frame("reportDiagnostics", function()
     diagLines = diagLines + (NS.DebugLog:RunDiagnostics() or 0)
@@ -701,6 +715,8 @@ do
 
   -- ── mode starts (performance-§13: a test mode start is a transition) ──
   -- The preview: `/pfe unlock` from locked paints every enabled element's placeholder.
+  -- With logging off, as at every login: the diagnostics report above turned it on.
+  NS.State.debug = false
   local function lock() slash("lock"); settle() end
   B:transition("previewStart", function() slash("unlock") end, spec("previewStart", {
     iters = 10, setup = lock }))

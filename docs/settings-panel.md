@@ -17,11 +17,16 @@ Notes line and the slash command list, with no tabs. Under it are five pages:
 
 | Page | Covers |
 |---|---|
-| General | **Master controls**: enable, general visibility, master scale / opacity, lock, debug console, minimap button, reset position, reset all<br>**All elements**, what the three features share: *Party frames* (which frame system elements attach to; whether your own row is included; the frame strata), *Out-of-range fade* (Off, Copy party frame or Own range check, and an opacity per feature), then *Health updates* (one *Update health* switch and the *Target health refresh* pace, shared by target and pet frames)<br>**Window**: the window fade (LibKa0s#98), *Fade windows and displays*, *Fade-in duration (s)*, *Fade-out duration (s)*<br>**Skin** (the library's tab, last): the skin source, the nine skins, the Font and texture overrides, the Scope, *Copy to every Ka0s addon…* |
-| Cast Bars | **General**: enable, fade out when a cast ends<br>**Size and position**: size (width, height), then anchor mode, match width, the attached pin (points, offsets), the free stack (growth, spacing); only the block the anchor mode uses is drawn (`shownWhen`, LibKa0s v1.45.0)<br>**Bar**: the fill block, the spark and the empowered cast's stage marks, the cast-state palette, the background, the border block with *Show border*<br>**Text**: the shown text (spell name, cast target, time left), then the font block<br>**Icon**: spell icon and its side, the shield |
-| Target Frames | **General**: enable, click to target<br>**Size and position**: as Cast Bars<br>**Bar**: the fill block, NPC reaction colors, the background, the border block<br>**Text**: the shown text (name, health percent, target of target and its position), then the font block<br>**Marker**: the target's raid marker, its point on the bar, X/Y offsets |
-| Pet Frames | **General**: enable, click to target<br>**Size and position**: as Cast Bars<br>**Bar**: the fill block (*Use class color* = the owner's class), the background, the border block<br>**Text**: the shown text (name, health percent), then the font block<br>**Marker**: the pet's raid marker, its point on the bar, X/Y offsets |
+| General | **Master controls**: enable, general visibility, master scale / opacity, lock, debug console, minimap button, reset position, reset all<br>**All elements**, what the three features share: *Party frames* (which frame system elements attach to; whether your own row is included; the frame strata), *Out-of-range fade* (Off, Copy party frame or Own range check, and an opacity per feature), then *Health updates* (one *Update health* switch and the *Target health update interval*, shared by target and pet frames)<br>**Window**: the window fade (LibKa0s#98), *Fade windows and displays*, *Fade-in duration (s)*, *Fade-out duration (s)*, and *Tool window scale* (LibKa0s#167)<br>**Skin** (the library's tab, last): the skin source, the nine skins, the Font and texture overrides, the Scope, *Copy to every Ka0s addon…* |
+| Cast Bars | **General**: enable, how long an interrupted cast stays up, fade out when a cast ends and how long that takes<br>**Size and position**: size (width, height), then anchor mode, match width, the attached pin (points, offsets), the free stack (growth, spacing); only the block the anchor mode uses is drawn (`shownWhen`, LibKa0s v1.45.0)<br>**Bar**: the fill block, the spark and the empowered cast's stage marks, the cast-state palette, the background, the border block with *Show border*<br>**Text**: the shown text (spell name, cast target, time left), then the font block<br>**Icon**: spell icon and its side, the shield |
+| Target Frames | **General**: enable, click to target<br>**Size and position**: as Cast Bars<br>**Bar**: the fill block, NPC reaction colors, the background, the border block<br>**Text**: the shown text (name, health percent, target of target and its position), then the font block<br>**Marker**: the target's raid marker, its point on the bar, its size, X/Y offsets |
+| Pet Frames | **General**: enable, click to target<br>**Size and position**: as Cast Bars<br>**Bar**: the fill block (*Use class color* = the owner's class), the background, the border block<br>**Text**: the shown text (name, health percent), then the font block<br>**Marker**: the pet's raid marker, its point on the bar, its size, X/Y offsets |
 | Profiles | AceDBOptions: create, switch, copy, reset, delete profiles |
+
+A tooltip says what the setting changes, then its default, then what it needs and what multiplies it
+(options-ui-§32). The library puts the default in at the hover, from the row's own: `NS.WithDefault`
+(`settings/Schema.lua`) stamps the rows this addon writes, and the composers stamp theirs. A color has
+no default sentence, since its swatch shows it.
 
 ## General
 
@@ -47,9 +52,9 @@ free-placement stacks are movable, so every row applies.
 The two reset rows above, and each page's **Defaults** header button.
 
 - **Defaults** (header button, per page): that page's rows only, one `[Set] reset <page>: N rows` line.
-  Each tooltip says what it resets. General's reads *Restore Master controls, All elements, Window and the
-  Skin tab on this profile to their addon defaults. Minimap button is not changed.* (options-ui-§13);
-  each feature page's reads *Restore every <page> setting on this profile to its addon default, each unit's own style included.*
+  Each tooltip says what it resets. General's reads *Restore every General setting on this profile to its default: Master
+  controls, All elements, Window and the Skin tab. Minimap button is not changed.* (options-ui-§13);
+  each feature page's reads *Restore every <page> setting on this profile to its default: every tab, and each unit's own style.*
 - **Reset all settings** / `/pfe resetall`: a **profile reset** of the active profile — the same act as
   Profiles → Reset Profile. The popup text is the collection's one wording, verbatim. The button's press and
   the popup's **Yes** each refuse in combat through the library's `O.RefuseInCombat("defaults", "all")`
@@ -76,7 +81,7 @@ Three subsections on one tab, all on the General page, so General's **Defaults**
 |---|---|---|
 | Frame system | `general.provider` | Automatic / Blizzard / EllesmereUI; Providers re-resolves (CONFIG "general") |
 | Include my own row | `general.includePlayer` | the player's elements, wherever the frame system shows the player (on Blizzard classic, which shows no player among its members, beside `PlayerFrame`, #8) and always in free placement |
-| Frame strata | `general.strata` | the layer every element draws on, set on each unit's fade frame. *Match party frames* (default) copies the unit's party frame's strata and sits one level above the highest frame in it, so an attached cast bar draws over the party frame and windows that cover the party frames cover the elements too; with no party frame, any member frame of the active system, else LOW; a party frame that cannot be read (forbidden, or a refused read) lands on LOW, 50 levels over UIParent. Forbidden children (Blizzard's aura buttons), and any child whose level read is refused, are skipped in the level walk with everything under them. Background / Low / Medium / High / Dialog fix the strata. The free-placement holders follow, at their stack's lowest fade level. Written through `NS.RunSecure("fade:strata")`: the fade frames parent secure buttons. The tooltip ends with the library's strata tooltip (`O.StrataTooltip`), which says what Dialog covers |
+| Frame strata | `general.strata` | the layer every element draws on, set on each unit's fade frame. *Match party frames* (default) copies the unit's party frame's strata and sits one level above the highest frame in it, so an attached cast bar draws over the party frame and windows that cover the party frames cover the elements too; with no party frame, any member frame of the active system, else LOW; a party frame that cannot be read (forbidden, or a refused read) lands on LOW, 50 levels over UIParent. Forbidden children (Blizzard's aura buttons), and any child whose level read is refused, are skipped in the level walk with everything under them. Background / Low / Medium / High / Dialog fix the strata. The free-placement holders follow, at their stack's lowest fade level. Written through `NS.RunSecure("fade:strata")`: the fade frames parent secure buttons. The tooltip goes on with the library's strata tooltip (`O.StrataTooltip`), which says what Dialog covers, and ends with the default |
 
 #### Out-of-range fade
 
@@ -86,7 +91,7 @@ on the other two modes (`modules/RangeFade.lua`).
 | Control | Schema path | Behavior |
 |---|---|---|
 | Out-of-range fade (solo) | `general.rangeFadeMode` | **Copy party frame** (default): each unit's cast bar, target frame and pet frame take its party frame's own out-of-range alpha, copied from EllesmereUI's and Blizzard raid-style's own fade, or on Blizzard classic (which does not fade) a ~40-yard `UnitInRange` check at 0.5. **Own range check**: the addon measures the range itself with the class's friendly spell (a heal; Living Flame, Shadowstep) or, for a dead member, its resurrect, through `C_Spell.IsSpellInRange`, falling back to `UnitInRange`, and fades each feature to its opacity below. **Off**: every fade frame at full alpha. v7 moved the old *Fade with party frames* off here as Off |
-| Cast bar opacity | `general.rangeAlphaCast` | 0-1, step 0.05, default 0.5: a cast bar's opacity while its member is out of range. Dims off Own range check |
+| Cast bar opacity | `general.rangeAlphaCast` | 0% to 100% in 5% steps, default 50% (stored 0 to 1): a cast bar's opacity while its member is out of range, multiplied by Master opacity. Dims off Own range check |
 | Target frame opacity | `general.rangeAlphaTarget` | the same for target frames; the range is to the party member, not to their target (the owner's ruling) |
 | Pet frame opacity | `general.rangeAlphaPet` | the same for pet frames |
 
@@ -97,7 +102,7 @@ One switch and one pace for both unit-button features, so target and pet frames 
 | Control | Schema path | Behavior |
 |---|---|---|
 | Update health | `general.updateHealth` | off: target and pet bars are drawn full with no percent; the target ticker runs only to repaint a target that had not resolved yet, and no pet health event is registered. *Show health percent* on both Text tabs dims with it |
-| Target health refresh (seconds) | `general.tickInterval` | the target health ticker's pace (0.1–1.0); a new pace restarts a running ticker. Pets update from the game's own health events, so it does not apply to them. Dimmed while *Update health* is off; its tooltip ends *Needs Update health.* |
+| Target health update interval (seconds) | `general.tickInterval` | the target health ticker's pace (0.1–1.0), which repaints *Show target of target* too; a new pace restarts a running ticker. Pets update from the game's own health events, so it does not apply to them. Dimmed while *Update health* is off and no unit shows the target of target; its tooltip ends *Needs Update health or Show target of target (Target Frames > Text).* |
 
 ### Window
 
@@ -168,14 +173,14 @@ composers, and every companion there resolves to the **tracked unit's** class
 
 | Subgroup | Controls → path |
 |---|---|
-| — | Enable cast bars → `enabled` · Fade out when a cast ends → `fadeOut` (every ended cast, an interrupted one after its hold) |
+| — | Enable cast bars → `enabled` · Interrupt hold duration (seconds) → `holdDuration` (0 to 3 in 0.1 steps, default 0.5: how long an interrupted or failed cast stays up; 0 fades or hides it at once) · Fade out when a cast ends → `fadeOut` (every ended cast, an interrupted one after its hold) · Cast fade duration (seconds) → `fadeDuration` (0.1 to 2 in 0.1 steps, default 0.3; dimmed while the fade is off) |
 
 ### Size and position
 
 | Subgroup | Controls → path |
 |---|---|
-| Size | Width (px) → `width` (dimmed while attached with *Match party frame width* on; its tooltip says so) · Height (px) → `height` |
-| Position | Anchor mode → `anchorMode` · Match party frame width → `matchWidth` (dimmed in free placement; its tooltip says so) |
+| Size | Width (px) → `width` (dimmed while attached with *Match party frame width* on; its tooltip says it is not read then) · Height (px) → `height` |
+| Position | Anchor mode → `anchorMode` · Match party frame width → `matchWidth` (dimmed in free placement; its tooltip ends *Needs Anchor mode set to Attach to party frames.*) |
 | Attached to party frames | Anchor point → `point` · Party frame point → `relativePoint` · X offset (px) / Y offset (px) → `offsetX`/`offsetY` (drawn only while attached) |
 | Free placement | Growth direction → `growth` · Spacing (px) → `spacing` (drawn only in free placement) |
 
@@ -183,14 +188,19 @@ Only the block the current anchor mode uses is drawn (the library's `shownWhen`)
 mode redraws the tab once, on the next frame. The hidden block's rows stay in the schema, keep their
 stored values, and `/pfe set` still writes them. *Width* and *Match party frame width* are dimmed
 instead (`disabledIf`), as their tooltips say. Every pixel row's label carries "(px)"
-(options-ui-§21).
+(options-ui-§21). The tooltips that name the display (*Width of each cast bar, …*) are the page's own words,
+handed to the shared row set.
+
+While unlocked in free placement, the settings mark beside a stack's name opens that feature's page, and so does a
+right-click on the name or the plate (`modules/Anchor.lua`, through `NS.OpenOptionsPanel(page)`, which the library
+refuses in combat).
 
 ### Bar
 
 | Subgroup | Controls → path |
 |---|---|
-| Fill | Bar texture · Bar opacity · Normal cast color (`barColor`) · Use class color · Use the skin's texture → `barTextureFromSkin` · Use the skin's color → `barColorFromSkin` · Show spark → `showSpark` · Show empower stages → `showEmpowerStages` (the bar block's `extra` rows: the spark rides the fill, the stage marks divide it; Retail only in practice) |
-| Cast state colors | Channel · Empowered · Can't be interrupted · Interrupted (palette: no companion) |
+| Fill | Bar texture · Bar opacity · Normal cast color (`barColor`) · Use class color · Use the skin's texture → `barTextureFromSkin` · Use the skin's color → `barColorFromSkin` · Show spark → `showSpark` · Show empower stages → `showEmpowerStages` (the bar block's `extra` rows: the spark rides the fill, the stage marks divide it, and the row is on Retail alone) |
+| Cast state colors | Channel · Empowered (Retail alone) · Can't be interrupted · Interrupted (palette: no companion) |
 | Background | Background color → `bgColor` · Use class color → `useClassColorBg` · Use the skin's color → `bgColorFromSkin` |
 | Border | Show border (off by default; a skin's real style draws regardless) · Border style · Border thickness (px) · Border color · Use class color · Use the skin's border → `borderStyleFromSkin` · Use the skin's color → `borderColorFromSkin` (order 140, after Background) |
 
@@ -241,23 +251,23 @@ As on Cast Bars.
 
 | Subgroup | Controls → path |
 |---|---|
-| Fill | Bar texture · Bar opacity · Bar color · Use class color (a **player** target's class) · Use the skin's texture |
-| Reaction colors | Color NPCs by reaction → `colorReaction` · Hostile · Neutral · Friendly (palette: no companion; each swatch's tooltip ends *Needs Color NPCs by reaction.*) |
-| Background | Background color · Use class color |
+| Fill | Bar texture · Bar opacity · Bar color · Use class color (a **player** target's class) · Use the skin's texture · Use the skin's color |
+| Reaction colors | Color NPCs by reaction → `colorReaction` · Hostile · Neutral · Friendly (palette: no companion; the three dim while Color NPCs by reaction is off, and each tooltip ends *Needs Color NPCs by reaction.*) |
+| Background | Background color · Use class color · Use the skin's color |
 | Border | the border block, as on Cast Bars |
 
 ### Text
 
 | Subgroup | Controls → path |
 |---|---|
-| Shown text | Show name → `showName` · Show health percent → `showPercent` (dimmed while Update health is off; its tooltip ends *Needs Update health (the General page > All elements).*) · Show target of target → `showToT` (off by default; a line of its own, *» Name*, in the class color when the game answers the class plainly) · Target of target position → `totPoint` (*Below the bar*, the default, or *Above the bar*; dimmed while the line is off). The line refreshes on the target health ticker (*Target health refresh*), which runs while it is on, in combat too |
+| Shown text | Show name → `showName` · Show health percent → `showPercent` (dimmed while Update health is off; its tooltip ends *Needs Update health (the General page > All elements).*) · Show target of target → `showToT` (off by default; a line of its own, *» Name*, in the class color when the game answers the class plainly) · Target of target position → `totPoint` (*Below the bar*, the default, or *Above the bar*; dimmed while the line is off). The line refreshes on the target health ticker (*Target health update interval*), which runs while it is on, in combat too |
 | Font | the font block |
 
 ### Marker
 
 | Subgroup | Controls → path |
 |---|---|
-| — | Show raid marker → `showMarker` · Bar anchor point → `markerPoint` · X offset (px) / Y offset (px) → `markerOffsetX`/`markerOffsetY` (the last three dimmed while the marker is off; each tooltip ends *Needs Show raid marker.*) |
+| — | Show raid marker → `showMarker` · Bar anchor point → `markerPoint` · Marker size (px, 0 = bar height) → `markerSize` (0 to 64, default 0: as tall as the bar; a size of its own is multiplied by Master scale) · X offset (px) / Y offset (px) → `markerOffsetX`/`markerOffsetY` (the last four dimmed while the marker is off; each tooltip says *Needs Show raid marker.*) |
 
 The marker's center sits on *Bar anchor point* of the bar; the default, *Top*, is half over the bar's top edge, centered.
 
@@ -282,8 +292,8 @@ As on Cast Bars.
 
 | Subgroup | Controls → path |
 |---|---|
-| Fill | Bar texture · Bar opacity · Bar color · Use class color (the **owner's** class) · Use the skin's texture |
-| Background | Background color · Use class color |
+| Fill | Bar texture · Bar opacity · Bar color · Use class color (the **owner's** class) · Use the skin's texture · Use the skin's color |
+| Background | Background color · Use class color · Use the skin's color |
 | Border | the border block, as on Cast Bars |
 
 ### Text
@@ -297,7 +307,7 @@ As on Cast Bars.
 
 | Subgroup | Controls → path |
 |---|---|
-| — | as on Target Frames: Show raid marker → `showMarker` · Bar anchor point → `markerPoint` · X offset (px) / Y offset (px) → `markerOffsetX`/`markerOffsetY` |
+| — | as on Target Frames: Show raid marker → `showMarker` · Bar anchor point → `markerPoint` · Marker size (px, 0 = bar height) → `markerSize` · X offset (px) / Y offset (px) → `markerOffsetX`/`markerOffsetY` |
 
 ## Profiles
 
@@ -306,3 +316,24 @@ copy, reset, delete profiles. It registers no schema rows. The tree AceConfigDia
 for this addon's skin after every Open (`NS.SkinPaintAceTree`), and left stock while *Ignore settings
 panel* is on. A switch wears the new profile's skin; a new or reset profile starts on the client's default skin
 (Ka0s Default on Retail, WoW Forever on Forever) with the picker unseen, and a copy carries the source's. See [profiles.md](profiles.md).
+
+## Fixed by design
+
+What a player can see, or the addon decides, that stays fixed on purpose (options-ui-§27). The owner approved
+every row on 2026-12-31, from the settings review of 2026-12-30 (`docs/settings/2026-12-30/`).
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| Typing the place of a free-placement stack as numbers | `modules/Anchor.lua` `SavePosition` | set by dragging, or *Reset position* | A drag saves the nearest screen anchor along with the two numbers, so the numbers alone do not say where the stack is. | A player asks to line stacks up exactly or to copy a place by hand. | 2026-12-31, settings/2026-12-30 |
+| How time left and health percent are written | `modules/CastBars.lua` `TICK`, `tickCasting`; `modules/UnitButtons.lua` | tenths of a second, rewritten every 0.1 seconds; a whole percent | Both numbers can be secret in combat, so only the client may format them, and tenths need no faster pace. | A player asks for another form, or for the cast's full length beside it. | 2026-12-31, settings/2026-12-30 |
+| Where text sits | `modules/Element.lua` `applyFonts`; `modules/TargetOfTarget.lua` `Layout` | name on the left, number on the right, 3 px in; target of target 1 px off the bar | The name is cut where the number starts, so the two share one line and cannot be moved apart safely. | A player asks for centered text or text outside the bar. | 2026-12-31, settings/2026-12-30 |
+| Spell icon size | `modules/Element.lua` `applyIcon` | a square as tall as the bar | The bar starts where the icon ends, so the two always fit the width that was set. | A player asks for an icon bigger than the bar, or one off to the side. | 2026-12-31, settings/2026-12-30 |
+| Size and place of the shield, the spark and the empower stage marks | `modules/Element.lua` `applyMarks`; `modules/CastBars.lua` `PIP_WIDTH` | shield 1.6 times the bar height over the left end; spark 0.6 by 2; marks 2 px wide | They follow the bar's height, and the art only lines up with the bar at these proportions. Each can be turned off. | The shield covers something a player needs to read. | 2026-12-31, settings/2026-12-30 |
+| Art of the spark, the shield and the raid marker | `modules/Element.lua` `SPARK_TEXTURE`, `SHIELD_TEXTURE`, `MARKER_TEXTURE` | the game's own files | They mean something players already know from the default cast bars and raid icons, whatever the skin. | The client drops or replaces one of the files. | 2026-12-31, settings/2026-12-30 |
+| Out-of-range fade on Blizzard's classic party frames under *Copy party frame* | `modules/RangeFade.lua` `CLASSIC_OUT_OF_RANGE` | 50% past about 40 yards | Those frames do not fade, so there is nothing to copy. 50% is what Blizzard's raid-style frames use, and *Own range check* offers any other value. | Blizzard's classic frames gain a fade of their own. | 2026-12-31, settings/2026-12-30 |
+| Spells and pace of *Own range check* | `modules/RangeFade.lua` `FRIENDLY_SPELLS`, `OWN_TICK` | one list per class; every 0.5 seconds | The spells have to be ones the class can cast on a friend. A faster pace costs more and shows nothing new at running speed. | A class gains a better spell, or a player names one that measures wrong. | 2026-12-31, settings/2026-12-30 |
+| Shown in a party of two to five only | `core/Units.lua` `InParty` | nothing solo or in a raid | The displays belong to party frames, which a raid does not show. | Arena frames (#11) are taken up. | 2026-12-31, settings/2026-12-30 |
+| Mouse buttons other than the left one on target and pet frames | `modules/UnitButtons.lua` `ApplyClicks` | do nothing | A unit menu or click-casting is a feature these frames do not have, not a choice between two behaviors. | A player asks for the right-click menu or for click-casting. | 2026-12-31, settings/2026-12-30 |
+| Order in a free-placement stack | `core/Units.lua` `LIST` | you, then party 1 to 4 | Target and pet frames cannot be moved in combat, so a stack that sorts itself would go wrong in a pull. | A player asks for their own row last, or for a stack sorted by role. | 2026-12-31, settings/2026-12-30 |
+| The unlocked view: stand-in frame, sample casts, targets and pets | `modules/StandIn.lua`; `modules/CastBars.lua` `PREVIEW` | copied from the party frames in use, with sample data | It only shows while unlocked, and the samples are chosen so that every color setting is on screen. | A setting is added that the unlocked view cannot show. | 2026-12-31, settings/2026-12-30 |
+| When the first-run skin picker opens | `core/SkinSetup.lua` `PICKER_DELAY` | once per profile, 2 seconds after login | It waits for the login screen to settle. `/pfe skin` opens it at any time. | A player reports that it opens too early or is in the way. | 2026-12-31, settings/2026-12-30 |

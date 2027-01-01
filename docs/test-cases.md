@@ -29,7 +29,7 @@ Total.
 - loadorder: every TOC-listed authored file opens on the namespace bootstrap
 - loadorder: the loaded library registered — NS.Perf is the lib, not the stub
 
-### test_schema.lua (21)
+### test_schema.lua (20)
 
 - schema: validates with no shape errors and no unresolved paths
 - schema: the minimap row's STORAGE default is pinned where the validator no longer looks
@@ -40,7 +40,6 @@ Total.
 - schema: the session-only debug console row publishes nothing and stores nothing
 - schema: GetSetting falls back to the shipped default when the profile lacks the key
 - schema: ApplyDefault writes a COPY of a table default
-- schema: ResolvePath and SetPath walk dotted paths and leave flat keys flat
 - schema: a write stores, logs one [Set] line, reacts, then publishes CONFIG, once each
 - schema: a refused write stores nothing, logs nothing, reacts to nothing and publishes nothing
 - schema: a write to a path no row declares is refused and not stored
@@ -179,7 +178,7 @@ Total.
 - providers: the roster change that turns a party into a raid still empties the map
 - providers: in a party, a roster change still bursts
 
-### test_anchor.lua (11)
+### test_anchor.lua (14)
 
 - anchor: attached pins each element to its unit's frame by the configured points
 - anchor: a pass that changes nothing makes no SetPoint call
@@ -190,13 +189,17 @@ Total.
 - anchor: LAYOUT re-applies every registered feature
 - anchor: a section stripped of its defaulted point still pins, from the shipped default
 - anchor: unlocking gives the name plate a grabbable body and arms every element's drag
+- anchor: a holder's settings mark and a right-click on its strip open the feature's page
+- anchor: the settings mark drags its stack like the name it sits beside
+- anchor: with no icon art a holder has no settings mark and registers no right-click
 - anchor: a holder opts out of the client's layout cache; the addon owns its position
 - anchor: a holder still builds on a client without SetDontSavePosition
 
-### test_profile_switch.lua (9)
+### test_profile_switch.lua (10)
 
 - profile switch: Anchor places by the NEW profile even when it hears PROFILE first
 - profile switch: a real SetProfile each way follows the profile
+- profile switch: a cast bar holds an interrupt for the new profile's time
 - profile switch: Reset all settings on a free profile returns it to attached
 - profile switch: copying a free profile in places by the copy
 - profile switch: copying an unlocked profile in combat keeps preview off and relocks it
@@ -205,7 +208,7 @@ Total.
 - profile switch: leaving preview for a profile on another skin repaints the cast bars without an error
 - profile switch: the skin step's reskin applies the NEW profile's click-to-target, never the old one's
 
-### test_castbars.lua (32)
+### test_castbars.lua (36)
 
 - castbars: each included unit's bar registers exactly the cast events, for its own unit
 - castbars: nothing in the addon registers a UNIT_SPELLCAST event globally
@@ -215,6 +218,9 @@ Total.
 - castbars: a channel drains, and without the engine timer the bar is driven from the same object
 - castbars: the time text shows seconds left, refreshed at most ten times a second
 - castbars: an interrupt holds the bar in the failed color with the client's word, then hides
+- castbars: an untouched profile holds an interrupt 0.5 seconds and fades over 0.3
+- castbars: Interrupt hold duration and Cast fade duration reach the next cast that ends
+- castbars: the two times keep their bounds on /pfe set
 - castbars: a stop that arrives after the next cast began keeps the bar on the new cast
 - castbars: a stop the client never sent is caught by the tick
 - castbars: a secret notInterruptible picks the fill and the shield on the C side
@@ -237,10 +243,11 @@ Total.
 - castbars: with Show spell name off the target draws alone
 - castbars: a secret target name goes straight to SetFormattedText; a secret class colors nothing
 - castbars: the preview's casts show the sample target while Show cast target is on
+- castbars: the preview's party3 cast has a long spell name, beside its time and off with Show spell name
 - castbars: without LibKa0s-Sim-1.0 the preview's cast target reads Preview target, uncolored
 - castbars: suspended, every bar unregisters and hides; resumed, they come back
 
-### test_targetframes.lua (39)
+### test_targetframes.lua (40)
 
 - targetframes: every button is a secure unit button acting on its owner's target
 - targetframes: the state driver folds General visibility in, and hides what is not allowed
@@ -264,6 +271,7 @@ Total.
 - targetframes: preview shows every allowed button with placeholder content
 - targetframes: preview draws hostile, neutral, friendly and a player's class with reaction on
 - targetframes: party4's placeholder is the library's sample hunter in the client's name shape
+- targetframes: the preview's party3 target has a long name beside its percent, on both clients
 - preview: the target placeholders carry the skull, and none with Show raid marker off
 - targetframes: PLAYER_TARGET_CHANGED is registered ONCE, on the module, not per button
 - targetframes: PLAYER_TARGET_CHANGED repaints the player's target button
@@ -299,7 +307,7 @@ Total.
 - preview: the pet placeholders carry the skull, and none with Show raid marker off
 - petframes: a secret pet name and health go to the widgets untouched
 
-### test_unitstyle.lua (10)
+### test_unitstyle.lua (11)
 
 - unitstyle: a unit with no style of its own draws the section itself
 - unitstyle: a unit's override wins, every other key reads through to the base
@@ -308,6 +316,7 @@ Total.
 - unitstyle: a page editing one unit draws its per-unit rows alone; a reset reaches every row
 - unitstyle: Same as others drops the unit's style and repaints its bar
 - unitstyle: a target frame and a pet frame paint each unit with its own style
+- unitstyle: the raid marker is the bar's height at 0, its own size otherwise, one unit's size its own
 - unitstyle: the page's Defaults drops every unit's own style with the base rows
 - unitstyle: the banner lists All units and each unit, marking a unit with its own style
 - unitstyle: a profile reset drops every unit's own style
@@ -489,6 +498,32 @@ Total.
 - coverage quiet: previewing out of a party, a roster burst re-logs no unchanged stand-in
 - coverage quiet: the range fade logs its mode on change, not on every LAYOUT
 
+### test_debug_reasons.lua (23)
+
+- reasons: the target line names a plain, a secret and a missing target, and tests no name bare
+- reasons: a target or pet frame that is not allowed to show says why, once per feature
+- reasons: the report's button lines give the same reason
+- reasons: a pass over five buttons writes one driver line per feature, held or not
+- reasons: a cast bar that shows says so once per unit, and again after it was hidden
+- reasons: a cast event with no cast to read says so, once until one is read
+- reasons: a hidden cast bar gives each reason once, however many casts it hides
+- reasons: an empowered cast with no stage marks says that the client refused them or gave none
+- reasons: a refused follow builds no text with logging off, and the report keeps the first reason
+- reasons: a follow the client will not take off names the client, not another addon
+- reasons: a refused event at the stand-up is joined into a line only with logging on
+- reasons: a settings upgrade at login is held and written when logging goes on, once
+- reasons: two login facts wait for logging to be turned on
+- reasons: a resolve that finds no party frames names the cause, once
+- reasons: a party frame on screen whose unit cannot be read is counted, once
+- reasons: a page's Defaults says how many units lost a style of their own
+- reasons: a refused profile command names its guard on the console
+- reasons: a drop whose position the client does not give says that it was not saved
+- reasons: a skin picker or notice held for combat says so, once per hold
+- reasons: Own range check names the spells it uses, or that it has none
+- reasons: a copied opacity the client refuses is said once
+- reasons: the report lists the styles a unit has of its own
+- reasons: the report gives each unit's fade now, a secret one as the sentinel
+
 ### test_library_lines.lua (13)
 
 - library lines: an unknown verb writes one [Cmd] refusal to this addon's console
@@ -659,7 +694,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_optionssetup.lua (15)
+### test_optionssetup.lua (16)
 
 - optionssetup: the live and degraded builds veto the same rows from Reset All
 - optionssetup: the degraded load registers every host-declared row; the gap is the composers'
@@ -670,6 +705,7 @@ Total.
 - optionssetup: one Health updates subsection drives both features; health rows dim with it, marker rows with the marker
 - optionssetup: the stub publishes every member a page file touches at load
 - optionssetup: Reset All resets the active profile only — the list and the active profile stay
+- optionssetup: NS.OpenOptionsPanel hands the page it was asked for to the library
 - optionssetup: without the library, opening the panel prints one honest line
 - optionssetup: the Options descriptor names the addon folder, and an IdList's help-mark art is declared when one is drawn
 - optionssetup: the Reset all settings press asks the library's combat refusal before it confirms
@@ -677,7 +713,7 @@ Total.
 - optionssetup: in combat, the confirmation's Yes resets nothing and claims no reset
 - optionssetup: out of combat, the confirmation's Yes resets
 
-### test_settings_layout.lua (13)
+### test_settings_layout.lua (20)
 
 - layout: every stored path, its page, default, range, values and wiring are unchanged
 - layout: General has four tabs; All elements holds Party frames, Out-of-range fade, then Health updates
@@ -688,8 +724,15 @@ Total.
 - layout: Size and position's headings read Size, Position, then the two switched blocks
 - layout: every pixel row's label carries (px)
 - layout: General's Defaults tooltip says what it resets, and what it leaves
+- layout: each feature page's Defaults tooltip says it resets every tab and each unit's own style
 - layout: the Cast Bars words, and Show spark rides the Fill block
+- layout: the two empower settings exist on Retail alone, on the page, its Defaults and every verb
 - layout: dependants say what they need, and the marker's point names the bar
+- layout: the reviewed tooltips read as they were ruled, the default in its place
+- layout: every drawn row of the feature pages and All elements says its default, once
+- layout: the target update interval dims only when neither reader wants it
+- layout: the three reaction colors dim with Color NPCs by reaction off, for the unit on screen
+- layout: every opacity on the panel reads as a percentage
 - layout: Cast Bars Icon side dims with Show spell icon off; Show shield stays live
 - layout: every media row is a Ka0sMedia picker, font and border among them
 
@@ -709,10 +752,11 @@ Total.
 - Skin seam: a profile switch applies the new profile's skin before anything is published
 - Skin seam: Skin is General's last tab, and one pick there is one repaint
 
-### test_skin_holders.lua (5)
+### test_skin_holders.lua (6)
 
 - skin holders: under Ka0s Default the plate and caption keep today's exact colors
 - skin holders: the plate reads pf.mover and the caption the accent role, never a literal
+- skin holders: the settings mark rests in icon.tint, lights text.link and follows a switch
 - skin holders: back on Ka0s Default both return to today's pixels
 - skin holders: under High Contrast the plate is a translucent yellow wash, never opaque black
 - skin holders: a skin whose wash is none leaves the plate clear, never stale
@@ -1003,7 +1047,7 @@ Total.
 | Suite | Cases |
 |-------|------:|
 | test_loadorder.lua | 18 |
-| test_schema.lua | 21 |
+| test_schema.lua | 20 |
 | test_database.lua | 9 |
 | test_coresetup.lua | 7 |
 | test_envsetup.lua | 3 |
@@ -1014,12 +1058,12 @@ Total.
 | test_bus.lua | 13 |
 | test_compat.lua | 21 |
 | test_providers.lua | 23 |
-| test_anchor.lua | 11 |
-| test_profile_switch.lua | 9 |
-| test_castbars.lua | 32 |
-| test_targetframes.lua | 39 |
+| test_anchor.lua | 14 |
+| test_profile_switch.lua | 10 |
+| test_castbars.lua | 36 |
+| test_targetframes.lua | 40 |
 | test_petframes.lua | 14 |
-| test_unitstyle.lua | 10 |
+| test_unitstyle.lua | 11 |
 | test_securefollow.lua | 23 |
 | test_rangefade.lua | 23 |
 | test_layers.lua | 5 |
@@ -1031,6 +1075,7 @@ Total.
 | test_class_color_preview.lua | 9 |
 | test_sample_names.lua | 3 |
 | test_debug_coverage.lua | 13 |
+| test_debug_reasons.lua | 23 |
 | test_library_lines.lua | 13 |
 | test_perf_buckets.lua | 3 |
 | test_prose.lua | 16 |
@@ -1039,10 +1084,10 @@ Total.
 | test_diagnostics.lua | 18 |
 | test_launcher.lua | 31 |
 | test_launcher_skin_entry.lua | 1 |
-| test_optionssetup.lua | 15 |
-| test_settings_layout.lua | 13 |
+| test_optionssetup.lua | 16 |
+| test_settings_layout.lua | 20 |
 | test_skinsetup.lua | 13 |
-| test_skin_holders.lua | 5 |
+| test_skin_holders.lua | 6 |
 | test_skin_hud.lua | 11 |
 | test_skin_flip.lua | 38 |
 | test_skin_fonts.lua | 12 |
@@ -1062,4 +1107,4 @@ Total.
 | test_lizard_sighted.lua | 9 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **812** |
+| **Total** | **853** |

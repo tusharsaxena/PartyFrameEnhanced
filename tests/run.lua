@@ -125,6 +125,7 @@ Kit.run{
     -- No sample person typed outside tests/; the library is the one source (FB2-PFE-01, LibKa0s#104).
     "test_sample_names",
     "test_debug_coverage",
+    "test_debug_reasons",
     "test_library_lines",
     "test_perf_buckets",
     { name = "test_prose", dir = "tests/_kit/" },

@@ -298,9 +298,16 @@ local function printProfileHelp()
     end
 end
 
+-- A refusal this file decides: the chat line, then the console's, in the shape of the library's own
+-- refusals (debug-logging-§8). `why` is the guard.
+local function refuse(verb, why, line)
+    print(line)
+    NS.Debug("Cmd", "refused profile %s: %s", verb, why)
+end
+
 local function needsName(verb, fn)
     return function(db, name)
-        if name == "" then return print(L["Usage: /pfe profile %s <name>"]:format(verb)) end
+        if name == "" then return refuse(verb, "usage", L["Usage: /pfe profile %s <name>"]:format(verb)) end
         return fn(db, name)
     end
 end
@@ -330,24 +337,27 @@ local PROFILE_VERBS = {
     -- one PROFILE broadcast and debug line are OnProfileChanged's.
     new = needsName("new", function(db, name)
         if exists(db, name) then
-            return print(L["Profile '%s' already exists \226\128\148 use /pfe profile use or /pfe profile reset"]:format(name))
+            return refuse("new", "already exists",
+                L["Profile '%s' already exists \226\128\148 use /pfe profile use or /pfe profile reset"]:format(name))
         end
         db:SetProfile(name)
         print(L["Created and switched to new profile '%s'"]:format(name))
     end),
     -- AceDB-3.0's CopyProfile raises on both of these (:581-587); refuse them before it can.
     copy = needsName("copy", function(db, name)
-        if name == db:GetCurrentProfile() then return print(L["Cannot copy the current profile onto itself"]) end
-        if not exists(db, name) then return print(L[NO_PROFILE]:format(name)) end
+        if name == db:GetCurrentProfile() then
+            return refuse("copy", "current profile", L["Cannot copy the current profile onto itself"])
+        end
+        if not exists(db, name) then return refuse("copy", "not found", L[NO_PROFILE]:format(name)) end
         db:CopyProfile(name)
         print(L["Copied settings from profile '%s'"]:format(name))
     end),
     delete = needsName("delete", function(db, name)
         if name == db:GetCurrentProfile() then
-            return print(L["Cannot delete the current profile"])
+            return refuse("delete", "current profile", L["Cannot delete the current profile"])
         end
         -- The silent delete would otherwise report 'Deleted' for a profile that never existed.
-        if not exists(db, name) then return print(L[NO_PROFILE]:format(name)) end
+        if not exists(db, name) then return refuse("delete", "not found", L[NO_PROFILE]:format(name)) end
         db:DeleteProfile(name, true)
         print(L["Deleted profile '%s'"]:format(name))
     end),

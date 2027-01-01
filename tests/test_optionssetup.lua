@@ -67,8 +67,8 @@ test("optionssetup: the degraded load registers every host-declared row; the gap
   local NS2 = loadDegraded()
   local composed = 0
   for _, n in pairs(COMPOSED) do composed = composed + n end
-  assertEqual(#NS.Schema, 169, "the fully loaded schema")
-  assertEqual(#NS2.Schema, 81, "the library-absent schema")
+  assertEqual(#NS.Schema, 173, "the fully loaded schema")
+  assertEqual(#NS2.Schema, 85, "the library-absent schema")
   assertEqual(#NS.Schema - #NS2.Schema, composed, "the gap is exactly the hollow composers' rows")
 end)
 
@@ -199,7 +199,7 @@ test("optionssetup: one Health updates subsection drives both features; health r
   T.assertFalse(dimmed(pet, "pet.showPercent"))
 
   NS.SetByPath("target.showMarker", false)
-  for _, path in ipairs({ "target.markerPoint", "target.markerOffsetX", "target.markerOffsetY" }) do
+  for _, path in ipairs({ "target.markerPoint", "target.markerSize", "target.markerOffsetX", "target.markerOffsetY" }) do
     T.assertTrue(dimmed(target, path), path .. " dims with the marker off")
   end
   NS.SetByPath("target.showMarker", true)
@@ -250,6 +250,19 @@ test("optionssetup: Reset All resets the active profile only — the list and th
   assertEqual(profileList(), listBefore, "the profile list is unchanged")
   assertTrue(profiles >= 1, "every element rebuilds off the PROFILE message")
   T.mocks.__fireTimers()
+end)
+
+test("optionssetup: NS.OpenOptionsPanel hands the page it was asked for to the library", function()
+  -- red under: a wrapper that drops its argument, so a holder's settings mark opens the root page.
+  local got, saved = {}, NS.Helpers.OpenOptionsPanel
+  NS.Helpers.OpenOptionsPanel = function(page) got[#got + 1] = page or "root" end
+  local ok, err = pcall(function()
+    NS.OpenOptionsPanel("target")
+    NS.OpenOptionsPanel()
+  end)
+  NS.Helpers.OpenOptionsPanel = saved
+  if not ok then error(err, 0) end
+  assertEqual(table.concat(got, ","), "target,root")
 end)
 
 test("optionssetup: without the library, opening the panel prints one honest line", function()

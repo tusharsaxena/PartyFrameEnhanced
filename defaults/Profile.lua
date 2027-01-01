@@ -115,8 +115,9 @@ NS.defaults.profile = {
         -- Empowered casts' stage marks (PFE#4): Retail only, inert on Forever.
         showEmpowerStages = true,
 
-        -- Behavior
-        fadeOut = true,
+        -- Behavior, in seconds: how long an interrupted or failed cast stays up, and how long a bar
+        -- takes to fade out while fadeOut is on (modules/CastBars.lua).
+        fadeOut = true, holdDuration = 0.5, fadeDuration = 0.3,
     },
 
     target = {
@@ -146,8 +147,9 @@ NS.defaults.profile = {
         showName = true, showPercent = true,
 
         -- The marker's center sits on this point of the bar, nudged by the offsets (before Master
-        -- scale). TOP, 0, 0 puts it half over the bar's top edge, centered, clear of the name.
-        showMarker = true, markerPoint = "TOP", markerOffsetX = 0, markerOffsetY = 0,
+        -- scale). TOP, 0, 0 puts it half over the bar's top edge, centered, clear of the name. Its
+        -- size is in pixels, and 0 is the bar's own height.
+        showMarker = true, markerPoint = "TOP", markerOffsetX = 0, markerOffsetY = 0, markerSize = 0,
 
         -- PFE#7, off by default: the target's own target as a text line below or above the bar. (PFE-7's
         -- harmful auras were removed, PFE-7b; the v8 migration step deletes their stored keys.)
@@ -178,7 +180,7 @@ NS.defaults.profile = {
         showName = true, showPercent = false,
 
         -- As the target frame's: the marker's center on this point of the bar, nudged by the offsets.
-        showMarker = true, markerPoint = "TOP", markerOffsetX = 0, markerOffsetY = 0,
+        showMarker = true, markerPoint = "TOP", markerOffsetX = 0, markerOffsetY = 0, markerSize = 0,
     },
 }
 

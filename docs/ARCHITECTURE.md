@@ -25,7 +25,7 @@ it anyway, on the real party frames in a party and on a stand-in party frame out
 
 Substrate: Ace3 (AceAddon, AceEvent, AceTimer, AceConsole, AceDB, AceGUI, AceConfig + AceDBOptions
 for the Profiles page only), LibSharedMedia-3.0 for the media lists (every media picker is LibKa0s's own, `Ka0sMedia_*`),
-and **LibKa0s** vendored whole at the tag `CLAUDE.md`'s provenance line names, except `media/icons/`, which is pruned to the `LibKa0s icons:` line under it (library-stack-§7), and the Forever data aggregate (`LibKa0sForever.xml` and its six files), which the `LibKa0s forever: no.` line prunes because the addon reads neither ForeverDB nor Recipes (the TOC lists only `LibKa0s.xml`), plus **LibDataBroker-1.1** and **LibDBIcon-1.0** for the
+and **LibKa0s** vendored whole at the tag `CLAUDE.md`'s provenance line names, except `media/icons/`, which is pruned to the `LibKa0s icons:` line under it (library-stack-§7), and the Forever data aggregate (`LibKa0sForever.xml` and the files it lists), which the `LibKa0s forever: no.` line prunes because the addon reads neither ForeverDB nor Recipes (the TOC lists only `LibKa0s.xml`), plus **LibDataBroker-1.1** and **LibDBIcon-1.0** for the
 launcher. The addon consumes fourteen LibKa0s majors through one setup file each — Media
 (`core/MediaSetup.lua`), Env (`core/EnvSetup.lua`), Core (`core/CoreSetup.lua`), Skin
 (`core/SkinSetup.lua`, [§ Skins](#skins)), Compat
@@ -33,10 +33,13 @@ launcher. The addon consumes fourteen LibKa0s majors through one setup file each
 (`core/LifecycleSetup.lua`), Perf (`core/PerfSetup.lua`), DebugLog (`core/DebugLogSetup.lua`),
 Launcher (`core/LauncherSetup.lua`), Widgets for the window fade alone (`core/FadeSetup.lua`,
 [§ Window fade](#window-fade)), Schema (`settings/Schema.lua`), Slash (`settings/Slash.lua`)
-and Options (`settings/OptionsSetup.lua`). **Sim is read for its data only**: `modules/TargetFrames.lua`
-takes the first sample protagonist from `Sim.Sample()` for party4's preview target (preview-mode,
-*Sample characters*; nil without the library, and the frame draws an NPC placeholder), but secure unit
-frames cannot show made-up units, so there is no simulator (LibKa0s#54). **Every other major (Pool,
+and Options (`settings/OptionsSetup.lua`). **Sim is read for its data only**, the preview's
+sample people (preview-mode, *Sample characters*): `modules/TargetFrames.lua` takes the first from `Sim.Sample()` for
+party4's target, `modules/CastBars.lua` the same one for the cast target, `modules/TargetOfTarget.lua` the second, and
+`modules/StandIn.lua` the sample "you" (`Sim.SampleYouAs`) for the stand-in's name. Each has its own fallback without the
+library. Secure unit frames cannot show made-up units, so there is no simulator (LibKa0s#54). **Tooltip is read for one call**:
+`modules/Anchor.lua` gives the free-placement stacks' settings mark its hover title (`AttachTitleTip`; without the
+library there is no mark). **Every other major (Pool,
 Item, Glow and the rest) is vendored, not wired**: no element churns, no item is handled,
 and nothing is reordered or glows.
 
@@ -46,8 +49,8 @@ this addon adopted from it is recorded per tag under [revendor/](revendor/).
 
 ## Module Map
 
-Forty-four files load, in the fixed folder order `libs → locales → core → defaults → modules →
-settings`. The load-bearing positions are Namespace (publishes `NS.PREFIX`), MediaSetup before
+Every file `PartyFrameEnhanced.toc` lists loads in the fixed folder order `libs → locales → core →
+defaults → modules → settings`. The load-bearing positions are Namespace (publishes `NS.PREFIX`), MediaSetup before
 Constants (`FONT_MONO`), CoreSetup before anything that prints, SkinSetup after CoreSetup and before
 PerfSetup, DebugLogSetup, every module and General (it registers the skin owner at file load and
 publishes `NS.Skin` and the skin rows' values), LifecycleSetup before PerfSetup (which requires the latch),
@@ -62,8 +65,15 @@ whose order is the settings sidebar's; the TOC comments each one and
 ### Per-client features
 
 The addon serves Retail and WoW Forever (clients-§1; the roster's Clients value is `Retail · Forever`).
-**All features serve both clients.** No module, settings page or tab, slash verb, launcher entry, key
-binding or event registration carries a `clients` declaration. The one client question is
+Every module, settings page and tab, slash verb, launcher entry, key binding and event registration
+serves both clients. Two settings do not:
+
+| Feature | Client | Gated in |
+|---|---|---|
+| *Show empower stages* (`castbar.showEmpowerStages`) and *Empowered color* (`castbar.empowerColor`), on Cast Bars > Bar | Retail: WoW Forever has no empowered spells (forever-quirks-§2) | `settings/CastBars.lua`, `clients = { "retail" }` on each row |
+
+On WoW Forever the library leaves both out of the page, its **Defaults** and `/pfe list`, `get`, `set` and
+`reset`; a stored value stays in the profile, unread. The one client question the addon's own code asks is
 `NS.Compat.ClientKey()`, read only to pick the player's row of the cast bars' preview data (the empowered
 cast placeholder is Retail's; a per-client table, not a feature, TS-1 of
 [test-sim/2026-12-09/](test-sim/2026-12-09/04_PLAN.md)). It ships no seed list (clients-§5). The headless suite runs under both kit profiles (clients-§6),
@@ -117,7 +127,9 @@ Figures: [performance.md](performance.md#frame-budgets-performance-13-libka0s149
 - **Structural registries:** none. The player creates and deletes nothing.
 - **Named non-setting state:** `castbar.position`, `target.position` and `pet.position` — each
   feature's free-placement anchor, written only by a drag. Owner: `modules/Anchor.lua`; writers: its
-  drag-stop handler and `Anchor.ResetPositions` (the *Reset position* button, `/pfe resetposition`).
+  drag-stop handler and `Anchor.ResetPositions` (the *Reset position* button, `/pfe resetposition`). And
+  `global.skinNotice`, the skin-notice version this account has seen, owned and written by `core/SkinSetup.lua`
+  ([schema.md](schema.md#named-non-setting-state-architecture-5)).
 - **Session-only rows:** `state.debugConsole` (the console window's visibility), the only one:
   unlocking is the preview, so there is no Test mode row (options-ui-§15).
 - **Global rows:** `global.minimap.shown` (the launcher's minimap button), in the **account-wide**
@@ -233,63 +245,13 @@ evidence: [data-flow.md](data-flow.md#the-disabled-state-is-total).
 
 ## Taint Notes
 
-- **Never touch the frames we attach to**, with the one exception the next bullet names. No `Hide`,
-  `SetParent`, `SetPoint` or call into a Blizzard or EllesmereUI frame; change detection is
-  `hooksecurefunc` and `HookScript` only. The preview
-  stand-in (`modules/StandIn.lua`) reads another frame's size and position through getters only and
-  is never anchored, parented or hooked to one. Imitating EllesmereUI, it takes EllesmereUI's
-  configured party frame size, which `modules/Providers.lua` reads from EllesmereUI's saved settings
-  (read-only, nil-guarded at every step): EllesmereUI's hidden party buttons carry its raid size
-  until it lays out a party, so measuring one copies the wrong frame.
-- **The in-combat follow wraps another addon's or Blizzard's frame** (#3, `modules/SecureFollow.lua`).
-  On the providers that re-sort in combat (EllesmereUI, Blizzard raid-style), each protected member
-  frame gets `SecureHandlerWrapScript(frame, "OnAttributeChanged", header, snippet)` from our one
-  `SecureHandlerBaseTemplate` header: lazily, out of combat only, once per frame, never on Blizzard
-  classic or an unprotected frame. The snippet is a pre-body that never answers false, so the frame's
-  own handler always runs; it reads only our header's attributes and frame refs and moves only our
-  own target and pet buttons. The header's attributes and frame refs are written out of combat only
-  (`NS.RunSecure("follow:sync")`), so a frame followed in combat uses the placement as it stood when
-  combat began, and the regen pass corrects it. A refused wrap is caught, counted in
-  `NS.State.followRefused` and that frame keeps the fade. `modules/Providers.lua` stays read-only:
-  it only hands the frames out. Whether the client accepts the wrap from a third-party header, and
-  whether it taints EllesmereUI's `SecureGroupHeader_Update` or Blizzard's sort, is unprovable offline;
-  the owner's smoke checks COMBAT-6, COMBAT-9 and COMBAT-10 passed in the client on 2026-10-02.
-- **Secure buttons are created at `OnEnable`**, out of combat, never later: the ten
-  `SecureUnitButtonTemplate` target and pet buttons (`modules/UnitButtons.lua`). Their parent is
-  their unit's feature fade frame, a child of the unit's fade frame (`modules/RangeFade.lua`), set at
-  creation and never changed. The fade frames are plain and never moved; their alpha changes freely,
-  and alpha is not protected. They are hidden
-  on stand-down and shown on stand-up, before `NS.PublishVisibility`, through
-  `NS.RunSecure("fade:shown")`, so a stand-down in combat waits for `PLAYER_REGEN_ENABLED`. The
-  free-placement holders (`modules/Anchor.lua`), which secure buttons anchor to, do the same under
-  `holder:shown`. Their strata and level (General → *Frame strata*: by default the party frame's
-  strata, a level above its highest child), and the holders' (their stack's lowest fade frame's),
-  are written the same way, under `fade:strata`.
-- **The out-of-range fade copies, it never calls in.** On Copy party frame `modules/RangeFade.lua`
-  post-hooks each member frame's `SetAlpha` and `SetAlphaFromBoolean` with `hooksecurefunc` and
-  replays the call on the unit's fade frame. A secret flag goes to `SetAlphaFromBoolean` untouched; a
-  secret number is tried on `SetAlpha` under `pcall`, falling back to a raid-style frame's own
-  `outOfRange` flag. On Own range check (PFE#13) the hooks copy nothing and the module asks
-  `C_Spell.IsSpellInRange` and `UnitInRange` itself, writing each feature's fade frame; a secret
-  answer goes to `SetAlphaFromBoolean` the same way and is never compared.
-- **Their visibility is a state driver**, not Lua: `[@party1target,exists] show; hide`, with General
-  visibility folded in as `[combat]`/`[nocombat]`. Lua re-issues a driver only when a setting, preview
-  or frame presence changes, through `NS.RunSecure`.
-- **A secure button's restyle (size, anchors) is one secure write** (`target:reskin`, `pet:reskin`);
-  painting its regions is not protected and happens in combat.
-- **Every secure write goes through `NS.RunSecure(key, fn)`**: run now out of combat, queued under its
-  key in combat (the latest write per key wins), flushed on `PLAYER_REGEN_ENABLED`
-  (events-frames-taint-§2). The flush takes the whole queue and empties it **before** running
-  anything, then runs each write through `xpcall` with the client's `geterrorhandler()`: a write
-  that raises still reaches BugSack, the writes after it still land, the queue ends empty, its key
-  can queue again, and `OnLeaveCombat` still publishes `VISIBILITY`. `tests/test_lifecycle.lua`
-  pins the queue.
-- **Settings refuse to open in combat** (the library's gate, options-ui-§2) — never deferred. A page
-  already on screen when combat starts, or reached through the AddOns sidebar in combat, goes under
-  the library's gray cover and refuses every write, Defaults and tab click until combat ends (LibKa0s
-  v1.46); nothing touches Blizzard's settings window, and the addon keeps no combat guard of its own.
-- **Secret values** are never compared, formatted or used in arithmetic; they are handed to C methods
-  that accept them. The binding rules are the spec's §7.
+The addon attaches to other people's secure frames without touching them: change detection is
+`hooksecurefunc` and `HookScript` only, and the one thing it attaches is the in-combat follow's secure
+wrap (`modules/SecureFollow.lua`), whose pre-body never blocks the frame's own handler. Its ten secure
+target and pet buttons are made once at `OnEnable`, shown by a state driver, and written only through
+`NS.RunSecure(key, fn)`, which queues in combat and flushes on `PLAYER_REGEN_ENABLED`. The out-of-range
+fade is alpha, which is not protected. Secret values go only to C methods that accept them, and settings
+refuse to open in combat. Every rule, with what was proved in the client: [taint.md](taint.md).
 
 ## Window fade
 
@@ -306,7 +268,7 @@ window, performance panel and skin picker), and publishes `NS.Fade.Show` / `Hide
 - **Not routed, by design (call C8):** the cast bars show and hide per cast event and keep their own cast-end fade
   (Cast Bars → *Fade out*); the target and pet frames are secure buttons the client's state driver shows; the
   per-unit fade frames and the free-placement holders are containers that parent secure buttons and whose alpha is
-  the out-of-range fade's (possibly secret, never read back). Hiding them on a stand-down stays immediate.
+  the out-of-range fade's (possibly secret; read back only for the diagnostics report, `RangeFade.AlphaNow`). Hiding them on a stand-down stays immediate.
 - This addon has no folded window, so the fold's mode marker (WidgetsHeader minor 6) does not apply.
 
 ## Frame layering
@@ -349,7 +311,7 @@ companions, the schema steps onto the skin, the picker, and what stays unskinned
 ## Known Limitations
 
 - **Retail and WoW Forever** (Interface 120107, 16001), one codebase and no client branching: every
-  feature serves both clients ([Per-client features](#per-client-features)). No Classic flavor.
+  feature serves both clients but the two empowered-cast settings, which are Retail's ([Per-client features](#per-client-features)). No Classic flavor.
 - A unit's own style (PFE#5) is set from the settings panel only: `/pfe set` and `/pfe get` address
   the shared style every unit draws ([schema.md](schema.md#per-unit-style-overrides-pfe5)).
 - Party only, by design: solo or in a raid of any size nothing shows (`/pfe unlock` previews it). Arena
@@ -426,13 +388,13 @@ the port, is fixed by the vendored Ace3 (CheckBox v27); smoke check FOREVER-4 is
 | `slash-dispatch.md` | Present | 19 commands in `NS.COMMANDS` (trigger: eight or more) |
 | `profiles.md` | Present | A profile control ships (`settings/Profiles.lua`) |
 | `midnight-quirks.md` | Present | Clients `Retail · Forever` includes Retail (client-quirks-§1): the vendored client-quirks catalog (client-quirks-§1), plus the cast bars' and providers' secret-value workarounds |
-| `forever-quirks.md` | Present | The addon ships on WoW Forever (Clients `Retail · Forever`): the vendored Forever quirks catalog (forever-quirks-§1); its own section holds none yet |
+| `forever-quirks.md` | Present | The addon ships on WoW Forever (Clients `Retail · Forever`): the vendored Forever quirks catalog (forever-quirks-§1); its own section records no quirk yet and holds two Open entries (FOREVER-20, FOREVER-23) |
 | `compat-layer.md` | Present | `core/Compat.lua` publishes 17 shims (the standard's grep over `core/Compat.lua`, `grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.' core/Compat.lua`), plus `IsSecret`, `UnitCharacterName` and `ClientKey` routed from `LibKa0s-Compat-1.0`, which are the library's and are not counted (trigger: three or more) |
 | `message-bus.md` | Not applicable | 4 messages (trigger: more than ten) |
 | `debug.md` | Present | The diagnostics report is a debug surface (`/pfe diagnostics`, `modules/Diagnostics.lua`) |
 | `known-limitations.md` | Not applicable | `## Known Limitations` here is 58 lines (trigger: roughly 60) |
-| `taint.md` | Not applicable | `## Taint Notes` here is 60 lines (trigger: roughly 60) |
-| `forever-probes.md` | Not applicable | Clients includes Forever, but no unanswered Forever probe is recorded (trigger: a Forever port carries an unanswered probe) |
+| `taint.md` | Present | `## Taint Notes` spilled at 60 lines (trigger: roughly 60) |
+| `forever-probes.md` | Not applicable | Clients includes Forever, but no Forever probe waits to be run: the two Open entries in `forever-quirks.md` have passed smoke checks (FOREVER-20, FOREVER-23), and what the client answered is still to be written there (trigger: a Forever port carries an unanswered probe) |
 
 ### Verification and record (documentation-§3)
 
@@ -453,7 +415,10 @@ the port, is fixed by the vendored Ace3 (CheckBox v27); smoke check FOREVER-4 is
 | `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
 
 Frozen material named once as directories, never row by row: `automated-tests/<run>/`,
-`perf-analysis/<run>/`, `revendor/<date>/`, `settings-rework/<date>/`, `test-sim/<date>/` (the test and
+`debug-coverage/<date>/` (the debug output checks), `perf-analysis/<run>/`,
+`pre-release-checklist/<date>/` (the release checks; `attempt.json` beside them is the working file of the release in progress),
+`revendor/<date>/`, `settings/<date>/` (the settings reviews),
+`settings-rework/<date>/`, `test-sim/<date>/` (the test and
 sim mode re-looks: the preview's inventory, coverage matrix, fix list and execution plan), `audits/`,
 `reviews/` and `superpowers/` (the v0.1.0 design spec and its checkpointed build plan, and the test-mode
 design and plan that `/pfe test` was built from before the lock became the only preview switch).
@@ -465,6 +430,7 @@ design and plan that `/pfe test` was built from before the lock became the only 
 | `slash-commands-§7` | On stand-down, `modules/SecureFollow.lua` unwraps a member frame's `OnAttributeChanged` only where its `SecureHandlerWrapScript` wrap is the outermost. Where another addon wrapped the same script after it, that wrap is restored exactly and ours stays attached while disabled, its snippet gated off (`<f>-live` false, `pfe-provider` `"none"`) — a gate, which §7 permits only for one-way hooks | `SecureHandlerUnwrapScript` pops the outermost wrap whoever owns it; there is no by-header unwrap, so removing ours from under another addon's wrap would mean tearing theirs off. The gated wrapper does no work beyond an attribute read per `unit` change on that one frame. v2.127.0 widened §7's one-way carve-out from `hooksecurefunc` alone to any registration the API gives no way to undo (`AddTooltipPostCall`, a third-party one-shot); a secure wrap still falls outside it, because `SecureHandlerUnwrapScript` exists and is only unsafe when ours is not the outermost wrap, so this row stands | 2026-10-01 (GI-PF-02, #3; owner default D9 in the 2026-10-01 GitHub issue pass; the row is the ratification, re-read against v2.127.0 on 2026-12-08) | Blizzard offers a safe by-header unwrap, or the standard extends the `hooksecurefunc` carve-out to secure wraps that cannot be unwrapped safely |
 | `library-stack-§6` | `modules/Providers.lua` `ellesmereConfiguredSize()` reads `EllesmereUIDB.profiles[active].addons.EllesmereUIRaidFrames.partyFrameWidth` / `partyFrameHeight`, read-only and nil-guarded, only to size the preview stand-in out of a party | EllesmereUI's hidden party buttons carry its raid size until it lays out a party, so measuring one copies the wrong frame; the fallback is EllesmereUI's own 125 × 60. Filed by the 2026-09-23 audit as PFE-15 (`docs/audits/2026-09-23/`); registered by commit 79cd225 (PF-22). It is not skinning-§5's skin gate, which this addon never reads or copies (the library's `SkinEUI.lua` owns it): skinning-§5 keeps a row ratified before the provider existed (2026-10-29 skinning rollout, DECISIONS PartyFrameEnhanced D9) | 2026-09-24 | EllesmereUI exposes its configured party size through a frame or API, or its hidden party buttons report party size |
 | `architecture-§5` | `core/SkinSetup.lua` `NS.HideSkinPicker` clears `locked` on the profile a profile event left behind (`owed.locked = nil`, a raw store into that profile's table) instead of writing it through `NS.SetByPath`, when the first-run skin picker's preview unlocked that profile and the picker is taken down after AceDB switched | The write seam addresses the ACTIVE profile only: this addon's `resolveRoot` (settings/Schema.lua) answers `NS.db.profile`, and LibKa0s-Schema-1.0 at v1.130.0 offers no write or reset against a given profile root (`S.Set` reacts and announces as a change to the live profile, and `lib.Write` is the raw helper the seam itself calls). The store only puts back the stored default (nil, which reads locked) on a profile nothing is listening to; `tests/test_skin_picker.lua` pins it (PFE-6, audit PFE-33) | 2026-12-08 (PFE-6) | LibKa0s-Schema-1.0 gains a write or reset that takes a profile root |
+| `options-ui-§29` (the budgets pass at their existing ceilings) | **Six offline ceilings in `tests/perf.lua` were widened for the settings review of 2026-12-30.** `castBarsPageFirstOpen` from 371200 bytes and 10 widgets to 410000 and 14; `targetFramesTabMarker` from 128400 bytes to 139500 and `petFramesTabMarker` from 128200 to 139200; `reportList` (`/pfe list`) from 177 lines to 179; `castBarsTabGeneral` from 26300 bytes to 27600 and `castBarsTabBarRevisit` from 30300 to 31300 | Four new sliders are four more controls and four more printed settings, so no build of them fits the old counts. On WoW Forever the library copies Cast Bars' row list without the two Retail settings at each draw, about 1.2 KB. The time budgets are unchanged and hold. The owner approved the settings (`docs/settings/2026-12-30/`, D-2 to D-4), whose proposal named the page's and the Marker tabs' ceilings; `/pfe list` and the two WoW Forever figures follow from the same rows | 2026-12-31 | One of the settings is removed, or one of the six grows again |
 
 ### Files over the 1500-line cap
 

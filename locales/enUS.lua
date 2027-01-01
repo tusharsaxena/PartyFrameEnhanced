@@ -15,10 +15,10 @@ NS.L = L
 -- The skin companions of the HUD's colors and shadow (settings/ElementRows.lua)
 for _, s in ipairs({
     "Use the skin's color", "Use the skin's shadow",
-    "Draw the fill in the skin's color. The bar color is not read while this is on.",
-    "Draw the background in the skin's color. Background color is not read while this is on.",
-    "Draw the border in the skin's color. Border color is not read while this is on.",
-    "Draw the text in the skin's color. Font color is not read while this is on.",
+    "Draw the fill in the skin's color. Bar color is not read while this is on, and Use class color comes first.",
+    "Draw the background in the skin's color. Background color is not read while this is on, and Use class color comes first.",
+    "Draw the border in the skin's color. Border color is not read while this is on, and Use class color comes first.",
+    "Draw the text in the skin's color. Font color is not read while this is on, and Use class color comes first.",
     "Draw the skin's text shadow. Font shadow is not read while this is on.",
 }) do L[s] = s end
 
@@ -48,9 +48,11 @@ for _, str in ipairs({
     "Out-of-range fade", "Off", "Copy party frame", "Own range check",
     "Cast bar opacity", "Target frame opacity", "Pet frame opacity",
     "How each party member's cast bar, target frame and pet frame fade when the member is out of range. Copy party frame draws them as faded as their party frame; Blizzard's classic party frames don't fade, so there they fade to half opacity past about 40 yards. Own range check measures the range with one of your own spells (a heal, or a resurrect for a dead member) and fades each kind of element to its own opacity. Off never fades them.",
-    "How opaque a party member's cast bar is while they are out of your range. Needs Out-of-range fade set to Own range check.",
-    "How opaque a party member's target frame is while the party member is out of your range (the range to the member, not to their target). Needs Out-of-range fade set to Own range check.",
-    "How opaque a party member's pet frame is while the party member is out of your range. Needs Out-of-range fade set to Own range check.",
+    "Opacity of a party member's cast bar while they are out of your range.",
+    "Opacity of a party member's target frame while the member is out of your range. The range is to the member, not to their target.",
+    "Opacity of a party member's pet frame while the member is out of your range.",
+    "Needs Out-of-range fade set to Own range check.",
+    "Multiplied by Master opacity on the General page > Master controls.",
 }) do L[str] = str end
 
 -- The Skin tab's rows (settings/General.lua) and the skin seam (core/SkinSetup.lua). The tab's own
@@ -90,67 +92,89 @@ for _, key in ipairs({
     "Top left", "Top", "Top right", "Left", "Center", "Right", "Bottom left", "Bottom", "Bottom right",
     "Attach to party frames", "Down", "Up",
     "Anchor mode", "Attach each element to its party member's frame, or keep all five in one stack you place yourself.",
-    "Match party frame width", "Attached only (dimmed in free placement): stretch each element across its party frame, edge to edge. Width is then ignored.",
-    "Anchor point", "The point on the element that is pinned.",
+    "Match party frame width", "Needs Anchor mode set to Attach to party frames.",
+    "Anchor point",
     "Party frame point", "The point on the party frame it is pinned to.",
-    "X offset (px)", "Horizontal nudge from the pin, in pixels.",
-    "Y offset (px)", "Vertical nudge from the pin, in pixels.",
-    "Growth direction", "Which way the stack grows from its first element.",
-    "Spacing (px)", "Gap between elements in the stack, in pixels.",
-    "Width (px)", "Element width in pixels, before Master scale. Dimmed while attached with Match party frame width on.",
-    "Height (px)", "Element height in pixels, before Master scale.",
+    "X offset (px)", "Horizontal offset from the anchor, in pixels.",
+    "Y offset (px)", "Vertical offset from the anchor, in pixels.",
+    "Growth direction", "Spacing (px)", "Width (px)", "Height (px)",
+    "Width of each cast bar, in pixels. Not read while Match party frame width stretches it.",
+    "Height of each cast bar, in pixels.",
+    "Stretch each cast bar across its party frame, edge to edge. Width (px) is not read while this does.",
+    "The point of each cast bar pinned to its party frame.",
+    "Which way new cast bars are added to the stack.",
+    "Gap between the cast bars in the stack, in pixels.",
+    "Width of each target frame, in pixels. Not read while Match party frame width stretches it.",
+    "Height of each target frame, in pixels.",
+    "Stretch each target frame across its party frame, edge to edge. Width (px) is not read while this does.",
+    "The point of each target frame pinned to its party frame.",
+    "Which way new target frames are added to the stack.",
+    "Gap between the target frames in the stack, in pixels.",
+    "Width of each pet frame, in pixels. Not read while Match party frame width stretches it.",
+    "Height of each pet frame, in pixels.",
+    "Stretch each pet frame across its party frame, edge to edge. Width (px) is not read while this does.",
+    "The point of each pet frame pinned to its party frame.",
+    "Which way new pet frames are added to the stack.",
+    "Gap between the pet frames in the stack, in pixels.",
 }) do L[key] = key end
 
 -- Cast bars (settings/CastBars.lua, modules/CastBars.lua)
 for _, key in ipairs({
-    "Enable cast bars", "Show a cast bar for each party member (and for you, when your own row is included).",
+    "Enable cast bars", "Turn cast bars on: one for each party member, and for you when your own row is included. While it is off, none are shown and no casts are followed.",
     "Fade out when a cast ends",
     "Fade the bar out when a cast ends, including after an interrupted cast's hold, instead of hiding it at once.",
+    "Interrupt hold duration (seconds)",
+    "How long an interrupted or failed cast stays on its bar. 0 hides or fades it at once.",
+    "Cast fade duration (seconds)", "How long a cast bar takes to fade out when a cast ends.",
+    "Needs Fade out when a cast ends.",
     "Normal cast color", "Cast state colors",
-    "Channel color", "Fill color while channeling.",
-    "Empowered color", "Fill color while charging an empowered spell.",
-    "Can't be interrupted color", "Fill color for a cast that cannot be interrupted.",
-    "Interrupted color", "Fill color while an interrupted or failed cast is held.",
-    "Shown text", "Show spell name", "The spell's name on the bar.",
+    "Channel color", "The color the bar is drawn in while channeling.",
+    "Empowered color", "The color the bar is drawn in while charging an empowered spell.",
+    "Can't be interrupted color", "The color the bar is drawn in for a cast that cannot be interrupted.",
+    "Interrupted color", "The color the bar is drawn in while an interrupted or failed cast is held.",
+    "Shown text", "Show spell name", "Show the spell's name on the bar.",
     "Show cast target",
-    "Who the spell is aimed at, after its name (Flash Heal \194\187 Tank), in their class color when the game says. Nothing shows for a spell with no target.",
-    "Show time left", "Seconds left on the cast, at the bar's right end.",
-    "Show spell icon", "The spell's icon at one end of the bar.",
-    "Icon side", "Which end of the bar the icon sits at. Needs Show spell icon.",
-    "Show shield", "A small shield on a cast that cannot be interrupted.",
-    "Show spark", "A bright edge riding the fill.",
+    "Show who the spell is aimed at, after its name (Flash Heal \194\187 Tank), in their class color when the game says. Nothing shows for a spell with no target.",
+    "Show time left", "Show the seconds left on the cast, at the bar's right end.",
+    "Show spell icon", "Show the spell's icon at one end of the bar.",
+    "Icon side", "Which end of the bar the icon sits at.", "Needs Show spell icon.",
+    "Show shield", "Show a small shield on a cast that cannot be interrupted.",
+    "Show spark", "Show a bright edge where the fill ends.",
     "Show empower stages",
-    "A thin mark at the end of each stage of an empowered spell (Evoker), so you can see which stage it has reached. Retail only.",
-    "Restore every Cast Bars setting on this profile to its addon default, each unit's own style included.",
+    "Show a thin mark at the end of each stage of an empowered spell (Evoker).",
+    "Draw the fill in the skin's color. Normal cast color is not read while this is on, and Use class color comes first.",
+    "Restore every Cast Bars setting on this profile to its default: every tab, and each unit's own style.",
     -- Fallbacks for the client's own localized INTERRUPTED / FAILED globals.
     "Interrupted", "Failed",
-    "Preview cast", "Preview channel", "Preview empower",
+    "Preview cast", "Preview cast with a long spell name", "Preview channel", "Preview empower",
 }) do L[key] = key end
 
 -- Target and pet frames (settings/TargetFrames.lua, settings/PetFrames.lua, the modules)
 for _, key in ipairs({
-    "Enable target frames", "Show what each party member is targeting, beside their party frame.",
+    "Enable target frames", "Turn target frames on: one for each party member's target, and for yours when your own row is included. While it is off, none are shown and no targets are followed.",
     "Click to target", "Left-click a target frame to target that unit yourself. Applied out of combat.",
-    "Target health refresh (seconds)",
+    "Target health update interval (seconds)",
     "Reaction colors", "Color NPCs by reaction",
     "Color a non-player target by how it feels about you. When the game hides that, the hostile color is used.",
-    "Hostile color", "Bar color for a hostile NPC. Needs Color NPCs by reaction.",
-    "Neutral color", "Bar color for a neutral NPC. Needs Color NPCs by reaction.",
-    "Friendly color", "Bar color for a friendly NPC. Needs Color NPCs by reaction.",
-    "Show name", "The unit's name.",
+    "Hostile color", "The color the bar is drawn in for a hostile NPC. Needs Color NPCs by reaction.",
+    "Neutral color", "The color the bar is drawn in for a neutral NPC. Needs Color NPCs by reaction.",
+    "Friendly color", "The color the bar is drawn in for a friendly NPC. Needs Color NPCs by reaction.",
+    "Show name", "Show the target's name on the bar.", "Show the pet's name on the bar.",
     "Show health percent",
-    "The unit's health as a percentage, at the right end. Needs Update health (the General page > All elements).",
-    "Marker", "Show raid marker", "The target's raid marker, when it has one.",
-    "Restore every Target Frames setting on this profile to its addon default, each unit's own style included.",
-    "Enable pet frames", "Show each party member's pet, beside their party frame.",
+    "Show the target's health as a percentage, at the bar's right end.",
+    "Show the pet's health as a percentage, at the bar's right end.",
+    "Needs Update health (the General page > All elements).",
+    "Marker", "Show raid marker", "Show the target's raid marker, when it has one.",
+    "Restore every Target Frames setting on this profile to its default: every tab, and each unit's own style.",
+    "Enable pet frames", "Turn pet frames on: one for each party member's pet, and for yours when your own row is included. While it is off, none are shown and no pets are followed.",
     "Left-click a pet frame to target that pet. Applied out of combat.",
-    "The pet's raid marker, when it has one.",
-    "Restore every Pet Frames setting on this profile to its addon default, each unit's own style included.",
-    "Preview target", "Preview pet",
+    "Show the pet's raid marker, when it has one.",
+    "Restore every Pet Frames setting on this profile to its default: every tab, and each unit's own style.",
+    "Preview target", "Preview target with a long name", "Preview pet",
     -- PFE#7: the target of target line.
     "Above the bar", "Below the bar",
-    "Show target of target", "Who the target is targeting, on a line of its own, in their class color when the game says.",
-    "Target of target position", "Whether the line sits below or above the bar. Needs Show target of target.",
+    "Show target of target", "Show who the target is targeting, on a line of its own, in their class color when the game says.",
+    "Target of target position", "Whether the line sits below or above the bar.", "Needs Show target of target.",
     "Preview target of target",
 }) do L[key] = key end
 
@@ -159,6 +183,7 @@ for _, key in ipairs({
     "cannot unlock during combat \226\128\148 the clickable frames cannot move until it ends",
     "Unlocking is refused in combat, and combat locks it again.",
     "Cast bars", "Target frames", "Pet frames",
+    "Open settings",
 }) do L[key] = key end
 
 -- Preview and its stand-in party frame (modules/Preview.lua, modules/StandIn.lua). The lock is the
@@ -176,10 +201,13 @@ for _, key in ipairs({
 for _, key in ipairs({
     "Size and position", "Update health", "Health updates", "Bar anchor point",
     "Track health on target and pet frames. Off: their bars stay full with no percent, and no health updates run.",
-    "How often a shown target frame's health updates. Lower is smoother and costs more. Pet frames update on the game's own health events. Needs Update health.",
-    "The point on the bar the marker's center sits on. Needs Show raid marker.",
-    "Horizontal nudge of the marker, in pixels. Needs Show raid marker.",
-    "Vertical nudge of the marker, in pixels. Needs Show raid marker.",
+    "How often a shown target frame's health is updated. Also the pace of Show target of target. A lower value is smoother and costs more. Pet frames follow the game's own health events.",
+    "Needs Update health or Show target of target (Target Frames > Text).",
+    "The point on the bar the marker's center sits on.",
+    "Marker size (px, 0 = bar height)",
+    "Width and height of the raid marker, in pixels. 0 keeps it as tall as the bar.",
+    "0, the bar's height", "Needs Show raid marker.",
+    "Multiplied by Master scale on the General page > Master controls.",
 }) do L[key] = key end
 
 -- Slash surface, chat replies and unit labels (settings/Slash.lua, settings/About.lua, core/Units.lua)
@@ -235,8 +263,8 @@ L["Reset this profile to the addon's defaults? Everything you have configured or
     "Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded \226\128\148 your other profiles are not affected."
 L["Yes"] = "Yes"
 L["No"] = "No"
-L["Restore Master controls, All elements, Window and the Skin tab on this profile to their addon defaults. Minimap button is not changed."] =
-    "Restore Master controls, All elements, Window and the Skin tab on this profile to their addon defaults. Minimap button is not changed."
+L["Restore every General setting on this profile to its default: Master controls, All elements, Window and the Skin tab. Minimap button is not changed."] =
+    "Restore every General setting on this profile to its default: Master controls, All elements, Window and the Skin tab. Minimap button is not changed."
 
 -- Frame-system labels (modules/Providers.lua; "EllesmereUI" is listed with the General page above)
 L["Blizzard (raid-style)"] = "Blizzard (raid-style)"

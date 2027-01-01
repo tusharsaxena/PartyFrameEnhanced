@@ -232,6 +232,59 @@ test("anchor: unlocking gives the name plate a grabbable body and arms every ele
   unregister(key)
 end)
 
+--- Run `fn(opened)` with NS.OpenOptionsPanel swapped for a recorder of the pages it was asked for.
+local function withOpener(fn)
+  local opened, saved = {}, NS.OpenOptionsPanel
+  NS.OpenOptionsPanel = function(page) opened[#opened + 1] = page or "root" end
+  local ok, err = pcall(fn, opened)
+  NS.OpenOptionsPanel = saved
+  if not ok then error(err, 0) end
+end
+
+test("anchor: a holder's settings mark and a right-click on its strip open the feature's page", function()
+  -- red under: no mark on the grip, a mark that opens the addon's root page, or a strip that answers
+  -- a right-click with anything but the mark's own function (standalone-windows, PFE-39).
+  withOpener(function(opened)
+    local writes = #mocks.__svWrites()
+    for _, page in ipairs({ "castbar", "target", "pet" }) do
+      local holder = Anchor.__features[page].holder
+      local mark = holder.settingsMark
+      assertTrue(mark ~= nil, page .. " has no settings mark")
+      for i = #opened, 1, -1 do opened[i] = nil end
+      mark:__fire("OnClick", "LeftButton")
+      mark:__fire("OnClick", "RightButton")
+      holder.grip:__fire("OnMouseUp", "RightButton")
+      holder:__fire("OnMouseUp", "RightButton")
+      assertEqual(table.concat(opened, ","), table.concat({ page, page, page, page }, ","),
+        "the mark, either button, the name and the plate")
+      holder.grip:__fire("OnMouseUp", "LeftButton")
+      holder:__fire("OnMouseUp", "LeftButton")
+      assertEqual(#opened, 4, "a left click on the strip stays a drag handle's")
+    end
+    assertEqual(#mocks.__svWrites(), writes, "opening a page writes nothing")
+  end)
+end)
+
+test("anchor: the settings mark drags its stack like the name it sits beside", function()
+  local mark = Anchor.__features.castbar.holder.settingsMark
+  assertTrue(mark:GetScript("OnDragStart") == Anchor.__features.castbar.holder.grip:GetScript("OnDragStart"),
+    "the mark is no dead zone in the handle")
+  assertTrue(mark:GetScript("OnDragStop") == Anchor.__features.castbar.holder.grip:GetScript("OnDragStop"))
+end)
+
+test("anchor: with no icon art a holder has no settings mark and registers no right-click", function()
+  local saved = NS.Icon
+  NS.Icon = function() return nil end
+  local ok, key = pcall(probe, false)
+  NS.Icon = saved
+  assertTrue(ok, tostring(key))
+  local holder = Anchor.__features[key].holder
+  assertNil(holder.settingsMark, "nothing to draw it with")
+  assertNil(holder.grip:GetScript("OnMouseUp"), "a strip with no mark has nothing to open")
+  assertNil(holder:GetScript("OnMouseUp"))
+  unregister(key)
+end)
+
 -- Every NAMED frame built inside `fn` gets a recording SetDontSavePosition (or, with `present`
 -- false, a falsy one: a client without the method). Answers the name -> { args } record.
 local function withNamedFrames(present, fn)

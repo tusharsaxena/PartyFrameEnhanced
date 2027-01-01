@@ -53,9 +53,11 @@ schema and its write seam, the slash table, the lifecycle and the secure-write q
 the anchor engine, the three features, preview mode (with the 2026-12-13 batch's preview data, pinned by
 [test-sim/2026-12-14/](test-sim/2026-12-14/04_PLAN.md): party4 out of range under Own range check in
 `tests/test_rangefade.lua`, your row on PlayerFrame solo in `tests/test_preview_standin.lua`, four stage marks
-and the library-absent sample fallbacks in `tests/test_castbars.lua` and `tests/test_targetframes.lua`), the
+and the library-absent sample fallbacks in `tests/test_castbars.lua` and `tests/test_targetframes.lua`, which also hold party3's long
+names, [test-sim/2026-12-30/](test-sim/2026-12-30/04_PLAN.md)), the
 diagnostics report's sections
-(`tests/test_diagnostics.lua`), perf-bucket coverage, and the skin seam: the owner and its rows
+(`tests/test_diagnostics.lua`), the console's reason lines (`tests/test_debug_reasons.lua`: why a frame is not shown,
+what was refused, what login held), perf-bucket coverage, and the skin seam: the owner and its rows
 (`tests/test_skinsetup.lua`), the holders' paint (`tests/test_skin_holders.lua`), the HUD's media
 and the v2 reset (`tests/test_skin_hud.lua`), the HUD's Font flags and sizes under LibKa0s v1.82.0 and
 the v3 migration (`tests/test_skin_fonts.lua`), the colors, shadow, border, gloss, icon edge and v4 and v5 steps
@@ -78,7 +80,7 @@ change. `tests/test_fade.lua` tests the ramp itself: it switches the library to 
 it with `W.FadeStep(seconds)` or ends it with `W.FadeFinish()`, and puts the mode back with
 `W.FadeMode(nil)`.
 
-Ten suites arrive with the vendored kit (revision 82, from v1.145.0; the tenth since v1.137.0) and are wired by the pair
+Ten suites arrive with the vendored kit (revision 84, from v1.150.0; the tenth since v1.137.0) and are wired by the pair
 form testing-§9 prescribes, `{ name = "<suite>", dir = "tests/_kit/" }`: `test_prose` (below),
 `test_skin_values` and `test_skin_switch` (the two skin gates, whose facts are `tests/skin_facts.lua`),
 `test_client_globals` (no call of a global function a client lacks, checked against both clients' API
@@ -156,7 +158,7 @@ All four out-of-game suites go through one vendored runner, and every recorded r
 tests/_kit/run-automated-tests.sh                                          # all four, writes a bundle
 tests/_kit/run-automated-tests.sh --suite lint --suite tests --no-bundle   # the green gate, Retail; writes nothing
 KA0S_KIT_CLIENT=forever tests/_kit/run-automated-tests.sh --suite tests --no-bundle   # and as WoW Forever
-tests/_kit/run-automated-tests.sh --release 2.2.0                          # the release run
+tests/_kit/run-automated-tests.sh --release 2.3.0                          # the release run
 ```
 
 The runner passes the environment through, so `KA0S_KIT_CLIENT` picks the kit profile for its `tests` suite.

@@ -18,11 +18,15 @@ sample hunter (`LibKa0s-Sim-1.0`) in its class color; the pet frames one placeho
 batch's features show too: three stage marks on your empowered cast (Retail, *Show empower stages*), the
 library's first sample person after each cast and channel with *Show cast target*, its second as every
 target's target of target with *Show target of target*, each in its class color (*Preview target* and
-*Preview target of target* without the library), and, under *Own range check*, party4 as the member out
+*Preview target of target* without the library). Party3's cast bar and target frame carry a long name, so
+where a name is cut before the time or the percent shows
+([test-sim/2026-12-30/](test-sim/2026-12-30/04_PLAN.md)). Under *Own range check*, party4 is the member out
 of range, its cast bar, target frame and pet frame at their three opacities. Solo in attached mode only
 party1's set shows, on the stand-in party frame, plus your own row beside your player frame on the
 classic look with *Include my own row* on; free placement shows all five
-([test-sim/2026-12-14/](test-sim/2026-12-14/04_PLAN.md)). The stand-in fades in on unlock and out on lock by
+([test-sim/2026-12-14/](test-sim/2026-12-14/04_PLAN.md)). Each free-placement stack shows its name and a gear
+beside it while unlocked; the gear, or a right-click on the name or the plate behind the stack, opens that
+feature's settings page. The stand-in fades in on unlock and out on lock by
 General > **Window**, while the placeholders on it appear and leave at once; a join, a leave or a combat start
 moves them at once too, and the stand-in fades on its own ([test-sim/2026-12-16/](test-sim/2026-12-16/04_PLAN.md)).
 
@@ -38,19 +42,20 @@ checks COMBAT-6 and COMBAT-9 to COMBAT-12 passed in the client on 2026-10-02); a
 `PLAYER_REGEN_ENABLED`.
 
 It runs on **Retail Midnight and WoW Forever** (Interface 120107, 16001), from one codebase; every
-feature serves both clients. English only.
+feature serves both clients but the empowered cast's stage marks and color, which are Retail's
+([ARCHITECTURE.md](ARCHITECTURE.md#per-client-features)). English only.
 
 ## What it deliberately does not do
 
 - **Raid frames, or anything out of a party.** The addon is party-only by design: solo or in a raid it
   shows nothing (`/pfe unlock` previews it). Arena frames are a separate feature (#11).
 - **Other frame systems** — ElvUI, Cell, Grid2, VuhDo, DandersFrames. The provider interface makes
-  each one additive, but none ships in v2.2.0 (#2).
+  each one additive, but none ships in v2.3.0 (#2).
 - **Replace or restyle the party frames themselves.** It never hides, reparents, moves or calls into a
   Blizzard or EllesmereUI frame; it only reads their position and unit, and only through
   `hooksecurefunc` / `HookScript`. The one attachment is the in-combat follow's secure wrap on a
   re-sorting provider's member frames, whose pre-body moves only this addon's own buttons and never
-  blocks the frame's own handler (`docs/ARCHITECTURE.md`, Taint Notes). The one other read is EllesmereUI's configured party frame size,
+  blocks the frame's own handler ([taint.md](taint.md)). The one other read is EllesmereUI's configured party frame size,
   taken read-only from its saved settings (`EllesmereUIDB`) to size the preview stand-in out of a
   party (a recorded `library-stack-§6` deviation in `docs/ARCHITECTURE.md`).
 - **Auras, power, focus.** The target frame is a compact "who is my party member hitting or healing"

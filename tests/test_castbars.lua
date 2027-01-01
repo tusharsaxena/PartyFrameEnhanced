@@ -142,6 +142,83 @@ test("castbars: an interrupt holds the bar in the failed color with the client's
   assertFalse(el:IsShown())
 end)
 
+-- Settings review 2026-12-30, D-2: the two times were literals in modules/CastBars.lua.
+local function interrupted(unit)
+  cast(unit, { kind = "cast", name = "Greater Heal" })
+  bars[unit]:__fire("OnEvent", "UNIT_SPELLCAST_START", unit)
+  mocks.__casts[unit] = nil
+  bars[unit]:__fire("OnEvent", "UNIT_SPELLCAST_INTERRUPTED", unit)
+  return bars[unit]
+end
+
+local function timings(hold, fade, body)
+  local cfg = NS.db.profile.castbar
+  local mode, fadeOut = cfg.anchorMode, cfg.fadeOut
+  cfg.anchorMode = "free"
+  NS.SetByPath("castbar.fadeOut", true)
+  if hold then NS.SetByPath("castbar.holdDuration", hold) end
+  if fade then NS.SetByPath("castbar.fadeDuration", fade) end
+  local ok, err = pcall(body)
+  for _, key in ipairs({ "holdDuration", "fadeDuration" }) do
+    NS.SetByPath("castbar." .. key, NS.defaults.profile.castbar[key])
+  end
+  NS.SetByPath("castbar.fadeOut", fadeOut)
+  cfg.anchorMode = mode
+  if not ok then error(err, 0) end
+end
+
+test("castbars: an untouched profile holds an interrupt 0.5 seconds and fades over 0.3", function()
+  -- red under: a default other than the literal each setting replaced (options-ui-§26).
+  timings(nil, nil, function()
+    local el = interrupted("party1")
+    tick("party1", 0.49)
+    assertEqual(el.state, "holding", "still held at 0.49")
+    tick("party1", 0.02)
+    assertEqual(el.state, "fading", "the hold ends at 0.5")
+    tick("party1", 0.15)
+    assertTrue(math.abs(el:GetAlpha() - 0.5) < 0.001, "half faded at 0.15: " .. tostring(el:GetAlpha()))
+    tick("party1", 0.16)
+    assertEqual(el.state, "idle", "gone at 0.3")
+  end)
+end)
+
+test("castbars: Interrupt hold duration and Cast fade duration reach the next cast that ends", function()
+  -- red under: either time read from a literal, or cached where a write does not refresh it.
+  timings(2, 1, function()
+    local el = interrupted("party1")
+    tick("party1", 1.9)
+    assertEqual(el.state, "holding", "held for the picked 2 seconds")
+    tick("party1", 0.2)
+    assertEqual(el.state, "fading")
+    tick("party1", 0.5)
+    assertTrue(math.abs(el:GetAlpha() - 0.5) < 0.001, "half faded at half of 1 second")
+    NS.SetByPath("castbar.fadeDuration", 0.1)
+    tick("party1", 0.1)
+    assertTrue(el:GetAlpha() < 0.5, "a length moved mid-fade never brightens the bar")
+    tick("party1", 5)
+    assertEqual(el.state, "idle")
+  end)
+  timings(0, nil, function()
+    local el = interrupted("party1")
+    tick("party1", 0.01)
+    assertEqual(el.state, "fading", "0 holds nothing")
+    tick("party1", 5)
+  end)
+end)
+
+test("castbars: the two times keep their bounds on /pfe set", function()
+  timings(nil, nil, function()
+    for _, c in ipairs({ { "holdDuration", "9" }, { "holdDuration", "-1" }, { "fadeDuration", "0" },
+                         { "fadeDuration", "5" } }) do
+      NS.Slash:OnSlash("set castbar." .. c[1] .. " " .. c[2])
+      local row, v = NS.FindSchemaRow("castbar." .. c[1]), NS.GetSetting("castbar." .. c[1])
+      assertTrue(v >= row.min and v <= row.max, c[1] .. " set to " .. c[2] .. " stored " .. tostring(v))
+    end
+    NS.Slash:OnSlash("set castbar.holdDuration 1.5")
+    assertEqual(NS.GetSetting("castbar.holdDuration"), 1.5)
+  end)
+end)
+
 test("castbars: a stop that arrives after the next cast began keeps the bar on the new cast", function()
   -- Re-derive on stop instead of matching cast ids, which can be secret.
   cast("party4", { kind = "cast", name = "First" })
@@ -217,7 +294,7 @@ test("castbars: preview shows every included bar with placeholder content, and c
   for _, unit in ipairs(NS.Units.LIST) do
     assertTrue(bars[unit]:IsShown(), unit .. " previews")
   end
-  assertEqual(bars.party3.text.__text, "Preview cast")
+  assertEqual(bars.party1.text.__text, "Preview cast")
   NS.State.preview = false
   NS.PublishVisibility()
   assertFalse(bars.party3:IsShown(), "back to live data: nothing is casting")
@@ -248,7 +325,6 @@ test("castbars: preview draws each cast state on its own unit", function()
     fillIs("party2", cfg.channelColor, "party2: the channel color")
     assertEqual(bars.party2.text.__text, "Preview channel")
     fillIs("party3", cfg.uninterruptibleColor, "party3: the can't-be-interrupted color")
-    assertEqual(bars.party3.text.__text, "Preview cast")
     assertEqual(bars.party3.shield.__alpha, 1, "party3: the shield, with Show shield on")
     fillIs("party4", cfg.failedColor, "party4: the interrupted color")
     assertEqual(bars.party4.text.__text, "Interrupted", "party4: the client's interrupted word")
@@ -608,6 +684,25 @@ test("castbars: the preview's casts show the sample target while Show cast targe
     assertEqual(bars.party4.text.__text, "Interrupted", "a held bar shows no target")
   end)
   NS.SetByPath("castbar.showTarget", false)
+  NS.State.preview = false
+  NS.PublishVisibility()
+  if not ok then error(err, 0) end
+end)
+
+test("castbars: the preview's party3 cast has a long spell name, beside its time and off with Show spell name", function()
+  -- red under: party3 on the short "Preview cast" label (TS-1, docs/test-sim/2026-12-30/), so no
+  -- placeholder shows where a long name is cut. The cut itself is the client's: smoke PREV-10.
+  prep()
+  NS.State.preview = true
+  NS.PublishVisibility()
+  local ok, err = pcall(function()
+    assertEqual(bars.party3.text.__text, "Preview cast with a long spell name")
+    assertEqual(bars.party3.text2.__text, "1.2", "the time it must not run under")
+    assertEqual(bars.party1.text.__text, "Preview cast", "party1, the solo bar, keeps the short label")
+    NS.SetByPath("castbar.showName", false)
+    assertEqual(bars.party3.text.__text, "", "Show spell name off")
+  end)
+  NS.SetByPath("castbar.showName", true)
   NS.State.preview = false
   NS.PublishVisibility()
   if not ok then error(err, 0) end

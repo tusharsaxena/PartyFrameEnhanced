@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-812%2F812_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-853%2F853_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Party Frame Enhanced: Cast bars, targets and pets for your party](https://media.forgecdn.net/attachments/2505/273/partyframeenhanced-showcase-webp.webp)
 
@@ -22,9 +22,10 @@ of the three can live in its own movable stack instead.
   interrupted, and flash red when someone interrupts it. On Retail, an Evoker's empowered spell
   shows a thin mark at the end of each stage. Turn on **Show cast target** (Cast Bars, **Text** tab)
   to see who a spell is aimed at, as in *Flash Heal » Tank*.
-- Target frames show the target's name, health and raid marker. Players are colored by class and
-  everything else by hostility. Click one to target that unit. Turn on **Show target of target**
-  (Target Frames, **Text** tab) for a line saying who the target is targeting.
+- Target frames show the target's name, health and raid marker. NPCs are colored by hostility; turn
+  on **Use class color** (Target Frames, **Bar** tab) to color players by class. Click a frame to
+  target that unit. **Show target of target** (Target Frames, **Text** tab) adds a line saying who
+  the target is targeting.
 - Pet frames show the pet's name, health and raid marker, and clicking one targets the pet.
 - Nine skins change the look of every bar, frame and line of text in one pick.
 
@@ -74,8 +75,9 @@ setting things up goes the same on each.
 - Place each feature on its **Size and position** tab. Attached, it sits on each party frame, and
   the anchor points and X and Y offsets nudge it into place. Switch **Anchor mode** to **Free
   placement** and all five go in one stack you drag wherever you want, with a growth direction and
-  spacing; `/pfe resetposition` puts every stack back in its default spot. The tab only shows the
-  settings for the mode you picked.
+  spacing; `/pfe resetposition` puts every stack back in its default spot. While unlocked, each
+  stack has a small gear beside its name; click it, or right-click the name, to open that feature's
+  settings page. The tab only shows the settings for the mode you picked.
 
 The **Profiles** page keeps separate setups, and `/pfe profile` lists them or switches to one by name.
 
@@ -84,9 +86,10 @@ The **Profiles** page keeps separate setups, and `/pfe profile` lists them or sw
 Start with a skin on the **General** page's **Skin** tab, which sets the texture, border, font, text
 shadow and most colors for everything. Then the **Bar** tab holds the fill, colors, background and
 border, and the **Text** tab chooses which text is shown and its font. Untick a **Use the skin's**
-box there to use your own pick instead. Cast bars get a color for each kind of cast and an **Icon**
-tab for the spell icon and the shield, target frames can color NPCs by how they feel about you, and
-target and pet frames have a **Marker** tab for the raid marker.
+box there to use your own pick instead. Cast bars get a color for each kind of cast, an **Icon** tab
+for the spell icon and the shield, and two sliders on their **General** tab for how long an
+interrupted cast stays up and how long a bar takes to fade out. Target frames can color NPCs by how
+they feel about you, and target and pet frames have a **Marker** tab for the raid marker and its size.
 
 Give one member a look of their own. **Style for**, above the tabs on each page, picks **All
 units** or one member. Pick one and the style tabs change that member alone, and the list marks
@@ -103,10 +106,12 @@ and surname.
 
 When someone wanders out of range, their cast bar, target frame and pet frame dim with their party
 frame. **Out-of-range fade** on the **General** page changes that: **Own range check** measures the
-range with one of your own spells (a heal, or a resurrect when they are dead; about 40 yards if your
-class has neither), and gives cast bars, target frames and pet frames an opacity each; **Off** never
-dims them. The stand-in party frame and the addon's windows, such as the debug console, fade in and
-out; the **General** page's **Window** tab sets how fast, or turns the fade off.
+range with one of your own spells (a heal, a rogue's Shadowstep, or a resurrect when they are dead;
+about 40 yards when you have no spell that fits), and gives cast bars, target frames and pet frames
+an opacity each; **Off** never dims them. The stand-in party frame and the addon's windows, such as
+the debug console, fade in and out; the **General** page's **Window** tab sets how fast, or turns the
+fade off. The same tab's **Tool window scale** makes the debug console, the skin picker and the
+addon's other tool windows bigger or smaller.
 
 ### The minimap button
 
@@ -174,6 +179,7 @@ rather than in comments. That list is the addon's whole backlog, so anything you
 
 | Version | Date | Highlights |
 |---|---|---|
+| 2.3.0 | 2027-01-02 | - Added a small gear beside the name of each unlocked **Free placement** stack. Click it, or right-click the name, to open that feature's settings page.<br>- Added two sliders to the **Cast Bars** page's **General** tab: how long an interrupted or failed cast stays up, and how long a bar takes to fade out.<br>- Added a **Marker size** setting for the raid marker on target and pet frames. At 0, the default, the marker stays as tall as the bar.<br>- Added a **Tool window scale** setting to the **General** page's **Window** tab. It resizes the debug console, the skin picker and the addon's other tool windows, and leaves your bars and frames alone.<br>- Reworded the settings tooltips to give the default value and name any other setting they depend on. On WoW Forever, the two empowered-cast settings no longer show, because no spell there uses them. |
 | 2.2.0 | 2026-12-26 | - A settings tab you have already opened comes back at once when you click it again, and keeps its place when you change profile or pick another member on the banner<br>- Locking or unlocking the frames with a settings page open updates the page where it stands instead of redrawing it<br>- The first-run skin picker and the font list now load a few seconds after the loading screen, so opening either the first time no longer stalls the game<br>- Spell icons on the cast bars are trimmed slightly tighter, the same as in the other Ka0s addons |
 | 2.1.0 | 2026-12-17 | - Added a style for each party member. The Cast Bars, Target Frames and Pet Frames pages have a Style for picker, so one member's bar, text and icon can differ from the rest, and Same as others puts them back.<br>- Added Own range check to the out-of-range fade. It measures range with your class's heal or resurrect spell and dims cast bars, target frames and pet frames to an opacity you set for each.<br>- Added stage marks to empowered cast bars on Retail, and a Show cast target option that writes who a cast is aimed at after the spell name, as in Flash Heal » Tank.<br>- Added an optional target-of-target line under each target frame. On Blizzard's classic party layout your own row now attaches to the player frame.<br>- Added a Window tab to the General page that fades the unlock preview's stand-in frame and the addon's windows in and out. The stand-in now shows a sample name instead of your character's. |
 | 2.0.0 | 2026-12-13 | - Added WoW Forever support. One download runs on Forever and on Retail.<br>- Added skins. Pick one of nine on the **General** page's **Skin** tab or with `/pfe skin`. A skin dresses the bars, the text and, if you want, the settings panel. The tab can also swap the font, bar texture and outline, or take the look from EllesmereUI, and the **Use the skin's** boxes on each **Bar** and **Text** tab keep your own colors.<br>- Added a **Frame strata** setting. By default the bars and frames now sit on your party frames' layer and no longer draw over windows that cover them.<br>- Reorganized the settings: party frame and health settings share one **All elements** tab, border options moved to the end of each **Bar** tab, and several settings were renamed. Unlocked, each party member shows a different cast and target reaction, so every color you set is visible at once.<br>- Moved the `/pfe status` report to the debug console, blocked the **Reset all settings** confirmation in combat, and cut the work the addon does in a raid, where it shows nothing. |
@@ -184,7 +190,8 @@ rather than in comments. That list is the addon's whole backlog, so anything you
 
 ## Credits
 
-The close, copy, clear, minimize and expand marks on the debug console, the perf panel's close mark, the skin picker's settings
-and preview marks, and the small marks beside skinned controls, come from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury,
-under the MIT license. Only the icons the addon draws are shipped, with the set's license text
-beside them.
+The close, copy, clear, minimize and expand marks on the debug console, the perf panel's close mark,
+the skin picker's settings and preview marks, the gear on the free-placement stacks, and the small
+marks beside skinned controls, come from [Open Iconic](https://github.com/iconic/open-iconic) by
+Waybury, under the MIT license. Only the icons the addon draws are shipped, with the set's license
+text beside them.

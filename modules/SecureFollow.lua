@@ -22,7 +22,7 @@ local _, NS = ...
 --
 -- WRAPPING IS THE ONE PLACE this addon attaches anything to another addon's or Blizzard's frame:
 -- modules/Providers.lua stays read-only by construction and only hands the frames out
--- (Providers.ForEachActiveFrame). docs/ARCHITECTURE.md's taint notes describe it.
+-- (Providers.ForEachActiveFrame). docs/taint.md describes it.
 --
 -- STAND-DOWN (slash-commands-§7): Suspend gates every follow off (`<f>-live` false, `pfe-provider`
 -- "none") and unwraps every frame where OUR wrap is the outermost. Where another addon wrapped the
@@ -149,11 +149,12 @@ function SecureFollow.Covers(key, frame)
 end
 
 --- The diagnostics report's view: whether the header was built, how many member frames are
---- wrapped now (the stand-down's gated residue included), and how many wraps the client refused.
+--- wrapped now (the stand-down's gated residue included), how many wraps the client refused, and the
+--- first refusal's error.
 function SecureFollow.Status()
     local n = 0
     for _ in pairs(wrapped) do n = n + 1 end
-    return header ~= nil, n, NS.State.followRefused or 0
+    return header ~= nil, n, NS.State.followRefused or 0, NS.State.followRefusedWhy
 end
 
 -- ── the wrap ──────────────────────────────────────────────────────────────────────────────────
@@ -163,6 +164,9 @@ local wrapId, wrapCount   -- the pass in progress, so the per-frame callback is 
 local function onRefused(frame, err)
     refused[frame] = true
     NS.State.followRefused = (NS.State.followRefused or 0) + 1
+    -- Kept as it came, for the report: the frame is never tried again, so this is the one chance.
+    if NS.State.followRefusedWhy == nil then NS.State.followRefusedWhy = err end
+    if not NS.State.debug then return end
     local msg = tostring(err)
     NS.DebugOnce("Follow:refused:" .. msg, "Follow", "wrap refused, that frame keeps the fade: %s", msg)
 end
@@ -194,21 +198,31 @@ end
 -- That re-wrap is guarded like Wrap's own: a raise goes to the client's error handler (never
 -- discarded) and the unwrap pass goes on to the next frame. A closure, because Lua 5.1's xpcall
 -- passes no arguments; this runs once per wrapped frame on a stand-down, not on a hot path.
+-- Answers whether ours came off, then whether the client refused the unwrap and its error.
 local function unwrapFrame(frame)
     local ok, h, pre, post = pcall(SecureHandlerUnwrapScript, frame, SCRIPT)
-    if not ok then return false end
+    if not ok then return false, true, h end
     if h == header or h == nil then
         wrapped[frame] = nil
         return true
     end
     xpcall(function() SecureHandlerWrapScript(frame, SCRIPT, h, pre, post) end, geterrorhandler())
-    return false
+    return false, false
 end
 
 local function unwrapAll()
-    local kept = 0
+    local kept, held, why = 0, 0, nil
     for frame in pairs(wrapped) do
-        if not unwrapFrame(frame) then kept = kept + 1 end
+        local off, clientRefused, err = unwrapFrame(frame)
+        if clientRefused then
+            held = held + 1
+            if why == nil then why = err end
+        elseif not off then
+            kept = kept + 1
+        end
+    end
+    if held > 0 then
+        NS.Debug("Follow", "%d wrap(s) left attached and gated off: the client refused (%s)", held, why)
     end
     if kept > 0 then
         NS.Debug("Follow", "%d wrap(s) left attached and gated off: another wrap is outermost", kept)
@@ -220,7 +234,8 @@ end
 function SecureFollow:OnEnable()
     -- Inert without the secure-handler API: no header, nothing covered, every frame on the fade.
     if type(SecureHandlerWrapScript) ~= "function" or type(SecureHandlerUnwrapScript) ~= "function" then
-        NS.Debug("Follow", "no SecureHandlerWrapScript: in-combat follow off, the fade stays")
+        -- A login fact: held until logging is turned on.
+        NS.DebugAtEnable("Follow", "no SecureHandlerWrapScript: in-combat follow off, the fade stays")
         return
     end
     header = CreateFrame("Frame", HEADER_NAME, UIParent, "SecureHandlerBaseTemplate")

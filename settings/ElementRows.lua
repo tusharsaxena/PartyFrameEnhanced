@@ -1,8 +1,8 @@
 local _, NS = ...
 
--- settings/ElementRows.lua — the row sets the three feature pages share: the Size and position tab, and
--- thin wrappers over the library's bar, border and font composers so every page declares them the same
--- way. The Bar tab holds Fill, the page's palette (Cast Bars and Target Frames), Background, then Border.
+-- settings/ElementRows.lua — the row sets the feature pages share: the Size and position tab, the
+-- Marker tab of Target Frames and Pet Frames, and thin wrappers over the library's bar, border and
+-- font composers so every page declares them the same way. The Bar tab holds Fill, the page's palette (Cast Bars and Target Frames), Background, then Border.
 -- The three composers take `fromSkin = true` (skinning-§6): each adds its "Use the skin's texture /
 -- border / font" companion after its rows, defaulting to the profile's true (X3), and disables the
 -- picker it governs while it is on. modules/Element.lua draws through S.Resolve. The fill, background,
@@ -29,6 +29,9 @@ local POINT_LABELS = {
 local ANCHOR_MODES = { attached = L["Attach to party frames"], free = L["Free placement"] }
 local GROWTH = { DOWN = L["Down"], UP = L["Up"], RIGHT = L["Right"], LEFT = L["Left"] }
 
+-- The last sentence of a size's or an offset's tooltip (options-ui-§32).
+local SCALED = L["Multiplied by Master scale on the General page > Master controls."]
+
 -- The composed blocks describe one unit's element each, so every class-color companion resolves to
 -- the TRACKED unit's class (options-ui-§17).
 local UNIT_CLASS = { source = "unit" }
@@ -42,7 +45,9 @@ ElementRows.POINT_LABELS = POINT_LABELS
 --- The library watches Anchor mode and redraws the tab once, on the next frame, when it changes.
 --- Match party frame width sits in the selector's own Position block, so it is dimmed rather than
 --- hidden in free placement, and Width is dimmed while Match party frame width sets it.
-function ElementRows.Position(page, prefix, D)
+--- `words` holds the tooltips that name the page's own display: width, height, match, point, growth
+--- and spacing, each a whole sentence from the locale, so a translation never has to fit a name in.
+function ElementRows.Position(page, prefix, D, words)
     local group = L["Size and position"]
     local modePath, matchPath = prefix .. "anchorMode", prefix .. "matchWidth"
     local ATTACHED_ONLY = { path = modePath, equals = "attached" }
@@ -53,15 +58,15 @@ function ElementRows.Position(page, prefix, D)
     local function row(t)
         t.page, t.group = page, group
         t.path = prefix .. t.path
-        return t
+        return NS.WithDefault(t)
     end
     return {
         row{ path = "width", subgroup = L["Size"], order = 10, type = "number",
              label = L["Width (px)"],
-             desc = L["Element width in pixels, before Master scale. Dimmed while attached with Match party frame width on."],
+             desc = words.width, tail = SCALED,
              default = D.width, min = 40, max = 400, step = 1, disabledIf = widthFromFrame },
         row{ path = "height", subgroup = L["Size"], order = 20, type = "number",
-             label = L["Height (px)"], desc = L["Element height in pixels, before Master scale."],
+             label = L["Height (px)"], desc = words.height, tail = SCALED,
              default = D.height, min = 8, max = 60, step = 1 },
         row{ path = "anchorMode", subgroup = L["Position"], order = 30, type = "string",
              label = L["Anchor mode"],
@@ -69,26 +74,26 @@ function ElementRows.Position(page, prefix, D)
              default = D.anchorMode, values = ANCHOR_MODES, sorting = { "attached", "free" } },
         row{ path = "matchWidth", subgroup = L["Position"], order = 40, type = "bool",
              label = L["Match party frame width"],
-             desc = L["Attached only (dimmed in free placement): stretch each element across its party frame, edge to edge. Width is then ignored."],
+             desc = words.match, tail = L["Needs Anchor mode set to Attach to party frames."],
              default = D.matchWidth, disabledIf = free },
         row{ path = "point", subgroup = L["Attached to party frames"], order = 50, type = "string",
-             label = L["Anchor point"], desc = L["The point on the element that is pinned."],
+             label = L["Anchor point"], desc = words.point,
              default = D.point, values = POINT_LABELS, sorting = C.POINTS, shownWhen = ATTACHED_ONLY },
         row{ path = "relativePoint", subgroup = L["Attached to party frames"], order = 60, type = "string",
              label = L["Party frame point"], desc = L["The point on the party frame it is pinned to."],
              default = D.relativePoint, values = POINT_LABELS, sorting = C.POINTS, shownWhen = ATTACHED_ONLY },
         row{ path = "offsetX", subgroup = L["Attached to party frames"], order = 70, type = "number",
-             label = L["X offset (px)"], desc = L["Horizontal nudge from the pin, in pixels."],
+             label = L["X offset (px)"], desc = L["Horizontal offset from the anchor, in pixels."],
              default = D.offsetX, min = -200, max = 200, step = 1, shownWhen = ATTACHED_ONLY },
         row{ path = "offsetY", subgroup = L["Attached to party frames"], order = 80, type = "number",
-             label = L["Y offset (px)"], desc = L["Vertical nudge from the pin, in pixels."],
+             label = L["Y offset (px)"], desc = L["Vertical offset from the anchor, in pixels."],
              default = D.offsetY, min = -200, max = 200, step = 1, shownWhen = ATTACHED_ONLY },
         row{ path = "growth", subgroup = L["Free placement"], order = 90, type = "string",
-             label = L["Growth direction"], desc = L["Which way the stack grows from its first element."],
+             label = L["Growth direction"], desc = words.growth,
              default = D.growth, values = GROWTH, sorting = { "DOWN", "UP", "RIGHT", "LEFT" },
              shownWhen = FREE_ONLY },
         row{ path = "spacing", subgroup = L["Free placement"], order = 100, type = "number",
-             label = L["Spacing (px)"], desc = L["Gap between elements in the stack, in pixels."],
+             label = L["Spacing (px)"], desc = words.spacing,
              default = D.spacing, min = 0, max = 40, step = 1, shownWhen = FREE_ONLY },
     }
 end
@@ -96,7 +101,7 @@ end
 --- A companion of a color or of the shadow, for a block's `extra`. Its tooltip is `desc`, which names
 --- the row it governs and says that row is not read while this is on. The composer places it.
 local function fromSkinRow(path, label, desc)
-    return { path = path, type = "bool", label = label, desc = desc, default = true }
+    return NS.WithDefault{ path = path, type = "bool", label = label, desc = desc, default = true }
 end
 
 --- The canonical border block (options-ui-§16), with its Show border toggle: the last subsection of
@@ -107,7 +112,7 @@ function ElementRows.Border(page, prefix, D)
         prefix = prefix, page = page, group = L["Bar"], subgroup = L["Border"], order = 140, show = true,
         classColor = UNIT_CLASS, fromSkin = "bar",
         extra = { fromSkinRow(prefix .. "borderColorFromSkin", L["Use the skin's color"],
-            L["Draw the border in the skin's color. Border color is not read while this is on."]) },
+            L["Draw the border in the skin's color. Border color is not read while this is on, and Use class color comes first."]) },
         defaults = {
             borderShow = D.borderShow, borderStyle = D.borderStyle, borderStyleFromSkin = D.borderStyleFromSkin,
             borderSize = D.borderSize,
@@ -126,7 +131,7 @@ function ElementRows.Font(page, prefix, D)
         classColor = UNIT_CLASS, fromSkin = true, flagsFromSkin = true,
         extra = {
             fromSkinRow(prefix .. "fontColorFromSkin", L["Use the skin's color"],
-                L["Draw the text in the skin's color. Font color is not read while this is on."]),
+                L["Draw the text in the skin's color. Font color is not read while this is on, and Use class color comes first."]),
             fromSkinRow(prefix .. "fontShadowFromSkin", L["Use the skin's shadow"],
                 L["Draw the skin's text shadow. Font shadow is not read while this is on."]),
         },
@@ -142,9 +147,10 @@ end
 --- is the page's own fill rows, appended after the block by the composer (Cast Bars' Show spark).
 --- From order 0: with its two skin companions the block is six rows (0-50), so Show spark (60) still
 --- closes it before the page's own rows from 60/70.
-function ElementRows.Bar(page, prefix, D, labels, extra)
-    local rows = { fromSkinRow(prefix .. "barColorFromSkin", L["Use the skin's color"],
-        L["Draw the fill in the skin's color. The bar color is not read while this is on."]) }
+--- `labels.barColor` (optional) renames the fill's swatch, and `skinDesc` then names it so too.
+function ElementRows.Bar(page, prefix, D, labels, extra, skinDesc)
+    local rows = { fromSkinRow(prefix .. "barColorFromSkin", L["Use the skin's color"], skinDesc
+        or L["Draw the fill in the skin's color. Bar color is not read while this is on, and Use class color comes first."]) }
     for _, row in ipairs(extra or {}) do rows[#rows + 1] = row end
     return H.BarGroup({
         prefix = prefix, page = page, group = L["Bar"], subgroup = L["Fill"], order = 0,
@@ -163,9 +169,39 @@ function ElementRows.Background(page, prefix, D, order)
         key = "bgColor", companionKey = "useClassColorBg", label = L["Background color"],
         classColor = UNIT_CLASS,
         extra = { fromSkinRow(prefix .. "bgColorFromSkin", L["Use the skin's color"],
-            L["Draw the background in the skin's color. Background color is not read while this is on."]) },
+            L["Draw the background in the skin's color. Background color is not read while this is on, and Use class color comes first."]) },
         defaults = { bgColor = D.bgColor, useClassColorBg = D.useClassColorBg },
     })
+end
+
+--- The Marker tab of Target Frames and Pet Frames: the switch alone, then the three placements it
+--- dims. `showDesc` is the switch's tooltip, which names whose marker it is.
+function ElementRows.Marker(page, prefix, D, showDesc)
+    local needs = L["Needs Show raid marker."]
+    local function markerOff() return ElementRows.PanelGet(prefix .. "showMarker") ~= true end
+    local function row(t)
+        t.page, t.group = page, L["Marker"]
+        t.path = prefix .. t.path
+        return NS.WithDefault(t)
+    end
+    return {
+        row{ path = "showMarker", order = 10, type = "bool", solo = true, label = L["Show raid marker"],
+             desc = showDesc, default = D.showMarker },
+        row{ path = "markerPoint", order = 20, type = "string", label = L["Bar anchor point"],
+             desc = L["The point on the bar the marker's center sits on."], tail = needs,
+             default = D.markerPoint, values = POINT_LABELS, sorting = C.POINTS, disabledIf = markerOff },
+        row{ path = "markerSize", order = 25, type = "number",
+             label = L["Marker size (px, 0 = bar height)"],
+             desc = L["Width and height of the raid marker, in pixels. 0 keeps it as tall as the bar."],
+             defaultText = L["0, the bar's height"], tail = needs .. " " .. SCALED,
+             default = D.markerSize, min = 0, max = 64, step = 1, disabledIf = markerOff },
+        row{ path = "markerOffsetX", order = 30, type = "number", label = L["X offset (px)"],
+             desc = L["Horizontal offset from the anchor, in pixels."], tail = needs .. " " .. SCALED,
+             default = D.markerOffsetX, min = -100, max = 100, step = 1, disabledIf = markerOff },
+        row{ path = "markerOffsetY", order = 40, type = "number", label = L["Y offset (px)"],
+             desc = L["Vertical offset from the anchor, in pixels."], tail = needs .. " " .. SCALED,
+             default = D.markerOffsetY, min = -100, max = 100, step = 1, disabledIf = markerOff },
+    }
 end
 
 --- Append every row of `block` to `rows`.
@@ -256,7 +292,11 @@ end
 function ElementRows.RestoreDefaults(page, ctx)
     -- The library refuses its own reset in combat; asked first, so no own style is dropped either.
     if H.RefuseInCombat and H.RefuseInCombat("defaults", page) then return end
-    local cleared = NS.UnitStyle.ClearAll(page) > 0
+    local units = NS.UnitStyle.ClearAll(page)
+    local cleared = units > 0
+    if cleared then
+        NS.Debug("Set", "%s: %d unit%s back to the shared style", page, units, units == 1 and "" or "s")
+    end
     if cleared then announce(page) end
     H.RestoreDefaults(page, ctx)
     -- The banner marks the units with a style of their own: redraw it once they have none.

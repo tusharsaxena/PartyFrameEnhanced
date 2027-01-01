@@ -15,7 +15,7 @@ local _, NS = ...
 -- only, each number checked for a plain number before it is compared, and the strata for a plain
 -- client strata name before it is used. Never anchored, parented or hooked to a Blizzard
 -- or EllesmereUI frame. The stand-in is an insecure plain Frame; the secure target and pet buttons may
--- pin to it out of combat, the only time test mode runs.
+-- pin to it out of combat, the only time the elements are unlocked.
 
 local Compat = NS.Compat
 local L      = NS.L

@@ -4,6 +4,10 @@ Base 2.2.0 (2.2.0-release, 2026-12-26). Level: minor. Proposed: **2.3.0**. The o
 
 | Commit | Level | Why |
 |---|---|---|
+| ac488d7052 Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| 376bc5fa4e Pre-release: the owner waives the in-game capture for this release, 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| e2d4793402 Pre-release: the owner's answers to the last list, 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| c7e2165fac Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | b9aa4ec98e Record automated tests 20270101-025118 for 2.3.0 | none | touches only paths .pkgmeta ignores |
 | eaad03ee98 Sync docs with the code: marks and wraps the client refuses, the DIAG index, the path reader | none | touches only paths .pkgmeta ignores |
 | 79afa0340a Test and sim re-look 2026-12-31, third pass: nothing to fix | none | touches only paths .pkgmeta ignores |

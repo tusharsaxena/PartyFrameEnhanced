@@ -717,8 +717,8 @@
       "recommendation": "Leave it for this release. It is a comment in a test file on a figure nothing asserts, docs/performance.md already has the measured 1885.8, and any edit under tests/ means running the release battery again.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "leave",
+      "date": "2027-01-01",
       "applied": false
     }
   ],

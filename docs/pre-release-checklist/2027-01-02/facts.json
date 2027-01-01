@@ -1,20 +1,20 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/PartyFrameEnhanced",
   "addon": "PartyFrameEnhanced",
-  "head": "d64fa2d91474fdfa8ff57e803641c0fbb790a8b0",
+  "head": "44795ae79e6f12b56d923f66d120bd3d57b531cc",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
     "slug": "tusharsaxena/PartyFrameEnhanced"
   },
   "branch": {
-    "current": "feat/2026-12-30-pre-release",
+    "current": "master",
     "default": "master",
     "dirty": [],
     "record": [],
-    "upstream": null,
-    "ahead": null,
-    "behind": null,
+    "upstream": "origin/master",
+    "ahead": 0,
+    "behind": 0,
     "note": "ahead/behind are as of the last fetch; the command fetches first"
   },
   "tag": {
@@ -24,11 +24,25 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 76,
+  "commits_since_tag": 78,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 259,
     "since_tag": [
+      {
+        "id": "SLASH-4",
+        "line": 105,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner-marked 2026-10-10)",
+            "state": "cleared",
+            "date": "2026-10-10"
+          }
+        ],
+        "why": "id line changed since tag"
+      },
       {
         "id": "PANEL-21",
         "line": 281,
@@ -350,10 +364,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.2.0",
+    "toc": "2.3.0",
     "at_tag": "2.2.0",
-    "readme_top": "2.2.0",
-    "readme_top_date": "2026-12-26"
+    "readme_top": "2.3.0",
+    "readme_top_date": "2027-01-02"
   },
   "proposal": {
     "base": "2.2.0",
@@ -380,6 +394,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "5e17914717",
+        "subject": "Release 2.3.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "e5edb37062",
+        "subject": "Record release checklist 2027-01-02",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "d64fa2d914",
         "subject": "Docs: last sync before 2.3.0 (the report reads the fade frame's alpha)",
@@ -887,6 +913,13 @@
         "markers_in_file": []
       },
       {
+        "path": "core/Namespace.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
         "path": "core/PartyFrameEnhanced.lua",
         "vendored": false,
         "debug_named": false,
@@ -1320,6 +1353,11 @@
     "last_commit_date": "2026-12-27",
     "visual_candidates": [
       {
+        "sha": "5e17914717",
+        "date": "2027-01-02",
+        "subject": "Release 2.3.0"
+      },
+      {
         "sha": "b31f4d77ac",
         "date": "2026-12-31",
         "subject": "DC-1 + DC-2: say why stage marks are missing and why a follow stays attached"
@@ -1514,12 +1552,14 @@
       "media/screenshots"
     ],
     "player_files_changed": [
+      "PartyFrameEnhanced.toc",
       "README.md",
       "core/Bus.lua",
       "core/Constants.lua",
       "core/Database.lua",
       "core/FadeSetup.lua",
       "core/MediaSetup.lua",
+      "core/Namespace.lua",
       "core/PartyFrameEnhanced.lua",
       "core/SkinSetup.lua",
       "core/State.lua",

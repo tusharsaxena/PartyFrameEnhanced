@@ -284,7 +284,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   no default. On Size and position the words name the page's own display (*Width of each cast bar*, *of each target
   frame*, *of each pet frame*). Read the longest ones, *Out-of-range fade* and *Frame strata*, with the panel at the
   bottom of the screen → each fits on screen, whole. *Failure:* a default that is not what page **Defaults** gives, a
-  default said twice, *element* where a cast bar is meant, or a tooltip cut by the screen's edge. Result:
+  default said twice, *element* where a cast bar is meant, or a tooltip cut by the screen's edge. Result: pass (the owner's word, 2027-01-01)
 
 ## Profiles
 
@@ -474,7 +474,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   *Spacing* leaves room) → each opens that feature's own page. Drag from the gear → the stack moves. Click and
   right-click a target frame in the stack → no page opens. Pick another skin → the gear takes its color with no
   reload. `/pfe lock` → the gears go with the names. *Failure:* no gear, a gear over the name, the landing page or
-  another feature's page, or a Lua error. Result:
+  another feature's page, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## Cast bars
 
@@ -568,7 +568,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   Set *Cast fade duration* to 1 and let a cast finish → the bar takes about a second to fade out. Untick
   *Fade out when a cast ends* → *Cast fade duration* grays out and the next bar goes at once. Set the hold
   to 0 → an interrupted bar goes at once. Page **Defaults** → 0.5, on and 0.3 again. *Failure:* a bar that
-  keeps the old time, one that never goes, or the slider live while the fade is off. Result:
+  keeps the old time, one that never goes, or the slider live while the fade is off. Result: pass (the owner's word, 2027-01-01)
 
 ## Target and pet frames
 
@@ -655,7 +655,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
   grows at once around the same point; back to 0 → as tall as the bar again. Pick *Party 1* under *Style for* and
   set 48 → Party 1's marker alone grows (attached and solo, that is the stand-in's); *Same as others* → it goes
   back. Untick *Show raid marker* → the slider grays out with the rest. Repeat on Pet Frames. *Failure:* a marker
-  that moves or stretches, a size that waits for a `/reload`, or one member's size on the others. Result:
+  that moves or stretches, a size that waits for a `/reload`, or one member's size on the others. Result: pass (the owner's word, 2027-01-01)
 
 ## Out-of-range fade
 
@@ -755,7 +755,7 @@ PASS, or FAIL and what you saw. A new pass overwrites the old results, and git k
 - **LAYER-5. The strata tooltip ends with its default (SR-1, docs/settings/2026-12-31-2/).** On Retail and on WoW
   Forever, hover General → All elements → *Frame strata* → *Default: Match party frames.* is the last sentence, after
   the ones that explain the layers. The value shown is what it was before the update. *Failure:* the default in the
-  middle of the tooltip, said twice or missing. Result:
+  middle of the tooltip, said twice or missing. Result: pass (the owner's word, 2027-01-01)
 
 ## Window fade
 
@@ -821,7 +821,7 @@ game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out du
 - **WIN-13. Tool window scale names this addon's windows (R2-PF, LibKa0s#179).** Both clients. General → **Window** →
   hover *Tool window scale* → "Scales this addon's debug console, copy, performance and skin picker windows. Separate
   from Master scale.", then *Default: 1.* Open each: `/pfe debug`, the console's **Copy**, `/pfe perf` and `/pfe skin`.
-  *Failure:* an export, simulator or icon window named, one of the four missing, or a Lua error. Result:
+  *Failure:* an export, simulator or icon window named, one of the four missing, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## Minimap button and broker
 
@@ -1081,13 +1081,13 @@ game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out du
   Enable** off → `[Target] all not shown: target frames off`; turn it on again. Fight one pull inside a
   dungeon while the party changes targets → each `[Target]` line names the target or reads `<secret>`, with
   no Lua error. `/pfe diagnostics` → a button that may not show ends in `why=` and the same words. *Failure:*
-  ten driver lines at a join, a hidden frame with no reason, or an error from a target line. Result:
+  ten driver lines at a join, a hidden frame with no reason, or an error from a target line. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-23. What the console says of cast bars.** `/pfe debug on`, in a party inside a dungeon → the first
   cast each member's bar shows writes one `[Cast] party1 bar shows (cast)` line, and the pull after it writes no
   more of them. Set *General visibility* to *Only in combat* and let a member cast several times out of
   combat → one `is casting but hidden: General visibility` line for that member, not one per cast. Set it back
   to *Always* → the next cast says that the bar shows. *Failure:* a line per cast, `the client gives no cast`
-  for a cast you can see on screen, or a Lua error. Result:
+  for a cast you can see on screen, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-24. Why no party frames were found, and what login held.** In a party, `/pfe debug on`, then pin
   **General → All elements → Frame system** to *EllesmereUI* with EllesmereUI not loaded → one `[Provider] none:
   ellesmere is chosen but not loaded` line. Back to *Automatic* → the line names the frame system and its
@@ -1095,29 +1095,29 @@ game. Most checks are easier to see with *Fade-in duration (s)* and *Fade-out du
   `[Init]` line, a `[Migrate]` line only at the first login after an update that changed the saved settings, and
   no `[Provider] EditMode.Exit` or `[Follow] no SecureHandlerWrapScript` line on a client that has both. In a
   party, on both clients → no `frame on screen without a readable unit` line. *Failure:* `none` with no cause,
-  a line that repeats while nothing changes, or one of the login lines on a healthy client. Result:
+  a line that repeats while nothing changes, or one of the login lines on a healthy client. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-25. An act that did nothing says why.** `/pfe debug on`. `/pfe profile copy Nope` → the chat line, and
   `[Cmd] refused profile copy: not found` on the console. Give party1 a cast bar size of its own (**Cast Bars →
   Style for → party1**), then press the page's **Defaults** → `[Set] castbar: 1 unit back to the shared style`.
   Put the Cast Bars on free placement, unlock and drag the stack → `[Anchor] castbar dragged to …`, never
-  `drop not saved`. *Failure:* a refusal with no console line, or a drop that is not saved. Result:
+  `drop not saved`. *Failure:* a refusal with no console line, or a drop that is not saved. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-26. Out-of-range fade in the console and the report.** In a party with one member far away,
   `/pfe debug on`. *Copy party frame*: `/pfe diagnostics` → `fade now:` gives the far member the opacity you see
   and the others 1, or `<secret>` in combat, with no error. *Own range check* → the `[Fade] own` line names the
   heal and the resurrect spell of your class, or says that it has none, and `fade now, castbar/target/pet:` gives
   three values per unit. With party1 on a style of its own → `units: castbar party1 …` in the report. Run it on both
-  clients. *Failure:* a Lua error, a wrong spell, or a value that does not match the screen. Result:
+  clients. *Failure:* a Lua error, a wrong spell, or a value that does not match the screen. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-27. A skin picker held for combat.** With debug on, start combat on a training dummy and switch to a
   profile made new (`/pfe profile new Smoke`) → one `[Skin] picker held: in combat` line, and the picker opens
   when combat ends. Delete the profile after. *Failure:* no line, a line that repeats, or a picker opened in
-  combat. Result:
+  combat. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-28. Missing stage marks and a wrap that stays say why.** Retail, `/pfe debug on`, with an Evoker in the
   party (yours or a member's): charge Fire Breath a few times, in and out of combat → the bar has its stage marks
   and there is no `[Cast] empower stages` line, or it has none and one line says why: `secret`, `not given`, or
   `refused` with the client's words. **Record which.** Then, on both clients, with EllesmereUI or raid-style party
   frames in a party, `/pfe disable` out of combat → no `[Follow] … wrap(s) left attached` line, unless another
   addon wraps the same frames. `/pfe enable` after. *Failure:* a bar without marks and no line, a line per
-  cast, or `the client refused` on a healthy client. Result:
+  cast, or `the client refused` on a healthy client. Result: pass (the owner's word, 2027-01-01)
 
 ## Skins
 
@@ -1573,7 +1573,7 @@ and a target dummy.
   names neither, and `/pfe set castbar.showEmpowerStages true` → the setting is not found. Watch a party
   member's casts and channels, `/pfe unlock` on and off → no stage mark ever draws. *Failure:* either row on
   the page or in the list, a mark on any bar, or a Lua error naming `UnitEmpoweredStagePercentages`.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **FOREVER-20. Show cast target on WoW Forever (PFE-6).** In a party, tick Cast Bars → Text → *Show
   cast target*, and have a member cast a heal on another → **record what the bar shows:** *Spell »
   Target* with the target class-colored, the target uncolored, or the spell's name alone (the client
@@ -1622,7 +1622,7 @@ and a target dummy.
   The addon lists no `LibKa0sForever.xml`, so no ForeverDB file loads (`/pfe diagnostics` has no large-load
   line). *Failure:* as for each of the five. Result: owner reported pass (2026-12-25)
 - **FOREVER-30. The 2026-12-30 settings review on WoW Forever.** Run PANEL-21, CAST-15 and UNIT-19 on a live WoW
-  Forever client → the same as on Retail. *Failure:* as for each check. Result:
+  Forever client → the same as on Retail. *Failure:* as for each check. Result: pass (the owner's word, 2027-01-01)
 
 ## Non-English client
 
@@ -1919,4 +1919,4 @@ DIAG-28, new and owed.
   (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
   Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
   any Lua error naming this addon or LibKa0s, at login or after the reload.
-  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
+  Result: Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)

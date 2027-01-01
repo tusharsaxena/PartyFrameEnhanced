@@ -4,6 +4,7 @@ Base 2.2.0 (2.2.0-release, 2026-12-26). Level: minor. Proposed: **2.3.0**. The o
 
 | Commit | Level | Why |
 |---|---|---|
+| 37b6e84a08 Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | ac488d7052 Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 376bc5fa4e Pre-release: the owner waives the in-game capture for this release, 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | e2d4793402 Pre-release: the owner's answers to the last list, 2027-01-01 | none | touches only paths .pkgmeta ignores |

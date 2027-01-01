@@ -2,8 +2,6 @@
 
 ## A command
 
-- B4: the commit gate at HEAD, as CLAUDE.md writes it (the suite on Retail and on WoW Forever, serial and with jobs, and luacheck), then this
-  checklist again: `/dev-copilot:wow-pre-release PartyFrameEnhanced`. The release battery still holds and need not be run again.
 - W3, if wanted: `/dev-copilot:wow-screenshot-showcase`.
 
 ## The owner, in game

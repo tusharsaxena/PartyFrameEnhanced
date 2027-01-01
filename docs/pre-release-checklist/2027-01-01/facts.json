@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/PartyFrameEnhanced",
   "addon": "PartyFrameEnhanced",
-  "head": "ac488d7052d50f258b2c07fd6b37cf8fdffbff98",
+  "head": "37b6e84a08538d5b4a23a37b7ce39ca936623c13",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 73,
+  "commits_since_tag": 74,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 259,
@@ -380,6 +380,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "37b6e84a08",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "ac488d7052",
         "subject": "Smoke tests: the open release checks passed, the owner's word 2027-01-01",

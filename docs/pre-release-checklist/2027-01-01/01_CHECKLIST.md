@@ -2,14 +2,14 @@
 
 Moment: `check`. Standard v2.154.0, read from a clean checkout at the remote's master.
 
-Last release: 2.2.0-release (2026-12-26), 73 commits since. HEAD ac488d7 on feat/2026-12-30-pre-release.
+Last release: 2.2.0-release (2026-12-26), 74 commits since. HEAD 37b6e84 on feat/2026-12-30-pre-release.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
-| releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty before this record; after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0. 62 commits ahead of origin/master, not pushed |
-| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:43 v1.152.0 = newest remote tag v1.152.0; the payload test last passed in the gate at b9aa4ec, and libs/ and tests/ have not changed since |
+| releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty before this record; after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0. 63 commits ahead of origin/master, not pushed |
+| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:43 v1.152.0 = newest remote tag v1.152.0; the payload test passed in B4's gate at this HEAD |
 | releasing-§2.B3 | Standard reference current | pass | all three places present; both quirks stamps 2.154.0 = current 2.154.0 (`stamps_current: true`) |
-| releasing-§2.B4 | Four-suite battery | not evaluated | The commit gate was not run at ac488d7: this run was told to run no suite, and the rule wants the gate at HEAD on every run. It was last green at b9aa4ec (853 passed, 0 failed, 1 skipped on Retail and on Forever; luacheck 0/0 in 102 files); since then only docs/smoke-tests.md, the attempt file and this record's folder changed. The battery half is met: docs/automated-tests/20270101-025118/manifest.json names 2.3.0, four suites `pass`, `failed` 0, complexity `warnings`, `blindFiles` and `crashedFiles` 0, Forever at 0 failed in its ANALYSIS.md, and `holds --step tests --version 2.3.0` prints `holds` |
+| releasing-§2.B4 | Four-suite battery | pass | The commit gate at 37b6e84 is green: `lua tests/run.lua` 853 passed, 0 failed, 1 skipped, and the same with `KA0S_KIT_CLIENT=forever`; both again with `--jobs 4` (CLAUDE.md says `--jobs auto`; held to 4 on a shared machine), same totals; `ka0s-bounded luacheck .` 0 warnings, 0 errors in 102 files. The skip is the diagnostics opt-out case, which does not apply to this addon. The battery: docs/automated-tests/20270101-025118/manifest.json names 2.3.0, four suites `pass`, `failed` 0, complexity `warnings`, `blindFiles` and `crashedFiles` 0, Forever at 0 failed in its ANALYSIS.md, and `holds --step tests --version 2.3.0` prints `holds` |
 | releasing-§2.B5 | Interface numbers current | pass | PartyFrameEnhanced.toc:1 `120107, 16001`, the shape for `Retail · Forever`. The pre-release run read 120107 and 16001 as Live and passed them as `retail=` / `forever=` (not confirmed by the owner); 16001 = clients-§1; `badges_match: true` |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md both expected, both present, both 2.154.0 |
 | releasing-§2.B7 | Loads clean on each client | pass | docs/smoke-tests.md:1922 (REL-LOAD-1) `Result: Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)`; the last tag is of 2026-12-26 |
@@ -32,7 +32,7 @@ Last release: 2.2.0-release (2026-12-26), 73 commits since. HEAD ac488d7 on feat
 | releasing-§2.W6 | Open MUST deviations graded Low | pass | none. The audit's one row, PFE-43, is a SHOULD and is closed by d3d139c: docs/ARCHITECTURE.md:52 no longer counts the files |
 | releasing-§2.W7 | Noise and small gaps in the debug output | pass | no open row. Lines in that bundle: 239 in a normal session, 2 in the steady state, 82 in the report |
 
-Verdict: blocked by B4 alone (commit gate not run at this HEAD). B11 is waived, and no question in the attempt file is open.
+Verdict: ready. B12 and B14 are owed after the bump, B11 is waived, and no question in the attempt file is open.
 
 ## B8 and B7: the checks the owner passed on 2027-01-01 (docs/smoke-tests.md)
 
